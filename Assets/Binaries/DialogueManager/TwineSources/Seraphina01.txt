@@ -1,0 +1,101 @@
+:: Untitled Passage [e:Start c:narrator] {"position":"800,350","size":"100,100"}
+Alors que vous marchez le long du port en direction du [Ship], vous apercevez une personne en train d'en observer la coque de près.
+
+Elle porte un vêtement ample d'où sortent des outils rangés dans de nombreuses poches et semble s'intéresser à une partie de votre navire qui a subi des dégâts lors de votre dernier voyage.
+
+[[L'interrompre|interupt]]
+[[Continuer d'observer ce qu'elle fait|continueLook]]
+
+:: interupt [c:captain] {"position":"725,475","size":"100,100"}
+Excusez-moi ! 
+
+Puis-je savoir pourquoi la coque de mon navire vous intéresse tant ?
+
+[[Suite|SeraphinaSurprise]]
+
+:: continueLook [c:narrator] {"position":"875,475","size":"100,100"}
+Gardant vos distances, vous continuez d'observer la jeune femme étudier la partie endommagée de votre navire.
+
+Elle sort tour à tour plusieurs outils et instruments pour mesurer les dégâts et prend des notes sur un petit calpin.
+
+Après quelques minutes, elle se retourne et son regard croise le vôtre.
+[[Suite|SeraphinaSurprise]]
+
+:: SeraphinaSurprise [c:seraphina] {"position":"800,600","size":"100,100"}
+Oh ! Bonjour Monsieur,
+Désolé de m'être approché comme ça de votre navire, cette partie a besoin de réparation et je n'ai pas pu m'empêcher de réfléchir à ce qu'il faudrait pour la réparer.
+
+[["Qui êtes vous ?"|WhoAreYou]]
+
+
+:: question [c:seraphina] {"position":"700,900","size":"100,100"}
+Eh bien, disons que depuis peu je ne travaille plus avec les réparateurs du port et si vous avez de quoi payer, je pourrais travailler pour vous.
+
+Ne le prenez pas bizarrement, mais je ressens un grand potentiel dans votre navire. Je pense que, derrière ses apparences ordinaires, elle peut devenir un bijou des mers.
+
+[["Pourquoi ne travaillez-vous plus avec les réparateurs du port ?"|WhyNoJob]]
+[["Intéressant, qu'avez-vous en tête ?"|WhatDoYouThink]]
+[["Merci, mais je n'ai pas les moyens pour l'instant"|noThankYou]]
+
+:: noThankYou [c:seraphina] {"position":"900,900","size":"100,100"}
+D'accord…
+Si toutefois vous changez d'avis, je serais probablement dans les environs. 
+
+[[C'est noté, au revoir|Port]]
+
+
+:: WhyNoJob [c:seraphina] {"position":"625,1025","size":"100,100"}
+C'est une longue histoire. Ils travaillent bien, mais sont coincés dans leurs méthodes et ne pensent jamais à améliorer, simplement à réparer.
+
+Pour moi, certes l'important est que le navire puisse reprendre les eaux sans problèmes, mais quel mal y a-t-il à vouloir le rendre mieux qu'il l'était ?
+
+[["Améliorer les navires ?"|WhatDoYouThink]]
+[["Comment savoir si vous êtes bien qualifiée|ShowNotes]]
+
+:: WhatDoYouThink [c:seraphina] {"position":"775,1025","size":"100,100"}
+Voyez-vous cet impact ? Bien sûr, vous pouvez simplement remplacer ces quelques planches et les voir se briser à nouveau en cas d'impact. Mais vous pouvez aussi chercher un moyen de les rendre plus résistantes. De comprendre quels sont les points faibles de votre navire et d'en faire des forces.
+
+J'ai pris quelques notes, regardez.
+[[Suite|ShowNotes]]
+
+:: Port [e:End] {"position":"925,1050","size":"100,100"}
+[=>Lock:Seraphina01]
+
+
+:: ShowNotes [c:narrator] {"position":"700,1150","size":"100,100"}
+La jeune femme vous montre ce qu'elle griffonait sur son calepin. Vous y voyez un schéma avec des flèches pointant vers des détails et des réflexions.
+
+Vous avez du mal à comprendre le sens de ce que vous avez sous les yeux, mais il apparait évident que cette personne sait de quoi elle parle.
+
+[["C'est impressionnant, j'imagine que ça a son prix."|HowMuch]]
+
+:: HowMuch [c:seraphina] {"position":"700,1275","size":"100,100"}
+Si vous voulez que j'étudie votre navire, cela demandera quelques jours et une vingtaine de pièces. 
+Vous aurez ensuite une estimation du coût en fonction de ce que vous voulez faire.
+
+[[Suite|CanIJoin]]
+
+:: CanIJoin [c:seraphina] {"position":"700,1400","size":"100,100"}
+[=>Happens:SeraphinaOfferToJoin]
+Sinon, si vous le souhaitez, je peux travailler directement sur votre navire. J'ai des compétences dans d'autres domaines et je saurais me rendre utile. 
+Cela me permettrait d'étudier votre navire au plus près sans avoir à le laisser au port pendant longtemps.
+
+[["Je pourrais avoir besoin de bras supplémentaires"|newSecond]]
+[["Je dois d'abord y réfléchir."|Unsure]]
+
+:: newSecond [c:seraphina] {"position":"625,1525","size":"100,100"}
+[=>AddSecond:2]
+Merci beaucoup, vous pouvez compter sur moi, capitaine !
+[[Bienvenue à bord|Port]]
+
+
+:: Unsure [c:seraphina] {"position":"775,1525","size":"100,100"}
+Je comprends. Vous me trouverez dans les environs si vous voulez que j'étudie votre navire ou que je rejoigne votre équipage.
+
+[["Je vous contacterai si besoin"|Port]]
+
+:: WhoAreYou [c:seraphina] {"position":"800,750","size":"100,100"}
+Je m'appelle Séraphina Blackthorn, je répare et bricole depuis toujours. Je connais la majorité des bateaux qui arrivent sur cette île, mais le vôtre est nouveau et il mérite quelques réparations.
+
+[["Vous voulez réparer mon navire ?"|question]]
+[["Mon navire n'a pas besoin de réparations"|noThankYou]]

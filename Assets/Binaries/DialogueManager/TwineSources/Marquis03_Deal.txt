@@ -1,0 +1,164 @@
+:: Start [e:Start c:narrator] {"position":"900,400","size":"100,100"}
+Au fond de la taverne, à la même table où vous l'avez rencontré, le marquis de Berrurier vous fait un signe en vous voyant entrer.
+Vous le rejoignez, prêt à faire votre part du marché.
+
+[[Suite|MarquisHello]]
+
+:: MarquisHello [c:marquisDeBerrurier] {"position":"900,525","size":"100,100"}
+Bonjour, l'ami !
+Content de te revoir ici. La pêche a été bonne ?
+
+[[Acquiescer|Honest]]
+[[Mentir sur la quantité de rhum|Lie]]
+
+:: Honest [c:captain] {"position":"675,650","size":"100,100"}
+[=>AddReputation:Marquis,2]
+Nous avons suivi votre carte et récupéré la cargaison de rhum. Ils ont bien essayé de se défendre, mais face à nous, ils ne faisaient pas le poids.
+
+Les barils de rhum vous attendent comme convenu.
+[[Suite|Honest2]]
+
+:: Lie [c:captain] {"position":"1125,650","size":"100,100"}
+Nous avons bien trouvé un convoi, mais sa cale était presque vide. On a récupéré ce qu'on a pu, mais je crains que ce convoi ait croisé la route d'un autre pirate.
+
+[[Suite|HasHappened:distrustMarquis|LieDoesntWork]]
+[[Suite|HasntHappened:distrustMarquis|LieWorks]]
+
+:: LieDoesntWork [c:marquisDeBerrurier] {"position":"950,775","size":"100,100"}
+[=>AddReputation:Marquis,-10]
+Ah bon ?
+Ce n'est pas ce que mes contacts au port m'ont raconté, c'est étrange, tu ne trouve pas ?
+
+Je dois dire que je suis impressionné par ta bravoure. Rare sont ceux qui osent me mentir droit dans les yeux.
+[[Suite|LDW2]]
+
+:: LieWorks [c:marquisDeBerrurier] {"position":"1300,775","size":"100,100"}
+[=>happens:lieWorks]
+Je vois, nous nous partagerons ce que vous avez réussi à recuperé alors.
+
+J'espère que tu n'essayes pas de me doubler l'ami. Tu n'as pas envie de savoir ce qui arrive aux gens qui se moque de moi.
+
+[[Partir avant qu'il ne se doute de quelque chose|LW]]
+
+:: LDW2 [c:marquisDeBerrurier] {"position":"950,900","size":"100,100"}
+Cependant, je récompense les affaires menées à bien et pas la bravoure. 
+
+Mes gars iront récupérer la cargaison dans la journée. Je te laisserai une part, je ne suis pas un monstre, mais ne t'avise pas de me mentir à nouveau. Ça sera ta dernière erreur. 
+
+[[Ça ne se reproduira plus|Sorry]]
+[[Vous ne toucherez pas à mon Rhum !|Provocation]]
+
+:: Sorry [c:captain] {"position":"1000,1025","size":"100,100"}
+[=>AddReputation:Marquis,-5]
+Comprenant que vous n'avez pas d'autre choix, vous vous excusez et repartez en direction de la sortie.
+
+Vous croisez le regard d'une femme adossée à un mur non loin. Elle semble amusée de la scène qui vient de se jouer. Les manches déchirées de sa veste laissent apparaitre ses bras couverts de tatouages. Elle est entourée d’autres femmes qui discutent et jouent. Mais son allure laisse penser qu’elle fait parti des autres capitaines de l’île.
+
+[[Aller à sa rencontre|JaneLDW]]
+[[l'ignorer et sortir de la taverne|LDWS]] 
+
+
+
+:: Provocation [c:narrator] {"position":"875,1025","size":"100,100"}
+[=>AddReputation:Marquis,-5]
+L'homme se dresse devant vous, vous voyez des flammes dans son regard et commencez à regretter votre choix de mots.
+
+Le silence se fait autour de vous comme le calme avant la tempête.
+
+[[Suite|ProvocFight]]
+
+:: JaneLDW [c:janeClive] {"position":"1150,1125","size":"100,100"}
+[=>Happens:MeetJane]
+C'est donc toi le nouveau capitaine dont j'entends parler depuis quelques jours ?
+
+Le moins qu'on puisse dire, c'est que tu sais réussir ton entrée. Accepter de travailler avec ce serpent de Berrurier, c'est une chose, mais essayer de le doubler, ça demande soit beaucoup de courage, soit de la folie.
+Peut m'importe, les deux ont leur intérêt.
+
+[[Suite|JaneLDW2]]
+
+
+:: LDWS [c:narrator] {"position":"1000,1300","size":"100,100"}
+[=>ShareRum:80]
+Vous retracez votre chemin jusqu'au port. Les hommes du marquis arrivent peu après et repartent avec la majeure partie de votre cargaison.
+
+Vous espérez pouvoir vendre le reste à bon prix. 
+
+[[Suite|Port]]
+
+
+:: Port [e:End] {"position":"1000,1450","size":"100,100"}
+[=>Lock:Marquis03_Deal]
+[=>UnlockQuest:7]
+
+:: JaneLDW2 [c:janeClive] {"position":"1150,1250","size":"100,100"}
+Tu es encore trop… Nouveau. Mais si tu arrives à te faire un nom dans les environs, j'aurais peut-être quelque chose à te proposer. 
+
+Avec tout cela, j'en ai oublié de me présenter. Je suis Jane Clive, capitaine du Crépuscule. 
+Bon courage sur les flots [Cap], et à bientôt.
+
+[[Saluer et sortir|HasHappened:lieWorks|LDWS]]
+[[Saluer et sortir|HasntHappened:lieWorks|LWEnd]]
+
+:: ProvocFight [c:narrator] {"position":"850,1175","size":"100,100"}
+[=>SetHealth:S0:20]
+[=>ShareRum:90]
+Vous vous réveillerez quelques heures plus tard, dans votre cabine. Votre équipage a réussi à récupérer votre corps inconscient après que le marquis et ses hommes vous aient attaqués.
+
+Vous êtes en mauvais état et Marcus vous apprend que le marquis vous a pris quasiment toute votre cargaison à l'exception d'un baril.
+
+Vous vous promettez de vous venger, mais pour l'heure, vous ne pouvez pas faire grand-chose d'autre que de vous reposer.
+[[Suite|Port]]
+
+:: LW [c:narrator] {"position":"1300,900","size":"100,100"}
+Vous repartez vers la sortie de la taverne en cachant votre sourire. Vous vous êtes battu pour ce convoi, ce n'est pas pour en laisser la part du lion à un homme que vous ne connaissiez pas la semaine dernière.
+
+Vous croisez le regard d'une femme adossée à un mur non loin. Elle semble amusée de la scène qui vient de se jouer. Les manches déchirées de sa veste laissent apparaitre ses bras couverts de tatouages. Elle est entourée d’autres femmes qui discutent et jouent. Mais son allure laisse penser qu’elle fait parti des autres capitaines de l’île.
+
+[[Aller à sa rencontre|JaneLDW]]
+[[l'ignorer et sortir de la taverne|LWEnd]] 
+
+
+:: LWEnd [c:narrator] {"position":"1300,1300","size":"100,100"}
+[=>ShareRum:30]
+Vous retracez votre chemin jusqu'au port, bientôt vous êtes à bord du [Ship].
+Rapidement, avant que les hommes du marquis arrivent, vous dites à vos matelots de cacher le gros de la cargaison.
+
+Quand le groupe de Français vient récupérer leur part, ils n'y voient que du feu et vous jubilez à l'idée de l'argent que va vous rapporter le reste.
+[[Suite|Port]]
+
+:: Honest2 [c:marquisDeBerrurier] {"position":"675,775","size":"100,100"}
+Parfait !
+
+Mes hommes iront chercher ma part dans la journée. Merci pour ton travail, l'ami, je suis content de pouvoir compter sur toi.
+
+Je devrais pouvoir te trouver d'autres missions, avec une part plus avantageuse pour toi puisque nous sommes désormais officiellement associés.
+
+[[Serrer sa main|Honest3]]
+[[C'est gentil, mais je préfère travailler seul|HonestIndep]]
+
+:: Honest3 [c:narrator] {"position":"750,900","size":"100,100"}
+[=>Happens:MarquisAssociate]
+Le Marquis rit à pleine gorge et commande une tournée pour fêter votre réussite et le début d'une association qui s'annonce fructueuse.
+
+Vous passez un bon moment en sa compagnie avant de le saluer et de repartir.
+
+[[Suite|Honest4]]
+
+:: HonestIndep [c:marquisDeBerrurier] {"position":"600,900","size":"100,100"}
+Très bien, je comprends.
+
+Si toutefois tu changes d'avis, tu sais où me trouver.
+[[Suite|Honest4]]
+
+:: MainIsland [e:End] {"position":"675,1175","size":"100,100"}
+[=>Lock:Marquis03_Deal]
+[=>UnlockQuest:7]
+
+:: Honest4 [c:narrator] {"position":"675,1025","size":"100,100"}
+[=>ShareRum:70]
+Comme prévu, une partie de l'équipage du marquis arrive dans la journée et récupère la part convenue de rhum.
+
+Vous voyez la majeure partie de votre conquête partir, mais vous savez que grâce au marquis, ces quelques barils ne sont que les premiers.
+
+Il ne vous reste maintenant qu'à trouver un acheteur pour le reste de votre cargaison.
+[[Suite|MainIsland]]

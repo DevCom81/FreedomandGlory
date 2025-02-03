@@ -1,0 +1,192 @@
+:: Untitled Passage [e:Start c:narrator] {"position":"800,350","size":"100,100"}
+Votre navire quitte le port de Tortuga au petit matin, le moral est au beau fixe, tout comme la météo qui semble être en votre faveur.
+
+Suivant la carte, vous conduisez le navire vers la position présumée du convoi anglais de rhum.
+
+[[Suite|firstDay]]
+
+:: ShipInSight [c:narrator] {"position":"800,850","size":"100,100"}
+Alors que les premières lueurs du jour émanent de l'horizon et que votre équipage s'affaire sur le pont. 
+Vous repérez au loin le convoi de rhum. Comme prévu, il n'a pas l'air bien défendu, une proie facile.
+[!AvgHappinessOver:50] 
+Les matelots entament des chants en préparant [Ship] à la bataille qui s'annonce. [/!]
+
+Vous appelez Marcus qui vous rejoint rapidement.
+
+[["Tout est prêt pour la bataille ?"|TutoBattle1]]
+
+:: RhumConvoyBattle [e:Battle] {"position":"900,1125","size":"100,100"}
+[[Victory|Victory]] 
+[[Defeat|Defeat]] 
+
+:: Victory [c:narrator] {"position":"800,1275","size":"100,100"}
+[=>AddHappiness:5]
+[=>AddTrust:5]
+[=>Happens:RhumConvoyVictory]
+[=>AddReputation:Crew,1]
+[=>Lock:Marquis02]
+Après une bataille navale éprouvante, où le fracas des canons et le cri des hommes résonnent encore dans vos oreilles, vous revenez vers l'île d'où vous êtes parti.
+Votre navire, bien que marqué par les stigmates du combat, porte fièrement à son bord la précieuse cargaison de rhum anglais.
+[[Suite|Victory2]]
+
+:: Defeat [c:narrator] {"position":"975,1275","size":"100,100"}
+[=>AddTrust:-5]
+[=>AddHappiness:-5]
+[=>AddReputation:Crew,-1]
+Votre navire en piteux état, vous prenez la direction du port le plus proche pour pouvoir le réparer.
+
+[[Un matelot est blessé !|HurtCrewmate]]
+
+:: MainIsland [e:End] {"position":"925,1825","size":"100,100"}
+[=>Unlock:WorkAtPort]
+
+:: firstDay [c:narrator] {"position":"800,475","size":"100,100"}
+La terre ferme disparait derrière vous rapidement et un sentiment de liberté s'empare de vous. Ici, au large, rien ni personne ne peut dire quoi faire.
+
+Les vagues frappent la coque du [Ship], alors que l'équipage s'affaire sur le pont. 
+[!HasRole:Navigator] [Sailor|1Navigateur] est à la barre, criant ses ordres aux gabiers qui s'occupent des voiles. [/!]
+[!HasRole:Gunner] Vous apercevez [Sailor|1Cannonier] et quelques matelots vérifier l'état des cannons et le stock de boulets. [/!]
+
+[[Suite|PayDifferenceOver:2|IncreasePay]]
+[[Suite|PayDifferenceUnder:2|RandomSideStory]]
+
+:: Victory2 [c:narrator] {"position":"800,1400","size":"100,100"}
+L'équipage est exténué mais exalté, chacun savourant la victoire arrachée de haute lutte. Les côtes de l'île des Pirates se dessinent à l'horizon, et vous ressentez une vague de satisfaction en vous rapprochant du port.
+
+[[Suite|HasntHappened:StealMapFromMarquis|ReminderMarquis]]
+[[Suite|HasHappened:StealMapFromMarquis|MarquiConfrontation0]]
+
+:: HurtCrewmate [c:narrator] {"position":"975,1400","size":"100,100"}
+Faisant état des dégâts, vous apercevez un matelot qui est grièvement blessé à la jambe.
+
+[[Le soigner|Inventory:MedKit|HealHurtCrewmate]]
+[[Amputer le matelot|AmputateCrewmate]]
+
+:: HealHurtCrewmate [c:narrator] {"position":"925,1525","size":"100,100"}
+[=>UseItem:MedKit]
+Heureusement pour vous avez de quoi soigner sa jambe.
+
+Après un trajet compliqué, l'île des pirates est enfin en vue.
+[[Suite|SecondChance]]
+
+:: AmputateCrewmate [c:narrator] {"position":"1050,1525","size":"100,100"}
+[=>RemoveCrewmate:1]
+Vous arrivez enfin en vue de l'île des pirates. Malheureusement les blessure du matelot se sont infectées et il n'y a qu'une solution pour le sauver...
+
+La décision est dure à prendre, mais vous décidez d'amputer le pauvre matelot. Il portera désomais une jambe de bois, souvenir douloureux de votre défaite.
+
+[[Suite|SecondChance]]
+
+:: TutoBattle1 [c:marcusJones] {"position":"800,975","size":"100,100"}
+Tout est prêt, capitaine, les boulets sont à l'avant du navire vous n'avez qu'à me donner l'ordre et j'irai les apporter aux canons.
+
+Je peux aussi aider les gabiers à orienter les voiles de manière à rendre notre navire plus compliqué à viser. Envoyez moi vers un mat pour cela.
+
+Si on leur fait assez de dégâts, ils finiront par abandonner et nous laisser récupérer leur cargaison.
+[[[Éxplications sur les batailles]|TutoBattle2]]
+[["Compris. À l'assaut !"|RhumConvoyBattle]]
+
+
+:: IncreasePay [e:SideStory c:narrator] {"position":"725,600","size":"100,100"}
+[[Suite|EndOfDay]]
+
+:: RandomSideStory [c:narrator e:SideStory] {"position":"875,600","size":"100,100"}
+[[Suite|EndOfDay]]
+
+:: EndOfDay [c:narrator e:dayPassed] {"position":"800,725","size":"100,100"}
+Les derniers rayons du soleil disparaissent à l'horizon. Après cette première journée éprouvante, vous êtes soulagé de pouvoir vous retirer dans votre cabine pour la nuit.
+
+Si la carte du marquis dit vrai, vous devriez intercepter le convoi dans la matinée. Votre premier acte de piraterie, mais loin d'être le dernier..
+[[Suite|ShipInSight]]
+
+:: MarquisMenConfrontation [c:crewmate] {"position":"675,1650","size":"100,100"}
+Bonsoir [Cap].
+Tu pensais peut-être pouvoir voler au patron sans conséquence.
+
+Bah, ce n'est pas le cas, et tu vas comprendre pourquoi personne ne manque de respect aux Marquis de Berrurier !
+
+[[Suite|ReputationUnderCrew:1|BeatdownNoPay]]
+[[Suite|ReputationOver:Crew:1,HasEnoughCrewmate:5|FightInTheStreet]]
+[[Suite|ReputationOver:Crew:1,HasNotEnoughCrewmate:5|Beatdown]]
+
+:: Beatdown [c:narrator] {"position":"575,1775","size":"100,100"}
+[=>AddHealth:S0:-60]
+Les hommes du marquis vous entourent, prêts à vous sauter dessus. Vous pouvez voir leur sourir carnassier vous devisager.
+
+Si seulement vous aviez plus de matelots, votre équipage pourrait faire la différence, mais votre petit nombre ne vous donne pas beaucoup d'espoir.
+
+Vos assaillants vous sautent dessus, vous essayez de vous défendre, mais ils sont trop nombreux et bientôt vous êtes au sol, roué de coups.
+
+[[Suite|Beatdown2]]
+
+:: FightInTheStreet [c:narrator] {"position":"700,1775","size":"100,100"}
+[=>AddHealth:S0:-20]
+Les hommes du marquis vous entourent, prêts à vous sauter dessus. Vous pouvez voir leur sourir carnassier vous devisager.
+
+Heureusement, votre équipage est derrière vous, prêt à en découdre. Après un silence pesant, vos assaillants vous sautent dessus et une mêlée s'ensuit.
+
+[[Suite|Fight2]]
+
+:: BeatdownNoPay [c:narrator] {"position":"450,1750","size":"100,100"}
+[=>AddHealth:S0:-60]
+Les hommes du marquis vous entourent, prêts à vous sauter dessus. Vous pouvez voir leur sourir carnassier vous devisager.
+
+Vous cherchez du regard votre équipage, mais ils ont l'air de ne pas vouloir vous aider.
+
+Vos assaillants vous sautent dessus, vous essayez de vous défendre, mais ils sont trop nombreux et bientôt vous êtes au sol, roué de coups.
+
+[[Suite|Beatdown2]]
+
+:: Beatdown2 [c:narrator] {"position":"525,1900","size":"100,100"}
+[=>ShareRum:95]
+[=>Happens:Beatdown]
+Après de longues minutes, l'attaque prend fin et les hommes du marquis partent en ricanant. Vous laissant au sol couvert de blessures.
+
+Vous reprennez tant bien que mal vos esprits et repartez péniblement trouver refuge sur votre navire. Vous arrivez malheureusement trop tard et votre cargaison à déjà été récuperée par l'équipage du marquis.
+
+Ce marquis de Berrurier... Il n'en s'en tirera pas comme ça !
+[=>Lock:Marquis02]
+[=>Unlock:Marquis03_StealingConsequences]
+[[Suite|MainIsland]] 
+
+:: MarquiConfrontation0 [c:narrator] {"position":"675,1525","size":"100,100"}
+Après avoir amaré votre navire, vous descendez dans le port, fier de votre première expérience de la piraterie. 
+
+Au coin d'une rue, alors que vous et votre équipage vous rendez à la taverne pour une célébration bien méritée, cinq figures vous barrent la route.
+[[Suite|MarquisMenConfrontation]]
+
+:: Fight2 [c:narrator] {"position":"700,1900","size":"100,100"}
+[=>Happens:WonFight]
+Les coups pleuvent dans toutes les directions, mais après quelques secondes, vous prenez l'avantage et les hommes du marquis s'enfuient en courant.
+
+Vous vous en tirez bien, mais il est désormais clair que ce marquis de Berrurier n'en a pas fini avec vous.
+[=>Lock:Marquis02]
+[=>Unlock:Marquis03_StealingConsequences]
+[[Suite|MainIsland]]
+
+:: TutoBattle2 [c:advice] {"position":"675,1100","size":"100,100"}
+Utilisez le clic gauche pour sélectionner un second, puis clic droit pour lui demander de se déplacer.
+Déplacez vos seconds vers les tâches pour qu'ils les exécutent.
+
+Pour utiliser les canons, il faut d'abord récupérer des boulets, ils sont à l'avant du bateau.
+
+[[Suite|TutoBattle3]]
+
+:: TutoBattle3 [c:advice] {"position":"675,1100","size":"100,100"}
+Déplacer un second vers la barre pour faire apparaitre un curseur qui vous permettra de changer l'orientation de votre navire.
+Vous pouvez aussi déplacer un second vers le mât de droite ; vous pourrez alors gérer la vitesse du navire.
+
+Si vous êtes assez proche du navire adverse et que celui-ci est affaibli, vous pourrez l'aborder en cliquant sur le button qui s'affichera au-dessus des cannons.
+[["Compris. À l'assaut !"|RhumConvoyBattle]]
+
+:: ReminderMarquis [c:narrator] {"position":"800,1525","size":"100,100"}
+[=>IncreaseReputation:Marquis]
+Il ne vous reste plus qu'a retrouver le marquis pour partager la cargaison comme prévu.
+Mais cela attendra demain. Pour l'heure, vous et votre équipage avez bien mérité une soirée de célébration et de repos.
+[=>Unlock:Marquis03_Deal]
+[[Suite|MainIsland]]
+
+:: SecondChance [c:narrator] {"position":"975,1650","size":"100,100"}
+Selon La carte du Marquis, un autre bateau devrait passer proche de l'île prochainement avec une cargaison similaire. 
+Une fois votre navire réparer vous repartir à sa poursuite. En esperant un meilleur résultat. 
+[[Rentrer au port|MainIsland]]

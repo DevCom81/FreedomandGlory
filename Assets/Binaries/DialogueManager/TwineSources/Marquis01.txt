@@ -1,0 +1,115 @@
+:: Marquis1 [c:narrator] {"position":"925,1025","size":"100,100"}
+[=>Happens:distrustMarquis]
+L'homme, bien moins amical désormais, vous regarde de haut. Son sourire charmeur s'efface pour laisser place à une expression calculatrice.
+
+[[Suite|Marquis15]]
+
+:: Marquis2 [c:marquisDeBerrurier] {"position":"800,1275","size":"100,100"}
+J'ai entendu qu'une cargaison de rhum anglais allait passer non loin de notre belle île, et qu'elle serait peu défendue. 
+
+70 / 30, voilà ce que je te propose. Évidemment, cela pourrait donner lieu à d'autres accords par la suite si tu reviens avec la cargaison.
+
+[[Suite|showMap]]
+
+:: MarquisPresentation2 [c:marquisDeBerrurier] {"position":"800,800","size":"100,100"}
+J'ai ouï dire que vous étiez capitaine d'un petit équipage et je pense que nous pourrions s'enrichir ensemble. Que dites vous de devenir mon associé ?
+
+[[Accepter|befriend]]
+[[Douter de ses intention|friendDoubt]]
+
+:: MarquisPresentation1 [c:narrator] {"position":"675,725","size":"100,100"}
+Ah ! Tu fait le bon choix, viens donc à ma table.
+
+Je suis le Marquis de Berrurier. Disons que j'ai une certaine importance sur cette île et de nombreuses informations qui pourraient intéresser quelqu'un comme toi.
+
+[[Suite|MarquisPresentation2]]
+
+:: Start [c:narrator e:Start] {"position":"800,350","size":"100,100"}
+Vous poussez la porte grinçante d'une taverne miteuse sur la célèbre île des Pirates, et une multitude de regards vous scrutent. Ces regards sont chargés de sentiments variés : certains sont emplis de désirs, certains d'ébriété et d'autres de malveillance.
+
+
+Au milieu de cette atmosphère lourde et enfumée, un homme se détache du reste de l'assemblée. Jovial, charmeur et impeccablement vêtu, il vous interpelle de loin d'une voix forte et chaleureuse.
+
+[[Suite|joyfulStranger]]
+
+:: befriend [c:narrator] {"position":"700,1025","size":"100,100"}
+[=>AddReputation:Marquis,1]
+Un associé ? Superbe, voilà ce qui vous manque pour commencer votre vie de pirate. 
+Sans hésiter, vous vous précipitez pour saisir sa main. 
+Quelle chance de rencontrer quelqu'un prêt à vous aider !
+
+[[Suite|Marquis2]]
+
+:: easyMoney [c:narrator] {"position":"725,1525","size":"100,100"}
+L'homme vous tend le parchemin jauni. Ses yeux perçants ne vous quittent pas un instant tandis que vous lisez.
+
+[[Suite|easyMoney2]]
+
+:: easyMoney2 [c:marquisDeBerrurier] {"position":"725,1650","size":"100,100"}
+Une petite précision, mon ami, n'essaye pas de me doubler. Sinon, mes amis Français et moi te retrouverons, et ce ne sera pas pour partager une pinte.
+
+[[Suite|easyMoney3]]
+
+:: easyMoney3 [c:narrator] {"position":"725,1775","size":"100,100"}
+Son sourire froid et ses mots, lourds de menace, résonnent dans l'air épais de la taverne. Sans montrer de crainte, vous reprenez le chemin de votre navire en sillonnant les rues de l'île.
+
+Vous arrivez au [Ship], prêt à partir à la poursuite de la cargaison de rhum.
+
+[[Prendre le parchemin et acquissez|Port]]
+
+:: friendDoubt [c:captain] {"position":"925,900","size":"100,100"}
+Un associé ? Pourquoi faire ?
+Un client, à la limite, mais qu'est-ce que je gagnerai à faire affaire avec vous ?
+
+[[Suite|Marquis1]]
+
+:: invitationAccepted [c:narrator] {"position":"675,600","size":"100,100"}
+[=>AddReputation:Marquis,1]
+Vous êtes surpris de trouver un homme de cette allure dans un tel lieu, mais vous acceptez avec curiosité son invitation, plutôt que de finir dépouillé de vos biens par les forbans qui hantent l'endroit.
+
+[[Suite|MarquisPresentation1]]
+
+:: joyfulStranger [c:marquisDeBerrurier] {"position":"800,475","size":"100,100"}
+[=>Happens:MeetMarquis]
+Hé ho, l'ami, nouveau sur l'île ? 
+Puis-je t'offrir une pinte et la bienvenue ?
+
+[[Vous acceptez son invitation|invitationAccepted]]
+[[« Que me voulez-vous donc »|distrustCaptain]]
+
+:: stealMap [c:narrator] {"position":"875,1525","size":"100,100"}
+[=>Happens:StealMapFromMarquis]
+[=>Happens:MarquisRival]
+[=>AddReputation:Marquis,-10]
+Profitant d'un instant d'inattention du Marquis, vous vous jetez à travers la fenêtre la plus proche dans un fracas de verre brisé. Sans perdre une seconde, vous vous relevez et partez en courant vers votre navire où votre équipage vous attend.
+
+[[Suite|stealMap2]]
+
+
+:: showMap [c:narrator] {"position":"800,1400","size":"100,100"}
+Le marquis vous tend une carte des environs où l'on peut voir le trajet prévu du convoi anglais.
+
+[[Accepter la proposition|easyMoney]]
+[[Voler la carte|HasHappened:distrustMarquis|stealMap]]
+
+:: stealMap2 [c:narrator] {"position":"875,1650","size":"100,100"}
+Le vent fouette votre visage et l'adrénaline coule dans vos veines tandis que vous traversez les ruelles sombres de l'île des Pirates. Chaque pas vous rapproche de votre navire et de votre équipage, prêts à lever l'ancre pour vous lancer à la poursuite du convoi anglais.
+
+[[Partir pour votre premier pillage|Port]]
+
+:: Port [e:End] {"position":"875,1775","size":"100,100"}
+[=>Lock:Marquis01]
+
+:: distrustCaptain [c:marquisDeBerrurier] {"position":"900,600","size":"100,100"}
+[=>Happens:distrustMarquis]
+Voyons l'ami, nul besoin de me craindre ! 
+Je ne vais pas te faire de mal, tu peux me faire confiance.
+
+Je suis le Marquis de Berrurier. Disons que j'ai une certaine importance sur cette île et de nombreuses informations qui pourraient intéresser quelqu'un comme toi.
+
+[[Suite|MarquisPresentation2]] 
+
+:: Marquis15 [c:marquisDeBerrurier] {"position":"925,1150","size":"100,100"}
+Écoutes l'ami. J'essaie d'être courtois et de tendre la main à un nouveau venu sur mon île. Ce n'est pas dans ton intérêt de douter de mes intentions.
+
+[[Suite|Marquis2]]

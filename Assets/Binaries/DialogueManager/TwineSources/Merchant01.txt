@@ -1,0 +1,126 @@
+:: Untitled Passage [c:narrator e:Start] {"position":"800,350","size":"100,100"}
+En franchissant à nouveau le seuil de la taverne, vos yeux tombent sur un petit homme trapu et débraillé près du comptoir. Il vous regarde fixement, l'œil vif et calculateur.
+
+Vous vous approchez de lui, et il ne détourne pas le regard. Posant sa chope, il vous salue d'un hochement de tête. 
+
+[[Suite|Marchant1]]
+
+:: Marchant1 [c:merchant] {"position":"800,475","size":"100,100"}
+Belle prise, capitaine, On dit que vous avez "pêché"  du rhum anglais lors de votre dernier voyage. Et voyez vous, ça m'intéresse.
+
+[[Acceptez son offres|AcceptOffer]]
+[[Chercher un autre acheteur|Tavern]]
+
+:: AcceptOffer [c:narrator] {"position":"775,600","size":"100,100"}
+Vous prenez place à une table dans un coin tranquille de la taverne. Le marchand sort une petite bourse et la dépose sur la table, laissant entrevoir l'éclat des pièces d'or.
+
+[[Suite|Marchant2]]
+
+:: Marchant2 [c:merchant] {"position":"775,725","size":"100,100"}
+Voici un avant-goût, parlons affaires, capitaine. Combien de barils de rhum avez-vous ramené et à quel prix les vendez-vous ?
+
+[[Lui donner un prix raisonnable|correctAmount]]
+[[Lui demander plus|askMore]]
+
+:: correctAmount [c:narrator] {"position":"700,850","size":"100,100"}
+Vous donner au marchant une estimation honnête du nombre de barils et du prix que vous demandez.
+
+[[Suite|MerchantAccept]]
+
+:: askMore [c:narrator] {"position":"850,850","size":"100,100"}
+Sentant un moyen de faire une affaire fructueuse, vous glonfler la quantité de barils et le prix que vous demandez
+
+[[Suite|MerchantDoubt]]
+
+:: MerchantAccept [c:narrator] {"position":"700,1100","size":"100,100"}
+Vous guidez le marchand à travers les ruelles sombres jusqu'à votre navire. L'équipage, en alerte, surveille vos moindres faits et gestes. Vous montez à bord et descendez dans la cale où les barils de rhum sont entreposés.
+
+[var:_lie:2]
+[[Suite|HasHappened:LieToMerchant,var:_lie:0|MorePay]]
+[[Suite|HasntHappened:LieToMerchant|NormalPay]]
+[[Suite|HasHappened:LieToMerchant,var:_lie:1|LessPay]]
+
+
+:: MerchantDoubt [c:merchant] {"position":"850,975","size":"100,100"}
+[=>Happens:LieToMerchant]
+C'est une sacrée prise que vous avez là ! j'espère que vous dites vrai, vous n'oseriez pas me mentir ?
+
+[[Suite|MerchantAccept]]
+
+:: NormalPay [c:narrator] {"position":"700,1225","size":"100,100"}
+[=>AddMoney:100]
+Le marchand inspecte un baril, en goûte le contenu, et son sourire s'élargit. Ils acceptes votre prix .
+
+Il vous tend la bourse remplie de pièces d'or, et vous concluez l'affaire avec une poignée de main ferme.
+
+Mais souhaiteriez vous continuez de vous enrichir sous ma tutelle?
+
+[[Vous acceptez l'offre|new friend]]
+
+[[Vous ne roulez que pour vous |Port]]
+
+:: LessPay [c:narrator] {"position":"825,1225","size":"100,100"}
+[=>AddMoney:75]
+
+Le marchand étudie votre cargaison et remarque qu'il manque des barils par rapport à ce que vous lui avez promis. 
+Le rhum est d'excellente qualité cependant et il accepte de faire affaire avec vous à moindre prix.
+
+[[Revenir au port|Port]]
+
+:: MorePay [c:narrator] {"position":"575,1225","size":"100,100"}
+[=>AddMoney:125]
+Le marchand inspecte un baril, en goûte le contenu, et son sourire s'élargit. Ils acceptes votre prix .
+
+Il vous tend la bourse remplie de pièces d'or, et vous concluez l'affaire avec une poignée de main ferme.
+
+Mais souhaiteriez vous continuez de vous enrichir sous ma tutelle?
+
+[[Accepter l'offre|new friend]]
+
+[[Vous ne roulez que pour vous |Port]]
+
+:: new friend [c:merchant] {"position":"625,1375","size":"100,100"}
+Très bien. Nous avons beaucoup à faire et de nombreuses opportunités à saisir. Rejoignez-moi demain matin ici même, et nous discuterons des détails de notre prochaine entreprise.
+
+[[Retourner à la taverne pour célébrer|CelebrateAtTavern]]
+
+[[Planifier votre première mission sous la tutelle du marchand|FirstMission]]
+
+:: Port [e:End] {"position":"950,1925","size":"100,100"}
+[=>Lock:Merchant01]
+
+:: CelebrateAtTavern [c:narrator] {"position":"550,1500","size":"100,100"}
+[=>AddHappiness:10]
+[=>AddMoney:-15]
+Vous quittez le marchand et retournez à la taverne pour célébrer votre succès avec votre équipage. La soirée est animée, les chopes de rhum se remplissent et se vident à un rythme effréné. Les rires et les chants des pirates résonnent dans la salle, créant une ambiance festive.
+
+[[Suite|CelebrateAtTavern2]]
+
+:: FirstMission [c:narrator] {"position":"700,1500","size":"100,100"}
+De retour sur le pont, vous avez fini de planifier votre prochaine aventure. Vous rejoignez le marchand à la taverne, prêt à discuter des détails de votre prochaine entreprise.
+
+[[Rejoindre le marchand|joinmerchant1]]
+
+:: joinmerchant1 [c:narrator] {"position":"625,1875","size":"100,100"}
+Vous trouvez le marchand assis à la même table, les yeux pétillants d'anticipation. « Capitaine, je suis ravi que vous ayez accepté mon offre. Parlons maintenant des détails de notre prochaine aventure. »
+[[Suite|joinMerchant2]]
+
+
+:: Tavern [e:End] {"position":"925,600","size":"100,100"}
+
+
+:: CelebrateAtTavern2 [c:narrator] {"position":"550,1625","size":"100,100"}
+[=>AddHealth:S0:-7]
+Au petit matin, vous vous réveillez sur votre navire avec un mal de tête dû à l’alcool. Les souvenirs de la nuit précédente sont flous, mais l’excitation de l’aventure à venir vous pousse à vous lever. Malgré la fatigue, vous êtes prêt à prendre la mer à nouveau.
+
+[[Suite|CelebrateAtTavern3]]
+
+:: CelebrateAtTavern3 [c:narrator] {"position":"550,1750","size":"100,100"}
+[=>AddHealth:-5]
+De retour sur le pont, vous rassemblez votre équipage. Les hommes, bien que légèrement embrumés par les excès de la veille, sont tout aussi impatients de reprendre la mer. Vous avez de nouvelles idées en tête pour votre prochaine expédition.
+
+[[Rejoindre le marchand|joinmerchant1]]
+
+:: joinMerchant2 [c:narrator] {"position":"625,2000","size":"100,100"}
+Vous prenez place à ses côtés et commencez à élaborer les plans, discutant des objectifs, des risques et des récompenses potentielles. Le marchand propose une mission ambitieuse qui promet d'apporter une richesse incommensurable, mais qui nécessite une exécution parfaite.
+[[Commencer à préparer le navire|Port]]

@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using System.Linq;
+using Tools;
+using UnityEngine;
+using UnityEngine.Events;
+//using FlameSpread;
+using Weapons;
+
+namespace Health
+{
+    public class DamageZoneHealth : MonoBehaviour
+    {
+        #region Champs
+        //INSPECTOR 
+        [Header("Events")]
+        //[SerializeField] UnityEvent _damageZoneEvent;
+        [SerializeField] bool _isPLayer;
+        [SerializeField] int _touchThreshold;  // The number of touches required to trigger the action
+        [SerializeField] List<FireTask> _fireTasks;
+        //PRIVATE
+        BoatHealth _boatHealthScript;
+        System.Random _random = new System.Random();
+        int _touchCount = 0;  // Counter to keep track of the number of touches
+        //PUBLIC
+        #endregion
+        //private void Reset()
+        //{
+        //    _touchThreshold = 4;
+        //}
+        private void Start()
+        {
+            _boatHealthScript = gameObject.GetComponentInParent<BoatHealth>();
+        }
+        private void OnCollisionEnter(Collision collision)
+        {
+            //_damageZoneEvent.Invoke();
+
+            BulletDirection bulletDirection = collision.collider.gameObject.GetComponent<BulletDirection>();
+            if (bulletDirection != null)
+            {
+                //_touchCount++;  // Increment the counter each time the collider is touched
+                if (_isPLayer== true)
+                {
+                    if (_random.Next(100) < 2)
+                        PerformActionOnThresholdExceeded();
+                }
+                float bullet = bulletDirection.Damage;
+                _boatHealthScript.TakeDamage(bullet);
+                Destroy(collision.collider.gameObject);
+            }
+            else
+            {
+                Debug.LogWarning("BulletDirection component not found on the collided object.");
+            }
+
+            /*if (_isPLayer== true)
+            {
+                // Check if the touch count exceeds the threshold
+                if (_touchCount >= _touchThreshold)
+                {
+                    PerformActionOnThresholdExceeded();
+                    _touchCount = 0;  // Reset the counter if you want to start counting again
+                }
+            } */
+        }
+
+        private void PerformActionOnThresholdExceeded()
+        {
+            // Perform the desired action here
+            IEnumerable<int> validTaskEnum = Enumerable
+                .Range(0,_fireTasks.Count)
+                .Where(i =>_fireTasks[i].gameObject.activeSelf == false);
+            int[] validTask = validTaskEnum.ToArray();
+
+            if (validTask.Count() > 0)
+            {
+                int i = validTask[_random.Next(validTask.Count())];
+                _fireTasks[i].StartFire();
+            }
+            // You can invoke another event, trigger an animation, or call any other method here
+        }
+    }
+}

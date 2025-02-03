@@ -1,0 +1,33 @@
+:: Untitled Passage [c:narrator e:Start] {"position":"800,350","size":"100,100"}
+Vous aidez les dockers du port à charger et décharger les cargaisons.
+
+[var:_rand:10]
+[[Suite|varBetween:_rand:0-7|normal]]
+[[Suite|varBetween:_rand:7-9|ExcellentJob]]
+[[Suite|varBetween:_rand:9-10|VeryBadJob]]
+
+:: normal [c:narrator] {"position":"800,500","size":"100,100"}
+[=>AddMoney:25]
+Vous passez une bonne partie de la journée à porter des caisses et des tonneaux à travers le port.
+Vous êtes épuisé, mais alors que le soleil disparait à l'horizon, on vient vous apporter votre paie bien méritée.
+
+[[Partir satisfait|Port]]
+
+
+:: ExcellentJob [c:narrator] {"position":"925,500","size":"100,100"}
+[=>AddMoney:50]
+Tôt dans la journée, vous trouvez un rythme et tout se passe comme prévu. Vous chargez et déchargez les navires arrivant au port à une vitesse folle sous le regard impressionné de votre chef.
+
+À la fin de la journée, vous avez si bien travaillé qu'il vous donne une paie bien supérieure à celle qui vous a été promise.
+
+[[Partir satisfait|Port]]
+
+:: VeryBadJob [c:narrator] {"position":"675,500","size":"100,100"}
+Alors que vous transportez une importante cargaison de rhum, un groupe de rats jaillit d'une allée et fonce dans votre direction.
+Vous faites de votre mieux pour garder l'équilibre alors que les rongeurs passent entre vos jambes, mais finissez par faire tomber la caisse remplie de bouteilles que vous portiez.
+
+Le capitaine du navire est furieux et exige que vous le remboursiez. Vous pouvez oublier votre paie pour aujourd'hui.
+[[Fichu rats!|Port]]
+
+:: Port [e:End] {"position":"800,650","size":"100,100"}
+[=>Lock:WorkAtPort]

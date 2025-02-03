@@ -1,0 +1,32 @@
+:: Scorbute [e:Start, c:narrator] {"position":"800,350","size":"100,100"}
+En mer depuis plusieurs jours, la santé de certains matelots vous inquiètes.
+[Sailor|1] semblent montrer les premiers signe de scorbute, la maladie des marins.
+
+[[Heuresement nous avons des argumes|Inventory:Lemons|HealedSailor]]
+[[Le laisser se reposer|RestedIllSailor]]
+[[Nous avons beoisn de tous nos matelots|InfectedSailor]]
+
+:: HealedSailor [c:narrator] {"position":"675,475","size":"100,100"}
+[=>UseItem:Lemons]
+Après quelque jours, les symptômes de [Sailor|1] disparaissent. Grâce aux agrumes les lacunes en vitamines C sont réglés et votre aventure peux continuer.
+
+[[Suite|Fin]]
+
+:: RestedIllSailor [c:narrator] {"position":"925,475","size":"100,100"}
+[=>AddEffect:S1:Weak]
+[=>AddHappiness:S1:-10]
+[Sailor|1] passes plusieurs jours à se reposer, ses symptômes restent inquiètants mais il ne semble plus en danger.
+
+Il est cependant incapable de reprendre son travail et doit continuer de se reposer.
+
+[[Suite|Fin]]
+
+:: InfectedSailor [c:captain] {"position":"800,500","size":"100,100"}
+[=>AddEffect:S1:Ill]
+[=>AddHappiness:S1:-25]
+Nous ne pouvons pas nous permettre de perdre [Sailor|1] il doit prendre sur lui et continuer à travailler !
+
+[[Suite|Fin]]
+
+:: Fin [e:End] {"position":"800,1700","size":"100,100"}
+[=>Save:0]

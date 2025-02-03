@@ -1,0 +1,41 @@
+:: Start [e:Start c:narrator] {"position":"900,400","size":"100,100"}
+Plusieurs matelots viennent vous trouver alors que vous étudiez votre carte dans votre cabine.
+
+[[Suite|Crewmate1]]
+
+:: Crewmate1 [c:crewmate] {"position":"900,525","size":"100,100"}
+Hé Cap'tain, avec les aut' on à discuté et y parait qu'vous payez les s'conds bien mieux qu'nous.
+
+Et c'est pas très juste on voudrais étre mieux payés !
+
+[[Accepter leur demande|SalaryIncrease]]
+[[Baisser le salaire des seconds|SecondDecrease]]
+[[Refuser|IncreaseRefused]]
+
+:: SalaryIncrease [c:crewmate e:End] {"position":"775,650","size":"100,100"}
+[=>AddCrewmatePay:1]
+[=>IncreaseReputation:Crew]
+Merci Cap'tain on s'en souviendra.
+[[Suite|END]]
+
+
+:: SecondDecrease [c:captain] {"position":"900,650","size":"100,100"}
+[=>AddSecondPay:-1]
+[=>AddSecondTrust:-20]
+Désolé, mais nos ressources ne sont pas suffisantes pour pouvoir vous augmenter. Cependant, vous avez raison : c'est injuste qu'il y ait autant de différences, vous êtes tous importants sur ce navire.
+Je vais remédier à la situation, ça ne va pas plaire aux seconds, mais c'est la meilleure chose à faire.
+[[Suite|Crewmate2]]
+
+
+:: IncreaseRefused [c:crewmate e:End] {"position":"1025,650","size":"100,100"}
+[=>DecreaseReputation:Crew]
+C'est vous l'chef... Mais comptez pas sur nous pour vous sortir d'vos problèmes.
+[[Suite|END]]
+
+:: END {"position":"900,900","size":"100,100"}
+[=>Save:0]
+
+
+:: Crewmate2 [c:crewmate e:End] {"position":"900,775","size":"100,100"}
+C'est pas c'qu'on espérait mais merci d'avoir pris en compte not' avis cap'tain.
+[[Suite|END]]
