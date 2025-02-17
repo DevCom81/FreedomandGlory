@@ -68,8 +68,10 @@ namespace Tools
         #endregion
 
         #region Methods
+
         private void OnCollisionEnter(Collision collision)
         {
+            Debug.Log("ENTER");
             _rtsController = collision.gameObject.GetComponentInChildren<RTSPlayerController>();
             _collisonObject = collision.gameObject;
             //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
@@ -129,7 +131,7 @@ namespace Tools
                         break;
 
                     case TagTask.HOLE:
-                        //RepairHole();
+                        _currentTaskable = GetComponent<HoleTask>();
                         break;
 
                     // Ajoutez d'autres cases selon vos besoins

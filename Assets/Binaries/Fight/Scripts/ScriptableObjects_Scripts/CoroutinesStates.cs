@@ -149,6 +149,16 @@ namespace Managers
             stopFireEvent.Invoke();
         }
 
+        //------------------------------ Hole ---------------------------
+
+        public IEnumerator HoleCoroutine(UnityEvent repairHoleEvent, Task task)
+        {
+            task.UpdateSelectionManager(true);
+            yield return new WaitForSeconds(task.ScriptableTasks.Timer);
+            task.TaskCompleted();
+            repairHoleEvent.Invoke();
+        }
+
         //------------------------------ Victory ---------------------------
         public IEnumerator FireworksCoroutine(FireWorks fireworks)
         {

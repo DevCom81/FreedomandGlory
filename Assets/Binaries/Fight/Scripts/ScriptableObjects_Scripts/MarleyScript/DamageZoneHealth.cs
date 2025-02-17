@@ -17,6 +17,7 @@ namespace Health
         [SerializeField] bool _isPLayer;
         [SerializeField] int _touchThreshold;  // The number of touches required to trigger the action
         [SerializeField] List<FireTask> _fireTasks;
+        [SerializeField] List<HoleTask> _holeTasks;
         //PRIVATE
         BoatHealth _boatHealthScript;
         System.Random _random = new System.Random();
@@ -43,6 +44,8 @@ namespace Health
                 {
                     if (_random.Next(100) < 2)
                         PerformActionOnThresholdExceeded();
+                    //else if (_random.Next(100) < 10)
+                        DamageHole();
                 }
                 float bullet = bulletDirection.Damage;
                 _boatHealthScript.TakeDamage(bullet);
@@ -78,6 +81,17 @@ namespace Health
                 _fireTasks[i].StartFire();
             }
             // You can invoke another event, trigger an animation, or call any other method here
+        }
+
+        private void DamageHole()
+        {
+            List<HoleTask> available_holes = _holeTasks.FindAll(hole => !hole.IsHoleMaxStep);
+            if(available_holes.Count > 0)
+            {
+                int random_hole_id = Random.Range(0, available_holes.Count);
+                available_holes[random_hole_id].ApplyDamage();
+            }
+
         }
     }
 }
