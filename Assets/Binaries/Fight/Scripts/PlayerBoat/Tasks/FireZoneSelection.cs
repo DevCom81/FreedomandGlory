@@ -65,7 +65,7 @@ namespace Tools
         public float TargetWidth { get => _targetWidth; set => _targetWidth = value; }
         public float TargetDepth { get => _targetDepth; set => _targetDepth = value; }
         public bool Isready { get => _isready; set => _isready = value; }
-        public float Accuracy { get => _accuracy; }
+        public float Accuracy { get => _accuracy; set { _accuracy = value; _shipStatScriptable.Accuracy = value; } }
         public float OffsetModifier { get => _offsetModifier; }
 
         public Canvas canvas;  // Le canvas que vous souhaitez déplacer
@@ -81,6 +81,7 @@ namespace Tools
             _modeEasy = true;
             _currentAmmo = _shipStatScriptable.CurrentAmmos;
             _maxAmmos = _shipStatScriptable.MaxFireAmmos;
+            _accuracy = _shipStatScriptable.Accuracy;
         }
 
         // Update is called once per frame

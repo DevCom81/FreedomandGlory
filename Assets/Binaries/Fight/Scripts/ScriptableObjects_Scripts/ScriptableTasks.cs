@@ -8,10 +8,13 @@ namespace Stat
         CANNONS,
         GETBULLET,
         MAST,
+        REPAIR_MAST,
         NAVBAR,
         FIRE,
         HOLE,
         IDLE,
+        EMPTY_WATER,
+
     }
 
     [CreateAssetMenu(fileName = "Task", menuName = "ScriptableObjects/Task")]

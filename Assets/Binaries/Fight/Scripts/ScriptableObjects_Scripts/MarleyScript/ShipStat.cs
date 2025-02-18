@@ -22,6 +22,12 @@ namespace Stat
         [SerializeField] Vector3 _position;
         [SerializeField] float _speed;
         [SerializeField] float _zRotation;
+
+        [Header("Elements")]
+        [SerializeField] private List<bool> mastDestroyed;
+
+        [Header("Settings")]
+        [SerializeField, Range(0f,1f)] private float accuracy = 0f; // percentage accuracy
         //PRIVATE
         //PUBLIC
         public float CurrentHealth { get => _currentHealth; set => _currentHealth = value; }
@@ -34,6 +40,9 @@ namespace Stat
         public float Speed { get => _speed; set => _speed = value; }
         public float ZRotation { get => _zRotation; set => _zRotation = value; }
 
+        public float Accuracy { get => accuracy; set => accuracy = Mathf.Clamp01(value); }
+
+        public List<bool> MastDestroyed { get => mastDestroyed; }
         #endregion
         #region Spawners
 

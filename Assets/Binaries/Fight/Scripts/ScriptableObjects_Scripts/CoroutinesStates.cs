@@ -49,7 +49,7 @@ namespace Managers
                 // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                 // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
                 float maxOffset = distance * (1f - fireZoneSelection.Accuracy) * fireZoneSelection.OffsetModifier;
-
+                Debug.Log($"Accuracy {fireZoneSelection.Accuracy}");
                 for (int i = 0; i < fireZoneSelection.ShipStatScriptable.MaxFireAmmos; i++)
                 {
                     // Application de l'offset en fonction du maxOffset
@@ -147,6 +147,26 @@ namespace Managers
             yield return new WaitForSeconds(task.ScriptableTasks.Timer);
             task.TaskCompleted();
             stopFireEvent.Invoke();
+        }
+
+        //------------------------------ Hole ---------------------------
+
+        public IEnumerator HoleCoroutine(UnityEvent repairHoleEvent, Task task)
+        {
+            task.UpdateSelectionManager(true);
+            yield return new WaitForSeconds(task.ScriptableTasks.Timer);
+            task.TaskCompleted();
+            repairHoleEvent.Invoke();
+        }
+
+        //------------------------------ Hole ---------------------------
+
+        public IEnumerator EmptyWaterCoroutine(UnityEvent emptyWaterEvent, Task task)
+        {
+            task.UpdateSelectionManager(true);
+            yield return new WaitForSeconds(task.ScriptableTasks.Timer);
+            task.TaskCompleted();
+            emptyWaterEvent.Invoke();
         }
 
         //------------------------------ Victory ---------------------------
