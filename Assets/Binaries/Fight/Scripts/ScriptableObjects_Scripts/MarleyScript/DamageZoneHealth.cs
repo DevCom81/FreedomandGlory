@@ -1,8 +1,9 @@
+using MyNameSpace;
+using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
 using Tools;
 using UnityEngine;
-using UnityEngine.Events;
 //using FlameSpread;
 using Weapons;
 
@@ -14,14 +15,24 @@ namespace Health
         //INSPECTOR 
         [Header("Events")]
         //[SerializeField] UnityEvent _damageZoneEvent;
-        [SerializeField] bool _isPLayer;
-        [SerializeField] int _touchThreshold;  // The number of touches required to trigger the action
-        [SerializeField] List<FireTask> _fireTasks;
-        [SerializeField] List<HoleTask> _holeTasks;
+        [SerializeField] private bool _isPLayer;
+        [SerializeField] private int _touchThreshold;  // The number of touches required to trigger the action
+
+        [Header("List of tasks")]
+        [SerializeField] private List<FireTask> _fireTasks;
+        [SerializeField] private List<HoleTask> _holeTasks;
+        [SerializeField] private List<MastTask> _mastTasks;
         //PRIVATE
         BoatHealth _boatHealthScript;
         System.Random _random = new System.Random();
         int _touchCount = 0;  // Counter to keep track of the number of touches
+
+        [Header("Chances")]
+
+        [SerializeField, UnityEngine.Range(1,100)] private int fireChances = 2;
+        [SerializeField, UnityEngine.Range(1, 100)] private int holeChances = 10;
+        [SerializeField, UnityEngine.Range(1, 100)] private int damageMastChances = 10;
+
         //PUBLIC
         #endregion
         //private void Reset()
@@ -42,10 +53,12 @@ namespace Health
                 //_touchCount++;  // Increment the counter each time the collider is touched
                 if (_isPLayer== true)
                 {
-                    if (_random.Next(100) < 2)
+                    if (_random.Next(100) < fireChances)
                         PerformActionOnThresholdExceeded();
-                    //else if (_random.Next(100) < 10)
+                    if (_random.Next(100) < holeChances)
                         DamageHole();
+                    if (_random.Next(100) < damageMastChances)
+                        DamageMast();
                 }
                 float bullet = bulletDirection.Damage;
                 _boatHealthScript.TakeDamage(bullet);
@@ -66,6 +79,8 @@ namespace Health
                 }
             } */
         }
+
+        #region 
 
         private void PerformActionOnThresholdExceeded()
         {
@@ -93,5 +108,12 @@ namespace Health
             }
 
         }
+
+        private void DamageMast()
+        {
+
+        }
+
+        #endregion
     }
 }

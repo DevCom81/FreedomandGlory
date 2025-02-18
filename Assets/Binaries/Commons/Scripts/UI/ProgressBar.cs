@@ -18,6 +18,9 @@ namespace UI
         [Header("Settings")]
         [SerializeField] private float defaultSpeed = 1f;
         [SerializeField] private bool showTextProgress = true;
+        private float progress = 0f;
+
+        public float Progress { get { return progress; } }  
 
         public float Speed {  get { return defaultSpeed; } set { defaultSpeed = value; } }
 
@@ -100,6 +103,11 @@ namespace UI
             SetProgress(_progress);
         }
 
+        public void StartProgress(float _progress, float _timer)
+        {
+            SetProgress(_progress, _timer);
+        }
+
         public void StopProgress()
         {
             if (animationCoroutine != null) StopCoroutine(animationCoroutine);
@@ -121,6 +129,22 @@ namespace UI
             }
         }
 
+        public void SetProgress(float _progress, float _timer)
+        {
+            if (_progress < 0f || _progress > 1f)
+            {
+                Debug.LogWarning($"Invalid progress passed, excepted value is between 0 and 1. Got {_progress}. Clamping");
+                _progress = Mathf.Clamp01(_progress);
+            }
+
+            if (_progress != progressImage.fillAmount)
+            {
+                StopProgress();
+
+                animationCoroutine = StartCoroutine(AnimateProgress(_progress, _timer));
+            }
+        }
+
         #endregion
 
         #region Coroutines
@@ -133,6 +157,7 @@ namespace UI
             while (time < 1f)
             {
                 progressImage.fillAmount = Mathf.Lerp(initialProgress, _progress, time);
+                progress = progressImage.fillAmount;
                 time += Time.deltaTime * defaultSpeed;
 
                 OnProgress?.Invoke(progressImage.fillAmount);
@@ -141,6 +166,30 @@ namespace UI
             }
 
             progressImage.fillAmount = _progress;
+            progress = progressImage.fillAmount;
+
+            OnProgress?.Invoke(_progress);
+            OnProgressCompleted?.Invoke();
+        }
+
+        private IEnumerator AnimateProgress(float _progress, float _timer)
+        {
+            float time = 0;
+            float initialProgress = progressImage.fillAmount;
+
+            while (time < _timer)
+            {
+                progressImage.fillAmount = Mathf.Lerp(initialProgress, _progress, time);
+                progress = progressImage.fillAmount;
+                time += Time.deltaTime;
+
+                OnProgress?.Invoke(progressImage.fillAmount);
+
+                yield return null;
+            }
+
+            progressImage.fillAmount = _progress;
+            progress = progressImage.fillAmount;
 
             OnProgress?.Invoke(_progress);
             OnProgressCompleted?.Invoke();

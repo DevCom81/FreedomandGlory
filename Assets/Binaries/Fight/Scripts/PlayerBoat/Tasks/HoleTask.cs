@@ -69,13 +69,14 @@ namespace Tools
         public void RepairingDone()
         {
             Debug.Log("REPAIRING DONE");
+            if(IsHoleMaxStep) holesManager.HoleRepaired();
             Disable();
-            holesManager.HoleRepaired();
         }
         
         
         public void PerformTask(Task _task)
         {
+            _task.Stage = ETaskStage.SETUP;
             StartCoroutine(_coroutines.HoleCoroutine(repaireHoleEvent, _task));
         }
     }

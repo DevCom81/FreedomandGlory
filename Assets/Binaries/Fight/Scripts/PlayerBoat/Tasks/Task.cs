@@ -133,9 +133,14 @@ namespace Tools
                     case TagTask.HOLE:
                         _currentTaskable = GetComponent<HoleTask>();
                         break;
-
-                    // Ajoutez d'autres cases selon vos besoins
-                    default:
+                case TagTask.EMPTY_WATER:
+                        _currentTaskable = GetComponent<EmptyTask>();
+                        break;
+                case TagTask.REPAIR_MAST:
+                    _currentTaskable = GetComponent<RepairMastTask>();
+                    break;
+                // Ajoutez d'autres cases selon vos besoins
+                default:
                         Debug.LogWarning("Task non gérée : " + currentTask);
                         break;
                 }
