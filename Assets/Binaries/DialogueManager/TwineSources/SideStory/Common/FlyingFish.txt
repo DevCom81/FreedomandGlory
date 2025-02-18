@@ -1,0 +1,34 @@
+:: Passage sans titre [e:Start c:narrator] {"position":"900,450","size":"100,100"}
+Alors que votre naviguer sur les flots paisible, vous voyez quelques matelots se regrouper à la proue. Vous les rejoignez et apercevez a loin des petite forme jaillirent de l'eau avant de retomber.
+
+Il semblerait que vous faites route vers un banc de poissons volants.
+[[Virer de cap pour les éviter|DodgeFish]]
+[[Garder le cap et continuer de s'approcher|FlyingFishEvent]]
+
+:: DodgeFish [c:narrator] {"position":"800,750","size":"100,100"}
+[!HasntHappened:FlyingFish] Vous préférer éviter le banc de poissons sur les conseils de vieux marins qui raconte avoir vu des bateaux ressortir dans un sale état après avoir croiser la route de poissons volant. Ils exagèrent probablement mais vous préférez agir prudemment. [/!]
+[!HasHappened:FlyingFish] Ayant déjà rencontrer un banc de poissons volants, vous décider de ne pas risquer d'endommager de votre navire et vous ordonner de les contourner. [/!]
+
+[[Suite|fin]]
+
+:: FlyingFishEvent [c:narrator] {"position":"975,575","size":"100,100"}
+[=>Happens:FlyingFish]
+Vous garder votre cap et continuer votre trajet en direction des poissons volants.
+Certains matelots qui n'en avait jamais vu se réjouisse alors que des marins plus expérimenté craigne qu'ils n'endommage la coque.
+
+[[Suite|FlyingFish2]]
+
+:: FlyingFish2 [c:narrator] {"position":"975,700","size":"100,100"}
+[=>AddItem:Food,5]
+[=>AddShipHealth:-10]
+Alors que vous continuer votre chemin vous commencer à entendre des impact sur la coque de votre navire. Bientôt vous êtes entourés de poisson sautant hors de l'eau à une vitesse impressionnante. Certains parcoure plusieurs dizaines de mètres avant de retomber dans l'océan, ou de se heurter au [Ship].
+
+D'autre sautent si haut qu'il passe par dessus le bord du pont et atterrissent au pied des matelots, les plus jeune d'entre eux médusés par le spectacle.
+[[Suite|FlyingFish3]]
+
+:: FlyingFish3 [c:narrator] {"position":"975,825","size":"100,100"}
+Après quelque minutes vous sortez du banc de poissons et pouvez constater le résultat. Votre navire à pris de léger dommage mais les poissons qui sont tomber sur le pont pourront être ajouter à votre stock de vivres.
+[[Suite|fin]]
+
+:: fin [e:End] {"position":"975,950","size":"100,100"}
+[=>Save:0]

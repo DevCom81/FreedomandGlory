@@ -20,9 +20,10 @@ namespace CrewManagement
         public Captain _captain;
         public List<Role> _crewRoles = new List<Role>();
         public string _shipName;
-        public ShipStat shipStat;
+        public ShipStat _shipStat;
         public string _location = "Unknown Location";
         public int _crewmateSalary = 1;
+        public AvailableItemList _availableItemList;
 
         //PRIVATE
         private System.Random _random = new System.Random();
@@ -30,7 +31,7 @@ namespace CrewManagement
         public CrewmateManager _crewmateManager = new CrewmateManager();
         public int _money;
 
-        public ShipStat ShipStat { get => shipStat; set => shipStat = value; }
+        public ShipStat ShipStat { get => _shipStat; set => _shipStat = value; }
         #endregion
         #region Events
         #endregion
@@ -60,6 +61,12 @@ namespace CrewManagement
                     _inventoryItems.Add(item,amount);
                 }
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
+            }
+            public void AddItemToInventory(string itemId, int amount) 
+            { 
+                ItemData itemData = _availableItemList.GetItemDataFromId(itemId);
+                AddItemToInventory(itemData, amount);
+
             }
             public bool HasInventoryItem(string itemId)
             {

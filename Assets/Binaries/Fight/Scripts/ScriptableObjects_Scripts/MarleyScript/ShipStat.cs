@@ -34,6 +34,15 @@ namespace Stat
         public float Speed { get => _speed; set => _speed = value; }
         public float ZRotation { get => _zRotation; set => _zRotation = value; }
 
+        public void AddHealth(int amount)
+        {
+            _currentHealth += amount;
+            if (_currentHealth > _maxHealth)
+                _currentHealth = _maxHealth;
+            else if (_currentHealth < 0)
+                _currentHealth = 0;
+        }
+
         #endregion
         #region Spawners
 

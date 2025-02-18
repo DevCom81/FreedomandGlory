@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Health;
@@ -42,7 +43,10 @@ namespace CrewManagement
             
             //Ship
             _shipNameText.text = _crew._shipName;
-            _shipHealth.ChangeValue(_shipStat.CurrentHealth/_shipStat.MaxHealth);
+            _shipHealth.OkLimit = _shipStat.MaxHealth / 2;
+            _shipHealth.BadLimit = _shipStat.MaxHealth * 10/100;
+            _shipHealth.ChangeSliderMaximumValue((int)_shipStat.MaxHealth);
+            _shipHealth.ChangeValue(_shipStat.CurrentHealth);
 
             //Captain
             Captain captain = _crew.GetCaptain();

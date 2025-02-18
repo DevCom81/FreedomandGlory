@@ -21,35 +21,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cb2a4a13e333ba34ca47455869791516, type: 2}
   - {fileID: 11400000, guid: c218bcd851d037c4faa418bde28f7e5a, type: 2}
   - {fileID: 11400000, guid: 968872f1b5f6e814ea44733cf03281ce, type: 2}
+  - {fileID: 11400000, guid: 95e03f58720304c4ba8127e6e35e8115, type: 2}
   _sideStories:
   - {fileID: 11400000, guid: 20bc55ae96562264ab066719a82d94cd, type: 2}
   - {fileID: 11400000, guid: 0465bfcb9bd046141a8279903d717b33, type: 2}
+  - {fileID: 11400000, guid: 6ed9aba622deb064789f4f99a40b6eff, type: 2}
   _unlockedLocations:
   - MainIsland
-  time: 9.797512
-  _hasSeenIntro: 0
-  _happenedEvents: []
+  - Market
+  - Tavern
+  - Port
+  time: 17.588825
+  _hasSeenIntro: 1
+  _happenedEvents:
+  - MeetMarquis
+  - TutorialDone
+  - RhumConvoyVictory
+  - FullyOpenShop
+  - MeetJane
   _currentPassage:
-    _title: Untitled Passage
+    _title: Port
     _tags:
-    - e:Start
-    - c:narrator
-    - '{"position":"800,350","size":"100,100"}'
-    _body: "Alors que vous marchez le long du port en direction du [Ship], vous apercevez
-      une personne en train d'en observer la coque de pr\xE8s.\r\r\n\r\r\nElle porte
-      un v\xEAtement ample d'o\xF9 sortent des outils rang\xE9s dans de nombreuses
-      poches et semble s'int\xE9resser \xE0 une partie de votre navire qui a subi
-      des d\xE9g\xE2ts lors de votre dernier voyage.\r\r\n\r\r\n\r\r\n"
+    - e:End
+    - '{"position":"1000,1450","size":"100,100"}'
+    _body: "[=>Lock:Marquis03_Deal]\r\r\n\r\r\n"
     _character: narrator
-    _links:
-    - _passageName: interupt
-      _linkText: L'interrompre
-      _conditions: []
-    - _passageName: continueLook
-      _linkText: Continuer d'observer ce qu'elle fait
-      _conditions: []
-    _ePassageType: 0
+    _links: []
+    _ePassageType: 3
     _actions: []
     _events: []
   _returnToText: 0
-  _fullyOpenShop: 0
+  _fullyOpenShop: 1

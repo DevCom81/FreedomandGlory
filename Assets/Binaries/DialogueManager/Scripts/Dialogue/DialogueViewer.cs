@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 using Quests;
 using Menu;
 using Unity.Mathematics;
+using Stat;
 
 namespace StoryManager
 {
@@ -245,7 +246,15 @@ namespace StoryManager
                         _dialogueCanvas.gameObject.SetActive(false);
                         _locationsCanvases[currentPassage._title].OpenLocation();
                     }
-                    else if (_storiesData.GetBookmarkStory() != null)
+                    foreach (Story s in _storiesData._stories)
+                    {
+                        if (s.GetTitle() == currentPassage._title)
+                        {
+                            _storiesData.GoToStory(currentPassage._title);
+                            return;
+                        }
+                    }
+                    if (_storiesData.GetBookmarkStory() != null)
                     {
                         _storiesData.GoToStory(_storiesData.GetBookmarkStory().GetTitle(), _storiesData.GetBookmarkPassageName());
                         _storiesData.ResetBookmarkPassageName();
@@ -517,7 +526,7 @@ namespace StoryManager
 
                     if (validValues.Length == 0)
                     {
-                        return _crew.GetSeconds()[0];
+                        return _crew.GetSeconds()[_random.Next(_crew.SecondCount())];
                     }
 
                     int sailorId = validValues[_random.Next(validValues.Length)];
@@ -745,6 +754,7 @@ namespace StoryManager
                                     }
                                     effectPopUpText = effectPopUpText.Replace("[Effect] [Value]"," set money to [Value]");
                                 break;
+                                // Add Crew Member
                                 case "AddSecond" :
                                     if (int.TryParse(effectValue, out intValue))
                                     {
@@ -763,10 +773,15 @@ namespace StoryManager
                                         _crew.RemoveCrewmate(intValue);
                                     }
                                 break;
+                                // General Statistique
                                 case "AddReputation" :
                                     string[] reputationParams = effectValue.Split(',');
                                     _crew.GetCaptain().AddReputation(reputationParams[0],int.Parse(reputationParams[1]));
                                 break;
+                                case "AddShipHealth" :
+                                    _crew.ShipStat.AddHealth(int.Parse(effectValue));
+                                break;
+                                // Dialogue
                                 case "Happens" :
                                     _storiesData.Happens(effectValue);
                                     QuestObserver.Instance.OnEventHappens.Invoke(effectValue);
@@ -788,6 +803,10 @@ namespace StoryManager
                                 break;
                                 case "UseItem" :
                                     _crew.UseItem(effectValue);
+                                break;
+                                case "AddItem" :
+                                    string[] itemParams = effectValue.Split(',');
+                                    _crew.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
                                 break;
                                 case "Save" :
                                     SaveManager.Instance.SaveGame(true);
@@ -943,6 +962,7 @@ namespace StoryManager
                         {
                             switch (conditionName)
                             {
+                                
                                 case "HasHappened":
                                     return _storiesData.HappenedEvents.Contains(conditionValueString) == true;
                                 case "HasntHappened":
@@ -957,6 +977,16 @@ namespace StoryManager
                                         case "Crewmate" : return _crew.HasCrewCharacterWithRole(ERoleId.CREWMATE);
                                         default : return false;
                                     }
+                                case "HasntRole":
+                                    switch(conditionValueString)
+                                    {
+                                        case "Navigator" : return !_crew.HasCrewCharacterWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return !_crew.HasCrewCharacterWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return !_crew.HasCrewCharacterWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasCrewmateWithRole" :
+                                    return _crew.GetCrewmatesByRole(_crew.GetRole(conditionValueString)._id) > 0;
                             }
                         }
                         
@@ -975,6 +1005,7 @@ namespace StoryManager
                     {
                         string conditionName = conditionArgs.Substring(0, pipeIdx);
                         string conditionValue = conditionArgs.Substring(pipeIdx+1).Trim();
+                        
 
                         int intValue;
                         if (int.TryParse(conditionValue, out intValue))
@@ -985,6 +1016,34 @@ namespace StoryManager
                                     return _crew.GetHappinessAverage() >= intValue;
                                 case "OneMutinyOver":
                                     return _crew.SecondMutinyUnder(intValue);
+                            }
+                        }
+                        else
+                        {
+                            switch (conditionName)
+                            {
+                                case "HasHappened":
+                                    return _storiesData.HappenedEvents.Contains(conditionValue) == true;
+                                case "HasntHappened":
+                                    return _storiesData.HappenedEvents.Contains(conditionValue) == false;
+                                case "HasRole":
+                                    switch(conditionValue)
+                                    {
+                                        case "Navigator" : return _crew.HasCrewCharacterWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return _crew.HasCrewCharacterWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return _crew.HasCrewCharacterWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasntRole":
+                                    switch(conditionValue)
+                                    {
+                                        case "Navigator" : return !_crew.HasCrewCharacterWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return !_crew.HasCrewCharacterWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return !_crew.HasCrewCharacterWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasCrewmateWithRole" :
+                                    return _crew.GetCrewmatesByRole(_crew.GetRole(conditionValue)._id) > 0;
                             }
                         }
                     }
