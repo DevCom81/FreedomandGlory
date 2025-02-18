@@ -9,7 +9,7 @@ using UnityEngine.UI;
 using MyNameSpace;
 
 
-namespace Managers
+namespace Managers_Legacy
 {
     public class GameManager : MonoBehaviour
     {
