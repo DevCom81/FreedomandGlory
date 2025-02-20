@@ -262,7 +262,6 @@ Transform:
   - {fileID: 1457665654}
   - {fileID: 5568360276431515518}
   - {fileID: 1050295665}
-  - {fileID: 1461599587}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &289503238
@@ -1504,74 +1503,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 8368253649070098374}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1457665656 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9069528111522071878, guid: 6cac196c303004bfe9160445aa1d650a,
-    type: 3}
-  m_PrefabInstance: {fileID: 8368253649070098374}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8368253649070098375}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0ed4a1fa46c2c74a834b6f5bd6d887e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!1 &1461599586
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1461599587}
-  - component: {fileID: 1461599588}
-  m_Layer: 0
-  m_Name: GM
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1461599587
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1461599586}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 282879777}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1461599588
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1461599586}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89674cb2b18163f45ba629e610746fa6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  manualSceneKeyList: 0
-  fadeCanvasGroup: {fileID: 0}
-  fadeDuration: 1
-  sceneKeys:
-  - tag: 1
-    sceneName: InitGame
-  - tag: 2
-    sceneName: Menu
-  - tag: 3
-    sceneName: DialogueScene
-  - tag: 4
-    sceneName: FightScene
 --- !u!224 &1490489305 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5621728837203187750, guid: b98d63ec98af64a1e9c802b697a8216c,
@@ -3026,6 +2957,11 @@ PrefabInstance:
       propertyPath: _task.m_Bits
       value: 1073741824
       objectReference: {fileID: 0}
+    - target: {fileID: 6554019308752060294, guid: 1b9f2032352fa499880da3092cb6bba6,
+        type: 3}
+      propertyPath: needDontDestroyOnLoad
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6818518446651250051, guid: 1b9f2032352fa499880da3092cb6bba6,
         type: 3}
       propertyPath: m_Name
@@ -3578,7 +3514,7 @@ PrefabInstance:
     - target: {fileID: 8034310100276480617, guid: fa3aa2e36980840bead778f25b9b2190,
         type: 3}
       propertyPath: m_VersionIndex
-      value: 3592
+      value: 3634
       objectReference: {fileID: 0}
     - target: {fileID: 8106410825155386952, guid: fa3aa2e36980840bead778f25b9b2190,
         type: 3}
@@ -3615,6 +3551,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9085099548051063661, guid: fa3aa2e36980840bead778f25b9b2190,
+        type: 3}
+      propertyPath: isLoaded
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9085099548051063661, guid: fa3aa2e36980840bead778f25b9b2190,
+        type: 3}
+      propertyPath: target.x
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 9177634996234991239, guid: fa3aa2e36980840bead778f25b9b2190,
         type: 3}
@@ -3832,6 +3778,22 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: fe36a97f1bdd6074c820818716cc1cf9,
         type: 3}
+    - target: {fileID: 7376507134819196454, guid: 2939169519992d94b86b2babb6fcaf1b,
+        type: 3}
+      propertyPath: m_Type
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7376507134819196454, guid: 2939169519992d94b86b2babb6fcaf1b,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: fe36a97f1bdd6074c820818716cc1cf9,
+        type: 3}
+    - target: {fileID: 7376507134819196454, guid: 2939169519992d94b86b2babb6fcaf1b,
+        type: 3}
+      propertyPath: m_FillMethod
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3849,7 +3811,7 @@ PrefabInstance:
         type: 3}
       propertyPath: _gameManager
       value: 
-      objectReference: {fileID: 1457665656}
+      objectReference: {fileID: 0}
     - target: {fileID: 4642996184228442494, guid: 592e72dd02efc464fb8e04a5d810f367,
         type: 3}
       propertyPath: _coroutinesStates
@@ -4322,12 +4284,17 @@ PrefabInstance:
     - target: {fileID: 9196435344467645165, guid: 6cac196c303004bfe9160445aa1d650a,
         type: 3}
       propertyPath: m_Name
-      value: GameManager
+      value: FightManager
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 9069528111522071878, guid: 6cac196c303004bfe9160445aa1d650a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9196435344467645165, guid: 6cac196c303004bfe9160445aa1d650a,
+        type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 8368253649070098376}
   m_SourcePrefab: {fileID: 100100000, guid: 6cac196c303004bfe9160445aa1d650a, type: 3}
 --- !u!1 &8368253649070098375 stripped
 GameObject:
@@ -4335,6 +4302,34 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 8368253649070098374}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8368253649070098376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8368253649070098375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88911b18506ea1c458404789f2893cbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  needDontDestroyOnLoad: 0
+  _scriptablePlayerHealth: {fileID: 11400000, guid: 33ba3eed7683afa4ba613ad570f88a1e,
+    type: 2}
+  _boatSpawner: {fileID: 1312199978}
+  _fireworks: {fileID: 710175067}
+  _victoryEvent: {fileID: 291725480}
+  _defeatEvent: {fileID: 1284788781}
+  _deathPlayerEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  _deathEnemyEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  _TakeOverButton: {fileID: 469264771}
+  _minimapManager: {fileID: 1627159573}
+  _isVictory: 0
 --- !u!1001 &8802249741301847952
 PrefabInstance:
   m_ObjectHideFlags: 0

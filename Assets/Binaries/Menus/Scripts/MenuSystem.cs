@@ -6,6 +6,7 @@ using UnityEngine.Audio;
 using System.Xml;
 using TMPro;
 using UnityEngine.SceneManagement;
+using Managers;
 
 namespace Menu
 {
@@ -22,7 +23,7 @@ namespace Menu
         [SerializeField] CanvasScaler canvasScaler;
 
         [Header("LEVELS TEXT COMPONENTS")]
-        [SerializeField] string _level;
+        [SerializeField] SceneKey.SceneKeyTag _level;
 
         //~~SOUND~~//
         [Header("SOUND COMPONENTS")]
@@ -210,14 +211,14 @@ namespace Menu
             LoadType.Instance._isNewGame = true;
             LoadType.Instance._loadFromMenu = true;
             SaveManager.Instance.ResetGame();
-            SceneManager.LoadScene(_level);
+            SceneTransitionManager.Instance.StartScene(_level);
         }
 
         public void Continue()
         {
             LoadType.Instance._isNewGame = false;
             LoadType.Instance._loadFromMenu = true;
-            SceneManager.LoadScene(_level);
+            SceneTransitionManager.Instance.StartScene(_level);
         }
 
         public void ViewUrl()

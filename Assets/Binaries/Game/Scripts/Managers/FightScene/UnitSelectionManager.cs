@@ -10,62 +10,67 @@ using StateMachine;
 
 namespace Managers
 {
-    public class UnitSelectionManager : MonoBehaviour
+    public class UnitSelectionManager : Manager<UnitSelectionManager>
     {
         #region Champs
         //INSPECTOR
         [Header("Color Selectors")]
-        [SerializeField] Color _unselectedColor;
-        [SerializeField] Color _selectedColor;
-        [SerializeField] Color _unUsableColor;
+
+        [SerializeField] private Color _unselectedColor;
+        [SerializeField] private Color _selectedColor;
+        [SerializeField] private Color _unUsableColor;
+
         [Header("Layers")]
-        [SerializeField] LayerMask _clickable;
-        [SerializeField] LayerMask _ground;
-        [SerializeField] LayerMask _task;
+
+        [SerializeField] private LayerMask _clickable;
+        [SerializeField] private  LayerMask _ground;
+        [SerializeField] private LayerMask _task;
+
         [Header("Components")]
-        [SerializeField] GameObject _groundMarker;
-        [SerializeField] List<GameObject> _allUnitsList = new List<GameObject>();
-        [SerializeField] List<GameObject> _unitsSelected = new List<GameObject>();
+
+        [SerializeField] private GameObject _groundMarker;
+        [SerializeField] private  List<GameObject> _allUnitsList = new List<GameObject>();
+        [SerializeField] private List<GameObject> _unitsSelected = new List<GameObject>();
+
         [Header("Touch Input")]
-        [SerializeField] float _lastTapTime;
-        [SerializeField] float _doubleTapThreshold;
+
+        [SerializeField] private float _lastTapTime;
+        [SerializeField] private float _doubleTapThreshold;
+
         //PRIVATES
         Camera _camera;
         bool _inTask;
         bool _isSelected;
         Vector3 lastMovePosition;
+
+        #endregion
+
+        #region Properties
+
         //PUBLICS
-        public static UnitSelectionManager Instance { get; set; }
         public List<GameObject> AllUnitsList { get => _allUnitsList; set => _allUnitsList = value; }
         public List<GameObject> UnitsSelected { get => _unitsSelected; set => _unitsSelected = value; }
         public Color UnselectedColor { get => _unselectedColor; set => _unselectedColor = value; }
         public Color UnUsableColor { get => _unUsableColor; set => _unUsableColor = value; }
         public bool IsSelected { get => _isSelected; set => _isSelected = value; }
+
         #endregion
 
         #region Default Informations
+
         void Reset()
         {
             _lastTapTime = 0f;
             _doubleTapThreshold = 0.3f;
         }
+
         #endregion
 
         #region Unity LifeCycle
-        void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-            }
-            else
-            {
-                Instance = this;
-            }
-        }
 
-        void Start()
+        protected override void StartInitialize()
         {
+            base.StartInitialize();
             _camera = Camera.main;
             ETouch.EnhancedTouchSupport.Enable();
         }
@@ -74,7 +79,7 @@ namespace Managers
         {
             #if UNITY_ANDROID || UNITY_IOS
             HandleTouchInput();
-            #endif
+            #else
 
             if (Input.GetMouseButtonDown(0))
             {
@@ -131,6 +136,7 @@ namespace Managers
                     }
                 }
             }
+        #endif
         }
 
         #endregion

@@ -7,13 +7,13 @@ using UnityEngine.UI;
 
 namespace UI
 {
-    [RequireComponent(typeof(Image))]
     public class ProgressBar : MonoBehaviour
     {
         #region Champs
 
-        private Image progressImage;
-        private TextMeshProUGUI textProgress;
+        [SerializeField] private Image progressImage;
+        [SerializeField] private Image backgroundImage;
+        [SerializeField] private TextMeshProUGUI textProgress;
 
         [Header("Settings")]
         [SerializeField] private float defaultSpeed = 1f;
@@ -39,9 +39,6 @@ namespace UI
         // Start is called before the first frame update
         void Awake()
         {
-            progressImage = GetComponent<Image>();
-         
-
             if(progressImage == null)
             {
                 Debug.LogError("progressImage is null, please add an Image." +
@@ -52,8 +49,6 @@ namespace UI
             {
                 Initialize();
             }
-
-            textProgress = GetComponentInChildren<TextMeshProUGUI>();
 
             if (textProgress == null)
             {
@@ -79,7 +74,6 @@ namespace UI
 
         private void OnValidate()
         {
-            textProgress = GetComponentInChildren<TextMeshProUGUI>();
             if (textProgress != null)
             {
                 textProgress.enabled = showTextProgress;
@@ -113,6 +107,23 @@ namespace UI
             if (animationCoroutine != null) StopCoroutine(animationCoroutine);
         }
 
+        public void SetFixedProgress(float _progress)
+        {
+            if (_progress < 0f || _progress > 1f)
+            {
+                Debug.LogWarning($"Invalid progress passed, excepted value is between 0 and 1. Got {_progress}. Clamping");
+                _progress = Mathf.Clamp01(_progress);
+            }
+
+            if (_progress != progressImage.fillAmount)
+            {
+                StopProgress();
+
+                progressImage.fillAmount = _progress;
+                progress = _progress;
+            }
+        }
+
         public void SetProgress(float _progress)
         {
             if (_progress < 0f || _progress > 1f)
@@ -128,6 +139,7 @@ namespace UI
                 animationCoroutine = StartCoroutine(AnimateProgress(_progress));
             }
         }
+
 
         public void SetProgress(float _progress, float _timer)
         {
@@ -179,7 +191,7 @@ namespace UI
 
             while (time < _timer)
             {
-                progressImage.fillAmount = Mathf.Lerp(initialProgress, _progress, time);
+                progressImage.fillAmount = Mathf.Lerp(initialProgress, _progress, time / _timer);
                 progress = progressImage.fillAmount;
                 time += Time.deltaTime;
 

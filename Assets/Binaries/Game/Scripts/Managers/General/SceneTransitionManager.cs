@@ -15,6 +15,7 @@ namespace Managers
         public enum SceneKeyTag
         {
             NONE = 0,
+            BOOTSTRAP,
             INIT_GAME,
             MAIN_MENU,
             DIALOGUE,
@@ -37,11 +38,10 @@ namespace Managers
         // Scene Manager Already Exist, just use its static Methods
 
         [Header("Settings")]
-        [SerializeField, Tooltip("False : Fill automatically the scene key list.\nTrue : Let the user fill the scene key list.")] private bool manualSceneKeyList = false;
 
         [SerializeField] private CanvasGroup fadeCanvasGroup;
         [SerializeField] private float fadeDuration = 1f;
-        private SceneKeyTag _currentSceneKeyTag;
+        private SceneKeyTag currentSceneKeyTag;
 
 
         [Header("List Scene Keys")]
@@ -62,7 +62,7 @@ namespace Managers
 
         #region Unity Life Cycle
 
-        public override void AwakeInitialize()
+        protected override void AwakeInitialize()
         {
             base.AwakeInitialize();
 
@@ -78,7 +78,7 @@ namespace Managers
             }
         }
 
-        public override void StartInitialize()
+        protected override void StartInitialize()
         {
             base.StartInitialize();
 
@@ -115,13 +115,13 @@ namespace Managers
             return null;
         }
 
-        public void StartScene(SceneKeyTag _tag)
+        public void StartScene(SceneKeyTag _tag, LoadSceneMode _loadSceneMode = LoadSceneMode.Single)
         {
             string scene_name = GetSceneNameByTag(_tag);
-            if(scene_name != null)
+            if (scene_name != null)
             {
-                _currentSceneKeyTag = _tag;
-                TransitionToScene(scene_name);
+                currentSceneKeyTag = _tag;
+                TransitionToScene(scene_name, _loadSceneMode);
             }
             else
             {
@@ -131,25 +131,28 @@ namespace Managers
 
         public void RestartScene()
         {
-            TransitionToScene(SceneManager.GetActiveScene().buildIndex);
+            TransitionToScene(SceneManager.GetActiveScene().buildIndex, LoadSceneMode.Single);
         }
 
         #region Transition
 
         #region Scene Name
 
-        public void TransitionToScene(string _sceneName)
+        private void TransitionToScene(string _sceneName, LoadSceneMode _loadSceneMode)
         {
-            StartCoroutine(LoadScene(_sceneName));
+            if (fadeCanvasGroup != null)
+                StartCoroutine(LoadScene(_sceneName, _loadSceneMode));
+            else
+                SceneManager.LoadScene(_sceneName, _loadSceneMode);
         }
 
-        private IEnumerator LoadScene(string _sceneName)
+        private IEnumerator LoadScene(string _sceneName, LoadSceneMode _loadSceneMode)
         {
             // Début du fondu vers noir
             yield return StartCoroutine(FadeIn());
 
             // Chargement de la nouvelle scène
-            SceneManager.LoadScene(_sceneName);
+            SceneManager.LoadScene(_sceneName, _loadSceneMode);
 
             // Attendre la fin du chargement de la scène
             yield return null;
@@ -161,18 +164,18 @@ namespace Managers
         #endregion
 
         #region Scene Index
-        public void TransitionToScene(int _sceneIndex)
+        private void TransitionToScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
         {
-            StartCoroutine(LoadScene(_sceneIndex));
+            StartCoroutine(LoadScene(_sceneIndex, _loadSceneMode));
         }
 
-        private IEnumerator LoadScene(int _sceneIndex)
+        private IEnumerator LoadScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
         {
             // Début du fondu vers noir
             yield return StartCoroutine(FadeIn());
 
             // Chargement de la nouvelle scène
-            SceneManager.LoadScene(_sceneIndex);
+            SceneManager.LoadScene(_sceneIndex, _loadSceneMode);
 
             // Attendre la fin du chargement de la scène
             yield return null;

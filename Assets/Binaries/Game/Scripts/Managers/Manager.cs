@@ -6,23 +6,40 @@ namespace Managers
     {
         // Singleton
         private static T instance;
+
+        [SerializeField] protected bool needDontDestroyOnLoad = true;
+
+        [SerializeField] protected static bool allowAutoCreation = true;
+
         public static T Instance
         {
             get
             {
+                if (instance == null)
+                {
+                    instance = FindFirstObjectByType<T>();
+                    if (instance == null && allowAutoCreation && Application.isPlaying)
+                    {
+                        GameObject obj = new GameObject(typeof(T).Name);
+                        instance = obj.AddComponent<T>();
+                    }
+                }
                 return instance;
             }
         }
+
+        #region Unity LifeCycle
 
         private void Awake()
         {
             if (instance == null)
             {
                 instance = this as T;
-                DontDestroyOnLoad(instance.gameObject);
+
                 AwakeInitialize();
+                if (needDontDestroyOnLoad) DontDestroyOnLoad(gameObject);
             }
-            else
+            else if(instance != this)
             {
                 Destroy(gameObject);
             }
@@ -36,11 +53,18 @@ namespace Managers
             }
         }
 
+        private void OnDestroy()
+        {
+            instance = null;
+        }
+
+        #endregion
+
         /* <summary>
         * AwakeInitialize is called in the Awake Unity Life Cycle
         * </summary>
         **/
-        public virtual void AwakeInitialize()
+        protected virtual void AwakeInitialize()
         {
             Debug.Log($"{typeof(T).Name} awake initialized.");
         }
@@ -49,10 +73,9 @@ namespace Managers
          * StartInitialize is called in the Start Unity Life Cycle
          * </summary>
          **/
-        public virtual void StartInitialize()
+        protected virtual void StartInitialize()
         {
             Debug.Log($"{typeof(T).Name} start initialized.");
         }
-
     }
 }

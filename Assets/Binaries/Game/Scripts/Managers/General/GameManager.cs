@@ -10,7 +10,7 @@ namespace Managers
         SceneTransitionManager sceneTransitionManager;
         SoundManager soundManager;
 
-        public override void StartInitialize()
+        protected override void StartInitialize()
         {
             base.StartInitialize();
             sceneTransitionManager = SceneTransitionManager.Instance;
@@ -21,7 +21,7 @@ namespace Managers
 
         public void InitializeGame()
         {
-            sceneTransitionManager.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
+
         }
 
         public void CloseGame()
