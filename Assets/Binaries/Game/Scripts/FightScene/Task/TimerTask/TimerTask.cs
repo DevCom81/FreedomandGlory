@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UI;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -9,6 +10,8 @@ namespace Tasks
     {
         #region Fields
 
+        [Header("Settings")]
+        [SerializeField] protected ProgressTask progressTask;
         [SerializeField] protected float defaultTimer = 3f;
         protected float timer;
 
@@ -24,10 +27,26 @@ namespace Tasks
 
         #region Events
 
-        protected UnityEvent OnTaskStopped = new UnityEvent();
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
+        protected override void Start()
+        {
+            base.Start();
+
+            if(progressTask == null)
+            {
+                progressTask = GetComponentInChildren<ProgressTask>();
+            }
+        }
 
         #endregion
 
+
+        #region Task
         protected override void InitializeTask()
         {
             base.InitializeTask();
@@ -46,12 +65,13 @@ namespace Tasks
             animationCoroutine = null;
         }
 
-        protected virtual void StopTask()
+        protected override void StopTask()
         {
             if (animationCoroutine != null)
             {
                 StopCoroutine(animationCoroutine);
                 animationCoroutine = null;
+                progressTask?.StopProgressTask();
                 OnTaskStopped?.Invoke();
             }
         }
@@ -61,10 +81,16 @@ namespace Tasks
             InitializeTask();
             OnTaskInitialized?.Invoke();
 
+            progressTask?.StartProgressTask(timer);
+
             yield return new WaitForSeconds(timer);
 
             TaskCompleted();
             OnTaskCompleted?.Invoke();
         }
+
+        #endregion
+
+        #endregion
     }
 }

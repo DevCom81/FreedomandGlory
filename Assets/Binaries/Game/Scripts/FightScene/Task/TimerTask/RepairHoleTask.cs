@@ -1,6 +1,8 @@
+using Attributes;
 using Managers;
 using System.Collections;
 using System.Collections.Generic;
+using Tasks.Manager;
 using UnityEngine;
 
 namespace Tasks
@@ -9,7 +11,7 @@ namespace Tasks
     {
         #region Fields
 
-        private HolesManager holesManager;
+        private HoleTaskManager holesManager;
         [Header("Settings")]
         [SerializeField] private bool isHoleAppeared = false;
         [SerializeField] private int step = 0;
@@ -27,30 +29,26 @@ namespace Tasks
 
         #region Methods
 
-
         #region Unity LifeCycle
 
         protected override void Start()
         {
             base.Start();
-            holesManager = GetComponentInParent<HolesManager>();
+            holesManager = GetComponentInParent<HoleTaskManager>();
             OnTaskCompleted.AddListener(RepairingDone);
         }
 
         #endregion
 
-        #region Success
+        #region State
 
         private void RepairingDone()
         {
             Debug.Log("REPAIRING DONE");
             if (IsHoleMaxStep) holesManager.HoleRepaired();
-            Disable();
+            DisableHole();
         }
 
-        #endregion
-
-        #region State
 
         public void AppearHole()
         {
@@ -58,7 +56,7 @@ namespace Tasks
             gameObject.SetActive(true);
         }
 
-        private void Disable()
+        public void DisableHole()
         {
             step = 0;
             isHoleAppeared = false;
@@ -69,6 +67,7 @@ namespace Tasks
 
         #region Hole Steps
 
+        [Button("Apply Damage")]
         public void ApplyDamage()
         {
             if (step == 0) AppearHole();

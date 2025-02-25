@@ -5,7 +5,7 @@ using System.Security;
 using System.Text;
 using System.Security.Cryptography;
 
-namespace Managers
+namespace Managers_Legacy
 {
     //[Serializable]
     //public class SaveData

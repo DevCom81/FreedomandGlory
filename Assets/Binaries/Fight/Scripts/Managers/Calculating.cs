@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using Tools;
 
-namespace Managers
+namespace Managers_Legacy
 {
     public class Calculating : MonoBehaviour
     {

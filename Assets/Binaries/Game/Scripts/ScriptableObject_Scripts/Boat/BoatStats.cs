@@ -1,12 +1,12 @@
 using Boat.Equipment;
 using Boat.Parts;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Boat
 {
-    
+
     [CreateAssetMenu(fileName = "BoatStats", menuName = "ScriptableObjects/Boat/Stats")]
     public class BoatStats : ScriptableObject
     {
@@ -69,23 +69,82 @@ namespace Boat
 
         #endregion
 
+        #region Events
+
+        private UnityEvent<int> OnAmmoChanged = new UnityEvent<int>();
+        private UnityEvent<float> OnHPChanged = new UnityEvent<float>();
+        private UnityEvent OnNoHPLeft = new UnityEvent();
+
+        #endregion
+
         #region Methods
+
+        #region Events
+
+        public void AddListenerHP(UnityAction<float> _action)
+        {
+            OnHPChanged.AddListener(_action);
+        }
+        public void AddListenersHP(UnityAction<float>[] _actions)
+        {
+            foreach (UnityAction<float> action in _actions)
+            {
+                OnHPChanged.AddListener(action);
+            }
+        }
+
+        public void AddListenerNoHPLeft(UnityAction _action)
+        {
+            OnNoHPLeft.AddListener(_action);
+        }
+        public void AddListenersNoHPLeft(UnityAction[] _actions)
+        {
+            foreach (UnityAction action in _actions)
+            {
+                OnNoHPLeft.AddListener(action);
+            }
+        }
+
+        public void AddListenerAmmo(UnityAction<int> _action)
+        {
+            OnAmmoChanged.AddListener(_action);
+        }
+
+        public void AddListenersAmmo(UnityAction<int>[] _actions)
+        {
+            foreach (UnityAction<int> action in _actions)
+            {
+                OnAmmoChanged.AddListener(action);
+            }
+        }
+
+        #endregion
+
+        #region Actions
 
         public void UseAmmo()
         {
-            if(currentAmmos > 0)
+            if (currentAmmos <= 0) return;
             currentAmmos--;
+
+            OnAmmoChanged?.Invoke(currentAmmos);
         }
 
         public void TakeDamage(float _damage)
-        {  
+        {
             currentHealth -= _damage;
+            OnHPChanged?.Invoke(currentHealth);
+
+            if (!IsHpLeft) OnNoHPLeft?.Invoke();
         }
 
         public void RepairBoat(float _repairPoints)
         {
             currentHealth += _repairPoints;
+            OnHPChanged?.Invoke(currentHealth);
         }
+
+        #endregion
 
         #endregion
     }

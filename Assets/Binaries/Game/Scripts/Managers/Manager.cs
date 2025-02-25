@@ -4,12 +4,17 @@ namespace Managers
 {
     public abstract class Manager<T> : MonoBehaviour where T : MonoBehaviour
     {
+        #region Fields
         // Singleton
         private static T instance;
 
+        [Header("Settings")]
         [SerializeField] protected bool needDontDestroyOnLoad = true;
-
         [SerializeField] protected static bool allowAutoCreation = true;
+
+        #endregion
+
+        #region Properties
 
         public static T Instance
         {
@@ -27,6 +32,10 @@ namespace Managers
                 return instance;
             }
         }
+
+        #endregion
+
+        #region Methods
 
         #region Unity LifeCycle
 
@@ -77,5 +86,7 @@ namespace Managers
         {
             Debug.Log($"{typeof(T).Name} start initialized.");
         }
+
+        #endregion
     }
 }

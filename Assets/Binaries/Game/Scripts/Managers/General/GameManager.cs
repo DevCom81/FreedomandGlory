@@ -6,9 +6,15 @@ namespace Managers
 {
     public class GameManager : Manager<GameManager>
     {
+        #region Fields
+
         // General Managers
         SceneTransitionManager sceneTransitionManager;
         SoundManager soundManager;
+
+        #endregion
+
+        #region Methods
 
         protected override void StartInitialize()
         {
@@ -28,5 +34,7 @@ namespace Managers
         {
             Application.Quit();
         }
+
+        #endregion
     }
 }

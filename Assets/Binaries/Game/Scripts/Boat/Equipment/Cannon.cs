@@ -8,11 +8,12 @@ namespace Boat.Equipment
         #region Fields
 
         [SerializeField] private CannonBall prefabCannonBall; // TODO : faire en sorte que le boulet que le joueur porte entre dans le canon (si on a différent boulet, la prefab n'aura aucun sens)
-
+        [SerializeField] private CannonBall ball;
         [SerializeField] private Transform cannonHole;
         [SerializeField] private bool isLoaded = false;
 
         [SerializeField] private Vector3 target;
+
         #endregion
 
         #region Properties
@@ -34,6 +35,7 @@ namespace Boat.Equipment
                 cannonHole.position,
                 Quaternion.LookRotation(target - cannonHole.position));
                 new_cannon_ball.target = target;
+                isLoaded = false;
             }
         }
         public void Fire(Vector3 _target)
@@ -44,6 +46,33 @@ namespace Boat.Equipment
                 cannonHole.position,
                 Quaternion.LookRotation(_target - cannonHole.position));
                 new_cannon_ball.target = _target;
+                isLoaded = false;
+            }
+        }
+
+        // A Utiliser plus tard
+        public void Reload(CannonBall _ball)
+        {
+            if (!isLoaded)
+            {
+                ball = _ball;
+                isLoaded = true;
+            }
+            else
+            {
+                Debug.Log("Already loaded");
+            }
+        }
+
+        public void Reload()
+        {
+            if (!isLoaded)
+            {
+                isLoaded = true;
+            }
+            else
+            {
+                Debug.Log("Already loaded");
             }
         }
 

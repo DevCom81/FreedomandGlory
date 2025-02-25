@@ -1,32 +1,46 @@
 using Attributes;
 using Boat;
 using Boat.Equipment;
-using Managers;
+using CameraTransition;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
-using Tools;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Tasks
 {
+    [RequireComponent(typeof(ReloadCannonTask))]
     public class FireCannonBallTask : Task
     {
-        private Boat.Boat boat;
+        #region Fields
+
+        [SerializeField] private Boat.Boat boat;
+        [SerializeField] private BoatStats boatStats; // TEMPO
+        private ReloadCannonTask reloadCannonTask;
+
+        [SerializeField] private CombatCamChange combatCamChange;
 
         [Header("Action Map")]
-        [SerializeField] InputActionReference inputAction;
+        [SerializeField] private InputActionReference inputAction;
 
         [Header("Settings")]
+        [SerializeField] private float timerAfterShoot = 4f;
         [SerializeField] private float offsetModifier = 5f;
 
         [SerializeField] private bool modeEasy;
-         private bool isFire;
+        [SerializeField] private bool isActive = false;
+
+         private bool isFiring;
+
+        [Header("Button")]
+
+        [SerializeField] private Button fireButton;
 
         [Header("Cannons")]
-        [SerializeField] List<Cannon> cannons;
+        [SerializeField] private List<Cannon> cannons = new List<Cannon>();
 
         [SerializeField] private LayerMask layerMask;
 
@@ -34,12 +48,39 @@ namespace Tasks
         [SerializeField] private Canvas canvas;
         [SerializeField] private TextMeshProUGUI tagDisplayText;
 
+        #endregion
+
+        #region Properties
+
+        public List<Cannon> Cannons { get { return cannons; } }
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
         protected override void Start()
         {
             base.Start();
-
-            cannons = GetComponentsInChildren<Cannon>().ToList();
+            OnTaskInitialized.AddListener(ShowButton);
+            OnTaskCompleted.AddListener(StopAiming);
+            OnTaskStopped.AddListener(HideButton);
+            CaptureCannons();
+            reloadCannonTask = GetComponent<ReloadCannonTask>();
         }
+
+        private void Update()
+        {
+            if (isActive)
+            {
+                Aim();
+            }
+        }
+
+        #endregion
+
+        #region Editor Useful Methods
 
         [Button("Get Cannons")]
         public void CaptureCannons()
@@ -53,6 +94,46 @@ namespace Tasks
             cannons.Clear();
         }
 
+        #endregion
+
+        #region Task
+
+        protected override void CanPerformTask()
+        {
+            canPerformTask = reloadCannonTask.IsReloadDone;
+        }
+
+        #endregion
+
+        #region Display Fire Button
+
+        public void ShowButton()
+        {
+            fireButton.gameObject.SetActive(true);
+        }
+
+        public void HideButton()
+        {
+            fireButton.gameObject.SetActive(false);
+        }
+
+        #endregion
+
+        #region Aim
+
+        public void StartAiming()
+        {
+            isActive = true;
+            combatCamChange.OnClick(true);
+        }
+
+        private void StopAiming()
+        {
+            reloadCannonTask.IsReloadDone = false;
+            HideButton();
+            combatCamChange.OnClick(false);
+            isActive = false;
+        }
 
         public void Aim()
         {
@@ -76,18 +157,23 @@ namespace Tasks
                 {
                     GameObject hitObject = hit.collider.gameObject;
                     Collider collider = hit.collider;
-                    isFire = inputAction.action.WasPerformedThisFrame();
-                    if (isFire)
+                    isFiring = inputAction.action.WasPerformedThisFrame();
+                    if (isFiring)
                     {
+                        Debug.Log("Position : " + hit.transform.position);
                         StartCoroutine(ShootCoroutine(hit.transform));
                     }
                 }
             }
         }
 
+        #region Animations
+
         public IEnumerator ShootCoroutine(Transform aimCursor)
         {
-            BoatStats boat_stats = boat.Stats;
+            //BoatStats boat_stats = boat.Stats;
+            BoatStats boat_stats = boatStats;
+
 
             foreach (var cannon in cannons)
             {
@@ -111,6 +197,8 @@ namespace Tasks
                     // Création d'un vecteur 3 avec l'offset aléatoire
                     Vector3 offset = new Vector3(0f, randomY, randomZ);
 
+                    Debug.Log("Position Final : " + (aimCursor.position + offset));
+
                     cannon.Fire(aimCursor.position + offset);
 
                     // Utilisation d'une munition
@@ -120,6 +208,16 @@ namespace Tasks
                     yield return new WaitForSeconds(boat_stats.FireRate);
                 }
             }
+
+            yield return new WaitForSeconds(timerAfterShoot);
+
+            FinalizeTask();
         }
+
+        #endregion
+
+        #endregion
+
+        #endregion
     }
 }

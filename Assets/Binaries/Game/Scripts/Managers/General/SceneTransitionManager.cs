@@ -23,18 +23,28 @@ namespace Managers
 
         }
 
+        #region Fields
+
         public SceneKeyTag tag = SceneKeyTag.NONE;
 
         public string sceneName = "None";
+
+        #endregion
+
+        #region Constructor
 
         public SceneKey(SceneKeyTag _tag, string _sceneName)
         {
             tag = _tag;
             sceneName = _sceneName;
         }
+
+        #endregion
     }
     public class SceneTransitionManager : Manager<SceneTransitionManager>
     {
+        #region Fields
+
         // Scene Manager Already Exist, just use its static Methods
 
         [Header("Settings")]
@@ -46,6 +56,12 @@ namespace Managers
 
         [Header("List Scene Keys")]
         public List<SceneKey> sceneKeys = new List<SceneKey>();
+
+        #endregion
+
+        #region Methods
+
+        #region Lists
 
         [Button("Clear List!"), Tooltip("Clear the scene key list")]
         public void ClearList()
@@ -59,6 +75,21 @@ namespace Managers
             ClearList();
             FillAutomaticlyList();
         }
+        private void FillAutomaticlyList()
+        {
+            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+            {
+                string scene_path = SceneUtility.GetScenePathByBuildIndex(i);
+                string scene_name = Path.GetFileNameWithoutExtension(scene_path);
+                SceneKeyTag tag = (i + 1 < System.Enum.GetValues(typeof(SceneKeyTag)).Length)
+                 ? (SceneKeyTag)(i + 1)
+                 : SceneKeyTag.NONE;
+
+                sceneKeys.Add(new SceneKey(tag, scene_name));
+            }
+        }
+
+        #endregion
 
         #region Unity Life Cycle
 
@@ -91,19 +122,7 @@ namespace Managers
 
         #endregion
 
-        private void FillAutomaticlyList()
-        {
-            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
-            {
-                string scene_path = SceneUtility.GetScenePathByBuildIndex(i);
-                string scene_name = Path.GetFileNameWithoutExtension(scene_path);
-                SceneKeyTag tag = (i + 1 < System.Enum.GetValues(typeof(SceneKeyTag)).Length)
-                 ? (SceneKeyTag)(i + 1)
-                 : SceneKeyTag.NONE;
-
-                sceneKeys.Add(new SceneKey(tag, scene_name));
-            }
-        }
+        #region Scene Methods
 
         public string GetSceneNameByTag(SceneKeyTag _tag)
         {
@@ -136,8 +155,6 @@ namespace Managers
 
         #region Transition
 
-        #region Scene Name
-
         private void TransitionToScene(string _sceneName, LoadSceneMode _loadSceneMode)
         {
             if (fadeCanvasGroup != null)
@@ -145,6 +162,17 @@ namespace Managers
             else
                 SceneManager.LoadScene(_sceneName, _loadSceneMode);
         }
+        private void TransitionToScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
+        {
+            StartCoroutine(LoadScene(_sceneIndex, _loadSceneMode));
+        }
+
+
+        #endregion
+
+        #endregion
+
+        #region Animations
 
         private IEnumerator LoadScene(string _sceneName, LoadSceneMode _loadSceneMode)
         {
@@ -161,14 +189,6 @@ namespace Managers
             yield return StartCoroutine(FadeOut());
         }
 
-        #endregion
-
-        #region Scene Index
-        private void TransitionToScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
-        {
-            StartCoroutine(LoadScene(_sceneIndex, _loadSceneMode));
-        }
-
         private IEnumerator LoadScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
         {
             // Début du fondu vers noir
@@ -183,13 +203,6 @@ namespace Managers
             // Fondu depuis le noir
             yield return StartCoroutine(FadeOut());
         }
-
-        #endregion
-
-        #endregion
-
-        #region Animation Fade
-
         private IEnumerator FadeIn()
         {
             fadeCanvasGroup.gameObject.SetActive(true);
@@ -204,7 +217,6 @@ namespace Managers
 
             fadeCanvasGroup.alpha = 1;
         }
-
         private IEnumerator FadeOut()
         {
             float t = 0;
@@ -222,8 +234,6 @@ namespace Managers
 
         #endregion
 
-
-
-
+        #endregion
     }
 }

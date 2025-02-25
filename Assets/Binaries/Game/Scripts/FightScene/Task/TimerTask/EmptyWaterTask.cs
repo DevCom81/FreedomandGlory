@@ -1,22 +1,31 @@
-using Managers;
-using System.Collections;
-using System.Collections.Generic;
 using UI;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace Tasks
 {
     public class EmptyWaterTask : TimerTask
     {
+        #region Fields
+
         [SerializeField] private ProgressBar waterProgressBar;
         [SerializeField] private float maxTimer = 10f;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
         protected override void Start()
         {
             base.Start();
             OnTaskStopped.AddListener(StopEmptyWater);
             OnTaskCompleted.AddListener(EmptyWaterDone);
         }
+
+        #endregion
+
+        #region Progress Task
 
         protected override void InitializeTask()
         {
@@ -29,9 +38,23 @@ namespace Tasks
         {
             waterProgressBar.StopProgress();
         }
+
+        protected override void CanPerformTask()
+        {
+            canPerformTask = waterProgressBar.Progress > 0f;
+        }
+
+        #endregion
+
+        #region State
+
         private void EmptyWaterDone()
         {
             Debug.Log("Empty Done");
         }
+
+        #endregion
+
+        #endregion
     }
 }

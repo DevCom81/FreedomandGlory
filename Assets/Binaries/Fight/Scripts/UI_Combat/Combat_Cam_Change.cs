@@ -70,7 +70,7 @@ namespace Managers
         public void OnClick(bool click)
         {
             _click = click;
-            if (_click == true)
+            if (_click)
             {
                 TransitionToState(Fight.ATTACK);
                 

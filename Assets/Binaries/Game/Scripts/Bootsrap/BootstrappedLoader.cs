@@ -14,7 +14,7 @@ namespace Bootstrap
 
         [SerializeField] private float loadDuration;
         [SerializeField] private float transitionDuration; // Time to transision for images
-        [SerializeField] private ProgressBar progressBar;
+        [SerializeField] private ProgressBar loadingBar;
         [SerializeField] private Image firstImage;
         [SerializeField] private Image secondImage;
 
@@ -24,7 +24,7 @@ namespace Bootstrap
 
         void Start()
         {
-            StartCoroutine(ShowProgressBar());
+            StartCoroutine(LoadingBarAnimation());
         }
 
         #endregion
@@ -41,14 +41,15 @@ namespace Bootstrap
         #endregion
 
         #region Coroutines
-        IEnumerator ShowProgressBar()
+
+        IEnumerator LoadingBarAnimation()
         {
             float elapsedTime = 0f;
-            progressBar.gameObject.SetActive(true);
+            loadingBar.gameObject.SetActive(true);
             firstImage.gameObject.SetActive(true);
             secondImage.gameObject.SetActive(false);
 
-            progressBar.StartProgress(1, loadDuration);
+            loadingBar.StartProgress(1, loadDuration);
 
             // Waiting for scene to finish loading
             while (elapsedTime < loadDuration)
@@ -85,6 +86,7 @@ namespace Bootstrap
             Debug.Log("Menu scene loaded");
             SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
         }
+
         #endregion
     }
 }

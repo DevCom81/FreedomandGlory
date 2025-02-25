@@ -6,6 +6,8 @@ using ETouch = UnityEngine.InputSystem.EnhancedTouch;
 using Stat;
 using CrewManagement;
 using StateMachine;
+using Tasks;
+using System.Linq;
 //using UnityEngine.InputSystem;
 
 namespace Managers
@@ -93,7 +95,11 @@ namespace Managers
                     {
                         MultiSelect(hit.collider.gameObject);
                     }
-                    SelectBYClicking(hit.collider.gameObject);
+                    else
+                    {
+                        SelectBYClicking(hit.collider.gameObject);
+                    }
+
                 }
                 else
                 {
@@ -123,7 +129,7 @@ namespace Managers
                 }
                 if (Physics.Raycast(ray, out hit, Mathf.Infinity, _task))
                 {
-                    ScriptableTasks taskable = hit.collider.gameObject.GetComponent<Tools.Task>().ScriptableTasks;
+                    Task[] tasks = hit.collider.gameObject.GetComponents<Task>();
                     foreach (var selectedUnit in _unitsSelected)
                     {
                         CrewMemberComponent scriptableCharacter  = selectedUnit.GetComponentInChildren<CrewMemberComponent>();
@@ -131,7 +137,7 @@ namespace Managers
                         if (scriptableCharacter)
                         {
                             Second crewMember = scriptableCharacter._crewMemberScriptable as Second;
-                            crewMember.Task = taskable.TagTask;
+                            crewMember.tasksToDo = tasks.ToList();
                         }
                     }
                 }

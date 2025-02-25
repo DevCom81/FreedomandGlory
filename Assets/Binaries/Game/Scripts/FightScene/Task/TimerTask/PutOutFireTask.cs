@@ -1,3 +1,4 @@
+using Attributes;
 using MyNameSpace;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,8 +15,8 @@ namespace Tasks
 
         private FireTaskManager fireManager;
 
-        [SerializeField, Range(1f, 10f)] private float minimumCooldown = 2f;
-        [SerializeField, Range(1f, 10f)] private float maximumCooldown = 8f;
+        [SerializeField, Range(1f, 20f)] private float minimumCooldown = 12f;
+        [SerializeField, Range(1f, 20f)] private float maximumCooldown = 20f;
 
         private float currentCooldown = 0f;
         private float endCooldown = 0f;
@@ -30,12 +31,17 @@ namespace Tasks
 
         #region Properties
 
+
         public bool IsOnFire { get => isOnFire; set => isOnFire = value; }
 
         public float CalculatedDamage { get => calculatedDamage; }
 
         #endregion
-        // Start is called before the first frame update
+
+        #region Methods
+
+        #region Unity Life Cycle
+
         protected override void Start()
         {
             base.Start();
@@ -43,7 +49,6 @@ namespace Tasks
             OnTaskCompleted.AddListener(StopFire);
         }
 
-        // Update is called once per frame
         private void Update()
         {
             if (IsOnFire)
@@ -63,6 +68,11 @@ namespace Tasks
             }
         }
 
+        #endregion
+
+        #region State
+
+        [Button("Start Fire")]
         public void StartFire()
         {
             gameObject.SetActive(true);
@@ -72,6 +82,8 @@ namespace Tasks
             endCooldown = Random.Range(minimumCooldown, maximumCooldown);
         }
 
+
+        [Button("Stop Fire")]
         private void StopFire()
         {
             currentCooldown = 0f;
@@ -95,5 +107,9 @@ namespace Tasks
 
             // Change Size
         }
+
+        #endregion
+
+        #endregion
     }
 }

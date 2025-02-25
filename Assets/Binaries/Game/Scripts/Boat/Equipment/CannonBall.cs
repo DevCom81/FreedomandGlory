@@ -66,6 +66,8 @@ namespace Boat.Equipment
 
         #endregion
 
+        #region Calculus
+
         private Vector3 CalculateBallisticVelocity()
         {
             Vector3 direction = target - transform.position;
@@ -81,10 +83,6 @@ namespace Boat.Equipment
             result.y = velocityY;
             return result;
         }
-
-
-        #endregion
-
 
         private Vector3 PredictTargetPosition()
         {
@@ -121,5 +119,9 @@ namespace Boat.Equipment
             Vector3 velocity = new Vector3(vx, vy, vz).normalized * speed;
             return velocity;
         }
+
+        #endregion
+
+        #endregion
     }
-    }
+}

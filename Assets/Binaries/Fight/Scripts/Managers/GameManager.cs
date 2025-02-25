@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 using Effects;
 using UnityEngine.UI;
 using MyNameSpace;
+using Effects_Legacy;
 
 
 namespace Managers_Legacy

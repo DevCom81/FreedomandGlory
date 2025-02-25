@@ -9,8 +9,9 @@ namespace UI
 {
     public class ProgressBar : MonoBehaviour
     {
-        #region Champs
+        #region Fields
 
+        [Header("Components")]
         [SerializeField] private Image progressImage;
         [SerializeField] private Image backgroundImage;
         [SerializeField] private TextMeshProUGUI textProgress;
@@ -19,25 +20,33 @@ namespace UI
         [SerializeField] private float defaultSpeed = 1f;
         [SerializeField] private bool showTextProgress = true;
         private float progress = 0f;
+        private Coroutine animationCoroutine;
+
+        #endregion
+
+        #region Properties
 
         public float Progress { get { return progress; } }  
 
         public float Speed {  get { return defaultSpeed; } set { defaultSpeed = value; } }
 
+        #endregion
+
+        #region Events
+
         [Header("Events")]
 
-        public UnityEvent<float> OnProgress;
+        public UnityEvent<float> OnProgress = new UnityEvent<float>();
 
-        public UnityEvent OnProgressCompleted;
+        public UnityEvent OnProgressCompleted = new UnityEvent();
 
-        private Coroutine animationCoroutine;
 
         #endregion
 
         #region Unity Life Cycle
 
         // Start is called before the first frame update
-        void Awake()
+        private void Awake()
         {
             if(progressImage == null)
             {
@@ -50,9 +59,9 @@ namespace UI
                 Initialize();
             }
 
-            if (textProgress == null)
+            if (textProgress == null && showTextProgress)
             {
-                Debug.LogError("textProgress is null, please add an TextMeshProUGUI in a Child." +
+                Debug.LogWarning("textProgress is null, please add an TextMeshProUGUI in a Child." +
                     "Disabling this Progress Bar.");
                 enabled = false;
             }
@@ -69,6 +78,8 @@ namespace UI
             {
                 textProgress.enabled = showTextProgress;
             }
+
+            DisplayProgressBar(false);
         }
 
 
@@ -82,15 +93,24 @@ namespace UI
 
         #endregion
 
+
+        #region Progress
+
         public void Initialize()
         {
-            if(progressImage != null)
+            if (progressImage != null)
             {
                 progressImage.fillAmount = 0;
             }
         }
 
-        #region Progress
+        public void DisplayProgressBar(bool _state)
+        {
+            progressImage.enabled = _state;
+            backgroundImage.enabled = _state;
+        }
+
+        #region Start & Stop
 
         public void StartProgress(float _progress = 1f)
         {
@@ -106,6 +126,17 @@ namespace UI
         {
             if (animationCoroutine != null) StopCoroutine(animationCoroutine);
         }
+
+        #endregion
+
+        public void ResetProgress()
+        {
+            DisplayProgressBar(false);
+            progressImage.fillAmount = 0f;
+            progress = 0f;
+        }
+
+        #region Set Progress
 
         public void SetFixedProgress(float _progress)
         {
@@ -159,10 +190,22 @@ namespace UI
 
         #endregion
 
-        #region Coroutines
+        #endregion
+
+        #region Color
+
+        public void SetColor(Color _color)
+        {
+            progressImage.color = _color;
+        }
+
+        #endregion
+
+        #region Animations
 
         private IEnumerator AnimateProgress(float _progress)
         {
+            DisplayProgressBar(true);
             float time = 0;
             float initialProgress = progressImage.fillAmount;
 
@@ -186,6 +229,7 @@ namespace UI
 
         private IEnumerator AnimateProgress(float _progress, float _timer)
         {
+            DisplayProgressBar(true);
             float time = 0;
             float initialProgress = progressImage.fillAmount;
 

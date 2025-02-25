@@ -34,7 +34,12 @@ namespace Tasks
         protected GameObject collisonObject;
         protected ITaskable currentTaskable;
 
+        #region Conditions
+
         protected bool canPerformTask = true;
+        protected bool isInCollider = false;
+
+        #endregion
 
         #endregion
 
@@ -47,8 +52,12 @@ namespace Tasks
         #endregion
 
         #region Events
+
         [SerializeField] protected UnityEvent OnTaskInitialized = new UnityEvent();
         [SerializeField] protected UnityEvent OnTaskCompleted = new UnityEvent();
+        [SerializeField] protected UnityEvent OnTaskStopped = new UnityEvent();
+        [SerializeField] protected UnityEvent OnTaskEnabled = new UnityEvent();
+        [SerializeField] protected UnityEvent OnTaskDisabled = new UnityEvent();
 
         #endregion
 
@@ -66,6 +75,7 @@ namespace Tasks
 
         private void OnCollisionEnter(Collision _collision)
         {
+            isInCollider = true;
             Debug.Log("ENTER");
             rtsController = _collision.gameObject.GetComponentInChildren<RTSPlayerController>();
             collisonObject = _collision.gameObject;
@@ -84,12 +94,17 @@ namespace Tasks
             if (scriptableCharacter)
             {
                 crewMember = scriptableCharacter._crewMemberScriptable as Second;
+
+                if (!crewMember.CheckTask(this)) return;
             }
+
+            if (rtsController == null) return;
 
             CanPerformTask();
 
             if (canPerformTask)
             {
+                Debug.Log("Perform Task");
                 crewMember.Task = TagTask.IDLE;
                 rtsController.StopMovement();
                 PerformTask();
@@ -98,12 +113,9 @@ namespace Tasks
 
         private void OnCollisionExit(Collision _collision)
         {
-            stage = ETaskStage.ENDING;
-
-            if (currentTaskable is MastTask mastTask)
-                mastTask.DeactivateTask();
-            else if (currentTaskable is NavigationTask navTask)
-                navTask.DeactivateTask();
+            isInCollider = false;
+            crewMember.Task = TagTask.IDLE;
+            StopTask();
         }
 
         #endregion
@@ -116,15 +128,28 @@ namespace Tasks
             canPerformTask = true;
         }
 
-        protected virtual void PerformTask()
-        {
-            InitializeTask();
-        }
-
         protected virtual void InitializeTask()
         {
             stage = ETaskStage.SETUP;
             UpdateSelectionManager(true);
+        }
+
+        protected virtual void PerformTask()
+        {
+            InitializeTask();
+            OnTaskInitialized?.Invoke();
+        }
+
+        protected virtual void StopTask()
+        {
+            stage = ETaskStage.ENDING;
+            OnTaskStopped?.Invoke();
+        }
+
+        protected virtual void FinalizeTask()
+        {
+            TaskCompleted();
+            OnTaskCompleted?.Invoke();
         }
 
         protected virtual void TaskCompleted()
@@ -134,6 +159,22 @@ namespace Tasks
                 crewMember.AddSkillXp(role);
             UpdateSelectionManager(false);
         }
+
+        #region Enable/Disable
+
+        protected virtual void EnableTask()
+        {
+            enabled = true;
+            OnTaskEnabled?.Invoke();
+        }
+
+        protected virtual void DisableTask()
+        {
+            enabled = false;
+            OnTaskDisabled?.Invoke();
+        }
+
+        #endregion
 
         #endregion
 
