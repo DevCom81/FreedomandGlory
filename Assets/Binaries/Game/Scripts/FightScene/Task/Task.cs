@@ -95,7 +95,7 @@ namespace Tasks
             {
                 crewMember = scriptableCharacter._crewMemberScriptable as Second;
 
-                if (!crewMember.CheckTask(this)) return;
+                //if (!crewMember.CheckTask(this)) return;
             }
 
             if (rtsController == null) return;

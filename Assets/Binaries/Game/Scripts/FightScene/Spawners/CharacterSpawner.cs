@@ -54,7 +54,7 @@ namespace Spawner
 
         private void Start()
         {
-            crewMemberCount = crew._employedSeconds.Count;
+            crewMemberCount = crew.employedSeconds.Count;
             CalculateNavMeshBounds();
             SpawnCharacters();
         }
@@ -98,7 +98,7 @@ namespace Spawner
                 if (randomPosition != Vector3.zero)
                 {
                     // Récupérer le scriptableObject de la liste
-                    crewMemberScriptable = crew._employedSeconds[i];
+                    crewMemberScriptable = crew.employedSeconds[i];
                     prefabCharacter = crewMemberScriptable.PrefabCharacter;
                     instantiateCharacter = Instantiate(prefabCharacter, randomPosition, Quaternion.identity);
 

@@ -10,8 +10,7 @@ using System.Linq;
 using UnityEngine.SceneManagement;
 using Quests;
 using Menu;
-using Unity.Mathematics;
-using Stat;
+using Managers;
 
 namespace StoryManager
 {
@@ -73,7 +72,7 @@ namespace StoryManager
                 UnlockLocation(_storiesData._unlockedLocations);
                 _storiesData.Parse();
                 _optionButtons = new Button[4]{_optionButton0,_optionButton1, _optionButton2, _optionButton3};
-                SaveManager.Instance._OnLoadToText.AddListener(StartDialogue);
+                SaveManager.Instance.OnLoadToText.AddListener(StartDialogue);
 
                 if (LoadType.Instance != null)
                 {
@@ -82,7 +81,7 @@ namespace StoryManager
                         LoadType.Instance._loadFromMenu = false;
                         if (LoadType.Instance._isNewGame)
                         {
-                            SaveManager.Instance.LoadStart();
+                            SaveManager.Instance.LoadNewGame();
                         }
                         else
                         {
@@ -767,7 +766,7 @@ namespace StoryManager
                                     _crew.GetCaptain().AddReputation(reputationParams[0],int.Parse(reputationParams[1]));
                                 break;
                                 case "AddShipHealth" :
-                                    _crew.ShipStat.AddHealth(int.Parse(effectValue));
+                                    _crew.ShipStat.AddHealth(int.Parse(effectValue)); 
                                 break;
                                 // Dialogue
                                 case "Happens" :

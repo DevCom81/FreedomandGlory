@@ -137,7 +137,7 @@ namespace Managers
                         if (scriptableCharacter)
                         {
                             Second crewMember = scriptableCharacter._crewMemberScriptable as Second;
-                            crewMember.tasksToDo = tasks.ToList();
+                            //crewMember.tasksToDo = tasks.ToList();
                         }
                     }
                 }

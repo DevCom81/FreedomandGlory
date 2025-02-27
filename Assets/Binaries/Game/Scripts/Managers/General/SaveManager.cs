@@ -2,7 +2,6 @@ using System.IO;
 using UnityEngine;
 using CrewManagement;
 using Stat;
-using Inventory;
 using System.Collections.Generic;
 using StoryManager;
 using System.Security.Cryptography;
@@ -10,8 +9,7 @@ using Quests;
 using UnityEngine.Events;
 using System.Text;
 using System;
-using UnityEngine.InputSystem;
-using Managers_Legacy;
+using InventoryManagement;
 
 
 namespace Managers {
@@ -24,21 +22,21 @@ namespace Managers {
         private static readonly string iv = "ABCDEFGHIJKLMNOP"; // 16 char
 
         [Header("Data to save")]
-        [SerializeField] private StoriesData _stories;
-        [SerializeField] private ShipStat _shipStat; // Reference to the ShipStat ScriptableObject
-        [SerializeField] private Crew _crew; // Reference to the Crew ScriptableObject
+        [SerializeField] private StoriesData stories;
+        [SerializeField] private ShipStat shipStat; // Reference to the ShipStat ScriptableObject
+        [SerializeField] private Crew crew; // Reference to the Crew ScriptableObject
         [SerializeField] private bool useEncrypting = true;
 
         [Header("File & Folder Data")]
-        [SerializeField] private TextAsset _startSave;
+        [SerializeField] private TextAsset startSave;
         [SerializeField] private string folderName = "Save";
         [SerializeField] private string newGameFileName = "NewGame";
         [SerializeField] private string saveFormat = "json";
 
         // Paths
         private string folderPath;
-        private string _saveFilePath;
-        private string _marketSaveFilePath;
+        private string saveFilePath;
+        private string marketSaveFilePath;
 
         #endregion
 
@@ -48,21 +46,21 @@ namespace Managers {
 
         public string FolderPath { get => folderPath; }
 
-        public string FileNewGamePath { get => _saveFilePath; }
+        public string FileNewGamePath { get => saveFilePath; }
 
         #endregion
 
         #region Events
 
-        public UnityEvent _OnLoadToText = new UnityEvent();
+        public UnityEvent OnLoadToText = new UnityEvent();
 
         #endregion
 
         private void OnEnable()
         {
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
-            _saveFilePath = Path.Combine(folderPath, NewGameFileName);
-            _marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
+            saveFilePath = Path.Combine(folderPath, NewGameFileName);
+            marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
         }
 
         private void CreateNewGameSave()
@@ -72,16 +70,16 @@ namespace Managers {
                 Directory.CreateDirectory(folderPath);
             }
 
-            _startSave = Resources.Load<TextAsset>(newGameFileName);
+            startSave = Resources.Load<TextAsset>(newGameFileName);
 
-            if (_startSave != null)
+            if (startSave != null)
             {
-                if(!File.Exists(_saveFilePath)){
-                    File.Delete(_saveFilePath);
+                if(!File.Exists(saveFilePath)){
+                    File.Delete(saveFilePath);
                 }
                 Debug.Log("Create File");
 
-                File.WriteAllText(FileNewGamePath, useEncrypting ? Encrypt(_startSave.text) : _startSave.text);
+                File.WriteAllText(FileNewGamePath, useEncrypting ? Encrypt(startSave.text) : startSave.text);
 
             }
             else
@@ -98,7 +96,7 @@ namespace Managers {
         public bool HasSaveData()
         {
             //Debug.Log(saveFilePath);
-            return File.Exists(_saveFilePath);
+            return File.Exists(saveFilePath);
         }
 
         #region Save Methods
@@ -107,22 +105,22 @@ namespace Managers {
         {
             SaveData saveData = new SaveData
             {
-                _shipStatData = new shipStatData(_shipStat),
-                _crewData = new CrewData(_crew),
-                _storyData = new StoryData(_stories, returnToText),
-                _questManagerData = new QuestManagerData()
+                shipStatData = new shipStatData(shipStat),
+                crewData = new CrewData(crew),
+                storyData = new StoryData(stories, returnToText),
+                questManagerData = new QuestManagerData()
             };
 
             Save<SaveData>(saveData, FileNewGamePath);
         }
 
         #region Encrypt
-        public void Save<T>(T _saveData, string _filePath)
+        public void Save<T>(T saveData, string filePath)
         {
-            string json = JsonUtility.ToJson(_saveData);
-            string encrypted_json = useEncrypting ? Encrypt(json) : json;
+            string json = JsonUtility.ToJson(saveData);
+            string encryptedjson = useEncrypting ? Encrypt(json) : json;
 
-            File.WriteAllText(_filePath, encrypted_json);
+            File.WriteAllText(filePath, encryptedjson);
         }
 
         #endregion
@@ -133,11 +131,11 @@ namespace Managers {
 
         public void LoadGame()
         {
-            if (!HasSaveData(_saveFilePath))
+            if (!HasSaveData(saveFilePath))
             {
                 return;
             }
-            SaveData saveData = Load<SaveData>(_saveFilePath);
+            SaveData saveData = Load<SaveData>(saveFilePath);
             LoadSaveData(saveData);
         }
 
@@ -150,16 +148,16 @@ namespace Managers {
 
         #region Decrypt
 
-        public T Load<T>(string _filePath)
+        public T Load<T>(string filePath)
         {
-            if (!File.Exists(_filePath))
+            if (!File.Exists(filePath))
             {
                 Debug.LogWarning("Aucune sauvegarde trouvée !");
                 return default;
             }
 
-            string encrypted_json = File.ReadAllText(_filePath);
-            string json = useEncrypting ? Decrypt(encrypted_json) : encrypted_json;
+            string encryptedjson = File.ReadAllText(filePath);
+            string json = useEncrypting ? Decrypt(encryptedjson) : encryptedjson;
             return JsonUtility.FromJson<T>(json);
         }
 
@@ -170,85 +168,84 @@ namespace Managers {
         private void LoadSaveData(SaveData saveData)
         {
             // Load ShipStat data
-            _shipStat.CurrentHealth = saveData._shipStatData._currentHealth;
-            _shipStat.MaxHealth = saveData._shipStatData._maxHealth;
-            _shipStat.CurrentAmmos = saveData._shipStatData._currentAmmos;
-            _shipStat.MaxFireAmmos = saveData._shipStatData._maxFireAmmos;
-            _shipStat.AmmunitionStorage = saveData._shipStatData._ammunitionStorage;
-            _shipStat.FireRate = saveData._shipStatData._fireRate;
-            //shipStat.ZoneHealth = saveData.shipStatData.zoneHealth;
+            shipStat.CurrentHealth = saveData.shipStatData.currentHealth;
+            shipStat.MaxHealth = saveData.shipStatData.maxHealth;
+            shipStat.CurrentAmmos = saveData.shipStatData.currentAmmos;
+            shipStat.MaxFireAmmos = saveData.shipStatData.maxFireAmmos;
+            shipStat.AmmunitionStorage = saveData.shipStatData.ammunitionStorage;
+            shipStat.FireRate = saveData.shipStatData.fireRate;
 
             // Load Crew data
-            _crew._employedSeconds.Clear();
-            foreach (SecondData sd in saveData._crewData._secondsData)
+            crew.employedSeconds.Clear();
+            foreach (SecondData sd in saveData.crewData.secondsData)
             {
                 LoadSecond(sd);
             }
 
-            LoadCaptain(saveData._crewData._captainData);
-            _crew._shipName = saveData._crewData._shipName;
-            _crew._location = saveData._crewData._location;
-            _crew._crewmateSalary = saveData._crewData._crewmateSalary;
-            _crew._inventoryItems = saveData._crewData._inventoryItems;
-            _crew._money = saveData._crewData._money;
-            _crew._crewmateManager._crewmateDictionary = saveData._crewData._crewmateDictionary;
+            LoadCaptain(saveData.crewData.captainData);
+            crew.shipName = saveData.crewData.shipName;
+            crew.location = saveData.crewData.location;
+            crew.crewmateSalary = saveData.crewData.crewmateSalary;
+            //crew.inventory = saveData.crewData.inventoryItems;
+            crew.money = saveData.crewData.money;
+            crew.CrewmateManager._crewmateDictionary = saveData.crewData.crewmateDictionary;
 
-            _stories.HappenedEvents = saveData._storyData._happenedEvents;
-            _stories._hasSeenIntro = saveData._storyData._hasSeenIntro;
-            foreach (Story s in _stories._stories)
+            stories.HappenedEvents = saveData.storyData.happenedEvents;
+            stories._hasSeenIntro = saveData.storyData.hasSeenIntro;
+            foreach (Story s in stories._stories)
             {
-                if (saveData._storyData._storiesLockStatut.ContainsKey(s.GetTitle()))
+                if (saveData.storyData.storiesLockStatut.ContainsKey(s.GetTitle()))
                 {
-                    s.SetUnlocked(saveData._storyData._storiesLockStatut[s.GetTitle()]);
+                    s.SetUnlocked(saveData.storyData.storiesLockStatut[s.GetTitle()]);
                 }
             }
-            foreach (Story s in _stories._sideStories)
+            foreach (Story s in stories._sideStories)
             {
-                if (saveData._storyData._sideStoriesLockStatut.ContainsKey(s.GetTitle()))
+                if (saveData.storyData.sideStoriesLockStatut.ContainsKey(s.GetTitle()))
                 {
-                    s.SetUnlocked(saveData._storyData._sideStoriesLockStatut[s.GetTitle()]);
+                    s.SetUnlocked(saveData.storyData.sideStoriesLockStatut[s.GetTitle()]);
                 }
             }
-            if (saveData._storyData._returnToText)
+            if (saveData.storyData.returnToText)
             {
-                _stories.GoToStory(saveData._storyData._storyName, saveData._storyData._passageName);
-                _OnLoadToText.Invoke();
+                stories.GoToStory(saveData.storyData.storyName, saveData.storyData.passageName);
+                OnLoadToText.Invoke();
             }
-            _stories._unlockedLocations = saveData._storyData._unlockedLocations;
-            _stories._fullyOpenShop = saveData._storyData._fullyOpenShop;
+            stories._unlockedLocations = saveData.storyData.unlockedLocations;
+            stories._fullyOpenShop = saveData.storyData.fullyOpenShop;
 
             foreach (Quest q in QuestManager.Instance._currentQuests)
             {
                 q.Reset();
             }
             QuestManager.Instance._currentQuests.Clear();
-            foreach (int i in saveData._questManagerData._currentQuests)
+            foreach (int i in saveData.questManagerData.currentQuests)
             {
                 QuestManager.Instance.UnlockQuest(i);
             }
         }
         private void LoadSecond(SecondData secondData)
         {
-            Second s = _crew.GetSecondInAllSecondsByName(secondData._name);
-            s.SetHealth(secondData._health);
-            s.SetHappiness(secondData._happiness);
-            s.SetTrust(secondData._trust);
-            s.SetPay(secondData._pay);
-            s.SetRole(_crew.GetRole(secondData._role));
-            s._skillsLevel = secondData._skillsLevel;
-            s._skillsXp = secondData._skillsXp;
-            s._effects = secondData._effects;
-            _crew._employedSeconds.Add(s);
+            Second s = crew.GetSecondInAllSecondsByName(secondData.name);
+            s.SetHealth(secondData.health);
+            s.SetHappiness(secondData.happiness);
+            s.SetTrust(secondData.trust);
+            s.SetPay(secondData.pay);
+            s.SetRole(crew.GetRoleByString(secondData.role));
+            s.skillsLevel = secondData.skillsLevel;
+            s.skillsXp = secondData.skillsXp;
+            s.effects = secondData.effects;
+            crew.employedSeconds.Add(s);
 
         }
         private void LoadCaptain(CaptainData captainData)
         {
-            _crew._captain.SetHealth(captainData._health);
-            _crew._captain._reputations = captainData._reputations;
-            _crew._captain._skillsLevel = captainData._skillsLevel;
-            _crew._captain._skillsXp = captainData._skillsXp;
-            _crew._captain._effects = captainData._effects;
-            _crew._captain._name = captainData._name;
+            crew.captain.SetHealth(captainData.health);
+            crew.captain._reputations = captainData.reputations;
+            crew.captain.skillsLevel = captainData.skillsLevel;
+            crew.captain.skillsXp = captainData.skillsXp;
+            crew.captain.effects = captainData.effects;
+            crew.captain.name = captainData.name;
         }
 
         #endregion
@@ -260,32 +257,32 @@ namespace Managers {
         {
             MarketSaveData saveData = new MarketSaveData
             {
-                _marketData = new MarketData(marketManager)
+                marketData = new MarketData(marketManager)
             };
             string json = JsonUtility.ToJson(saveData);
-            File.WriteAllText(_marketSaveFilePath, json);
+            File.WriteAllText(marketSaveFilePath, json);
         }
         public void LoadMarketItems(MarketManager marketManager)
         {
-            if (!HasSaveData(_marketSaveFilePath))
+            if (!HasSaveData(marketSaveFilePath))
             {
                 return;
             }
 
-            string json = File.ReadAllText(_marketSaveFilePath);
+            string json = File.ReadAllText(marketSaveFilePath);
             MarketSaveData marketSaveData = JsonUtility.FromJson<MarketSaveData>(json);
 
-            marketManager._marketItems = marketSaveData._marketData._marketItems;
+            marketManager._marketItems = marketSaveData.marketData.marketItems;
         }
         public void ResetGame()
         {
-            if (File.Exists(_saveFilePath))
+            if (File.Exists(saveFilePath))
             {
-                File.Delete(_saveFilePath);
+                File.Delete(saveFilePath);
             }
-            if (File.Exists(_marketSaveFilePath))
+            if (File.Exists(marketSaveFilePath))
             {
-                File.Delete(_marketSaveFilePath);
+                File.Delete(marketSaveFilePath);
             }
         }
 
@@ -332,168 +329,167 @@ namespace Managers {
     [System.Serializable]
     public class SaveData
     {
-        public shipStatData _shipStatData;
-        public CrewData _crewData;
-        public StoryData _storyData;
-        public QuestManagerData _questManagerData;
+        public shipStatData shipStatData;
+        public CrewData crewData;
+        public StoryData storyData;
+        public QuestManagerData questManagerData;
     }
 
     [System.Serializable]
     public class MarketSaveData
     {
-        public MarketData _marketData;
+        public MarketData marketData;
     }
 
     [System.Serializable]
     public class shipStatData
     {
         //public float zoneHealth;
-        public float _currentHealth;
-        public float _maxHealth;
-        public int _currentAmmos;
-        public int _maxFireAmmos;
-        public int _ammunitionStorage;
-        public float _fireRate;
+        public float currentHealth;
+        public float maxHealth;
+        public int currentAmmos;
+        public int maxFireAmmos;
+        public int ammunitionStorage;
+        public float fireRate;
 
         public shipStatData(ShipStat shipStat)
         {
             //zoneHealth = shipStat.ZoneHealth;
-            _currentHealth = shipStat.CurrentHealth;
-            _maxHealth = shipStat.MaxHealth;
-            _currentAmmos = shipStat.CurrentAmmos;
-            _maxFireAmmos = shipStat.MaxFireAmmos;
-            _ammunitionStorage = shipStat.AmmunitionStorage;
-            _fireRate = shipStat.FireRate;
+            currentHealth = shipStat.CurrentHealth;
+            maxHealth = shipStat.MaxHealth;
+            currentAmmos = shipStat.CurrentAmmos;
+            maxFireAmmos = shipStat.MaxFireAmmos;
+            ammunitionStorage = shipStat.AmmunitionStorage;
+            fireRate = shipStat.FireRate;
         }
     }
 
     [System.Serializable]
     public class CrewData
     {
-        public List<SecondData> _secondsData;
-        public CaptainData _captainData;
-        public string _shipName;
-        public string _location;
-        public int _crewmateSalary;
-        public SerializableDictionary<ItemData, int> _inventoryItems;
-        public int _money;
-        public SerializableDictionary<ERoleId, int> _crewmateDictionary = new SerializableDictionary<ERoleId, int>();
+        public List<SecondData> secondsData;
+        public CaptainData captainData;
+        public string shipName;
+        public string location;
+        public int crewmateSalary;
+        public SerializableDictionary<ItemData, int> inventoryItems;
+        public int money;
+        public SerializableDictionary<ERoleId, int> crewmateDictionary = new SerializableDictionary<ERoleId, int>();
 
         public CrewData(Crew crew)
         {
-            _secondsData = new List<SecondData>();
-            foreach (Second s in crew._employedSeconds)
+            secondsData = new List<SecondData>();
+            foreach (Second s in crew.employedSeconds)
             {
-                _secondsData.Add(new SecondData(s));
+                secondsData.Add(new SecondData(s));
             }
-            _captainData = new CaptainData(crew.GetCaptain());
-            _shipName = crew._shipName;
-            _location = crew._location;
-            _crewmateSalary = crew._crewmateSalary;
-            _inventoryItems = crew._inventoryItems;
-            _money = crew._money;
-            _crewmateDictionary = crew._crewmateManager._crewmateDictionary;
+            captainData = new CaptainData(crew.GetCaptain());
+            shipName = crew.shipName;
+            location = crew.location;
+            crewmateSalary = crew.crewmateSalary;
+            //inventoryItems = crew.inventoryItems;
+            money = crew.money;
+            //crewmateDictionary = crew.crewmateManager.crewmateDictionary;
         }
 
     }
     [System.Serializable]
     public class SecondData
     {
-        public string _name;
-        public int _health;
-        public int _happiness;
-        public int _trust;
-        public int _pay;
-        public string _role;
-        public SerializableDictionary<ERoleId, int> _skillsLevel;
-        public SerializableDictionary<ERoleId, int> _skillsXp;
-        public List<string> _effects;
+        public string name;
+        public int health;
+        public int happiness;
+        public int trust;
+        public int pay;
+        public string role;
+        public SerializableDictionary<ERoleId, int> skillsLevel;
+        public SerializableDictionary<ERoleId, int> skillsXp;
+        public List<string> effects;
 
         public SecondData(Second second)
         {
-            _name = second._name;
-            _health = second.GetHealth();
-            _happiness = second.GetHappiness();
-            _trust = second.GetTrust();
-            _pay = second.GetPay();
-            _role = second.GetRole()._name;
-            _skillsLevel = second._skillsLevel;
-            _skillsXp = second._skillsXp;
-            _effects = second.GetSailorEffects();
+            name = second.name;
+            health = second.GetHealth();
+            happiness = second.GetHappiness();
+            trust = second.GetTrust();
+            pay = second.GetPay();
+            role = second.GetRole().name;
+            skillsLevel = second.skillsLevel;
+            skillsXp = second.skillsXp;
+            effects = second.GetSailorEffects();
         }
     }
     [System.Serializable]
     public class CaptainData
     {
-        public int _health;
-        public string _name;
-        public SerializableDictionary<string, int> _reputations;
-        public SerializableDictionary<ERoleId, int> _skillsLevel;
-        public SerializableDictionary<ERoleId, int> _skillsXp;
-        public List<string> _effects;
+        public int health;
+        public string name;
+        public SerializableDictionary<string, int> reputations;
+        public SerializableDictionary<ERoleId, int> skillsLevel;
+        public SerializableDictionary<ERoleId, int> skillsXp;
+        public List<string> effects;
         public CaptainData(Captain c)
         {
-            _health = c.GetHealth();
-            _reputations = c._reputations;
-            _skillsLevel = c._skillsLevel;
-            _skillsXp = c._skillsXp;
-            _effects = c.GetSailorEffects();
-            _name = c._name;
+            health = c.GetHealth();
+            skillsLevel = c.skillsLevel;
+            skillsXp = c.skillsXp;
+            effects = c.GetSailorEffects();
+            name = c.name;
         }
     }
     [System.Serializable]
     public class StoryData
     {
-        public string _storyName;
-        public string _passageName;
-        public bool _hasSeenIntro;
-        public bool _returnToText;
-        public bool _fullyOpenShop;
-        public List<string> _happenedEvents;
-        public List<string> _unlockedLocations;
-        public SerializableDictionary<string, bool> _storiesLockStatut = new SerializableDictionary<string, bool>();
-        public SerializableDictionary<string, bool> _sideStoriesLockStatut = new SerializableDictionary<string, bool>();
-        public StoryData(StoriesData stories, bool returnToText = false)
+        public string storyName;
+        public string passageName;
+        public bool hasSeenIntro;
+        public bool returnToText;
+        public bool fullyOpenShop;
+        public List<string> happenedEvents;
+        public List<string> unlockedLocations;
+        public SerializableDictionary<string, bool> storiesLockStatut = new SerializableDictionary<string, bool>();
+        public SerializableDictionary<string, bool> sideStoriesLockStatut = new SerializableDictionary<string, bool>();
+        public StoryData(StoriesData stories, bool _returnToText = false)
         {
-            _storyName = stories.GetCurrentStory().GetTitle();
-            _passageName = stories.GetCurrentPassage()._title;
-            _hasSeenIntro = stories._hasSeenIntro;
-            _returnToText = returnToText;
-            _happenedEvents = stories.HappenedEvents;
-            _unlockedLocations = stories._unlockedLocations;
-            _fullyOpenShop = stories._fullyOpenShop;
-            _storiesLockStatut.Clear();
+            storyName = stories.GetCurrentStory().GetTitle();
+            passageName = stories.GetCurrentPassage()._title;
+            hasSeenIntro = stories._hasSeenIntro;
+            returnToText = _returnToText;
+            happenedEvents = stories.HappenedEvents;
+            unlockedLocations = stories._unlockedLocations;
+            fullyOpenShop = stories._fullyOpenShop;
+            storiesLockStatut.Clear();
             foreach (Story s in stories._stories)
             {
-                _storiesLockStatut.Add(s.GetTitle(), s.IsUnlocked());
+                storiesLockStatut.Add(s.GetTitle(), s.IsUnlocked());
             }
-            _sideStoriesLockStatut.Clear();
+            sideStoriesLockStatut.Clear();
             foreach (Story s in stories._sideStories)
             {
-                _sideStoriesLockStatut.Add(s.GetTitle(), s.IsUnlocked());
+                sideStoriesLockStatut.Add(s.GetTitle(), s.IsUnlocked());
             }
         }
     }
     [System.Serializable]
     public class QuestManagerData
     {
-        public List<int> _currentQuests = new List<int>();
+        public List<int> currentQuests = new List<int>();
         public QuestManagerData()
         {
-            _currentQuests.Clear();
+            currentQuests.Clear();
             foreach (Quest q in QuestManager.Instance._currentQuests)
             {
-                _currentQuests.Add(q.Id);
+                currentQuests.Add(q.Id);
             }
         }
     }
     [System.Serializable]
     public class MarketData
     {
-        public SerializableDictionary<ItemData, int> _marketItems;
+        public SerializableDictionary<ItemData, int> marketItems;
         public MarketData(MarketManager marketManager)
         {
-            _marketItems = marketManager._marketItems;
+            marketItems = marketManager._marketItems;
         }
     }
 

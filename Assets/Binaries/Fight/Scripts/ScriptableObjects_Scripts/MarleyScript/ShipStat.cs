@@ -47,6 +47,13 @@ namespace Stat
         #endregion
         #region Spawners
 
+        public void AddHealth(int _health)
+        {
+            _currentHealth += _health;
+
+            _currentHealth = Math.Clamp(_currentHealth, 0, MaxHealth);
+        }
+
         #endregion
     }
 }
