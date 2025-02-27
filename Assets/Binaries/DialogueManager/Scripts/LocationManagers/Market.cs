@@ -5,6 +5,7 @@ using Inventory;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Managers;
 
 namespace StoryManager
 {

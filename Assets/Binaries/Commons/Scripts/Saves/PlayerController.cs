@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using Managers;
 public class PlayerController : MonoBehaviour
 {
     public static PlayerController Instance;
@@ -16,10 +16,11 @@ public class PlayerController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    [SerializeField] private SaveManager saveManager; // Reference to the SaveManager ScriptableObject
+    private SaveManager saveManager; // Reference to the SaveManager ScriptableObject
 
     private void Start()
     {
+        saveManager = SaveManager.Instance;
         if (saveManager == null)
         {
             Debug.LogError("SaveManager ScriptableObject not assigned!");

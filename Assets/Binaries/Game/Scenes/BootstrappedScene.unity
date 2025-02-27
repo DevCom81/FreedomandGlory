@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c43a8cd89133cd4dbee1fa67600bf08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  needDontDestroyOnLoad: 1
 --- !u!4 &204423649
 Transform:
   m_ObjectHideFlags: 0
@@ -163,6 +164,7 @@ Transform:
   m_Children:
   - {fileID: 1678299668}
   - {fileID: 795808631}
+  - {fileID: 1118653661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &285857723
@@ -557,7 +559,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89674cb2b18163f45ba629e610746fa6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  manualSceneKeyList: 0
+  needDontDestroyOnLoad: 1
   fadeCanvasGroup: {fileID: 426762587}
   fadeDuration: 1
   sceneKeys:
@@ -720,6 +722,62 @@ Transform:
   - {fileID: 830503143}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1118653660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1118653661}
+  - component: {fileID: 1118653662}
+  m_Layer: 0
+  m_Name: SaveManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1118653661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118653660}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 204423649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1118653662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118653660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdb67bb6b8d3eb542807ab5a42371fde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  needDontDestroyOnLoad: 1
+  _stories: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
+  _shipStat: {fileID: 11400000, guid: 33ba3eed7683afa4ba613ad570f88a1e, type: 2}
+  _crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  useEncrypting: 0
+  _startSave: {fileID: 4900000, guid: 2da3d55656e8c04448fc8ca8d99d2fe1, type: 3}
+  folderName: Save
+  newGameFileName: NewGame
+  saveFormat: json
+  _OnLoadToText:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1458248671
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1476,6 +1534,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91926207a46bfb7419c6975e253b5663, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  needDontDestroyOnLoad: 1
 --- !u!1 &1849756739
 GameObject:
   m_ObjectHideFlags: 0
@@ -1539,7 +1598,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   loadDuration: 10
   transitionDuration: 3
-  progressBar: {fileID: 1475370187}
+  loadingBar: {fileID: 1475370187}
   firstImage: {fileID: 620656674}
   secondImage: {fileID: 1668086339}
 --- !u!4 &2036972279

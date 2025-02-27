@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 using Quests;
 using Menu;
 using Unity.Mathematics;
+using Managers;
 
 namespace StoryManager
 {
@@ -81,7 +82,7 @@ namespace StoryManager
                         LoadType.Instance._loadFromMenu = false;
                         if (LoadType.Instance._isNewGame)
                         {
-                            SaveManager.Instance.LoadStart();
+                            SaveManager.Instance.LoadNewGame();
                         }
                         else
                         {
