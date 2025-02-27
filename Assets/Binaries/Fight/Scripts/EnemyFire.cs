@@ -1,8 +1,8 @@
+using Managers;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Managers;
 using UnityEngine.Events;
-using System.Diagnostics;
 using Debug = UnityEngine.Debug;
 
 namespace Weapons
@@ -25,12 +25,11 @@ namespace Weapons
         [SerializeField] private float _cannonForce; // Force de tir des boules de canon
         [Header("Events")]
         [SerializeField] UnityEvent _fireEvent;
-        
+
 
         //PRIVATES
         bool _isReloading; // État de rechargement
         Coroutine _enemyFire;
-        CoroutinesStates _coroutines;
         List<Collider> _damageZones = new List<Collider>();
         //PUBLICS
         public GameObject CannonBallPrefab { get => _cannonBallPrefab; set => _cannonBallPrefab = value; }
@@ -60,30 +59,26 @@ namespace Weapons
 
         void Awake()
         {
-            _coroutines = FindFirstObjectByType<CoroutinesStates>();
-            if (_coroutines == null){Debug.Log("No CoroutinesStates");}
-
             GameObject playerBoat = GameObject.Find("PlayerBoat");
             Transform damageZones = playerBoat.transform.Find("DamageZone");
-            if (playerBoat == null){Debug.LogError("No PlayerBoat");return;}
-            if (damageZones == null){Debug.LogError("No DamageZones");return;}
+            if (playerBoat == null) { Debug.LogError("No PlayerBoat"); return; }
+            if (damageZones == null) { Debug.LogError("No DamageZones"); return; }
 
             foreach (Transform child in damageZones)
             {
-                Collider childCollider = child.GetComponent<Collider>(); 
+                Collider childCollider = child.GetComponent<Collider>();
                 if (childCollider != null)
                 {
                     _damageZones.Add(childCollider);
-                }   
+                }
             }
         }
         void Start()
         {
             _isReloading = false;
-            if (_coroutines.ShootEnemyRoutine(this) != null)
-            {
-                _enemyFire = StartCoroutine(_coroutines.ShootEnemyRoutine(this));
-            }  
+
+            _enemyFire = StartCoroutine(ShootEnemyRoutine());
+
         }
 
         // Update is called once per frame
@@ -98,6 +93,60 @@ namespace Weapons
         }
         #endregion
         #region Coroutines
+
+        private IEnumerator ShootEnemyRoutine()
+        {
+            while (true)
+            {
+                if (!IsReloading)
+                {
+                    // Random Player Damage Zones
+                    if (DamageZones.Count > 0)
+                    {
+                        Transform targetZone = DamageZones[Random.Range(0, DamageZones.Count)].transform;
+
+                        // CannonBall instantiate
+                        Collider collider = targetZone.GetComponent<BoxCollider>();
+                        if (collider is BoxCollider boxCollider)
+                        {
+                            // targetzone collier is BoxCollider
+                            Vector3 size = boxCollider.size;
+                            var targetHeight = size.y; // height (axe Y)
+                            var targetWidth = size.z; // width (axe Z)
+                            var targetDepth = size.x; // width (axe X)
+
+                            for (int i = 0; i < NumberOfBullets; i++)
+                            {
+                                // Random targetZone Scale
+                                float randomY = Random.Range(-(targetHeight + 1), targetHeight + 2);
+                                float randomZ = Random.Range(-(targetWidth + 1), targetWidth + 2);
+                                float randomX = Random.Range(-(targetDepth + 1), targetDepth + 2);
+
+                                // New Offeset for Bullets instantiate
+                                Vector3 offset = new Vector3(randomX, randomY, randomZ);
+
+                                FireEvent.Invoke();
+
+                                GameObject cannonBall = Instantiate(CannonBallPrefab, CannonMuzzle.position + offset, Quaternion.identity);
+                                ShootCannonBall(cannonBall, targetZone.position);
+                            }
+                        }
+
+                        // Wait before next Fire
+                        float waitTime = Random.Range(
+                            MinShootInterval, MaxShootInterval);
+                        yield return new WaitForSeconds(waitTime);
+
+                        // Reloading after some fire
+                        IsReloading = true;
+                        float ReloadTime = Random.Range(ReloadTimeMin, ReloadTimeMax);
+                        yield return new WaitForSeconds(ReloadTime);
+                        IsReloading = false;
+                    }
+                }
+            }
+        }
+
         #endregion
     }
 }

@@ -6,6 +6,7 @@ using InventoryManagement;
 using StoryManager;
 using UnityEngine;
 using UnityEngine.Events;
+using Managers;
 
 namespace Quests
 {

@@ -3,7 +3,7 @@ using UnityEngine;
 using Weapons;
 using Tools;
 using UnityEngine.Events;
-using Effects;
+using Effects_Legacy;
 
 namespace Managers
 {

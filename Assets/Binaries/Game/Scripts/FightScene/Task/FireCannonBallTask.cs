@@ -1,0 +1,223 @@
+using Attributes;
+using Boat;
+using Boat.Equipment;
+using CameraTransition;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Tasks
+{
+    [RequireComponent(typeof(ReloadCannonTask))]
+    public class FireCannonBallTask : Task
+    {
+        #region Fields
+
+        [SerializeField] private Boat.Boat boat;
+        [SerializeField] private BoatStats boatStats; // TEMPO
+        private ReloadCannonTask reloadCannonTask;
+
+        [SerializeField] private CombatCamChange combatCamChange;
+
+        [Header("Action Map")]
+        [SerializeField] private InputActionReference inputAction;
+
+        [Header("Settings")]
+        [SerializeField] private float timerAfterShoot = 4f;
+        [SerializeField] private float offsetModifier = 5f;
+
+        [SerializeField] private bool modeEasy;
+        [SerializeField] private bool isActive = false;
+
+         private bool isFiring;
+
+        [Header("Button")]
+
+        [SerializeField] private Button fireButton;
+
+        [Header("Cannons")]
+        [SerializeField] private List<Cannon> cannons = new List<Cannon>();
+
+        [SerializeField] private LayerMask layerMask;
+
+        [Header("Display Hit")]
+        [SerializeField] private Canvas canvas;
+        [SerializeField] private TextMeshProUGUI tagDisplayText;
+
+        #endregion
+
+        #region Properties
+
+        public List<Cannon> Cannons { get { return cannons; } }
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
+        protected override void Start()
+        {
+            base.Start();
+            OnTaskInitialized.AddListener(ShowButton);
+            OnTaskCompleted.AddListener(StopAiming);
+            OnTaskStopped.AddListener(HideButton);
+            CaptureCannons();
+            reloadCannonTask = GetComponent<ReloadCannonTask>();
+        }
+
+        private void Update()
+        {
+            if (isActive)
+            {
+                Aim();
+            }
+        }
+
+        #endregion
+
+        #region Editor Useful Methods
+
+        [Button("Get Cannons")]
+        public void CaptureCannons()
+        {
+            cannons = GetComponentsInChildren<Cannon>().ToList();
+        }
+
+        [Button("Clear Cannons")]
+        public void ClearCannons()
+        {
+            cannons.Clear();
+        }
+
+        #endregion
+
+        #region Task
+
+        protected override void CanPerformTask()
+        {
+            canPerformTask = reloadCannonTask.IsReloadDone;
+        }
+
+        #endregion
+
+        #region Display Fire Button
+
+        public void ShowButton()
+        {
+            fireButton.gameObject.SetActive(true);
+        }
+
+        public void HideButton()
+        {
+            fireButton.gameObject.SetActive(false);
+        }
+
+        #endregion
+
+        #region Aim
+
+        public void StartAiming()
+        {
+            isActive = true;
+            combatCamChange.OnClick(true);
+        }
+
+        private void StopAiming()
+        {
+            reloadCannonTask.IsReloadDone = false;
+            HideButton();
+            combatCamChange.OnClick(false);
+            isActive = false;
+        }
+
+        public void Aim()
+        {
+            // Get touch or mouse position
+            Vector3 mousePosition = Input.mousePosition;
+
+            // Convert position to ray in the 3D world
+            Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+            RaycastHit hit;
+
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity, layerMask))
+            {
+
+                if (modeEasy)
+                {
+                    canvas.transform.position = hit.point;
+                    tagDisplayText.text = "Tag: " + hit.collider.name;
+                }
+
+                if (hit.collider != null)
+                {
+                    GameObject hitObject = hit.collider.gameObject;
+                    Collider collider = hit.collider;
+                    isFiring = inputAction.action.WasPerformedThisFrame();
+                    if (isFiring)
+                    {
+                        Debug.Log("Position : " + hit.transform.position);
+                        StartCoroutine(ShootCoroutine(hit.transform));
+                    }
+                }
+            }
+        }
+
+        #region Animations
+
+        public IEnumerator ShootCoroutine(Transform aimCursor)
+        {
+            //BoatStats boat_stats = boat.Stats;
+            BoatStats boat_stats = boatStats;
+
+
+            foreach (var cannon in cannons)
+            {
+                if (cannon.gameObject.activeSelf && cannon.IsLoaded)
+                {
+                    //Debug.Log("j'ai encore = " + fire.ShipStatScriptable.CurrentAmmos);
+                    //Debug.Log("j\'utilise max = " + fire.ShipStatScriptable.MaxFireAmmos);
+                    //Debug.Log("je stock = " + fire.ShipStatScriptable.AmmunitionStorage);
+
+                    // Calcul de la distance entre le canon et la cible
+                    float distance = Vector3.Distance(cannon.CannonHole.position, aimCursor.position);
+
+                    // Calcul de l'offset maximal en fonction de la distance et de la précision
+                    // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
+                    // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
+                    float maxOffset = distance * (1f - boat_stats.Accuracy) * offsetModifier;
+
+                    float randomY = Random.Range(-maxOffset, maxOffset);
+                    float randomZ = Random.Range(-maxOffset, maxOffset);
+
+                    // Création d'un vecteur 3 avec l'offset aléatoire
+                    Vector3 offset = new Vector3(0f, randomY, randomZ);
+
+                    Debug.Log("Position Final : " + (aimCursor.position + offset));
+
+                    cannon.Fire(aimCursor.position + offset);
+
+                    // Utilisation d'une munition
+                    boat_stats.UseAmmo();
+
+                    // Attendre avant de recommencer la boucle
+                    yield return new WaitForSeconds(boat_stats.FireRate);
+                }
+            }
+
+            yield return new WaitForSeconds(timerAfterShoot);
+
+            FinalizeTask();
+        }
+
+        #endregion
+
+        #endregion
+
+        #endregion
+    }
+}

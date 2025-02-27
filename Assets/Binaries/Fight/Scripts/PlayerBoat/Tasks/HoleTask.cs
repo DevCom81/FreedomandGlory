@@ -31,7 +31,7 @@ namespace Tools
         #endregion
    
 
-        private void Start()
+        private void Awake()
         {
             holesManager = GetComponentInParent<HolesManager>();
             repaireHoleEvent.AddListener(RepairingDone);

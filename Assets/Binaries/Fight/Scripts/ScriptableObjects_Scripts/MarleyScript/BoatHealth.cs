@@ -66,7 +66,7 @@ namespace Health
                 _restoreEvent.Invoke();
             }
         }
-
+            
         private void UpdateHealthBar()
         {
             if (_scriptableBoat.CurrentHealth > 0f)
