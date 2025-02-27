@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,7 +52,7 @@ namespace StoryManager
                 _itemViews.Add(newMarketItemView);
                 newMarketItemView.SetItemData(itemQuantity.Key);
                 newMarketItemView.UpdateQuantity(itemQuantity.Value);
-                newMarketItemView.SetItemView();
+                newMarketItemView.Init();
                 newMarketItemView.GetItemButton().onClick.AddListener(() => BuyItem(itemQuantity.Key));
             }
         }
@@ -63,16 +63,16 @@ namespace StoryManager
                 Destroy(item.gameObject);
             }
             _itemViews.Clear();
-            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew._inventoryItems)
+            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew.inventory.inventoryItems)
             {
-                if (!itemQuantity.Key._isKey)
+                if (!itemQuantity.Key.isKey)
                 {
                     GameObject newMarketItem = Instantiate(_marketItemPrefab, _scrollViewContentTransform);
                     MarketItemView newMarketItemView = newMarketItem.GetComponentInChildren<MarketItemView>();
                     _itemViews.Add(newMarketItemView);
                     newMarketItemView.SetItemData(itemQuantity.Key);
                     newMarketItemView.UpdateQuantity(itemQuantity.Value);
-                    newMarketItemView.SetItemView();
+                    newMarketItemView.Init();
                     newMarketItemView.GetItemButton().onClick.AddListener(() => SellItem(itemQuantity.Key));
                 }
             }
@@ -88,10 +88,10 @@ namespace StoryManager
         }
         private void BuyItem(ItemData itemData)
         {
-            if (itemData._itemPrice <= _crew.GetMoney())
+            if (itemData.itemPrice <= _crew.GetMoney())
             {
-                _crew.AddItemToInventory(itemData);
-                _crew.AddMoney(-itemData._itemPrice);
+                _crew.inventory.AddItemToInventory(itemData);
+                _crew.AddMoney(-itemData.itemPrice);
                 _marketItems[itemData]--;
                 UpdateTreasureAmount();
                 UpdateItemViews();
@@ -99,8 +99,8 @@ namespace StoryManager
         }
         private void SellItem(ItemData itemData)
         {
-            _crew.UseItem(itemData._itemId);
-            _crew.AddMoney(itemData._itemPrice);
+            _crew.inventory.UseItem(itemData.itemId);
+            _crew.AddMoney(itemData.itemPrice);
             if (_marketItems.ContainsKey(itemData))
             {
                 _marketItems[itemData]++;
@@ -138,13 +138,13 @@ namespace StoryManager
             List<MarketItemView> itemsToRemove = new List<MarketItemView>();
             foreach(MarketItemView item in _itemViews)
             {
-                if(_crew.GetItemNumber(item.GetItemData()._itemId) <= 0)
+                if(_crew.inventory.GetItemAmount(item.GetItemData().itemId) <= 0)
                 {
                     itemsToRemove.Add(item);
                 }
                 else
                 {
-                    item.UpdateQuantity(_crew.GetItemNumber(item.GetItemData()._itemId));
+                    item.UpdateQuantity(_crew.inventory.GetItemAmount(item.GetItemData().itemId));
                 }
             }
             foreach(MarketItemView item in itemsToRemove)

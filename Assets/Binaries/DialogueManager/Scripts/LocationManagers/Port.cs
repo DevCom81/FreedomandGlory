@@ -83,7 +83,7 @@ namespace StoryManager
         }
         public void OnRecruitValidate()
         {
-            _crew.AddCrewmate(_currentRecruits);
+            _crew.CrewmateManager.AddCrewmate(_currentRecruits);
             _recruitCanvas.gameObject.SetActive(false);
         }
         public void OnRecruitClose()
@@ -170,7 +170,7 @@ namespace StoryManager
         public override void OpenLocation()
         {
             base.OpenLocation();
-            if (_crew.GetCrewmateTotal()>=5) // Change this !!!
+            if (_crew.CrewmateCount()>=5) // Change this !!!
                 _recruitButton.gameObject.SetActive(false);
             else
                 _recruitButton.gameObject.SetActive(true);

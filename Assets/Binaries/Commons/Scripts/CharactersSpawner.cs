@@ -52,7 +52,7 @@ namespace StateMachine
         }
         void Start()
         {
-            _crewMemberCount = _crew._employedSeconds.Count;
+            _crewMemberCount = _crew.EmployedSeconds.Count;
             CalculateNavMeshBounds();
             SpawnCharacters();
         }
@@ -84,7 +84,7 @@ namespace StateMachine
                 if (randomPosition != Vector3.zero)
                 {
                     // Récupérer le scriptableObject de la liste
-                    _crewMemberScriptable = _crew._employedSeconds[i];
+                    _crewMemberScriptable = _crew.EmployedSeconds[i];
                     _prefabCharacter = _crewMemberScriptable.PrefabCharacter;
                     _instantiateCharacter = Instantiate(_prefabCharacter, randomPosition, Quaternion.identity);
 

@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using Quests;
 using UnityEngine;
 
@@ -25,7 +25,7 @@ namespace Quests
         }
         private void OnInventoryChanged()
         {
-            if (_crew.GetItemNumber(_item._itemId) >= _amount)
+            if (_crew.inventory.GetItemAmount(_item.itemId) >= _amount)
                 CompleteObjective();
         }
         protected override void TestObjective()

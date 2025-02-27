@@ -17,15 +17,15 @@ namespace CrewManagement
     [CreateAssetMenu(fileName = "Role", menuName = "Crew & Ship/Role", order = 2)]
     public class Role : ScriptableObject
     {
-        public ERoleId _id;
-        public string _name;
-        private int currentWithRole = 0;
-        public int _max;
-        private bool _isSelected;
+        public ERoleId id;
+        public string roleName;
+        private int sailorWithThisRole = 0;
+        public int maxSailorWithThisRole;
+        private bool isSelected;
 
-        public ERoleId Id { get => _id; set => _id = value; }
-        public bool IsSelected { get => _isSelected; set => _isSelected = value; }
-        public int Max { get => _max; set => _max = value; }
-        public int CurrentWithRole { get => currentWithRole; set => currentWithRole = value; }
+        public ERoleId Id { get => id; set => id = value; }
+        public bool IsSelected { get => isSelected; set => isSelected = value; }
+        public int MaxSailorWithThisRole { get => maxSailorWithThisRole; set => maxSailorWithThisRole = value; }
+        public int SailorWithThisRole { get => sailorWithThisRole; set => sailorWithThisRole = value; }
     }
 }

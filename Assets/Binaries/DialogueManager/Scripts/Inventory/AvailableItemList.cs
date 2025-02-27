@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Inventory
+namespace InventoryManagement
 {
     [CreateAssetMenu(fileName = "AvailableItemList", menuName = "Inventory/AvailableItemList", order = 1)]
     public class AvailableItemList : ScriptableObject
@@ -13,7 +13,7 @@ namespace Inventory
         {
             foreach(ItemData i in _itemList)
             {
-                if (i._itemId == itemId)
+                if (i.itemId == itemId)
                     return i;
             }
             return null;

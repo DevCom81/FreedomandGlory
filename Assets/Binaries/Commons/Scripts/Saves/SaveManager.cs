@@ -2,7 +2,7 @@ using System.IO;
 using UnityEngine;
 using CrewManagement;
 using Stat;
-using Inventory;
+using InventoryManagement;
 using System.Collections.Generic;
 using StoryManager;
 using System;
@@ -100,19 +100,19 @@ public class SaveManager : ScriptableObject
         //shipStat.ZoneHealth = saveData.shipStatData.zoneHealth;
 
         // Load Crew data
-        _crew._employedSeconds.Clear();
+        _crew.EmployedSeconds.Clear();
         foreach (SecondData sd in saveData._crewData._secondsData)
         {
             LoadSecond(sd);
         }
 
         LoadCaptain(saveData._crewData._captainData);
-        _crew._shipName = saveData._crewData._shipName;
-        _crew._location = saveData._crewData._location;
-        _crew._crewmateSalary = saveData._crewData._crewmateSalary;
-        _crew._inventoryItems = saveData._crewData._inventoryItems;
-        _crew._money = saveData._crewData._money;
-        _crew._crewmateManager._crewmateDictionary = saveData._crewData._crewmateDictionary;
+        _crew.shipName = saveData._crewData._shipName;
+        _crew.location = saveData._crewData._location;
+        _crew.crewmateSalary = saveData._crewData._crewmateSalary;
+        _crew.inventory.inventoryItems = saveData._crewData._inventoryItems;
+        _crew.money = saveData._crewData._money;
+        _crew.CrewmateManager._crewmateDictionary = saveData._crewData._crewmateDictionary;
 
         _stories.HappenedEvents = saveData._storyData._happenedEvents;
         _stories._hasSeenIntro = saveData._storyData._hasSeenIntro;
@@ -156,21 +156,21 @@ public class SaveManager : ScriptableObject
         s.SetHappiness(secondData._happiness);
         s.SetTrust(secondData._trust);
         s.SetPay(secondData._pay);
-        s.SetRole(_crew.GetRole(secondData._role));
-        s._skillsLevel = secondData._skillsLevel;
-        s._skillsXp = secondData._skillsXp;
-        s._effects = secondData._effects;
-        _crew._employedSeconds.Add(s);
+        s.SetRole(_crew.GetRoleByString(secondData._role));
+        s.skillsLevel = secondData._skillsLevel;
+        s.skillsXp = secondData._skillsXp;
+        s.effects = secondData._effects;
+        _crew.EmployedSeconds.Add(s);
 
     }
     private void LoadCaptain(CaptainData captainData)
     {
-        _crew._captain.SetHealth(captainData._health);
-        _crew._captain._reputations = captainData._reputations;
-        _crew._captain._skillsLevel = captainData._skillsLevel;
-        _crew._captain._skillsXp = captainData._skillsXp;
-        _crew._captain._effects = captainData._effects;
-        _crew._captain._name = captainData._name;
+        _crew.captain.SetHealth(captainData._health);
+        _crew.captain._reputations = captainData._reputations;
+        _crew.captain.skillsLevel = captainData._skillsLevel;
+        _crew.captain.skillsXp = captainData._skillsXp;
+        _crew.captain.effects = captainData._effects;
+        _crew.captain.sailorName = captainData._name;
     }
     // Market
     public void SaveMarketItems(MarketManager marketManager)
@@ -260,17 +260,17 @@ public class CrewData
     public CrewData(Crew crew)
     {
         _secondsData = new List<SecondData>();
-        foreach (Second s in crew._employedSeconds)
+        foreach (Second s in crew.EmployedSeconds)
         {
             _secondsData.Add(new SecondData(s));
         }
         _captainData = new CaptainData(crew.GetCaptain());
-        _shipName = crew._shipName;
-        _location = crew._location;
-        _crewmateSalary = crew._crewmateSalary;
-        _inventoryItems = crew._inventoryItems;
-        _money = crew._money;
-        _crewmateDictionary = crew._crewmateManager._crewmateDictionary;
+        _shipName = crew.shipName;
+        _location = crew.location;
+        _crewmateSalary = crew.crewmateSalary;
+        _inventoryItems = crew.inventory.inventoryItems;
+        _money = crew.money;
+        _crewmateDictionary = crew.CrewmateManager._crewmateDictionary;
     }
 
 }
@@ -289,14 +289,14 @@ public class SecondData
     
     public SecondData(Second second)
     {
-        _name = second._name;
+        _name = second.sailorName;
         _health = second.GetHealth();
         _happiness = second.GetHappiness();
         _trust = second.GetTrust();
         _pay = second.GetPay();
-        _role = second.GetRole()._name;
-        _skillsLevel = second._skillsLevel;
-        _skillsXp = second._skillsXp;
+        _role = second.GetRole().roleName;
+        _skillsLevel = second.skillsLevel;
+        _skillsXp = second.skillsXp;
         _effects = second.GetSailorEffects();
     }
 }
@@ -313,10 +313,10 @@ public class CaptainData
     {
         _health = c.GetHealth();
         _reputations = c._reputations;
-        _skillsLevel = c._skillsLevel;
-        _skillsXp = c._skillsXp;
+        _skillsLevel = c.skillsLevel;
+        _skillsXp = c.skillsXp;
         _effects = c.GetSailorEffects();
-        _name = c._name;
+        _name = c.sailorName;
     }
 }
 [System.Serializable]

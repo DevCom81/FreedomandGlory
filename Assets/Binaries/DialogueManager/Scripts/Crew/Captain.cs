@@ -17,12 +17,12 @@ namespace CrewManagement
         public override void SetHealth(int health)
         {
             base.SetHealth(health);
-            QuestObserver.Instance.OnCaptainStatChanged.Invoke(ECaptainStat.HEALTH, _health);
+            QuestObserver.Instance.OnCaptainStatChanged.Invoke(ECaptainStat.HEALTH, base.health);
         }
         public override void AddHealth(int health)
         {
             base.AddHealth(health);
-            QuestObserver.Instance.OnCaptainStatChanged.Invoke(ECaptainStat.HEALTH, _health);
+            QuestObserver.Instance.OnCaptainStatChanged.Invoke(ECaptainStat.HEALTH, base.health);
         }
         //Reputation
         public int GetReputation(string reputationSubject) 

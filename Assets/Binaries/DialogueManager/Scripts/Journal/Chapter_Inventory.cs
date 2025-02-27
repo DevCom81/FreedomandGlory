@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using Inventory;
+using InventoryManagement;
 
 namespace CrewManagement
 {
@@ -34,14 +34,14 @@ namespace CrewManagement
             }
             _itemViews.Clear();
 
-            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew.GetInventoryItems())
+            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew.inventory.GetInventoryItems())
             {
                 GameObject newInventoryItem = Instantiate(_InventoryItemPrefab, _scrollViewContentTransform);
                 InventoryItemView newInventoryItemView = newInventoryItem.GetComponentInChildren<InventoryItemView>();
                 _itemViews.Add(newInventoryItemView);
                 newInventoryItemView.SetItemData(itemQuantity.Key);
                 newInventoryItemView.UpdateQuantity(itemQuantity.Value);
-                newInventoryItemView.SetItemView();
+                newInventoryItemView.Init();
             }
         }
     }

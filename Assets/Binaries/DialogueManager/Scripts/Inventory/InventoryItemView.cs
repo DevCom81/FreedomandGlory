@@ -4,33 +4,31 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Inventory
+namespace InventoryManagement
 {
     public class InventoryItemView : MonoBehaviour
     {
-        #region Champs
-        [SerializeField] private TMP_Text _itemName;
-        [SerializeField] private Image _itemImage;
-        [SerializeField] private TMP_Text _itemQuantity;
-        private ItemData _itemData;
+        #region Field
+        [SerializeField] private TMP_Text itemName;
+        [SerializeField] private Image itemImage;
+        [SerializeField] private TMP_Text itemQuantity;
+        private ItemData itemData;
         #endregion
 
         #region Accessors
-        public ItemData GetItemData() { return _itemData;}
-        public void SetItemData(ItemData itemData) {_itemData = itemData;}
-        public Image GetItemButton() {return _itemImage;}
+        public void SetItemData(ItemData _itemData) { itemData = _itemData;}
         #endregion
 
         #region Methods
-        public void SetItemView()
+        public void Init()
         {
-            _itemName.text = _itemData._itemName;
-            _itemImage.sprite = _itemData._itemSprite;
+            itemName.text = itemData.itemName;
+            itemImage.sprite = itemData.itemSprite;
         }
 
-        public void UpdateQuantity(int quantity)
+        public void UpdateQuantity(int _quantity)
         {
-            _itemQuantity.text = quantity.ToString();
+            itemQuantity.text = _quantity.ToString();
         }
         #endregion
 

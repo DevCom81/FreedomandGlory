@@ -42,7 +42,7 @@ namespace CrewManagement
             _captaincanvas.gameObject.SetActive(true);
             
             //Ship
-            _shipNameText.text = _crew._shipName;
+            _shipNameText.text = _crew.shipName;
             _shipHealth.OkLimit = _shipStat.MaxHealth / 2;
             _shipHealth.BadLimit = _shipStat.MaxHealth * 10/100;
             _shipHealth.ChangeSliderMaximumValue((int)_shipStat.MaxHealth);
@@ -51,7 +51,7 @@ namespace CrewManagement
             //Captain
             Captain captain = _crew.GetCaptain();
 
-            _captainNameText.text = _crew.GetCaptainName();
+            _captainNameText.text = _crew.GetCaptain().GetName();
             _treasureText.text = _crew.GetMoney().ToString();
             //_reputationText.text = captain.GetReputation().ToString();
             _captainHealth.ChangeValue(captain.GetHealth());
@@ -59,7 +59,7 @@ namespace CrewManagement
             string skillList = "";
             foreach(var skill in captain.GetSkills())
             {
-                skillList += _crew.GetRole(skill.Key)._name + "\n";
+                skillList += _crew.GetRoleById(skill.Key).roleName + "\n";
             }
             _captainSkillText.text = skillList;
 
@@ -72,11 +72,11 @@ namespace CrewManagement
         }
         private void ShipNameChanged(string newName)
         {
-            _crew._shipName = newName;
+            _crew.shipName = newName;
         }
         private void CaptainNameChanged(string newName)
         {
-            _crew._captain._name = newName;
+            _crew.captain.sailorName = newName;
         }
     }
 }

@@ -112,7 +112,7 @@ namespace CrewManagement
                 _firstPageCanvas.gameObject.SetActive(true);
                 _leftSailorCanvas.gameObject.SetActive(false);
                 _rightSailorCanvas.gameObject.SetActive(false);
-                _crewSizeText.text = "Taille de l'équipage : " + _crew.TotalCount();
+                _crewSizeText.text = "Taille de l'équipage : " + _crew.TotalCrewCount();
                 _crewHealthSlider.value = _crew.GetHealthAverage();
                 _crewMutinySlider.value = _crew.GetMunityAverage();
                 DisplayCrewmatesStats();
@@ -167,7 +167,7 @@ namespace CrewManagement
                 _crewmateSalaryPlus.onClick.AddListener(() => AddCrewmatePay(1));
                 _crewmatesCanvas.gameObject.SetActive(true);
                 _crewmateSalaryText.text = _crew.GetCrewMateSalary().ToString();
-                _crewmateNumberText.text = "Matelots : "+_crew.GetCrewmateTotal();
+                _crewmateNumberText.text = "Matelots : "+_crew.CrewmateCount();
 
                 foreach(GameObject item in _crewmateViews)
                 {
@@ -189,7 +189,7 @@ namespace CrewManagement
             }
             private void OnUpdatedCrewmateRole()
             {
-                if (_crew.GetCrewmatesByRole(ERoleId.CREWMATE) <= 0)
+                if (_crew.CrewmateManager.GetCrewmatesByRole(ERoleId.CREWMATE) <= 0)
                     _removeCrewmate.interactable = false;
                 else
                     _removeCrewmate.interactable = true;
@@ -203,8 +203,8 @@ namespace CrewManagement
             }
             public void OnRemoveCrewmate()
             {
-                _crew.RemoveCrewmate();
-                _crewmateNumberText.text = "Matelots : "+_crew.GetCrewmateTotal();
+                _crew.CrewmateManager.RemoveCrewmate();
+                _crewmateNumberText.text = "Matelots : "+_crew.CrewmateCount();
                 UpdateAllCrewmateRoleViews();
             }
         #endregion
@@ -230,8 +230,8 @@ namespace CrewManagement
                     _leftSailorRemoveSalary.onClick.RemoveAllListeners();
                     _leftSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(sailor, true, -1));
 
-                    int roleId = _leftDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole()._name));
-                    _leftDropdownController.Dropdown.captionText.text = sailor.GetRole()._name;
+                    int roleId = _leftDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole().roleName));
+                    _leftDropdownController.Dropdown.captionText.text = sailor.GetRole().roleName;
                     _leftDropdownController.Dropdown.value = roleId;
 
                     _LeftSkillList.text = GetSailorSkills(sailor);
@@ -256,8 +256,8 @@ namespace CrewManagement
                     _rightSailorRemoveSalary.onClick.RemoveAllListeners();
                     _rightSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(sailor, false, -1));
 
-                    int roleId = _rightDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole()._name));
-                    _rightDropdownController.Dropdown.captionText.text = sailor.GetRole()._name;
+                    int roleId = _rightDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole().roleName));
+                    _rightDropdownController.Dropdown.captionText.text = sailor.GetRole().roleName;
                     _rightDropdownController.Dropdown.value = roleId ;
 
                     _rightSkillList.text = GetSailorSkills(sailor);
@@ -272,16 +272,16 @@ namespace CrewManagement
                 {
                     foreach (Role r in _crew.GetRoles())
                     {
-                        dropDownController.Dropdown.options.Add(new TMP_Dropdown.OptionData(r._name));
+                        dropDownController.Dropdown.options.Add(new TMP_Dropdown.OptionData(r.roleName));
 
-                        if (r.CurrentWithRole>=r.Max)
-                            dropDownController.EnableOption(r._name, false);
+                        if (r.SailorWithThisRole>=r.MaxSailorWithThisRole)
+                            dropDownController.EnableOption(r.roleName, false);
                     }
                 }
 
                 foreach(Sailor s in _crew.GetSeconds())
                 {
-                    EnableOption(s.GetRole()._name, false); // Will disable role already taken in dropdown selection
+                    EnableOption(s.GetRole().roleName, false); // Will disable role already taken in dropdown selection
                 }
             }
             private void UpdateLeftSailor()
@@ -324,12 +324,12 @@ namespace CrewManagement
                     return;
 
                 string selectedRoleName = GetSelectedRoleName(_leftDropdownController.Dropdown.value);
-                if (_leftSailor.GetRole()._name.Equals(selectedRoleName))
+                if (_leftSailor.GetRole().roleName.Equals(selectedRoleName))
                     return;
 
-                EnableOption(_leftSailor.GetRole()._name, true);
+                EnableOption(_leftSailor.GetRole().roleName, true);
                 _crew.SetSecondRole((Second)_leftSailor, selectedRoleName);
-                EnableOption(_leftSailor.GetRole()._name, false);
+                EnableOption(_leftSailor.GetRole().roleName, false);
 
                 UpdateLeftSailor();
             }
@@ -339,21 +339,20 @@ namespace CrewManagement
                     return;
                 
                 string selectedRoleName = GetSelectedRoleName(_rightDropdownController.Dropdown.value, false);
-                if (_rightSailor.GetRole()._name.Equals(selectedRoleName)) 
+                if (_rightSailor.GetRole().roleName.Equals(selectedRoleName)) 
                     return;
 
-                EnableOption(_rightSailor.GetRole()._name, true);
+                EnableOption(_rightSailor.GetRole().roleName, true);
                 _crew.SetSecondRole((Second)_rightSailor, selectedRoleName);
-                EnableOption(_rightSailor.GetRole()._name, false);
+                EnableOption(_rightSailor.GetRole().roleName, false);
 
                 UpdateRightSailor();
             }
             private void EnableOption(string roleName, bool enable)
             {
-                if (_crew.GetRole(roleName).Max == 1) // Ignores role that can be repeatable
+                if (_crew.GetRoleByString(roleName).MaxSailorWithThisRole == 1) // Ignores role that can be repeatable
                 {
-                    _crew.GetRole(roleName).IsSelected = enable;
-                    _crew.GetRole(roleName).IsSelected = enable;
+                    _crew.GetRoleByString(roleName).IsSelected = enable;
                     _rightDropdownController.EnableOption(roleName, enable);
                     _leftDropdownController.EnableOption(roleName, enable);
                 }
@@ -371,7 +370,7 @@ namespace CrewManagement
                 foreach(var skill in s.GetSkills())
                 {
                     if (skill.Value != 0)
-                        skillList += _crew.GetRole(skill.Key)._name + "\n";
+                        skillList += _crew.GetRoleById(skill.Key).roleName + "\n";
                 }
                 return skillList;
             }

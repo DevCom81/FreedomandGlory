@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-namespace Inventory
+namespace InventoryManagement
 {
     [CreateAssetMenu(fileName = "ItemData", menuName = "Inventory/ItemData", order = 0)]
     public class ItemData : ScriptableObject
     {
         #region Champs
-        public string _itemName;
-        public string _itemId;
-        public int _itemPrice;
-        public Sprite _itemSprite;
-        public bool _isKey = false;
+        public string itemName;
+        public string itemId;
+        public int itemPrice;
+        public Sprite itemSprite;
+        public bool isKey = false;
         #endregion
     }
 }
