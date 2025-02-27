@@ -1,21 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using Quests;
 using StoryManager;
 using UnityEngine;
 
 namespace Quests
 {
-    public enum ESecondStat 
-    {
-        HEALTH,
-        HAPPINESS,
-        TRUST,
-        MUNTY,
-        PAY,
-    }
 
     [CreateAssetMenu(fileName = "SecondStatObjective", menuName = "Quests/Objectives/SecondStat", order = 1)]
     public class ObjectiveSecondStat : ObjectiveStat
@@ -75,7 +67,7 @@ namespace Quests
                             return "Baisser le respect de " + _affectedSecond.GetName() + " en dessous de " + _amount+"("+_affectedSecond.GetTrust()+")";
                     }
                 break;
-                case ESecondStat.MUNTY:
+                case ESecondStat.MUTINY:
                     switch (_compare)
                     {
                         case EStatCompare.OVER: 
@@ -110,7 +102,7 @@ namespace Quests
                     break;
                 case ESecondStat.TRUST: OnSecondStatChanged(_secondStat, _affectedSecond.GetName(), _affectedSecond.GetTrust());
                     break;
-                case ESecondStat.MUNTY: OnSecondStatChanged(_secondStat, _affectedSecond.GetName(), _affectedSecond.GetMutiny());
+                case ESecondStat.MUTINY: OnSecondStatChanged(_secondStat, _affectedSecond.GetName(), _affectedSecond.GetMutiny());
                     break;
                 case ESecondStat.PAY: OnSecondStatChanged(_secondStat, _affectedSecond.GetName(), _affectedSecond.GetPay());
                     break;

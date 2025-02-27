@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using StoryManager;
 using UnityEngine;
 using UnityEngine.Events;
@@ -73,7 +73,7 @@ namespace Quests
                 _crew.AddMoney(completedQuest.RewardMoney);
                 foreach (KeyValuePair<ItemData, int> itemAmountPair in completedQuest.RewardItems)
                 {
-                    _crew.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
+                    _crew.inventory.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
                 }
                 foreach (int questId in completedQuest.RewardQuestIds)
                 {

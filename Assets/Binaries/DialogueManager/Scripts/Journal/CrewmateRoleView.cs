@@ -29,18 +29,18 @@ namespace MyNameSpace
             }
             public void Set(Role r)
             {
-                _roleNameText.text = r._name;
+                _roleNameText.text = r.roleName;
                 _role = r;
                 UpdateView();
             }
             public void UpdateView()
             {
-                int numberWithRole = _crew.GetCrewmatesByRole(_role._id);
-                int numberWithCrewmateRole = _crew.GetCrewmatesByRole(ERoleId.CREWMATE);
+                int numberWithRole = _crew.CrewmateManager.GetCrewmatesByRole(_role.id);
+                int numberWithCrewmateRole = _crew.CrewmateManager.GetCrewmatesByRole(ERoleId.CREWMATE);
 
                 _numberText.text = numberWithRole.ToString();
 
-                if (_role._id != ERoleId.CREWMATE)
+                if (_role.id != ERoleId.CREWMATE)
                 {
                     if (numberWithRole == 0)
                         _removeButton.interactable = false;
@@ -49,7 +49,7 @@ namespace MyNameSpace
 
                     if (numberWithCrewmateRole == 0)
                         _addButton.interactable = false;
-                    else if (numberWithRole == _role.Max)
+                    else if (numberWithRole == _role.MaxSailorWithThisRole)
                         _addButton.interactable = false;
                     else if (numberWithCrewmateRole >= 1)
                         _addButton.interactable = true;
@@ -61,14 +61,14 @@ namespace MyNameSpace
             }
             private void Remove()
             {
-                _crew.RemoveCrewmate(_role._id);
-                _crew.AddCrewmate(ERoleId.CREWMATE);
+                _crew.CrewmateManager.RemoveCrewmate(_role.id);
+                _crew.CrewmateManager.AddCrewmate(ERoleId.CREWMATE);
                 RoleViewUpdate.Invoke();
             }
             private void Add()
             {
-                _crew.AddCrewmate(_role._id);
-                _crew.RemoveCrewmate(ERoleId.CREWMATE);
+                _crew.CrewmateManager.AddCrewmate(_role.id);
+                _crew.CrewmateManager.RemoveCrewmate(ERoleId.CREWMATE);
                 RoleViewUpdate.Invoke();
             }
         #endregion

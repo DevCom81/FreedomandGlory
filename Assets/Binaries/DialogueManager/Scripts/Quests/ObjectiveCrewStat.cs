@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using Quests;
 using StoryManager;
 using Unity.Mathematics;
@@ -100,28 +100,28 @@ namespace Quests
                 case ECrewStat.NUMBER_OF_CREWMATES:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Avoir plus de "+_amount+" matelots ("+_crew.GetCrewmateTotal()+")";
-                        case EStatCompare.EQUAL: return "Avoir "+_amount+" matelots ("+_crew.GetCrewmateTotal()+")";
-                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" matelots ("+_crew.GetCrewmateTotal()+")";
+                        case EStatCompare.OVER: return "Avoir plus de "+_amount+" matelots ("+_crew.CrewmateCount()+")";
+                        case EStatCompare.EQUAL: return "Avoir "+_amount+" matelots ("+_crew.CrewmateCount()+")";
+                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" matelots ("+_crew.CrewmateCount()+")";
                     }
                 break;
                 case ECrewStat.ROLE:
                     Crew c = _crew;
-                    Role role = c.GetRole(_role);
-                    string roleName = role._name;
+                    Role role = c.GetRoleById(_role);
+                    string roleName = role.roleName;
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondByRole(_role)+")";
-                        case EStatCompare.EQUAL: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondByRole(_role)+")";
-                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" "+roleName+" ("+_crew.GetSecondByRole(_role)+")";
+                        case EStatCompare.OVER: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
+                        case EStatCompare.EQUAL: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
+                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
                     }
                 break;
                 case ECrewStat.TOTAL_CREW_SIZE:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Avoir un équipage de plus de "+_amount+" personnes ("+_crew.TotalCount()+")";
-                        case EStatCompare.EQUAL: return "Avoir un équipage de "+_amount+" personnes ("+_crew.TotalCount()+")";
-                        case EStatCompare.UNDER:return "Avoir un équipage de moins de "+_amount+" personnes ("+_crew.TotalCount()+")";
+                        case EStatCompare.OVER: return "Avoir un équipage de plus de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
+                        case EStatCompare.EQUAL: return "Avoir un équipage de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
+                        case EStatCompare.UNDER:return "Avoir un équipage de moins de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
                     }
                 break;
                 case ECrewStat.SHIP_LIFE:
@@ -146,7 +146,7 @@ namespace Quests
         {
             if (_crewStat == stat)
             {
-                OnStatChanged(_crew.GetSecondByRole(_role));
+                OnStatChanged(_crew.GetSecondWithRole(_role));
             }
         }
         protected override void TestObjective()
@@ -165,9 +165,9 @@ namespace Quests
                     break;
                 case ECrewStat.NUMBER_OF_SECONDS: OnCrewStatChanged(ECrewStat.NUMBER_OF_SECONDS, _crew.SecondCount());
                     break;
-                case ECrewStat.NUMBER_OF_CREWMATES: OnCrewStatChanged(ECrewStat.NUMBER_OF_CREWMATES, _crew.GetCrewmateTotal());
+                case ECrewStat.NUMBER_OF_CREWMATES: OnCrewStatChanged(ECrewStat.NUMBER_OF_CREWMATES, _crew.CrewmateCount());
                     break;
-                case ECrewStat.TOTAL_CREW_SIZE: OnCrewStatChanged(ECrewStat.TOTAL_CREW_SIZE, _crew.TotalCount());
+                case ECrewStat.TOTAL_CREW_SIZE: OnCrewStatChanged(ECrewStat.TOTAL_CREW_SIZE, _crew.TotalCrewCount());
                     break;
                 case ECrewStat.ROLE: OnCrewRoleChanged(ECrewStat.ROLE);
                     break;

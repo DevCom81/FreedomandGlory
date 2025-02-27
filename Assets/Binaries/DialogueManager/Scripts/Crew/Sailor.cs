@@ -6,26 +6,26 @@ namespace CrewManagement
 {
     public class Sailor : ScriptableObject
     {
-        #region Champs
+        #region Fields
         //Scriptable values
-        public string _name;
-        public Sprite _sailorSprite;
-        public Role _role = null;
-        public int _health = 100;
-        public SerializableDictionary<ERoleId, int> _skillsLevel = new SerializableDictionary<ERoleId, int>();
-        public SerializableDictionary<ERoleId, int> _skillsXp = new SerializableDictionary<ERoleId, int>();
+        public string sailorName;
+        public Sprite sailorSprite;
+        public Role role = null;
+        public int health = 100;
+        public SerializableDictionary<ERoleId, int> skillsLevel = new SerializableDictionary<ERoleId, int>();
+        public SerializableDictionary<ERoleId, int> skillsXp = new SerializableDictionary<ERoleId, int>();
 
-	    //PRIVATES
-        public List<string> _effects = new List<string>();
-        //Stats
+	    //PRIVATE
+        //Is set to public temporarly for testing purpose
+        public List<string> effects = new List<string>();
         #endregion
 
         #region Unity LifeCycle
         private void OnEnable()
         {
-            if (_role)
+            if (role)
             {
-                _role.IsSelected = true;
+                role.IsSelected = true;
             }
         }
         #endregion
@@ -34,79 +34,79 @@ namespace CrewManagement
 
             #region Stats Accessors
                 // Sailor Data
-                public string GetName() {return _name;}
-                public Sprite GetSprite() {return _sailorSprite;}
-                public Role GetRole() {return _role;}
+                public string GetName() {return sailorName;}
+                public Sprite GetSprite() {return sailorSprite;}
+                public Role GetRole() {return role;}
                 public void SetRole(Role r) 
                 {
-                    _role.CurrentWithRole--;
-                    _role = r;
-                    _role.CurrentWithRole++;
+                    role.SailorWithThisRole--;
+                    role = r;
+                    role.SailorWithThisRole++;
                 }
                 //Health 
-                public int GetHealth() {return _health;}
-                public virtual void SetHealth(int health) 
+                public int GetHealth() {return health;}
+                public virtual void SetHealth(int _health) 
                 {
-                    _health = health;
-                    QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, _name, _health);
+                    this.health = _health;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorName, this.health);
                 }
-                public virtual void AddHealth(int health) 
+                public virtual void AddHealth(int _health) 
                 {
-                    _health += health;
-                    QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, _name, _health);
+                    this.health += _health;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorName, this.health);
                 }
             #endregion         
             
             #region Skills
-                public SerializableDictionary<ERoleId, int> GetSkills() {return _skillsLevel;}
-                public float GetSkillAverage()
+                public SerializableDictionary<ERoleId, int> GetSkills() {return skillsLevel;}
+                public float GetSkillAverageLvl()
                 {
                     float avg = 0f;
-                    foreach(KeyValuePair<ERoleId, int> skill in _skillsLevel)
+                    foreach(KeyValuePair<ERoleId, int> Skill in skillsLevel)
                     {
-                        avg += skill.Value;
+                        avg += Skill.Value;
                     }
-                    return avg/_skillsLevel.Count;
+                    return avg/skillsLevel.Count;
                 }
-                public bool SkillListContains(ERoleId roleId)
+                public bool SkillListContains(ERoleId _roleId)
                 {
-                    foreach(KeyValuePair<ERoleId, int> skill in _skillsLevel)
+                    foreach(KeyValuePair<ERoleId, int> skill in skillsLevel)
                     {
-                        if (skill.Key == roleId)
+                        if (skill.Key == _roleId)
                             return true;
                     }
                     return false;
                 }
-                public int GetSkillLevel(ERoleId roleId)
+                public int GetLevelInSkill(ERoleId _roleId)
                 {
-                    foreach(KeyValuePair<ERoleId, int> skill in _skillsLevel)
+                    foreach(KeyValuePair<ERoleId, int> skill in skillsLevel)
                     {
-                        if (skill.Key == roleId)
+                        if (skill.Key == _roleId)
                             return skill.Value;
                     }
                     return 0;
                 }
-                public void AddSkillXp(ERoleId roleId, int xp = 1)
+                public void AddSkillXp(ERoleId _roleId, int _xp = 1)
                 {
-                    if (!SkillListContains(roleId))
+                    if (!SkillListContains(_roleId))
                     {
-                        _skillsLevel.Add(roleId, 0);
-                        _skillsXp.Add(roleId, 0);
+                        skillsLevel.Add(_roleId, 0);
+                        skillsXp.Add(_roleId, 0);
                     }
 
-                    if (_skillsLevel[roleId] == 5)
+                    if (skillsLevel[_roleId] == 5)
                         return;
 
-                    _skillsXp[roleId] += xp;
-                    if (_skillsXp[roleId] >= GetXpNeededToLevelUp(roleId))
+                    skillsXp[_roleId] += _xp;
+                    if (skillsXp[_roleId] >= GetXpNeededToLevelUp(_roleId))
                     {
-                        _skillsLevel[roleId]++;
-                        _skillsXp[roleId] = 0;
+                        skillsLevel[_roleId]++;
+                        skillsXp[_roleId] = 0;
                     }
                 }
-                private int GetXpNeededToLevelUp(ERoleId roleId)
+                private int GetXpNeededToLevelUp(ERoleId _roleId)
                 {
-                    switch (_skillsLevel[roleId])
+                    switch (skillsLevel[_roleId])
                     {
                         case 0: return 10;
                         case 1: return 15;
@@ -116,28 +116,29 @@ namespace CrewManagement
                         default: return 0;
                     }
                 }
-                public float GetTaskBonus(ERoleId taskRoleId)
+                public float GetTaskBonus(ERoleId _taskRoleId)
                 {
-                    float speedCoef = 1 +GetSkillLevel(taskRoleId) * 0.1f;
-                    if (GetRole().Id == taskRoleId && taskRoleId != ERoleId.CREWMATE)
+                    float SpeedCoef = 1 +GetLevelInSkill(_taskRoleId) * 0.1f;
+                    if (GetRole().Id == _taskRoleId && _taskRoleId != ERoleId.CREWMATE)
                     {
-                        speedCoef += 0.6f;
+                        SpeedCoef += 0.6f;
                     }
 
-                    if (_effects.Contains("Weak"))
-                        speedCoef -= 0.2f;
-                    if (_effects.Contains("Ill"))
-                        speedCoef -= 0.5f;
+                    if (effects.Contains("Weak"))
+                        SpeedCoef -= 0.2f;
+                    if (effects.Contains("Ill"))
+                        SpeedCoef -= 0.5f;
 
-                    return speedCoef;
+                    return SpeedCoef;
                 }
             #endregion
+            
             #region Effects
-            public List<string> GetSailorEffects() {return _effects;}
-            public void AddEffect(string effectName){_effects.Add(effectName);}
-            public void RemoveEffect(string effectName){_effects.Remove(effectName);}
-            //public void ClearEffects(){_effects.Clear();}
-            public bool HasEffect(string effectName){return _effects.Contains(effectName);}
+                public List<string> GetSailorEffects() {return effects;}
+                public void AddEffect(string _effectName){effects.Add(_effectName);}
+                public void RemoveEffect(string _effectName){effects.Remove(_effectName);}
+                //public void ClearEffects(){_effects.Clear();}
+                public bool HasEffect(string _effectName){return effects.Contains(_effectName);}
             #endregion
 
         #endregion

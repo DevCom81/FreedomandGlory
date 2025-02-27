@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
-using Inventory;
+using InventoryManagement;
 using Quests;
 using StoryManager;
 using UnityEngine;

@@ -19,16 +19,24 @@ namespace MyNameSpace
         [SerializeField] private Sprite _badImage;
         [SerializeField] private Image _iconeImage;
 
+        public float OkLimit { get => _okLimit; set => _okLimit = value; }
+        public float BadLimit { get => _badLimit; set => _badLimit = value; }
+
+        public void ChangeSliderMaximumValue(int value)
+        {
+            Slider slider = gameObject.GetComponent<Slider>();
+            slider.maxValue = value;
+        }
         public void ChangeValue(float value)
         {
             Slider slider = gameObject.GetComponent<Slider>();
             slider.value = value;
-            if (value < _badLimit)
+            if (value < BadLimit)
             {
                 _fillImage.color = _badColor;
                 _iconeImage.sprite = _badImage;
             }
-            else if (value < _okLimit)
+            else if (value < OkLimit)
             {
                 _fillImage.color = _okColor;
                 _iconeImage.sprite = _okImage;

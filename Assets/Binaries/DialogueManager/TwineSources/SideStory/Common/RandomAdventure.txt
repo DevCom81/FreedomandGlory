@@ -1,0 +1,23 @@
+:: Start [e:Start c:narrator] {"position":"900,450","size":"100,100"}
+Vous quitter le port des brumes au petit matin prêt à explorer les mers et à en découvrir les secrets.
+
+Le vent s'engouffre dans les voiles du [Ship] et bientôt la terre n'est qu'une mince ligne à l'horizon.
+
+[[Suite|SideStory1]]
+
+:: SideStory1 [c:narrator e:SideStory] {"position":"900,575","size":"100,100"}
+[[Suite|Direction1]]
+
+:: Direction1 [c:narrator] {"position":"900,700","size":"100,100"}
+Vous passez un long moment à comtempler votrre carte des environs, essayant de déterminer la direction à prendre.
+
+Finalement, avec les informations que vu avez pu récuperer sur l'île et les rumeurs que vous avez entendu de vos matelots. [!HasRole:Navigator] \nVous sortez de votre cabine et annoncer à [Sailor|1Navigateur] votre décision [/!]
+[!HasntRole:Navigator] Vous sortez de votre cabine et annoncer votre décision [/!]
+
+[[Suite|Suite]]
+
+:: Suite [c:narrator e:dayPassed] {"position":"900,825","size":"100,100"}
+Fiin de la journée.
+[[Suite|Port]]
+
+:: Port [e:End c:narrator] {"position":"900,950","size":"100,100"}

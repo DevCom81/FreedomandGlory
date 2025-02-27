@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 using Quests;
 using Menu;
 using Unity.Mathematics;
+using Stat;
 
 namespace StoryManager
 {
@@ -173,7 +174,7 @@ namespace StoryManager
                     DialogueCharacter character = _characters[currentPassage._character];
                     if (character._characterName == "cap")
                     {
-                        _characterName.text = _crew.GetCaptainName();
+                        _characterName.text = _crew.GetCaptain().GetName();
                     }
                     else
                     {
@@ -245,7 +246,15 @@ namespace StoryManager
                         _dialogueCanvas.gameObject.SetActive(false);
                         _locationsCanvases[currentPassage._title].OpenLocation();
                     }
-                    else if (_storiesData.GetBookmarkStory() != null)
+                    foreach (Story s in _storiesData._stories)
+                    {
+                        if (s.GetTitle() == currentPassage._title)
+                        {
+                            _storiesData.GoToStory(currentPassage._title);
+                            return;
+                        }
+                    }
+                    if (_storiesData.GetBookmarkStory() != null)
                     {
                         _storiesData.GoToStory(_storiesData.GetBookmarkStory().GetTitle(), _storiesData.GetBookmarkPassageName());
                         _storiesData.ResetBookmarkPassageName();
@@ -303,15 +312,15 @@ namespace StoryManager
 
                     if(buffer.Contains("[Cap]"))
                     {
-                    buffer = buffer.Replace("[Cap]", _crew.GetCaptainName());
+                    buffer = buffer.Replace("[Cap]", _crew.GetCaptain().GetName());
                     }
                     if(buffer.Contains("[Ship]"))
                     {
-                        buffer = buffer.Replace("[Ship]", _crew._shipName);
+                        buffer = buffer.Replace("[Ship]", _crew.shipName);
                     }
                     if(buffer.Contains("[Location]"))
                     {
-                        buffer = buffer.Replace("[Location]", _crew._location);
+                        buffer = buffer.Replace("[Location]", _crew.location);
                     }
                     if(buffer.Contains("[Stat]"))
                     {
@@ -355,7 +364,7 @@ namespace StoryManager
                             {
                                 Second sailor = GetSailor(sailorArgs);
                                 if (sailor != null)
-                                    buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", sailor.name);
+                                    buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", sailor.sailorName);
                                 else
                                     buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", "un matelot");
                             }
@@ -490,10 +499,6 @@ namespace StoryManager
                                         validValuesEnumerable = validValuesEnumerable
                                             .Where(i => _crew.GetSeconds()[i].GetMutiny() == value);
                                         break;
-                                    case "HasInterestIn" :
-                                        validValuesEnumerable = validValuesEnumerable
-                                            .Where(i => _crew.GetSeconds()[i].GetInterestsString().Contains(args[1]));
-                                        break;
                                     //Crewmate
                                     case "PayDifferenceOver" :
                                         validValuesEnumerable = validValuesEnumerable
@@ -517,7 +522,7 @@ namespace StoryManager
 
                     if (validValues.Length == 0)
                     {
-                        return _crew.GetSeconds()[0];
+                        return _crew.GetSeconds()[_random.Next(_crew.SecondCount())];
                     }
 
                     int sailorId = validValues[_random.Next(validValues.Length)];
@@ -549,7 +554,7 @@ namespace StoryManager
                             {
                                 if (affectedSailorId == 0)
                                 {
-                                    affectedSailor = _crew._captain;
+                                    affectedSailor = _crew.captain;
                                     Debug.Log("Affected Captain");
                                 }
                                 else
@@ -706,14 +711,6 @@ namespace StoryManager
                                     }
                                     effectPopUpText = effectPopUpText.Replace("[Effect]","Pay");
                                 break;
-                                //Interest 
-                                case "AddInterest" :
-                                    if(affectedSailor != null)
-                                        _crew.AddSecondInterest(affectedSailor.GetName(), effectValue);
-                                    else
-                                        throw new Exception("Effect '"+effectArgs+"' : must must be apply to a specific Sailor");
-                                    effectPopUpText = effectPopUpText.Replace("[Effect]","Gain Interest in");
-                                break;
                                 //Skills
                                 case "AddSkill" :
                                     if(affectedSailor != null)
@@ -745,6 +742,7 @@ namespace StoryManager
                                     }
                                     effectPopUpText = effectPopUpText.Replace("[Effect] [Value]"," set money to [Value]");
                                 break;
+                                // Add Crew Member
                                 case "AddSecond" :
                                     if (int.TryParse(effectValue, out intValue))
                                     {
@@ -754,19 +752,24 @@ namespace StoryManager
                                 case "AddCrewmate" :
                                     if (int.TryParse(effectValue, out intValue))
                                     {
-                                        _crew.AddCrewmate(intValue);
+                                        _crew.CrewmateManager.AddCrewmate(intValue);
                                     }
                                 break;
                                 case "RemoveCrewmate" :
                                     if (int.TryParse(effectValue, out intValue))
                                     {
-                                        _crew.RemoveCrewmate(intValue);
+                                        _crew.CrewmateManager.RemoveCrewmate(intValue);
                                     }
                                 break;
+                                // General Statistique
                                 case "AddReputation" :
                                     string[] reputationParams = effectValue.Split(',');
                                     _crew.GetCaptain().AddReputation(reputationParams[0],int.Parse(reputationParams[1]));
                                 break;
+                                case "AddShipHealth" :
+                                    _crew.ShipStat.AddHealth(int.Parse(effectValue));
+                                break;
+                                // Dialogue
                                 case "Happens" :
                                     _storiesData.Happens(effectValue);
                                     QuestObserver.Instance.OnEventHappens.Invoke(effectValue);
@@ -787,7 +790,11 @@ namespace StoryManager
                                         throw new Exception("Effect '"+effectArgs+"' : must must be apply to a specific Sailor");
                                 break;
                                 case "UseItem" :
-                                    _crew.UseItem(effectValue);
+                                    _crew.inventory.UseItem(effectValue);
+                                break;
+                                case "AddItem" :
+                                    string[] itemParams = effectValue.Split(',');
+                                    _crew.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
                                 break;
                                 case "Save" :
                                     SaveManager.Instance.SaveGame(true);
@@ -828,10 +835,7 @@ namespace StoryManager
                 }
                 private string GetSailorData(Second sailor, string dataName)
                 {
-                    if (dataName.Contains("Interest"))
-                    {
-                        return sailor.GetInterestsString();
-                    }
+                    
                     return "";
                 }
                 private bool TestConditions(List<string> conditions)
@@ -934,29 +938,40 @@ namespace StoryManager
                                 case "PayDifferenceUnder" :
                                     return _crew.GetPayDifference() < conditionValueInt;
                                 case "HasEnoughCrewmate" :
-                                    return _crew.GetCrewmateTotal() >= conditionValueInt;
+                                    return _crew.CrewmateCount() >= conditionValueInt;
                                 case "HasNotEnoughCrewmate" :
-                                    return _crew.GetCrewmateTotal() < conditionValueInt;
+                                    return _crew.CrewmateCount() < conditionValueInt;
                             }
                         }
                         else 
                         {
                             switch (conditionName)
                             {
+                                
                                 case "HasHappened":
                                     return _storiesData.HappenedEvents.Contains(conditionValueString) == true;
                                 case "HasntHappened":
                                     return _storiesData.HappenedEvents.Contains(conditionValueString) == false;
                                 case "Inventory":
-                                    return _crew.HasInventoryItem(conditionValueString);
+                                    return _crew.inventory.HasInventoryItem(conditionValueString);
                                 case "HasRole":
                                     switch(conditionValueString)
                                     {
-                                        case "Navigator" : return _crew.HasCrewCharacterWithRole(ERoleId.NAVIGATOR);
-                                        case "Gunner" : return _crew.HasCrewCharacterWithRole(ERoleId.GUNNER);
-                                        case "Crewmate" : return _crew.HasCrewCharacterWithRole(ERoleId.CREWMATE);
+                                        case "Navigator" : return _crew.HasSecondWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return _crew.HasSecondWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return _crew.HasSecondWithRole(ERoleId.CREWMATE);
                                         default : return false;
                                     }
+                                case "HasntRole":
+                                    switch(conditionValueString)
+                                    {
+                                        case "Navigator" : return !_crew.HasSecondWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return !_crew.HasSecondWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return !_crew.HasSecondWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasCrewmateWithRole" :
+                                    return _crew.CrewmateManager.GetCrewmatesByRole(_crew.GetRoleByString(conditionValueString).id) > 0;
                             }
                         }
                         
@@ -975,6 +990,7 @@ namespace StoryManager
                     {
                         string conditionName = conditionArgs.Substring(0, pipeIdx);
                         string conditionValue = conditionArgs.Substring(pipeIdx+1).Trim();
+                        
 
                         int intValue;
                         if (int.TryParse(conditionValue, out intValue))
@@ -985,6 +1001,34 @@ namespace StoryManager
                                     return _crew.GetHappinessAverage() >= intValue;
                                 case "OneMutinyOver":
                                     return _crew.SecondMutinyUnder(intValue);
+                            }
+                        }
+                        else
+                        {
+                            switch (conditionName)
+                            {
+                                case "HasHappened":
+                                    return _storiesData.HappenedEvents.Contains(conditionValue) == true;
+                                case "HasntHappened":
+                                    return _storiesData.HappenedEvents.Contains(conditionValue) == false;
+                                case "HasRole":
+                                    switch(conditionValue)
+                                    {
+                                        case "Navigator" : return _crew.HasSecondWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return _crew.HasSecondWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return _crew.HasSecondWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasntRole":
+                                    switch(conditionValue)
+                                    {
+                                        case "Navigator" : return !_crew.HasSecondWithRole(ERoleId.NAVIGATOR);
+                                        case "Gunner" : return !_crew.HasSecondWithRole(ERoleId.GUNNER);
+                                        case "Crewmate" : return !_crew.HasSecondWithRole(ERoleId.CREWMATE);
+                                        default : return false;
+                                    }
+                                case "HasCrewmateWithRole" :
+                                    return _crew.CrewmateManager.GetCrewmatesByRole(_crew.GetRoleByString(conditionValue).id) > 0;
                             }
                         }
                     }
@@ -1009,14 +1053,14 @@ namespace StoryManager
                     _summaryCanvas.gameObject.SetActive(true);
                     _changesCanvas.gameObject.SetActive(true);
                     _treasureText.text = _crew.GetMoney()+" + 0"+"- "+_crew.GetCrewPay();
-                    _foodText.text = _crew.GetItemNumber("Food")+" + 0"+"- "+(_crew.TotalCount()+1).ToString();
+                    _foodText.text = _crew.inventory.GetItemAmount("Food")+" + 0"+"- "+(_crew.TotalCrewCount()+1).ToString();
                 }
                 public void DayPassedResult()
                 {
                     _crew.DayPassed();
                     _changesCanvas.gameObject.SetActive(false);
                     _resultsCanvas.gameObject.SetActive(true);
-                    _currentRessourcesText.text = _crew.GetMoney()+"\n"+_crew.GetItemNumber("Food");
+                    _currentRessourcesText.text = _crew.GetMoney()+"\n"+_crew.inventory.GetItemAmount("Food");
                 }
                 public void DayPassedClose()
                 {
@@ -1057,7 +1101,7 @@ namespace StoryManager
             private void ShareRum(int sharePercentage)
             {
 
-                _crew.UseItem("Rum", (int)(sharePercentage/100f * _crew.GetItemNumber("Rum")));
+                _crew.inventory.UseItem("Rum", (int)(sharePercentage/100f * _crew.inventory.GetItemAmount("Rum")));
             }
         #endregion
     }
