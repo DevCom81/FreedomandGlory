@@ -152,7 +152,7 @@ namespace Managers {
         {
             if (!File.Exists(filePath))
             {
-                Debug.LogWarning("Aucune sauvegarde trouvée !");
+                Debug.LogWarning("Aucune sauvegarde trouvï¿½e !");
                 return default;
             }
 
@@ -253,27 +253,27 @@ namespace Managers {
         #endregion
 
         // Market
-        public void SaveMarketItems(MarketManager marketManager)
-        {
-            MarketSaveData saveData = new MarketSaveData
-            {
-                marketData = new MarketData(marketManager)
-            };
-            string json = JsonUtility.ToJson(saveData);
-            File.WriteAllText(marketSaveFilePath, json);
-        }
-        public void LoadMarketItems(MarketManager marketManager)
-        {
-            if (!HasSaveData(marketSaveFilePath))
-            {
-                return;
-            }
+        // public void SaveMarketItems(MarketManager marketManager)
+        // {
+        //     MarketSaveData saveData = new MarketSaveData
+        //     {
+        //         marketData = new MarketData(marketManager)
+        //     };
+        //     string json = JsonUtility.ToJson(saveData);
+        //     File.WriteAllText(marketSaveFilePath, json);
+        // }
+        // public void LoadMarketItems(MarketManager marketManager)
+        // {
+        //     if (!HasSaveData(marketSaveFilePath))
+        //     {
+        //         return;
+        //     }
 
-            string json = File.ReadAllText(marketSaveFilePath);
-            MarketSaveData marketSaveData = JsonUtility.FromJson<MarketSaveData>(json);
+        //     string json = File.ReadAllText(marketSaveFilePath);
+        //     MarketSaveData marketSaveData = JsonUtility.FromJson<MarketSaveData>(json);
 
-            marketManager._marketItems = marketSaveData.marketData.marketItems;
-        }
+        //     marketManager._marketItems = marketSaveData.marketData.marketItems;
+        // }
         public void ResetGame()
         {
             if (File.Exists(saveFilePath))
@@ -335,11 +335,11 @@ namespace Managers {
         public QuestManagerData questManagerData;
     }
 
-    [System.Serializable]
-    public class MarketSaveData
-    {
-        public MarketData marketData;
-    }
+    // [System.Serializable]
+    // public class MarketSaveData
+    // {
+    //     public MarketData marketData;
+    // }
 
     [System.Serializable]
     public class shipStatData
@@ -483,14 +483,14 @@ namespace Managers {
             }
         }
     }
-    [System.Serializable]
-    public class MarketData
-    {
-        public SerializableDictionary<ItemData, int> marketItems;
-        public MarketData(MarketManager marketManager)
-        {
-            marketItems = marketManager._marketItems;
-        }
-    }
+    // [System.Serializable]
+    // public class MarketData
+    // {
+    //     public SerializableDictionary<ItemData, int> marketItems;
+    //     public MarketData(MarketManager marketManager)
+    //     {
+    //         marketItems = marketManager._marketItems;
+    //     }
+    // }
 
 }
