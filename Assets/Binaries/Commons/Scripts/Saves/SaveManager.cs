@@ -173,7 +173,7 @@ public class SaveManager : ScriptableObject
         _crew.captain.sailorName = captainData._name;
     }
     // Market
-    public void SaveMarketItems(MarketManager marketManager)
+    /*public void SaveMarketItems(MarketManager marketManager)
     {
         MarketSaveData saveData = new MarketSaveData
         {
@@ -193,7 +193,7 @@ public class SaveManager : ScriptableObject
         MarketSaveData marketSaveData = JsonUtility.FromJson<MarketSaveData>(json);
 
         marketManager._marketItems = marketSaveData._marketData._marketItems;
-    }
+    }*/
     public void ResetGame()
     {
         if (File.Exists(_saveFilePath))
@@ -216,11 +216,11 @@ public class SaveData
     public QuestManagerData _questManagerData;
 }
 
-[System.Serializable]
+/*[System.Serializable]
 public class MarketSaveData
 {
     public MarketData _marketData;
-}
+}*/
 
 [System.Serializable]
 public class shipStatData
@@ -365,7 +365,7 @@ public class QuestManagerData
         }
     }
 }
-[System.Serializable]
+/*[System.Serializable]
 public class MarketData
 {
     public SerializableDictionary<ItemData, int> _marketItems;
@@ -373,5 +373,5 @@ public class MarketData
     {
         _marketItems = marketManager._marketItems;
     }
-}
+}*/
 

@@ -797,12 +797,15 @@ namespace CrewManagement
                 money -= GetCrewPay();
                 if (money < 0)
                 {
+                    // Values are tbd
                     AddHappiness(money);
                     AddTrust(money*2);
+
                     money = 0;
                 }
                 else
                 {
+                    // Values are tbd
                     AddHappiness(1);
                     AddTrust(2);
                 }
@@ -811,11 +814,13 @@ namespace CrewManagement
                 inventory.UseItem("Food", TotalCrewCount()+1);
                 if (missingFood < 0)
                 {
+                    // Values are tbd
                     AddHappiness(missingFood);
                     AddTrust(missingFood * 2);
                 }
                 else
                 {
+                    // Values are tbd
                     AddHappiness(5);
                     AddTrust(10);
                 }

@@ -14,6 +14,7 @@ namespace InventoryManagement
         public int itemPrice;
         public Sprite itemSprite;
         public bool isKey = false;
+        public bool isUnlockedInMarket = false;
         #endregion
     }
 }
