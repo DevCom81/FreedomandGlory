@@ -7,12 +7,17 @@ using UnityEngine.SceneManagement;
 using Effects;
 using UnityEngine.UI;
 using MyNameSpace;
+using Effects_Legacy;
 
 
-namespace Managers
+namespace Managers_Legacy
 {
     public class GameManager : MonoBehaviour
     {
+        private static GameManager instance;
+        public static GameManager Instance {get => instance; }
+
+
         //INSPECTOR NOT PUBLIC
         [SerializeField] ShipStat _scriptablePlayerHealth;
         [SerializeField] SpawnManager _boatSpawner;
@@ -33,8 +38,16 @@ namespace Managers
 
         public bool IsVictory { get => _isVictory; set => _isVictory = value; }
 
+        private void Awake()
+        {
+            if(Instance == null)
+            {
+                instance = this;
+            }
+        }
         private void Start()
         {
+
             InitializeEnemyHealth();
             _isVictory = false;
             _isDefeat = false;

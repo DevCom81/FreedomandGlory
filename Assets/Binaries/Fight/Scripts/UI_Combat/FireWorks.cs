@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 using Managers;
 
 
-namespace Effects
+namespace Effects_Legacy
 {
     public class FireWorks : MonoBehaviour
     {

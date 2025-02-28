@@ -8,6 +8,7 @@ using UnityEngine.UI;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Tasks;
 
 
 namespace ScriptableObjects
@@ -16,7 +17,7 @@ namespace ScriptableObjects
     {
         #region Champs
         [Header("Images Informations")]
-        [SerializeField] Tools.Task _task;
+        [SerializeField] TimerTask task;
         [SerializeField] GameObject _staminaWheel;
         [SerializeField] Image _greenWheel;
         [SerializeField] Image _redWheel;
@@ -45,22 +46,22 @@ namespace ScriptableObjects
         #region Unity LifeCycle
         void Update()
         {
-            if (_task.Stage == Tools.ETaskStage.SETUP)
+            if (task.Stage == ETaskStage.SETUP)
             {
                 _stamina = 0f;
-                _maxStamina = _task.Timer;
+                _maxStamina = task.Timer;
                 Debug.Log("Stamina wheel timer "+_maxStamina);
                 _staminaWheel.SetActive(true);
-                _task.Stage = Tools.ETaskStage.IN_PROGRESS;
+                task.Stage = ETaskStage.IN_PROGRESS;
             }
-            else if (_task.Stage == Tools.ETaskStage.IN_PROGRESS)
+            else if (task.Stage == ETaskStage.IN_PROGRESS)
             {
                 UsingStamina(1);
             }    
-            else if (_task.Stage == Tools.ETaskStage.ENDING)
+            else if (task.Stage == ETaskStage.ENDING)
             {
                 _staminaWheel.SetActive(false);
-                _task.Stage = Tools.ETaskStage.IDLE;
+                task.Stage = ETaskStage.IDLE;
             }
             
         }

@@ -1,0 +1,156 @@
+using Effects;
+using Health;
+using MyNameSpace;
+using Spawner;
+using Stat;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Managers
+{
+    public class FightManager : Manager<FightManager>
+    {
+        #region Fields
+
+        [Header("Settings")]
+        [SerializeField] private ShipStat scriptablePlayerHealth;
+        [SerializeField] private BoatSpawner boatSpawner;
+        [SerializeField] private Fireworks fireworks;
+
+        [SerializeField] bool isVictory;
+
+        [Header("Events")]
+        [SerializeField] private UnityEvent deathPlayerEvent = new UnityEvent();
+        [SerializeField] private UnityEvent deathEnemyEvent = new UnityEvent();
+
+        [Header("UI")]
+        [SerializeField] private GameObject victoryEvent;
+        [SerializeField] private GameObject defeatEvent;
+        [SerializeField] private Button TakeOverButton;
+        [SerializeField] private MinimapManager minimapManager;
+
+
+        private BoatHealth enemyBoatHealthScript;
+        private ShipStat scriptableEnemyShipStat;
+
+        private bool isDefeat;
+        private float scriptableEnemyCurrentHealth;
+
+        #endregion
+
+        #region Properties
+
+        public bool IsVictory { get => isVictory; set => isVictory = value; }
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
+        protected override void AwakeInitialize()
+        {
+            base.AwakeInitialize();
+
+            needDontDestroyOnLoad = false;
+        }
+
+        protected override void StartInitialize()
+        {
+            base.StartInitialize();
+
+            InitializeEnemyHealth();
+            isVictory = false;
+            isDefeat = false;
+            TakeOverButton.onClick.AddListener(TakeOver);
+            TakeOverButton.gameObject.SetActive(false);
+        }
+
+        private void Update()
+        {
+            if (minimapManager != null)
+            {
+                if ((minimapManager.Distance < 20) &&
+                    (enemyBoatHealthScript.ScriptableBoat.CurrentHealth < scriptablePlayerHealth.CurrentHealth) &&
+                    (enemyBoatHealthScript.ScriptableBoat.CurrentHealth < enemyBoatHealthScript.ScriptableBoat.MaxHealth / 2))
+                {
+                    TakeOverButton.gameObject.SetActive(true);
+                }
+            }
+            CheckVictoryConditions();
+        }
+
+        #endregion
+
+        private void InitializeEnemyHealth()
+        {
+            enemyBoatHealthScript = boatSpawner.GetComponentInChildren<BoatHealth>();
+            if (enemyBoatHealthScript != null)
+            {
+                //scriptableEnemyCurrentHealth = scriptableEnemyShipStat.CurrentHealth;
+                scriptableEnemyCurrentHealth = enemyBoatHealthScript.ScriptableBoat.CurrentHealth;
+            }
+            else
+            {
+                Debug.LogError("No BoatHealth component found in BoatSpawner's children.");
+            }
+        }
+
+        // A ne pas appeler a toutes les frames, seulement quand le bateau perd des pvs
+        private void CheckVictoryConditions()
+        {
+            //Debug.Log("Player Health: " + scriptablePlayerHealth.CurrentHealth);
+            //Debug.Log("Enemy Boat Health: " + enemyBoatHealthScript.ScriptableBoat.CurrentHealth);
+
+            if (scriptablePlayerHealth.CurrentHealth <= 0 && enemyBoatHealthScript.ScriptableBoat.CurrentHealth > 0)
+            {
+                //Debug.Log("You LOOSE");
+                deathPlayerEvent.Invoke();
+                HandleDefeat();
+            }
+            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth > 0)
+            {
+                //Debug.Log("You WIN");
+                deathEnemyEvent.Invoke();
+                HandleVictory();
+            }
+            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth <= 0)
+            {
+                //Debug.Log("You WIN");
+                deathEnemyEvent.Invoke();
+                scriptablePlayerHealth.CurrentHealth += 5f;
+                HandleVictory();
+
+            }
+        }
+
+
+        #region Fight State
+
+        private void HandleVictory()
+        {
+            //Debug.Log("Victory! The enemy boat has been destroyed.");
+            victoryEvent.SetActive(isVictory = true);
+            fireworks.IsVictory(isVictory);
+        }
+
+        private void HandleDefeat()
+        {
+            //Debug.Log("Defeat! Your boat has been destroyed.");
+            defeatEvent.SetActive(isDefeat = true);
+        }
+
+        public void TakeOver()
+        {
+            enemyBoatHealthScript.ScriptableBoat.CurrentHealth = 0;
+        }
+
+        #endregion
+
+        #endregion
+    }
+}

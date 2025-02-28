@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using EnhancedTouch = UnityEngine.InputSystem.EnhancedTouch;
 
-namespace Managers
+namespace Managers_Legacy
 {
     public class InputManager : MonoBehaviour
     {

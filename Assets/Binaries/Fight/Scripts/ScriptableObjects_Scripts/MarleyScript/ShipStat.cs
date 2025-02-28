@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using MyNameSpace;
@@ -22,6 +23,12 @@ namespace Stat
         [SerializeField] Vector3 _position;
         [SerializeField] float _speed;
         [SerializeField] float _zRotation;
+
+        [Header("Elements")]
+        [SerializeField] private List<bool> mastDestroyed;
+
+        [Header("Settings")]
+        [SerializeField, Range(0f,1f)] private float accuracy = 0f; // percentage accuracy
         //PRIVATE
         //PUBLIC
         public float CurrentHealth { get => _currentHealth; set => _currentHealth = value; }
@@ -34,17 +41,18 @@ namespace Stat
         public float Speed { get => _speed; set => _speed = value; }
         public float ZRotation { get => _zRotation; set => _zRotation = value; }
 
-        public void AddHealth(int amount)
-        {
-            _currentHealth += amount;
-            if (_currentHealth > _maxHealth)
-                _currentHealth = _maxHealth;
-            else if (_currentHealth < 0)
-                _currentHealth = 0;
-        }
+        public float Accuracy { get => accuracy; set => accuracy = Mathf.Clamp01(value); }
 
+        public List<bool> MastDestroyed { get => mastDestroyed; }
         #endregion
         #region Spawners
+
+        public void AddHealth(int _health)
+        {
+            _currentHealth += _health;
+
+            _currentHealth = Math.Clamp(_currentHealth, 0, MaxHealth);
+        }
 
         #endregion
     }

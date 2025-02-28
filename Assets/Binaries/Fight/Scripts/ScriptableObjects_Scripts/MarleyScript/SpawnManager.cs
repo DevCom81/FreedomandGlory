@@ -9,7 +9,7 @@ namespace Spawner
 {
     public class SpawnManager : MonoBehaviour
     {
-        [SerializeField] GameObject[] Ship;
+        [SerializeField] GameObject[] ShipPrefabs;
         [SerializeField] MinimapManager _minimapManager;
 
         // Start is called before the first frame update
@@ -22,9 +22,9 @@ namespace Spawner
         public void SpawnWaves()
         {
             //permet de faire le random
-            int randomShip = Random.Range(0, Ship.Length);
+            int randomShip = Random.Range(0, ShipPrefabs.Length);
 
-            GameObject obj = Instantiate(Ship[randomShip], transform.position  ,transform.rotation);
+            GameObject obj = Instantiate(ShipPrefabs[randomShip], transform.position  ,transform.rotation);
             //permet de le spawn comme enfant de l'objet
             GameObject parent = this.gameObject;
             obj.transform.SetParent(transform,true);
