@@ -1,12 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.Audio;
+using Managers;
+using System;
 using System.Xml;
 using TMPro;
-using UnityEngine.SceneManagement;
-using Managers;
+using UI;
+using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.Playables;
+using UnityEngine.UI;
 
 namespace Menu
 {
@@ -14,16 +14,16 @@ namespace Menu
     {
         //~~PRIMARY GAMEOBJECT~~//
         [Header("PRIMARY COMPONENTS")]
-        [SerializeField] GameObject _menu;
-        [SerializeField] GameObject _options;
-        [SerializeField] GameObject _message;
-        [SerializeField] Button _continueButton;
+        [SerializeField] GameObject menu;
+        [SerializeField] GameObject options;
+        [SerializeField] GameObject message;
+        [SerializeField] Button continueButton;
 
         // Ajoutez la référence au CanvasScaler
         [SerializeField] CanvasScaler canvasScaler;
 
         [Header("LEVELS TEXT COMPONENTS")]
-        [SerializeField] SceneKey.SceneKeyTag _level;
+        [SerializeField] SceneKey.SceneKeyTag level;
 
         //~~SOUND~~//
         [Header("SOUND COMPONENTS")]
@@ -34,40 +34,33 @@ namespace Menu
 
         //~~LANGAGE~~//
         [Header("LANGUAGE COMPONENTS")]
-        [SerializeField] private Dropdown _dropDown;
-        [SerializeField] private int _DropDownValue;
+        [SerializeField] private Dropdown dropDown;
+        [SerializeField] private int DropDownValue;
         string TitleID { get; set; }
-        XmlDocument _langueDataEN;
-        XmlDocument _langueDataFR;
-        [SerializeField] TextAsset _textAssetEN;
-        [SerializeField] TextAsset _textAssetFR;
+        XmlDocument langueDataEN;
+        XmlDocument langueDataFR;
+        [SerializeField] TextAsset textAssetEN;
+        [SerializeField] TextAsset textAssetFR;
 
         //~~TEXT Main Menu~~//
         [Header("MENU TEXT COMPONENTS")]
-        [SerializeField] private TMP_Text _newGame_Title;
-        [SerializeField] private TMP_Text _continue_Title;
-        [SerializeField] private TMP_Text _shop_Title;
-        [SerializeField] private TMP_Text _option_Title;
+        [SerializeField] private TMP_Text newGameTitle;
+        [SerializeField] private TMP_Text continueTitle;
+        [SerializeField] private TMP_Text shopTitle;
+        [SerializeField] private TMP_Text optionTitle;
 
         //~~TEXT Option Menu~~//
         [Header("OPTIONS TEXT COMPONENTS")]
-        [SerializeField] private TMP_Text _titleOption;
-        [SerializeField] private TMP_Text _volumeMaster_Title;
-        [SerializeField] private TMP_Text _volumeMusic_Title;
-        [SerializeField] private TMP_Text _volumeSFX_Title;
-        [SerializeField] private TMP_Text _language_Title;
-        [SerializeField] private TMP_Text _back_Title;
+        [SerializeField] private TMP_Text titleOption;
+        [SerializeField] private TMP_Text volumeMasterTitle;
+        [SerializeField] private TMP_Text volumeMusicTitle;
+        [SerializeField] private TMP_Text volumeSFXTitle;
+        [SerializeField] private TMP_Text languageTitle;
+        [SerializeField] private TMP_Text backTitle;
 
         private void Start()
         {
             AdjustUIForScreenSize();  // Appelez cette méthode au démarrage
-
-            if (_menu.activeSelf == false)
-            {
-                _options.SetActive(false);
-                _message.SetActive(false);
-                _menu.SetActive(true);
-            }
 
             if (PlayerPrefs.HasKey("musicVolume"))
             {
@@ -81,7 +74,7 @@ namespace Menu
             }
             if (!SaveManager.Instance.HasSaveData())
             {
-                _continueButton.interactable = false;
+                continueButton.interactable = false;
             }
         }
 
@@ -124,6 +117,15 @@ namespace Menu
             }
         }
 
+        public void OpenMenu()
+        {
+
+            options.SetActive(false);
+            message.SetActive(false);
+            menu.SetActive(true);
+
+        }
+
 
         public void SetMusicVolume()
         {
@@ -158,51 +160,51 @@ namespace Menu
 
         private void Awake()
         {
-            _langueDataEN = new XmlDocument();
-            _langueDataEN.LoadXml(_textAssetEN.text);
+            langueDataEN = new XmlDocument();
+            langueDataEN.LoadXml(textAssetEN.text);
 
-            _langueDataFR = new XmlDocument();
-            _langueDataFR.LoadXml(_textAssetFR.text);
+            langueDataFR = new XmlDocument();
+            langueDataFR.LoadXml(textAssetFR.text);
         }
 
         public void SetLanguage()
         {
-            _DropDownValue = _dropDown.value;
-            if (_DropDownValue == 0)
+            DropDownValue = dropDown.value;
+            if (DropDownValue == 0)
             {
                 // Main Menu //
-                XmlNode xmlNodeMain = _langueDataEN.SelectSingleNode("/English/MainMenu");
-                _newGame_Title.text = xmlNodeMain["New_Game"].InnerText;
-                _continue_Title.text = xmlNodeMain["Continu"].InnerText;
-                _shop_Title.text = xmlNodeMain["Shop"].InnerText;
-                _option_Title.text = xmlNodeMain["Option"].InnerText;
+                XmlNode xmlNodeMain = langueDataEN.SelectSingleNode("/English/MainMenu");
+                newGameTitle.text = xmlNodeMain["NewGame"].InnerText;
+                continueTitle.text = xmlNodeMain["Continu"].InnerText;
+                shopTitle.text = xmlNodeMain["Shop"].InnerText;
+                optionTitle.text = xmlNodeMain["Option"].InnerText;
 
                 // Option Menu //
-                XmlNode xmlNodeOption = _langueDataEN.SelectSingleNode("/English/OptionMenu");
-                _titleOption.text = xmlNodeOption["Option_Title"].InnerText;
-                _volumeMaster_Title.text = xmlNodeOption["MasterVolume"].InnerText;
-                _volumeMusic_Title.text = xmlNodeOption["MusicVolume"].InnerText;
-                _volumeSFX_Title.text = xmlNodeOption["SFXVolume"].InnerText;
-                _language_Title.text = xmlNodeOption["SelectLanguage"].InnerText;
-                _back_Title.text = xmlNodeOption["BackMainMenu"].InnerText;
+                XmlNode xmlNodeOption = langueDataEN.SelectSingleNode("/English/OptionMenu");
+                titleOption.text = xmlNodeOption["OptionTitle"].InnerText;
+                volumeMasterTitle.text = xmlNodeOption["MasterVolume"].InnerText;
+                volumeMusicTitle.text = xmlNodeOption["MusicVolume"].InnerText;
+                volumeSFXTitle.text = xmlNodeOption["SFXVolume"].InnerText;
+                languageTitle.text = xmlNodeOption["SelectLanguage"].InnerText;
+                backTitle.text = xmlNodeOption["BackMainMenu"].InnerText;
             }
-            if (_DropDownValue == 1)
+            if (DropDownValue == 1)
             {
                 // Main Menu //
-                XmlNode xmlNodeMain = _langueDataFR.SelectSingleNode("/Français/MainMenu");
-                _newGame_Title.text = xmlNodeMain["New_Game"].InnerText;
-                _continue_Title.text = xmlNodeMain["Continu"].InnerText;
-                _shop_Title.text = xmlNodeMain["Shop"].InnerText;
-                _option_Title.text = xmlNodeMain["Option"].InnerText;
+                XmlNode xmlNodeMain = langueDataFR.SelectSingleNode("/Français/MainMenu");
+                newGameTitle.text = xmlNodeMain["NewGame"].InnerText;
+                continueTitle.text = xmlNodeMain["Continu"].InnerText;
+                shopTitle.text = xmlNodeMain["Shop"].InnerText;
+                optionTitle.text = xmlNodeMain["Option"].InnerText;
 
                 // Option Menu //
-                XmlNode xmlNodeOption = _langueDataFR.SelectSingleNode("/Français/OptionMenu");
-                _titleOption.text = xmlNodeOption["Option_Title"].InnerText;
-                _volumeMaster_Title.text = xmlNodeOption["MasterVolume"].InnerText;
-                _volumeMusic_Title.text = xmlNodeOption["MusicVolume"].InnerText;
-                _volumeSFX_Title.text = xmlNodeOption["SFXVolume"].InnerText;
-                _language_Title.text = xmlNodeOption["SelectLanguage"].InnerText;
-                _back_Title.text = xmlNodeOption["BackMainMenu"].InnerText;
+                XmlNode xmlNodeOption = langueDataFR.SelectSingleNode("/Français/OptionMenu");
+                titleOption.text = xmlNodeOption["OptionTitle"].InnerText;
+                volumeMasterTitle.text = xmlNodeOption["MasterVolume"].InnerText;
+                volumeMusicTitle.text = xmlNodeOption["MusicVolume"].InnerText;
+                volumeSFXTitle.text = xmlNodeOption["SFXVolume"].InnerText;
+                languageTitle.text = xmlNodeOption["SelectLanguage"].InnerText;
+                backTitle.text = xmlNodeOption["BackMainMenu"].InnerText;
             }
         }
 
@@ -211,14 +213,14 @@ namespace Menu
             LoadType.Instance._isNewGame = true;
             LoadType.Instance._loadFromMenu = true;
             SaveManager.Instance.ResetGame();
-            SceneTransitionManager.Instance.StartScene(_level);
+            SceneTransitionManager.Instance.StartScene(level);
         }
 
         public void Continue()
         {
             LoadType.Instance._isNewGame = false;
             LoadType.Instance._loadFromMenu = true;
-            SceneTransitionManager.Instance.StartScene(_level);
+            SceneTransitionManager.Instance.StartScene(level);
         }
 
         public void ViewUrl()
