@@ -6,25 +6,35 @@ namespace UI
 {
     public class Parchment : MonoBehaviour
     {
+        #region Fields
+
         [SerializeField] private string nameValue = "_RollingAnim";
         private Material material;
         private float currentValue = -1f;
         private Coroutine coroutine;
 
+        #endregion
+
+        #region Events
+
         public UnityEvent<float> OnProgress = new UnityEvent<float>();
         public UnityEvent OnProgressCompleted = new UnityEvent();
-        // Start is called before the first frame update
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
         void Start()
         {
             material = GetComponent<MeshRenderer>().material;
             material.SetFloat(nameValue, currentValue);
         }
 
-        // Update is called once per frame
-        void Update()
-        {
+        #endregion
 
-        }
+        #region Open / Close
 
         public void Open(float _timer)
         {
@@ -71,5 +81,9 @@ namespace UI
 
             OnProgressCompleted?.Invoke();
         }
+
+        #endregion
+
+        #endregion
     }
 }

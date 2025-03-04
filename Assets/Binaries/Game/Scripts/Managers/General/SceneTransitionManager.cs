@@ -170,6 +170,16 @@ namespace Managers
 
         #endregion
 
+        public void ApplyFadeOut()
+        {
+            StartCoroutine(FadeOut());  
+        }
+
+        public void ApplyFadeIn()
+        {
+            StartCoroutine(FadeIn());
+        }
+
         #endregion
 
         #region Animations
