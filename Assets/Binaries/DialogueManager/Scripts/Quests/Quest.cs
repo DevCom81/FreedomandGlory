@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
 using InventoryManagement;
+using Managers;
 using StoryManager;
 using UnityEngine;
 using UnityEngine.Events;
@@ -23,7 +24,7 @@ namespace Quests
         [SerializeField] SerializableDictionary<ItemData, int> _rewardItems;
         [SerializeField] List<int> _rewardQuestIds;
         [SerializeField] List<Story> _rewardStories;
-        [SerializeField] List<string> _RewardLocation = new List<string>();
+        [SerializeField] List<ELocationId> _RewardLocation = new List<ELocationId>();
         [SerializeField] string _rewardEvent;
         // PRIVATE
         private bool _isDone = false;
@@ -41,7 +42,7 @@ namespace Quests
         public bool IsHidden { get => _isHidden; set => _isHidden = value; }
         public List<Story> RewardStories { get => _rewardStories; set => _rewardStories = value; }
         public string RewardEvent { get => _rewardEvent; set => _rewardEvent = value; }
-        public List<string> RewardLocation { get => _RewardLocation; set => _RewardLocation = value; }
+        public List<ELocationId> RewardLocation { get => _RewardLocation; set => _RewardLocation = value; }
         #endregion
 
         public void UnlockQuest(Crew crew)

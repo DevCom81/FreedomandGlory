@@ -11,7 +11,7 @@ using System.Text;
 using System;
 using InventoryManagement;
 
-
+/*
 namespace Managers {
     public class SaveManager : Manager<SaveManager>
     {
@@ -211,7 +211,7 @@ namespace Managers {
                 stories.GoToStory(saveData.storyData.storyName, saveData.storyData.passageName);
                 OnLoadToText.Invoke();
             }
-            stories._unlockedLocations = saveData.storyData.unlockedLocations;
+            //stories._unlockedLocations = saveData.storyData.unlockedLocations;
             stories._fullyOpenShop = saveData.storyData.fullyOpenShop;
 
             foreach (Quest q in QuestManager.Instance._currentQuests)
@@ -456,7 +456,7 @@ namespace Managers {
             hasSeenIntro = stories._hasSeenIntro;
             returnToText = _returnToText;
             happenedEvents = stories.HappenedEvents;
-            unlockedLocations = stories._unlockedLocations;
+            //unlockedLocations = stories._unlockedLocations;
             fullyOpenShop = stories._fullyOpenShop;
             storiesLockStatut.Clear();
             foreach (Story s in stories._stories)
@@ -494,3 +494,4 @@ namespace Managers {
     // }
 
 }
+*/

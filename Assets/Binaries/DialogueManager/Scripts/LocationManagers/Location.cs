@@ -1,49 +1,46 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
+using Managers;
 using Menu;
 using Quests;
 using StoryManager;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace StoryManager
+namespace Locations
 {
+
     public class Location : MonoBehaviour
     {
-        #region Champs
-        [SerializeField] protected StoriesData _storyData;
-        [SerializeField] protected DialogueViewer _dialogueViewer;
-        [SerializeField] protected SerializableDictionary<Button, Story> _availableStories = new SerializableDictionary<Button, Story>();
-        [SerializeField] protected SerializableDictionary<Button, Location> _availableLocation = new SerializableDictionary<Button, Location>();
-        [SerializeField] private List<Story> _attachedStory = new List<Story>();
-        [SerializeField] protected Crew _crew;
-        [SerializeField] private string _title;
-        [SerializeField] private bool _isUnlocked = false;
-        [SerializeField] private Journal _journal;
-        [SerializeField] private InGameMenuSystem _menu;
+        #region Fields
+        [Header("Data")]
+        [SerializeField] protected StoriesData storyData;
+        [SerializeField] protected DialogueViewer_V0 dialogueViewer;
+        [SerializeField] protected Crew crew;
+        [Header("Location Info")]
+        [SerializeField] public string locationName;
+        [SerializeField] public ELocationId locationId;
+        [Header("Navigation")]
+        [SerializeField] public List<Story> attachedStory = new List<Story>();
+        [SerializeField] public SerializableDictionary<Button, Story> accessibleStories = new SerializableDictionary<Button, Story>();
+        [SerializeField] public SerializableDictionary<Button, Location> accessibleLocation = new SerializableDictionary<Button, Location>();
         private System.Random random = new System.Random();
         // PUBLIC
-        public string Title { get => _title; set => _title = value; }
-        public bool IsUnlocked { get => _isUnlocked; set => _isUnlocked = value; }
         #endregion
 
-        private void Start() {
-            _journal.OnCloseJournal.AddListener(() => {UpdateButtons();});
-            _menu.CloseMenu.AddListener(() => {UpdateButtons();});
-            UpdateButtons();
-        }
-        public Canvas GetCanvas()
-        {
-            return gameObject.GetComponent<Canvas>();
-        }
+        #region Methods
         public virtual void OpenLocation()
         {
-            _crew.SetLocation(Title);
-            if (_attachedStory.Count > 0)
+            crew.SetLocation(locationId);
+            LocationManager.Instance.currentLocation = this;
+
+            // Look for stories that trigger when entering a the location
+            if (attachedStory.Count > 0)
             {
                 List<Story> possibleStories = new List<Story>();
-                foreach (Story story in _attachedStory)
+                foreach (Story story in attachedStory)
                 {
                     if (story.IsUnlocked())
                     {
@@ -62,29 +59,14 @@ namespace StoryManager
                     return;
                 }
             }
-            GetCanvas().gameObject.SetActive(true);
-            UpdateButtons();
-            //QuestObserver.Instance.OnLocationChanged.Invoke(Title);
+    
+            gameObject.SetActive(true);
+            SetupButtons();
         }
-        public void CloseLocation()
+        protected void SetupButtons()
         {
-            GetCanvas().gameObject.SetActive(false);
-            //TODO Save the game
-        }
-        public void ChangeLocation(Location newLocation)
-        {
-            GetCanvas().gameObject.SetActive(false);
-            newLocation.OpenLocation();
-        }
-        public void GoToStory(string storyTitle)
-        {
-            _storyData.GoToStory(storyTitle);
-            CloseLocation();
-            _dialogueViewer.StartStory();
-        }
-        public void UpdateButtons()
-        {
-            foreach(KeyValuePair<Button, Story> buttonStory in _availableStories)
+            // Button for accessible stories and location appear if this story/location is unlocked
+            foreach(KeyValuePair<Button, Story> buttonStory in accessibleStories)
             {
                 if (!buttonStory.Value.IsUnlocked())
                 {
@@ -97,9 +79,9 @@ namespace StoryManager
                     buttonStory.Key.onClick.AddListener(() => {GoToStory(buttonStory.Value.GetTitle());});
                 }
             }
-            foreach(KeyValuePair<Button, Location> buttonLocation in _availableLocation)
+            foreach(KeyValuePair<Button, Location> buttonLocation in accessibleLocation)
             {
-                if (_storyData._unlockedLocations.Contains(buttonLocation.Value.Title))
+                if (LocationManager.Instance.IsLocationLocked(buttonLocation.Value.locationId))
                 {
                     buttonLocation.Key.gameObject.SetActive(true);
                     buttonLocation.Key.onClick.RemoveAllListeners();
@@ -111,10 +93,23 @@ namespace StoryManager
                 }
             }
         }
-        // TODO Move this somewhere else
-        public void Quit()
+        public void CloseLocation()
         {
-            Application.Quit();
+            gameObject.SetActive(false);
+            //TODO Save the game
         }
+        protected void ChangeLocation(Location newLocation)
+        {
+            CloseLocation();
+            newLocation.OpenLocation();
+        }
+        protected void GoToStory(string storyTitle)
+        {
+            storyData.GoToStory(storyTitle);
+            LocationManager.Instance.currentLocation = null;
+            CloseLocation();
+            dialogueViewer.StartStory();
+        }
+        #endregion
     }
 }

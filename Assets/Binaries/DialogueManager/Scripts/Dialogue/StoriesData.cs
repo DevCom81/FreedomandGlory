@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Managers;
 using Quests;
 using TwineParser;
 using UnityEngine;
@@ -15,7 +16,6 @@ namespace StoryManager
         //INSPECTOR
         [SerializeField] public List<Story> _stories;
         [SerializeField] public List<Story> _sideStories;
-        [SerializeField] public List<string> _unlockedLocations;
         [HideInInspector] public float time = 0f;
         //PRIVATE
         public bool _hasSeenIntro = false;
@@ -180,7 +180,7 @@ namespace StoryManager
         {
             if (eventName.Equals("FullyOpenShop"))
             {
-                _fullyOpenShop = true;
+                LocationManager.Instance.data.marketFullyOpen = true;
             }
             if (!_happenedEvents.Contains(eventName))
             {

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Quests;
 using UnityEngine;
 
 namespace CrewManagement
@@ -55,6 +56,7 @@ namespace CrewManagement
                 {
                     _crewmateDictionary.Add(ERoleId.CREWMATE, crewmateNumber);
                 }
+                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_CREWMATES, GetCrewmateTotal());
             }
             public void AddCrewmate(ERoleId roleId, int crewmateNumber = 1)
             {
@@ -66,6 +68,7 @@ namespace CrewManagement
                 {
                     _crewmateDictionary.Add(roleId, crewmateNumber);
                 }
+                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_CREWMATES, GetCrewmateTotal());
             }
             public void RemoveCrewmate(int crewmateNumber = 1)
             {
@@ -74,6 +77,7 @@ namespace CrewManagement
                     if (_crewmateDictionary[ERoleId.CREWMATE] > 0)
                         _crewmateDictionary[ERoleId.CREWMATE] -= crewmateNumber;
                 }
+                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_CREWMATES, GetCrewmateTotal());
             }
             public void RemoveCrewmate(ERoleId roleId, int crewmateNumber = 1)
             {
@@ -86,6 +90,7 @@ namespace CrewManagement
                 {
                     throw new System.Exception("No crewmates found with role : " + roleId.ToString());
                 }
+                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_CREWMATES, GetCrewmateTotal());
             }
         #endregion
     }

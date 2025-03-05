@@ -33,7 +33,7 @@ namespace Menu
 
             if (_saveButton != null)
             {
-                _saveButton.onClick.AddListener(SaveGame);
+                //_saveButton.onClick.AddListener(SaveGame);
             }
 
             if (_loadButton != null)
@@ -53,7 +53,7 @@ namespace Menu
 
             if (_confirmLoadButton != null)
             {
-                _confirmLoadButton.onClick.AddListener(LoadGame);
+                //_confirmLoadButton.onClick.AddListener(LoadGame);
             }
 
             if (_cancelLoadButton != null)
@@ -78,7 +78,7 @@ namespace Menu
             }
         }
 
-        private void SaveGame()
+        /*private void SaveGame()
         {
             SaveManager.Instance.SaveGame();
             Debug.Log("Game saved!");
@@ -89,7 +89,7 @@ namespace Menu
             SaveManager.Instance.LoadGame();
             Debug.Log("Game loaded!");
             HideLoadConfirmationPanel();
-        }
+        }*/
 
         private void ReturnToMainMenu()
         {

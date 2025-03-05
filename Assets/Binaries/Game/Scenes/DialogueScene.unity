@@ -3594,6 +3594,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: abcb3f379e1c38643984e36db290be91, type: 2}
     - {fileID: 11400000, guid: 35bdb587b535bad40bad652d4c4f0caa, type: 2}
     - {fileID: 11400000, guid: f86b2dab603f9954d9ec22f7a901a10d, type: 2}
+  _dialogueCanvas: {fileID: 1491654875}
   _mainDialogueText: {fileID: 1109419750}
   _characterName: {fileID: 934489880}
   _characterArtIllu: {fileID: 1052188592}
@@ -3610,7 +3611,6 @@ MonoBehaviour:
   _foodText: {fileID: 1827009363}
   _resultsCanvas: {fileID: 98195878}
   _currentRessourcesText: {fileID: 1628108912}
-  _dialogueCanvas: {fileID: 1491654875}
   _locationsCanvases:
     m_keys:
     - MainIsland
@@ -3622,7 +3622,6 @@ MonoBehaviour:
     - {fileID: 264849337}
     - {fileID: 593572889}
     - {fileID: 1018726747}
-  _questManager: {fileID: 1948341422}
 --- !u!1 &218065575
 GameObject:
   m_ObjectHideFlags: 0
@@ -4901,45 +4900,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 741012ebd07e2544c869361f534deee5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
-  _dialogueViewer: {fileID: 212643468}
-  _availableStories:
+  storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
+  dialogueViewer: {fileID: 212643468}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  locationName: Port
+  locationId: 2
+  attachedStory: []
+  accessibleStories:
     m_keys:
     - {fileID: 311011964}
-    - {fileID: 1807884228}
-    - {fileID: 1601339379}
     m_values:
     - {fileID: 11400000, guid: 9e7ca07f12689964db6f793b00e1d0f7, type: 2}
-    - {fileID: 11400000, guid: c218bcd851d037c4faa418bde28f7e5a, type: 2}
-    - {fileID: 11400000, guid: 968872f1b5f6e814ea44733cf03281ce, type: 2}
-  _availableLocation:
+  accessibleLocation:
     m_keys:
     - {fileID: 654923640}
     m_values:
     - {fileID: 1306848659}
-  _attachedStory: []
-  _crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  _title: Port
-  _isUnlocked: 0
-  _journal: {fileID: 1484644083}
-  _menu: {fileID: 440723314}
-  _shipStat: {fileID: 11400000, guid: 33ba3eed7683afa4ba613ad570f88a1e, type: 2}
-  _repairButtonText: {fileID: 289941824}
-  _recruitButton: {fileID: 404933103}
-  _recruitCanvas: {fileID: 1557596577}
-  _recruitInfo: {fileID: 1943375948}
-  _recruitNumber: {fileID: 1219567469}
-  _recruitMinus: {fileID: 2115845045}
-  _recruitPlus: {fileID: 1051818260}
-  _recruitValidate: {fileID: 1930054501}
-  _repairCanvas: {fileID: 1485480332}
-  _repairInfo: {fileID: 1598065475}
-  _repairNumber: {fileID: 1062023837}
-  _repairCostText: {fileID: 753089566}
-  _repairMinus: {fileID: 1774707277}
-  _repairPlus: {fileID: 815406662}
-  _repairValidate: {fileID: 1741492912}
-  _repairClosed: {fileID: 439558559}
+  shipStat: {fileID: 11400000, guid: 33ba3eed7683afa4ba613ad570f88a1e, type: 2}
+  recruitButton: {fileID: 404933103}
+  recruitCanvas: {fileID: 1557596577}
+  recruitInfo: {fileID: 1943375948}
+  recruitNumber: {fileID: 1219567469}
+  recruitMinus: {fileID: 2115845045}
+  recruitPlus: {fileID: 1051818260}
+  recruitValidate: {fileID: 1930054501}
+  repairCanvas: {fileID: 1485480332}
+  repairInfo: {fileID: 1598065475}
+  repairNumber: {fileID: 1062023837}
+  repairCostText: {fileID: 753089566}
+  repairMinus: {fileID: 1774707277}
+  repairPlus: {fileID: 815406662}
+  repairValidate: {fileID: 1741492912}
+  repairClosed: {fileID: 439558559}
 --- !u!1 &276043346
 GameObject:
   m_ObjectHideFlags: 0
@@ -10154,7 +10146,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
+  m_AnchoredPosition: {x: -4.999939, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &526274631
@@ -10331,7 +10323,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.06, y: 0.58}
   m_AnchorMax: {x: 0.31, y: 0.64}
-  m_AnchoredPosition: {x: -2, y: -24.389992}
+  m_AnchoredPosition: {x: -1.999939, y: -24.389992}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &526738842
@@ -12083,25 +12075,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08ca2b56f8c2cfb40b5d257d298622a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
-  _dialogueViewer: {fileID: 212643468}
-  _availableStories:
+  storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
+  dialogueViewer: {fileID: 212643468}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  locationName: Taverne
+  locationId: 1
+  attachedStory:
+  - {fileID: 11400000, guid: 3fc7850eaf7a6c844806e1f6a1089991, type: 2}
+  - {fileID: 11400000, guid: d03306640d3da5043a6771fe90277d58, type: 2}
+  - {fileID: 11400000, guid: cb2a4a13e333ba34ca47455869791516, type: 2}
+  accessibleStories:
     m_keys: []
     m_values: []
-  _availableLocation:
+  accessibleLocation:
     m_keys:
     - {fileID: 755574618}
     m_values:
     - {fileID: 1306848659}
-  _attachedStory:
-  - {fileID: 11400000, guid: 3fc7850eaf7a6c844806e1f6a1089991, type: 2}
-  - {fileID: 11400000, guid: cb2a4a13e333ba34ca47455869791516, type: 2}
-  - {fileID: 11400000, guid: d03306640d3da5043a6771fe90277d58, type: 2}
-  _crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  _title: Tavern
-  _isUnlocked: 0
-  _journal: {fileID: 1484644083}
-  _menu: {fileID: 440723314}
 --- !u!1 &605715259
 GameObject:
   m_ObjectHideFlags: 0
@@ -12691,7 +12681,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 195.65
+  m_fontSize: 195.6
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12951,7 +12941,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
+  m_AnchoredPosition: {x: -4.999878, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &643809423
@@ -13699,7 +13689,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.05, y: 0.53}
   m_AnchorMax: {x: 0.3, y: 0.58}
-  m_AnchoredPosition: {x: 11, y: -79.00001}
+  m_AnchoredPosition: {x: 10.999451, y: -79.00001}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &673345312
@@ -13939,6 +13929,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 684447672}
   m_CullTransparentMesh: 1
+--- !u!1 &694824421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 694824423}
+  - component: {fileID: 694824422}
+  m_Layer: 0
+  m_Name: LocationManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &694824422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 694824421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa033ef28ad0eba49abc89f02ac5b28d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  needDontDestroyOnLoad: 1
+  data:
+    locationsLockState:
+      m_keys: 00000000010000000200000003000000
+      m_values: 01000000
+    marketFullyOpen: 0
+--- !u!4 &694824423
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 694824421}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 550.5706, y: 338.3787, z: 2.9169345}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &697165809
 GameObject:
   m_ObjectHideFlags: 0
@@ -18584,7 +18624,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.06, y: 0.52}
   m_AnchorMax: {x: 0.31, y: 0.58}
-  m_AnchoredPosition: {x: -2, y: -24.389992}
+  m_AnchoredPosition: {x: -1.999939, y: -24.389992}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &935836826
@@ -19872,29 +19912,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f2ad9ee1fb62fa418235db63a89a387, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
-  _dialogueViewer: {fileID: 212643468}
-  _availableStories:
+  storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
+  dialogueViewer: {fileID: 212643468}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  locationName: "March\xE9"
+  locationId: 3
+  attachedStory: []
+  accessibleStories:
     m_keys: []
     m_values: []
-  _availableLocation:
+  accessibleLocation:
     m_keys:
     - {fileID: 1912663389}
     m_values:
     - {fileID: 1306848659}
-  _attachedStory: []
-  _crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  _title: Market
-  _isUnlocked: 0
-  _journal: {fileID: 1484644083}
-  _menu: {fileID: 440723314}
+  marketData:
+    inventory: {fileID: 11400000, guid: faf26ca334549d844ba05cfa015c2b39, type: 2}
   moneyText: {fileID: 2069895388}
   scrollViewContentTransform: {fileID: 1299270235}
   marketItemPrefab: {fileID: 3572244591078804333, guid: a5c786909da53e04fb1e0f1a1f545d22,
     type: 3}
   buyButton: {fileID: 918763295}
   sellButton: {fileID: 1026871242}
-  inventory: {fileID: 11400000, guid: faf26ca334549d844ba05cfa015c2b39, type: 2}
 --- !u!1 &1025932001
 GameObject:
   m_ObjectHideFlags: 0
@@ -20158,7 +20197,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.05, y: 0.6}
   m_AnchorMax: {x: 0.3, y: 0.65}
-  m_AnchoredPosition: {x: 12.000061, y: -87.00003}
+  m_AnchoredPosition: {x: 11.999512, y: -87.00003}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1027517617
@@ -21561,7 +21600,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.94, y: 0.22}
   m_AnchorMax: {x: 0.995, y: 0.3}
-  m_AnchoredPosition: {x: -104, y: -29.600037}
+  m_AnchoredPosition: {x: -104, y: -29.599945}
   m_SizeDelta: {x: 15.0964, y: 7.1042}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1117416232
@@ -21763,7 +21802,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.94, y: 0.22}
   m_AnchorMax: {x: 0.995, y: 0.3}
-  m_AnchoredPosition: {x: -104, y: -29.600037}
+  m_AnchoredPosition: {x: -104, y: -29.599945}
   m_SizeDelta: {x: 15.0964, y: 7.1042}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1131374723
@@ -24434,7 +24473,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
+  m_AnchoredPosition: {x: -4.9999695, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1264227607
@@ -25792,26 +25831,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08ca2b56f8c2cfb40b5d257d298622a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
-  _dialogueViewer: {fileID: 212643468}
-  _availableStories:
+  storyData: {fileID: 11400000, guid: 9208b3bb7c6aeeb459b40e59b2c75033, type: 2}
+  dialogueViewer: {fileID: 212643468}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  locationName: Main Island
+  locationId: 0
+  attachedStory: []
+  accessibleStories:
     m_keys: []
     m_values: []
-  _availableLocation:
+  accessibleLocation:
     m_keys:
     - {fileID: 28359202}
-    - {fileID: 926791638}
     - {fileID: 2062487789}
+    - {fileID: 926791638}
     m_values:
     - {fileID: 593572889}
-    - {fileID: 264849337}
     - {fileID: 1018726747}
-  _attachedStory: []
-  _crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  _title: MainIsland
-  _isUnlocked: 1
-  _journal: {fileID: 1484644083}
-  _menu: {fileID: 440723314}
+    - {fileID: 264849337}
 --- !u!114 &1306848660
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28386,10 +28423,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1600, y: 900}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
@@ -30173,7 +30210,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
+  m_AnchoredPosition: {x: -4.999878, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1540561247
@@ -37557,7 +37594,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c03458a5e2320a4db0eda27f1c594c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  saveManager: {fileID: 11400000, guid: ddb8807528c9d4e418cfcd3f07c5a403, type: 2}
 --- !u!4 &1809653384
 Transform:
   m_ObjectHideFlags: 0
@@ -39731,7 +39767,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -7.4999847, y: -0.5}
+  m_AnchoredPosition: {x: -7.5, y: -0.5}
   m_SizeDelta: {x: -35, y: -13}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1888710116
@@ -40231,7 +40267,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1018726747}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: Market.MarketManager, Assembly-CSharp
         m_MethodName: QuitMarket
         m_Mode: 1
@@ -43447,7 +43483,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 187, y: -28.389954}
+  m_AnchoredPosition: {x: 187, y: -28.389893}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2080335527
@@ -43854,7 +43890,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
+  m_AnchoredPosition: {x: -4.999878, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2099015709
@@ -44945,6 +44981,7 @@ SceneRoots:
   - {fileID: 1975912639}
   - {fileID: 1948341421}
   - {fileID: 1809653384}
+  - {fileID: 694824423}
   - {fileID: 212643467}
   - {fileID: 1491654871}
   - {fileID: 440723313}

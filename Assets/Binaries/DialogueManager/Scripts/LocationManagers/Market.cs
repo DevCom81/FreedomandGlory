@@ -6,18 +6,39 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Managers;
+using System;
 
-namespace StoryManager
+namespace Locations
 {
-    public class MarketManager : Location
+    [Serializable]
+    public class MarketData
     {
         #region Field
+        [SerializeField] public MarketInventory inventory;
+        #endregion
+
+        #region Methods
+        public void UnlockMarketItem(string itemName)
+        {
+            foreach(KeyValuePair<ItemData, int> MarketItem in inventory.marketItems)
+            {
+                if (MarketItem.Key.itemName.Equals(itemName))
+                {
+                    MarketItem.Key.isUnlockedInMarket = true;
+                }
+            }
+        }
+        #endregion
+    }
+    public class Market : Location
+    {
+        #region Field
+        [SerializeField] private MarketData marketData;
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private Transform scrollViewContentTransform;
         [SerializeField] private GameObject marketItemPrefab;
         [SerializeField] private Button buyButton;
         [SerializeField] private Button sellButton;
-        [SerializeField] public MarketInventory inventory;
         private List<MarketItemView> itemViews = new List<MarketItemView>();
         #endregion
 
@@ -29,14 +50,14 @@ namespace StoryManager
             buyButton.onClick.AddListener(SetMarketItems);
             sellButton.onClick.AddListener(SetSellItems);
             SetMarketItems();
-            if (_storyData._fullyOpenShop)
+            if (LocationManager.Instance.data.marketFullyOpen)
             {
                 UnlockSellButton();
             }
         }
         public void UpdateUI()
         {
-            moneyText.text = "Trésor : " + _crew.GetMoney().ToString();
+            moneyText.text = "Trésor : " + crew.GetMoney().ToString();
         }
         public void SetMarketItems()
         {
@@ -45,7 +66,7 @@ namespace StoryManager
                 Destroy(item.gameObject);
             }
             itemViews.Clear();
-            foreach (KeyValuePair<ItemData, int> itemQuantity in inventory.marketItems)
+            foreach (KeyValuePair<ItemData, int> itemQuantity in marketData.inventory.marketItems)
             {
                 if (itemQuantity.Key.isUnlockedInMarket)
                 {
@@ -66,7 +87,7 @@ namespace StoryManager
                 Destroy(item.gameObject);
             }
             itemViews.Clear();
-            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew.inventory.inventoryItems)
+            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.inventory.inventoryItems)
             {
                 if (!itemQuantity.Key.isKey)
                 {
@@ -90,26 +111,26 @@ namespace StoryManager
         }
         private void BuyItem(ItemData _itemData)
         {
-            if (_itemData.itemPrice <= _crew.GetMoney())
+            if (_itemData.itemPrice <= crew.GetMoney())
             {
-                _crew.inventory.AddItemToInventory(_itemData);
-                _crew.AddMoney(-_itemData.itemPrice);
-                inventory.marketItems[_itemData]--;
+                crew.inventory.AddItemToInventory(_itemData);
+                crew.AddMoney(-_itemData.itemPrice);
+                marketData.inventory.marketItems[_itemData]--;
                 UpdateUI();
                 UpdateItemViews();
             }
         }
         private void SellItem(ItemData _itemData)
         {
-            _crew.inventory.UseItem(_itemData.itemId);
-            _crew.AddMoney(_itemData.itemPrice);
-            if (inventory.marketItems.ContainsKey(_itemData))
+            crew.inventory.UseItem(_itemData.itemId);
+            crew.AddMoney(_itemData.itemPrice);
+            if (marketData.inventory.marketItems.ContainsKey(_itemData))
             {
-                inventory.marketItems[_itemData]++;
+                marketData.inventory.marketItems[_itemData]++;
             }
             else
             {
-                inventory.marketItems.Add(_itemData,1);
+                marketData.inventory.marketItems.Add(_itemData,1);
             }
             UpdateUI();
             UpdateSellItemViews();
@@ -119,19 +140,19 @@ namespace StoryManager
             List<MarketItemView> itemsToRemove = new List<MarketItemView>();
             foreach(MarketItemView item in itemViews)
             {
-                if(inventory.marketItems[item.GetItemData()] <= 0)
+                if(marketData.inventory.marketItems[item.GetItemData()] <= 0)
                 {
                     itemsToRemove.Add(item);
                 }
                 else
                 {
-                    item.UpdateQuantity(inventory.marketItems[item.GetItemData()]);
+                    item.UpdateQuantity(marketData.inventory.marketItems[item.GetItemData()]);
                 }
             }
             foreach(MarketItemView item in itemsToRemove)
             {
                     itemViews.Remove(item);
-                    inventory.marketItems.Remove(item.GetItemData());
+                    marketData.inventory.marketItems.Remove(item.GetItemData());
                     Destroy(item.gameObject);
             }
         }
@@ -140,13 +161,13 @@ namespace StoryManager
             List<MarketItemView> itemsToRemove = new List<MarketItemView>();
             foreach(MarketItemView item in itemViews)
             {
-                if(_crew.inventory.GetItemAmount(item.GetItemData().itemId) <= 0)
+                if(crew.inventory.GetItemAmount(item.GetItemData().itemId) <= 0)
                 {
                     itemsToRemove.Add(item);
                 }
                 else
                 {
-                    item.UpdateQuantity(_crew.inventory.GetItemAmount(item.GetItemData().itemId));
+                    item.UpdateQuantity(crew.inventory.GetItemAmount(item.GetItemData().itemId));
                 }
             }
             foreach(MarketItemView item in itemsToRemove)

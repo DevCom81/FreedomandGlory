@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
+using Managers;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -9,6 +10,10 @@ namespace Quests
 {
     [System.Serializable]
     public class StringEvent : UnityEvent<string>
+    {
+    }
+    [System.Serializable]
+    public class LocationEvent : UnityEvent<ELocationId>
     {
     }
     [System.Serializable]
@@ -51,7 +56,7 @@ namespace Quests
             }
         }
 
-        public StringEvent OnLocationChanged = new StringEvent();
+        public LocationEvent OnLocationChanged = new LocationEvent();
         public StringEvent OnEventHappens = new StringEvent();
         public UnityEvent OnInventoryChanged = new UnityEvent();
         public CrewStatEvent OnCrewStatChanged = new CrewStatEvent();

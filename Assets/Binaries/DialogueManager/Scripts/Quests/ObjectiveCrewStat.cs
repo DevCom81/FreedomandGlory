@@ -137,6 +137,10 @@ namespace Quests
         }
         private void OnCrewStatChanged(ECrewStat stat, int value)
         {
+            if (_crewStat == ECrewStat.NUMBER_OF_CREWMATES)
+            {
+                UnityEngine.Debug.Log("nb crewmate " + _crew.CrewmateManager.GetCrewmateTotal());
+            }
             if (_crewStat == stat)
             {
                 OnStatChanged(value);

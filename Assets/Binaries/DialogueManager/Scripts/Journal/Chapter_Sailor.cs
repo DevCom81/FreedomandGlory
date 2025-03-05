@@ -274,7 +274,7 @@ namespace CrewManagement
                     {
                         dropDownController.Dropdown.options.Add(new TMP_Dropdown.OptionData(r.roleName));
 
-                        if (r.SailorWithThisRole>=r.MaxSailorWithThisRole)
+                        if (_crew.GetSecondWithRole(r.Id)>=r.MaxSailorWithThisRole)
                             dropDownController.EnableOption(r.roleName, false);
                     }
                 }

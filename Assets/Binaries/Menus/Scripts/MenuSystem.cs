@@ -79,10 +79,10 @@ namespace Menu
                 SetSFXVolume();
                 SetMasterVolume();
             }
-            if (!SaveManager.Instance.HasSaveData())
-            {
-                _continueButton.interactable = false;
-            }
+            // if (!SaveManager.Instance.HasSaveData())
+            // {
+            //     _continueButton.interactable = false;
+            // }
         }
 
         private void OnRectTransformDimensionsChange()
@@ -210,7 +210,7 @@ namespace Menu
         {
             LoadType.Instance._isNewGame = true;
             LoadType.Instance._loadFromMenu = true;
-            SaveManager.Instance.ResetGame();
+           // SaveManager.Instance.ResetGame();
             SceneTransitionManager.Instance.StartScene(_level);
         }
 

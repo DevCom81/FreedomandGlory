@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using InventoryManagement;
+using Managers;
 using Quests;
 using Stat;
 using StoryManager;
@@ -829,9 +830,8 @@ namespace CrewManagement
         #endregion
 
         #region Location
-            public void SetLocation(string loc) 
+            public void SetLocation(ELocationId loc) 
             {
-                location = loc;
                 QuestObserver.Instance.OnLocationChanged.Invoke(loc);
             }
             public string GetCurrentLocationTitle() 

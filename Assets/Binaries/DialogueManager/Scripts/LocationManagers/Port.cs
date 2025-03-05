@@ -9,171 +9,170 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace StoryManager
+namespace Locations
 {
     public class Port : Location
     {
         //SERIALIZED FIELDS
-        [SerializeField] private ShipStat _shipStat;
-        [SerializeField] private TMP_Text _repairButtonText;
+        [SerializeField] private ShipStat shipStat;
         
         [Header("Recrutement")]
-        [SerializeField] private Button _recruitButton;
-        [SerializeField] private Canvas _recruitCanvas;
-        [SerializeField] private TMP_Text _recruitInfo;
-        [SerializeField] private TMP_Text _recruitNumber;
-        [SerializeField] private Button _recruitMinus;
-        [SerializeField] private Button _recruitPlus;
-        [SerializeField] private Button _recruitValidate;
+        [SerializeField] private Button recruitButton;
+        [SerializeField] private Canvas recruitCanvas;
+        [SerializeField] private TMP_Text recruitInfo;
+        [SerializeField] private TMP_Text recruitNumber;
+        [SerializeField] private Button recruitMinus;
+        [SerializeField] private Button recruitPlus;
+        [SerializeField] private Button recruitValidate;
 
         [Header("Repair")]
-        [SerializeField] private Canvas _repairCanvas;
-        [SerializeField] private TMP_Text _repairInfo;
-        [SerializeField] private TMP_Text _repairNumber;
-        [SerializeField] private TMP_Text _repairCostText;
-        [SerializeField] private Button _repairMinus;
-        [SerializeField] private Button _repairPlus;
-        [SerializeField] private Button _repairValidate;
-        [SerializeField] private Button _repairClosed;
+        [SerializeField] private Canvas repairCanvas;
+        [SerializeField] private TMP_Text repairInfo;
+        [SerializeField] private TMP_Text repairNumber;
+        [SerializeField] private TMP_Text repairCostText;
+        [SerializeField] private Button repairMinus;
+        [SerializeField] private Button repairPlus;
+        [SerializeField] private Button repairValidate;
+        [SerializeField] private Button repairClosed;
 
         //PRIVATE
-        private System.Random _random = new System.Random();
-        private int _maxRecruitable = 1;
-        private int _currentRecruits = 0;
-        private int _shipDamages;
-        private int _currentRepairPercentage;
-        private int _repairCost;
+        private System.Random random = new System.Random();
+        private int maxRecruitable = 1;
+        private int currentRecruits = 0;
+        private int shipDamages;
+        private int currentRepairPercentage;
+        private int repairCost;
 
         #region Recruitement
         public void SetRecruitementPopUp()
         {
-            _recruitCanvas.gameObject.SetActive(true);
-            _maxRecruitable = /*_random.Next(2, 3+_crew.GetCaptain()._reputation)*/5;
-            _currentRecruits = (_maxRecruitable>0)? 1 : 0;
+            recruitCanvas.gameObject.SetActive(true);
+            maxRecruitable = /*_random.Next(2, 3+_crew.GetCaptain()._reputation)*/5;
+            currentRecruits = (maxRecruitable>0)? 1 : 0;
 
-            _recruitInfo.text = _maxRecruitable + " matelots sont prêts à rejoindre votre équipage";
-            _recruitNumber.text = _currentRecruits.ToString();
+            recruitInfo.text = maxRecruitable + " matelots sont prêts à rejoindre votre équipage";
+            recruitNumber.text = currentRecruits.ToString();
 
-            if (_currentRecruits <= 0)
-                _recruitMinus.interactable = false;
-            if (_currentRecruits > 0)
-                _recruitMinus.interactable = true;
-            if (_currentRecruits < _maxRecruitable)
-                _recruitPlus.interactable = true;
-            if (_currentRecruits >= _maxRecruitable)
-                _recruitPlus.interactable = false;
+            if (currentRecruits <= 0)
+                recruitMinus.interactable = false;
+            if (currentRecruits > 0)
+                recruitMinus.interactable = true;
+            if (currentRecruits < maxRecruitable)
+                recruitPlus.interactable = true;
+            if (currentRecruits >= maxRecruitable)
+                recruitPlus.interactable = false;
         }
         public void OnRecruitMinus()
         {
-            _currentRecruits--;
-            _recruitNumber.text = _currentRecruits.ToString();
-            if (_currentRecruits < 0)
-                _recruitMinus.interactable = false;
-            if (_currentRecruits < _maxRecruitable)
-                _recruitPlus.interactable = true;
+            currentRecruits--;
+            recruitNumber.text = currentRecruits.ToString();
+            if (currentRecruits < 0)
+                recruitMinus.interactable = false;
+            if (currentRecruits < maxRecruitable)
+                recruitPlus.interactable = true;
         }
         public void OnRecruitPlus()
         {
-            _currentRecruits++;
-            _recruitNumber.text = _currentRecruits.ToString();
-            if (_currentRecruits >= _maxRecruitable)
-                _recruitPlus.interactable = false;
-            if (_currentRecruits > 0)
-                _recruitMinus.interactable = true;
+            currentRecruits++;
+            recruitNumber.text = currentRecruits.ToString();
+            if (currentRecruits >= maxRecruitable)
+                recruitPlus.interactable = false;
+            if (currentRecruits > 0)
+                recruitMinus.interactable = true;
         }
         public void OnRecruitValidate()
         {
-            _crew.CrewmateManager.AddCrewmate(_currentRecruits);
-            _recruitCanvas.gameObject.SetActive(false);
+            crew.CrewmateManager.AddCrewmate(currentRecruits);
+            recruitCanvas.gameObject.SetActive(false);
         }
         public void OnRecruitClose()
         {
-            _recruitCanvas.gameObject.SetActive(false);
+            recruitCanvas.gameObject.SetActive(false);
         }
         #endregion
         #region Reparation
         public void SetRepairPopUp()
         {
-            _shipDamages = (int)((_shipStat.MaxHealth - _shipStat.CurrentHealth)/_shipStat.MaxHealth * 100);
-            _currentRepairPercentage = _shipDamages;
-            _repairCost = _currentRepairPercentage * 2;
+            shipDamages = (int)((shipStat.MaxHealth - shipStat.CurrentHealth)/shipStat.MaxHealth * 100);
+            currentRepairPercentage = shipDamages;
+            repairCost = currentRepairPercentage * 2;
 
-            _repairInfo.text = "Votre navire est endommagé à "+_shipDamages+"%";
-            _repairNumber.text = _currentRepairPercentage.ToString();
-            _repairCostText.text = "Cela vous coûtera "+_repairCost+" pieces";
+            repairInfo.text = "Votre navire est endommagé à "+shipDamages+"%";
+            repairNumber.text = currentRepairPercentage.ToString();
+            repairCostText.text = "Cela vous coûtera "+repairCost+" pieces";
 
-            if (_currentRepairPercentage <= 0)
-                _repairMinus.interactable = false;
+            if (currentRepairPercentage <= 0)
+                repairMinus.interactable = false;
             else
-                _repairMinus.interactable = true;
+                repairMinus.interactable = true;
                 
-            if (_currentRepairPercentage >= _shipDamages)
-                _repairPlus.interactable = false;
+            if (currentRepairPercentage >= shipDamages)
+                repairPlus.interactable = false;
             else
-                _repairPlus.interactable = true;
+                repairPlus.interactable = true;
 
-            if (_repairCost > _crew.GetMoney())
-                _repairValidate.interactable = false;
+            if (repairCost > crew.GetMoney())
+                repairValidate.interactable = false;
             else
-                _repairValidate.interactable = true;
+                repairValidate.interactable = true;
         }
         public void OnRepairMinus()
         {
-            if ((_currentRepairPercentage%5)==0)
-                _currentRepairPercentage-=5;
+            if ((currentRepairPercentage%5)==0)
+                currentRepairPercentage-=5;
             else
-                _currentRepairPercentage = _currentRepairPercentage/5 * 5;
-            _repairNumber.text = _currentRepairPercentage.ToString();
+                currentRepairPercentage = currentRepairPercentage/5 * 5;
+            repairNumber.text = currentRepairPercentage.ToString();
             
-            if (_currentRepairPercentage <= 0)
-                _repairMinus.interactable = false;
-            if (_currentRepairPercentage < _shipDamages)
-                _repairPlus.interactable = true;
+            if (currentRepairPercentage <= 0)
+                repairMinus.interactable = false;
+            if (currentRepairPercentage < shipDamages)
+                repairPlus.interactable = true;
 
-            _repairCost = _currentRepairPercentage * 2;
-            _repairCostText.text = "Cela vous coûtera "+_repairCost+" pieces";
-            if (_repairCost > _crew.GetMoney())
-                _repairValidate.interactable = false;
+            repairCost = currentRepairPercentage * 2;
+            repairCostText.text = "Cela vous coûtera "+repairCost+" pieces";
+            if (repairCost > crew.GetMoney())
+                repairValidate.interactable = false;
             else
-                _repairValidate.interactable = true;
+                repairValidate.interactable = true;
         }
         public void OnRepairPlus()
         {
-            if (_currentRepairPercentage + 5 > _shipDamages)
-                _currentRepairPercentage = _shipDamages;
+            if (currentRepairPercentage + 5 > shipDamages)
+                currentRepairPercentage = shipDamages;
             else
-                _currentRepairPercentage+=5;
-            _repairNumber.text = _currentRepairPercentage.ToString();
+                currentRepairPercentage+=5;
+            repairNumber.text = currentRepairPercentage.ToString();
 
-            if (_currentRepairPercentage >= _shipDamages)
-                _repairPlus.interactable = false;
-            if (_currentRepairPercentage > 0)
-                _repairMinus.interactable = true;
+            if (currentRepairPercentage >= shipDamages)
+                repairPlus.interactable = false;
+            if (currentRepairPercentage > 0)
+                repairMinus.interactable = true;
 
-            _repairCost = _currentRepairPercentage * 2;
-            _repairCostText.text = "Cela vous coûtera "+_repairCost+" pieces";
-            if (_repairCost > _crew.GetMoney())
-                _repairValidate.interactable = false;
+            repairCost = currentRepairPercentage * 2;
+            repairCostText.text = "Cela vous coûtera "+repairCost+" pieces";
+            if (repairCost > crew.GetMoney())
+                repairValidate.interactable = false;
             else
-                _repairValidate.interactable = true;
+                repairValidate.interactable = true;
         }
         public void OnRepairValidate()
         {
-            _shipStat.CurrentHealth += _currentRepairPercentage * _shipStat.MaxHealth / 100f;
-            if (_shipStat.MaxHealth - _shipStat.CurrentHealth < _shipStat.MaxHealth*0.01)
-                _shipStat.CurrentHealth =_shipStat.MaxHealth;
-            _crew.AddMoney(-_repairCost);
+            shipStat.CurrentHealth += currentRepairPercentage * shipStat.MaxHealth / 100f;
+            if (shipStat.MaxHealth - shipStat.CurrentHealth < shipStat.MaxHealth*0.01)
+                shipStat.CurrentHealth =shipStat.MaxHealth;
+            crew.AddMoney(-repairCost);
             SetRepairPopUp();
-            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.SHIP_LIFE, (int)_shipStat.CurrentHealth);
+            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.SHIP_LIFE, (int)shipStat.CurrentHealth);
         }
         #endregion
         public override void OpenLocation()
         {
             base.OpenLocation();
-            if (_crew.CrewmateCount()>=5) // Change this !!!
-                _recruitButton.gameObject.SetActive(false);
+            if (crew.CrewmateCount()>=5) // Change this !!!
+                recruitButton.gameObject.SetActive(false);
             else
-                _recruitButton.gameObject.SetActive(true);
+                recruitButton.gameObject.SetActive(true);
         }
     }
 }

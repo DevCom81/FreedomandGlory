@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 using Managers;
 public class PlayerController : MonoBehaviour
 {
-    public static PlayerController Instance;
+    /*public static PlayerController Instance;
 
     private void Awake()
     {
@@ -33,9 +33,7 @@ public class PlayerController : MonoBehaviour
             //saveManager.LoadGame(out playerName, out sceneName);
             // Uncomment the following line if you want to load the saved scene automatically
             // SceneManager.LoadScene(sceneName);
-        }
-        else
-        {
+        
         }
     }
 
@@ -60,5 +58,5 @@ public class PlayerController : MonoBehaviour
 
         saveManager.ResetGame();
         SceneManager.LoadScene("DialogueScene");
-    }
+    }*/
 }

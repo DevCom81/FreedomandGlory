@@ -10,17 +10,12 @@ using Managers;
 
 namespace Quests
 {
-    [System.Serializable]
-    public class LocationEvent : UnityEvent<List<string>>
-    {
-    }
     public class QuestManager : MonoBehaviour
     {
         [SerializeField] List<Quest> _quests;
         [SerializeField] Crew _crew;
         [SerializeField] StoriesData _storiesData;
         public List<Quest> _currentQuests;
-        public UnityEvent<List<string>> OnLocationUpdate = new UnityEvent<List<string>>();
         public static QuestManager Instance;
         private void Awake()
         {
@@ -88,7 +83,10 @@ namespace Quests
                 {
                     rewardEvent = completedQuest.RewardEvent;
                 }
-                OnLocationUpdate.Invoke(completedQuest.RewardLocation);
+                foreach (ELocationId _eLocId in completedQuest.RewardLocation)
+                {
+                    LocationManager.Instance.SetLocationLockState(_eLocId, true);
+                }
                 _currentQuests.Remove(_currentQuests[id]);
             }
             if (!rewardEvent.Equals(""))
@@ -101,7 +99,7 @@ namespace Quests
                     UnlockQuest(questId);
                 }
             }
-            SaveManager.Instance.SaveGame();
+            //SaveManager.Instance.SaveGame();
         }
     }
 }

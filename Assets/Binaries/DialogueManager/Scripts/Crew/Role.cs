@@ -19,13 +19,11 @@ namespace CrewManagement
     {
         public ERoleId id;
         public string roleName;
-        private int sailorWithThisRole = 0;
         public int maxSailorWithThisRole;
         private bool isSelected;
 
         public ERoleId Id { get => id; set => id = value; }
         public bool IsSelected { get => isSelected; set => isSelected = value; }
         public int MaxSailorWithThisRole { get => maxSailorWithThisRole; set => maxSailorWithThisRole = value; }
-        public int SailorWithThisRole { get => sailorWithThisRole; set => sailorWithThisRole = value; }
     }
 }

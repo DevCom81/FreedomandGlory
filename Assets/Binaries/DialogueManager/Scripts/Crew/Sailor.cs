@@ -39,9 +39,7 @@ namespace CrewManagement
                 public Role GetRole() {return role;}
                 public void SetRole(Role r) 
                 {
-                    role.SailorWithThisRole--;
                     role = r;
-                    role.SailorWithThisRole++;
                 }
                 //Health 
                 public int GetHealth() {return health;}

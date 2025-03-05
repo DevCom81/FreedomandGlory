@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Managers;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -66,6 +67,7 @@ namespace CrewManagement
             if (_journalCanvas.gameObject.activeSelf)
                 _journalCanvas.gameObject.SetActive(false);
             OnCloseJournal.Invoke();
+            LocationManager.Instance.RefreshCurrentLocation();
         }
         public void GoToChapter(int chapterNumber)
         {
