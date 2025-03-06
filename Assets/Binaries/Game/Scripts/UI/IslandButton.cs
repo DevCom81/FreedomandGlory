@@ -78,7 +78,7 @@ namespace UI
 
                 yield return null;
             }
-
+            canvasGroup.alpha = 1f;
         }
 
         public void DisappearButton(float _timer = 1f)
@@ -99,7 +99,7 @@ namespace UI
 
                 yield return null;
             }
-
+            canvasGroup.alpha = 0f;
         }
 
         #endregion

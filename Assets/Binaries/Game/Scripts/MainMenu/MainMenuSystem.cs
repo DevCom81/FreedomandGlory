@@ -88,6 +88,11 @@ namespace MainMenu
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
         }
 
+        public void Play()
+        {
+            MainMenuManager.Instance.ShowStoryMenu();
+        }
+
         public void NewGame()
         {
             Debug.Log("Show New Game");

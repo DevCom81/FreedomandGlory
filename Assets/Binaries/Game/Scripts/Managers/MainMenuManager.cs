@@ -1,6 +1,7 @@
 using Attributes;
 using MainMenu;
 using Menu;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace Managers
         #region Fields
 
         [Header("Systems")]
-        [SerializeField] private MainMenuSystem mainMenu;
+        [SerializeField] public MainMenuSystem mainMenu;
+        [SerializeField] private StoryMenu storyMenu;
 
         [Header("LEVELS TEXT COMPONENTS")]
         [SerializeField] private SceneKey.SceneKeyTag level;
@@ -56,6 +58,7 @@ namespace Managers
         protected override void StartInitialize()
         {
             base.StartInitialize();
+            StartCoroutine(StartIntro());
         }
 
         private void Update()
@@ -178,6 +181,11 @@ namespace Managers
             mainMenu.AppearMainMenu();
         }
 
+        public void ShowStoryMenu()
+        {
+            storyMenu.OpenStory();
+        }
+
         private void PlayNewGame()
         {
             LoadType.Instance._isNewGame = true;
@@ -231,6 +239,13 @@ namespace Managers
         }
 
         #endregion
+
+        private IEnumerator StartIntro()
+        {
+            yield return null;
+
+            StartCameraTransition();
+        }
 
 #endregion
     }
