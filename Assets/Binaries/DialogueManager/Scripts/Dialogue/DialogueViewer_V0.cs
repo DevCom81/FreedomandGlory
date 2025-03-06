@@ -168,16 +168,16 @@ namespace StoryManager
 
                     // Update Character
                     DialogueCharacter character = _characters[currentPassage._character];
-                    if (character._characterName == "cap")
+                    if (character.characterName == "cap")
                     {
                         _characterName.text = _crew.GetCaptain().GetName();
                     }
                     else
                     {
-                        _characterName.text = character._characterName;
+                        _characterName.text = character.characterName;
                     }
-                    _characterName.color = character._characterColor;
-                    _characterArtIllu.sprite = character._characterSprite;
+                    _characterName.color = character.characterColor;
+                    _characterArtIllu.sprite = character.characterSprite;
 
                     //Update Buttons
                     int buttonId = 0;

@@ -14,7 +14,6 @@ namespace Quests
     {
         [SerializeField] List<Quest> _quests;
         [SerializeField] Crew _crew;
-        [SerializeField] StoriesData _storiesData;
         public List<Quest> _currentQuests;
         public static QuestManager Instance;
         private void Awake()
@@ -90,7 +89,7 @@ namespace Quests
                 _currentQuests.Remove(_currentQuests[id]);
             }
             if (!rewardEvent.Equals(""))
-                _storiesData.Happens(rewardEvent);
+                DialogueManager.Instance.Happens(rewardEvent);
 
             if (questIds.Count > 0) 
             {

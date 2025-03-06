@@ -16,8 +16,6 @@ namespace Locations
     {
         #region Fields
         [Header("Data")]
-        [SerializeField] protected StoriesData storyData;
-        [SerializeField] protected DialogueViewer_V0 dialogueViewer;
         [SerializeField] protected Crew crew;
         [Header("Location Info")]
         [SerializeField] public string locationName;
@@ -105,10 +103,10 @@ namespace Locations
         }
         protected void GoToStory(string storyTitle)
         {
-            storyData.GoToStory(storyTitle);
+            DialogueManager.Instance.GoToStory(storyTitle);
+            DialogueManager.Instance.StartStory();
             LocationManager.Instance.currentLocation = null;
             CloseLocation();
-            dialogueViewer.StartStory();
         }
         #endregion
     }

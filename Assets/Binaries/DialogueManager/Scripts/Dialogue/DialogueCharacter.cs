@@ -11,9 +11,10 @@ namespace StoryManager
 	    //PRIVATES
 
 	    //PUBLICS
-        public string _characterName;
-        public Color _characterColor;
-        public Sprite _characterSprite;
+        public string characterName;
+        public Color characterColor;
+        public Sprite characterSprite;
+        public bool illuIsDone = false;
         #endregion
     }
 }
