@@ -38,13 +38,13 @@ namespace Managers
             _heightUnit = height / 100;
 
             //Move the boat to their starting positions
-            MoveBoatTo(_playerIcon, _playerShip.Position.x, _playerShip.Position.y);
-            MoveBoatTo(_enemyIcon, EnemyShip.Position.x, EnemyShip.Position.y);
+            //MoveBoatTo(_playerIcon, _playerShip.Position.x, _playerShip.Position.y);
+            //MoveBoatTo(_enemyIcon, EnemyShip.Position.x, EnemyShip.Position.y);
 
         }
 
         private void Update()
-        {
+        {/*
 
             // Update rotation
             _playerIcon.transform.rotation = Quaternion.Euler(0, 0, _playerShip.ZRotation);
@@ -59,7 +59,7 @@ namespace Managers
             MoveBoatTo(_enemyIcon, EnemyShip.Position.x, EnemyShip.Position.y);
 
             // Update the distance between ships used to calculate precision
-            Distance = Vector3.Distance(_playerIcon.transform.position, _enemyIcon.transform.position);
+            Distance = Vector3.Distance(_playerIcon.transform.position, _enemyIcon.transform.position);*/
 
         }
 

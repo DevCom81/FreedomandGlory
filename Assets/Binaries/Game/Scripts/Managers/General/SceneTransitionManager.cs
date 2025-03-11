@@ -59,6 +59,12 @@ namespace Managers
 
         #endregion
 
+        #region Properties
+
+        public SceneKeyTag CurrentSceneKeyTag { get { return currentSceneKeyTag; } }
+
+        #endregion
+
         #region Methods
 
         #region Lists

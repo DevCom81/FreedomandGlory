@@ -167,9 +167,46 @@ namespace Tasks
             }
         }
 
+        public void FireCannons(Transform _aimCursor)
+        {
+            BoatStats boat_stats = boatStats;
+            foreach (var cannon in cannons)
+            {
+                if (cannon.gameObject.activeSelf && cannon.IsLoaded)
+                {
+                    //Debug.Log("j'ai encore = " + fire.ShipStatScriptable.CurrentAmmos);
+                    //Debug.Log("j\'utilise max = " + fire.ShipStatScriptable.MaxFireAmmos);
+                    //Debug.Log("je stock = " + fire.ShipStatScriptable.AmmunitionStorage);
+
+                    // Calcul de la distance entre le canon et la cible
+                    float distance = Vector3.Distance(cannon.CannonHole.position, _aimCursor.position);
+
+                    // Calcul de l'offset maximal en fonction de la distance et de la précision
+                    // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
+                    // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
+                    float maxOffset = distance * (1f - boat_stats.Accuracy) * offsetModifier;
+
+                    float randomX = Random.Range(-maxOffset, maxOffset);
+                    float randomY = Random.Range(-maxOffset, maxOffset);
+                    float randomZ = Random.Range(-maxOffset, maxOffset);
+
+                    // Création d'un vecteur 3 avec l'offset aléatoire
+                    Vector3 offset = new Vector3(randomX, randomY, randomZ);
+
+                    Debug.Log("Offset Final : " + offset);
+                    Debug.Log("Position Final : " + _aimCursor.position);
+                    cannon.Fire(_aimCursor.position + offset);
+
+                    // Utilisation d'une munition
+                    boat_stats.UseAmmo();
+
+                }
+            }
+        }
+
         #region Animations
 
-        public IEnumerator ShootCoroutine(Transform aimCursor)
+        public IEnumerator ShootCoroutine(Transform _aimCursor)
         {
             //BoatStats boat_stats = boat.Stats;
             BoatStats boat_stats = boatStats;
@@ -184,22 +221,23 @@ namespace Tasks
                     //Debug.Log("je stock = " + fire.ShipStatScriptable.AmmunitionStorage);
 
                     // Calcul de la distance entre le canon et la cible
-                    float distance = Vector3.Distance(cannon.CannonHole.position, aimCursor.position);
+                    float distance = Vector3.Distance(cannon.CannonHole.position, _aimCursor.position);
 
                     // Calcul de l'offset maximal en fonction de la distance et de la précision
                     // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
                     float maxOffset = distance * (1f - boat_stats.Accuracy) * offsetModifier;
 
+                    float randomX = Random.Range(-maxOffset, maxOffset);
                     float randomY = Random.Range(-maxOffset, maxOffset);
                     float randomZ = Random.Range(-maxOffset, maxOffset);
 
                     // Création d'un vecteur 3 avec l'offset aléatoire
-                    Vector3 offset = new Vector3(0f, randomY, randomZ);
+                    Vector3 offset = new Vector3(randomX, randomY, randomZ);
 
-                    Debug.Log("Position Final : " + (aimCursor.position + offset));
-
-                    cannon.Fire(aimCursor.position + offset);
+                    Debug.Log("Offset Final : " + offset);
+                    Debug.Log("Position Final : " + _aimCursor.position);
+                    cannon.Fire(_aimCursor.position + offset);
 
                     // Utilisation d'une munition
                     boat_stats.UseAmmo();

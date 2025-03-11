@@ -56,6 +56,14 @@ namespace Tasks
             fireCannonBallTask.ShowButton();
         }
 
+        public void Reload()
+        {
+            foreach (var cannon in fireCannonBallTask.Cannons)
+            {
+                cannon.Reload();
+            }
+        }
+
         #endregion
 
         #endregion

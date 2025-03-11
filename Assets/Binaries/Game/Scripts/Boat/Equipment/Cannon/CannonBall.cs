@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Boat.Parts;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEditor.PackageManager;
@@ -21,10 +22,12 @@ namespace Boat.Equipment
         [SerializeField] private float speed = 100f;
         [SerializeField] private float damage = 10f;
 
-        [SerializeField] private string gameObjectTag = "DamageZone";
+        [SerializeField] private LayerMask layerMask;
 
         public Vector3 target;
         public Vector3 targetVelocity;
+
+        public float Damage = 10f;
         #endregion
 
         #region Properties
@@ -45,21 +48,21 @@ namespace Boat.Equipment
         private void Start()
         {
             rb = GetComponent<Rigidbody>();
-            rb.velocity = CalculateVelocity();
+            rb.velocity = (target - transform.position).normalized * speed;
             Destroy(gameObject, lifeDuration);
         }
 
         private void OnCollisionEnter(Collision _collision)
         {
-            bool tagCompare = _collision.gameObject.CompareTag(gameObjectTag);
+            bool compareLayer = _collision.gameObject.layer == layerMask;
             OnHit?.Invoke();
-            if (tagCompare)
+
+            if (compareLayer)
             {
                 var effect = _collision.gameObject.GetComponentInChildren<ParticleSystem>();
                 effect?.Play();
                 var sound = _collision.gameObject.GetComponentInChildren<AudioSource>();
                 sound?.Play();
-
                 Destroy(gameObject);
             }
         }

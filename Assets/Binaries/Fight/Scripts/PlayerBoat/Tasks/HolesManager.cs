@@ -1,3 +1,4 @@
+using Attributes;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,20 +10,48 @@ namespace Managers
 {
     public class HolesManager : MonoBehaviour
     {
+        #region Fields
+
         [Header("Water Progression")]
         [SerializeField] private ProgressBar waterProgressBar;
         [SerializeField, Range(1, 10)] private float slowRatio = 2f;
 
-        private List<HoleTask> holeTasks = new List<HoleTask>();
+        [SerializeField] private List<HoleTask> holeTasks = new List<HoleTask>();
         private int countHoleAppeared = 0;
-        
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
 
         private void Start()
         {
-            holeTasks = GetComponentsInChildren<HoleTask>().ToList<HoleTask>();
             waterProgressBar.OnProgressCompleted.AddListener(BoatSinks);
             DisableAllHoles();
         }
+
+        #endregion
+
+        #region Editor
+
+        [Button("Pick Up Holes")]
+        public void PickUpHoles()
+        {
+            holeTasks = GetComponentsInChildren<HoleTask>().ToList<HoleTask>();
+        }
+
+
+        [Button("Clear Holes")]
+        public void ClearHoles()
+        {
+            holeTasks.Clear();
+        }
+
+        #endregion
+
+        #region Enable / Disable
 
         public void DisableAllHoles()
         {
@@ -31,20 +60,6 @@ namespace Managers
                 holeTask.Disable();
             }
             countHoleAppeared = 0;
-        }
-
-        public void AddHole()
-        {
-            if (countHoleAppeared == 0)
-            {
-                waterProgressBar.StartProgress();
-            }
-            countHoleAppeared++;
-
-            float ratio = (float)countHoleAppeared / holeTasks.Count / slowRatio;
-            Debug.Log($"Ratio : {ratio}");
-
-            waterProgressBar.Speed = ratio;
         }
 
 
@@ -71,6 +86,24 @@ namespace Managers
 
         }
 
+        #endregion
+
+        #region Hole
+
+        public void AddHole()
+        {
+            if (countHoleAppeared == 0)
+            {
+                waterProgressBar.StartProgress();
+            }
+            countHoleAppeared++;
+
+            float ratio = (float)countHoleAppeared / holeTasks.Count / slowRatio;
+            Debug.Log($"Ratio : {ratio}");
+
+            waterProgressBar.Speed = ratio;
+        }
+
         public void HoleRepaired()
         {
             countHoleAppeared--;
@@ -83,6 +116,10 @@ namespace Managers
             }
         }
 
+        #endregion
+
+        #region Action
+
         public void BoatSinks()
         {
             Debug.Log("BOAT HAS SANK");
@@ -93,5 +130,9 @@ namespace Managers
             Debug.Log("REPAIRING DONE");
             //waterProgressBar.StartProgress(0f);
         }
+
+        #endregion
+
+        #endregion
     }
 }

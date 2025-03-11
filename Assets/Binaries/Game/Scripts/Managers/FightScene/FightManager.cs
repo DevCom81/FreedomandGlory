@@ -18,7 +18,8 @@ namespace Managers
 
         [Header("Settings")]
         [SerializeField] private ShipStat scriptablePlayerHealth;
-        [SerializeField] private BoatSpawner boatSpawner;
+        //[SerializeField] private BoatSpawner boatSpawner;
+        [SerializeField] private GameObject boatSpawner;
         [SerializeField] private Fireworks fireworks;
 
         [SerializeField] bool isVictory;
@@ -33,6 +34,10 @@ namespace Managers
         [SerializeField] private Button TakeOverButton;
         [SerializeField] private MinimapManager minimapManager;
 
+        [Header("Boats")]
+        [SerializeField] private Boat.Boat enemyBoat;
+        [SerializeField] private Boat.Boat playerBoat;
+
 
         private BoatHealth enemyBoatHealthScript;
         private ShipStat scriptableEnemyShipStat;
@@ -45,6 +50,9 @@ namespace Managers
         #region Properties
 
         public bool IsVictory { get => isVictory; set => isVictory = value; }
+
+        public Boat.Boat EnemyBoat { get { return enemyBoat; } }
+        public Boat.Boat PlayerBoat { get { return playerBoat; } }
 
         #endregion
 
@@ -66,8 +74,8 @@ namespace Managers
             InitializeEnemyHealth();
             isVictory = false;
             isDefeat = false;
-            TakeOverButton.onClick.AddListener(TakeOver);
-            TakeOverButton.gameObject.SetActive(false);
+            //TakeOverButton.onClick.AddListener(TakeOver);
+            //TakeOverButton.gameObject.SetActive(false);
         }
 
         private void Update()
