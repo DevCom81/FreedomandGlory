@@ -30,6 +30,8 @@ namespace UI
 
         public float Speed {  get { return defaultSpeed; } set { defaultSpeed = value; } }
 
+        public Image ProgressImage { get { return progressImage; } }
+
         #endregion
 
         #region Events
@@ -152,6 +154,9 @@ namespace UI
 
                 progressImage.fillAmount = _progress;
                 progress = _progress;
+
+                OnProgress?.Invoke(_progress);
+                OnProgressCompleted?.Invoke();
             }
         }
 

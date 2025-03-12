@@ -36,6 +36,7 @@ namespace Tasks
 
         #region Conditions
 
+        [SerializeField] protected bool needToStopMovement = true;
         protected bool canPerformTask = true;
         protected bool isInCollider = false;
 
@@ -95,7 +96,7 @@ namespace Tasks
             {
                 crewMember = scriptableCharacter._crewMemberScriptable as Second;
 
-                //if (!crewMember.CheckTask(this)) return;
+                if (!crewMember.CheckTask(this)) return;
             }
 
             if (rtsController == null) return;
@@ -104,9 +105,12 @@ namespace Tasks
 
             if (canPerformTask)
             {
-                Debug.Log("Perform Task");
-                crewMember.Task = TagTask.IDLE;
-                rtsController.StopMovement();
+                if (needToStopMovement)
+                {
+                    crewMember.Task = TagTask.IDLE;
+                    rtsController.StopMovement();
+                }
+
                 PerformTask();
             }
         }
@@ -130,7 +134,7 @@ namespace Tasks
 
         protected virtual void InitializeTask()
         {
-            stage = ETaskStage.SETUP;
+            if(needToStopMovement) stage = ETaskStage.SETUP;
             UpdateSelectionManager(true);
         }
 
@@ -142,7 +146,7 @@ namespace Tasks
 
         protected virtual void StopTask()
         {
-            stage = ETaskStage.ENDING;
+            if (needToStopMovement) stage = ETaskStage.ENDING;
             OnTaskStopped?.Invoke();
         }
 
@@ -182,7 +186,7 @@ namespace Tasks
         {
             bool isSelected = rtsController.enabled;
             UnitSelectionManager.Instance.TriggerSelectionIndicator(collisonObject.gameObject, isSelected, isInTask);
-            rtsController.UpdateAnimator(isInTask);
+            if(needToStopMovement) rtsController.UpdateAnimator(isInTask);
         }
     }
 }

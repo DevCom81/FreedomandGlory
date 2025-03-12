@@ -9,7 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3399840277621538901}
-  m_Layer: 0
+  - component: {fileID: 8138755540693725902}
+  - component: {fileID: 4324835017046523412}
+  m_Layer: 30
   m_Name: Rudder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -33,6 +35,59 @@ Transform:
   - {fileID: 6888090231480103871}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8138755540693725902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4765475657574338118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96a79bd67ce12ec429f20c43489fddc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  taskName: Task
+  role: 1
+  needToStopMovement: 1
+  OnTaskInitialized:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTaskCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTaskStopped:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTaskEnabled:
+    m_PersistentCalls:
+      m_Calls: []
+  OnTaskDisabled:
+    m_PersistentCalls:
+      m_Calls: []
+  deployment: 0
+  rudderSlider: {fileID: 0}
+--- !u!65 &4324835017046523412
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4765475657574338118}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4, y: 5, z: 5}
+  m_Center: {x: 1, y: 0.54, z: 0}
 --- !u!1 &7944932284582342460
 GameObject:
   m_ObjectHideFlags: 0
@@ -44,7 +99,7 @@ GameObject:
   - component: {fileID: 6888090231480103871}
   - component: {fileID: 5827353493069195275}
   - component: {fileID: 8746924860143997642}
-  m_Layer: 0
+  m_Layer: 30
   m_Name: polySurface159
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -59,13 +114,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7944932284582342460}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7105878, z: -0, w: 0.7036085}
-  m_LocalPosition: {x: 20.685516, y: 25.034502, z: 8.575884}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 1.177, y: 1.157, z: -0.062}
   m_LocalScale: {x: 0.13400002, y: 0.134, z: 0.13400002}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3399840277621538901}
-  m_LocalEulerAnglesHint: {x: 0, y: 105.068, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!33 &5827353493069195275
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -129,7 +184,7 @@ GameObject:
   - component: {fileID: 4360692406221417058}
   - component: {fileID: 4985136651883569900}
   - component: {fileID: 5249618016426376773}
-  m_Layer: 0
+  m_Layer: 30
   m_Name: pCube24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -144,13 +199,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7963142548766912589}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7105878, z: -0, w: 0.7036085}
-  m_LocalPosition: {x: 19.475761, y: 23.884905, z: 8.636757}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.13400005, y: 0.134, z: 0.13400005}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3399840277621538901}
-  m_LocalEulerAnglesHint: {x: 0, y: 105.068, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!33 &4985136651883569900
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -1,4 +1,6 @@
 using Attributes;
+using Boat.Parts;
+using CrewManagement;
 using Managers;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,6 +14,7 @@ namespace Tasks
         #region Fields
 
         private HoleTaskManager holesManager;
+        private Hole hole;
         [Header("Settings")]
         [SerializeField] private bool isHoleAppeared = false;
         [SerializeField] private int step = 0;
@@ -35,6 +38,7 @@ namespace Tasks
         {
             base.Start();
             holesManager = GetComponentInParent<HoleTaskManager>();
+            hole = GetComponent<Hole>();
             OnTaskCompleted.AddListener(RepairingDone);
         }
 
@@ -74,7 +78,7 @@ namespace Tasks
 
             step++;
             step = Mathf.Clamp(step, 0, 3);
-            //Changer le sprite suivant le step
+            hole.SwitchSprite(step - 1);
 
 
             if (step == 3)
