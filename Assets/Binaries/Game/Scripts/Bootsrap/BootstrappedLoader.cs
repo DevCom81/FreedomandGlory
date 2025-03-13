@@ -54,9 +54,6 @@ namespace Bootstrap
             // Waiting for scene to finish loading
             while (elapsedTime < loadDuration)
             {
-
-                if (elapsedTime >= loadDuration / 2)
-                {
                     // Faire disparaître la première image et apparaître la seconde
                     float transitionElapsedTime = elapsedTime - loadDuration / 2;
                     float alpha1 = Mathf.Lerp(1f, 0f, transitionElapsedTime / transitionDuration);
@@ -77,7 +74,7 @@ namespace Bootstrap
                             secondImage.gameObject.SetActive(true);
                         }
                     }
-                }
+                
                 elapsedTime += Time.deltaTime;
                 yield return null;
             }
