@@ -1,0 +1,47 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Boat.Data
+{
+    public interface IEditor
+    {
+        void OnValidate();
+    }
+
+    [Serializable]
+    public class BoatStatsData : IEditor
+    {
+        [Header("Health")]
+        public float currentHealth;
+        public float maxHealth;
+
+        [Header("Ammos")]
+        public int currentAmmos;
+        public int maxAmmos;
+        public int ammunitionStorage;
+        public float fireRate;
+
+        [Header("BoatParts")]
+        public BoatPartsData boatPartsData = new BoatPartsData();
+
+        [Header("Settings")]
+        [Range(0f, 1f)] public float accuracy = 0f;
+        [Range(0f, 100f)] public float sailDeploymentAccuracyModifier = 25f;
+
+        public void CalculateAccuracy()
+        {
+            accuracy = 0f;
+            // TODO : Define a tab with a percent of accuracy per objects which can modify the accuracy
+            float accuracySails = boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier    ;
+
+            accuracy += accuracySails;
+        }
+
+        public void OnValidate()
+        {
+            boatPartsData.OnValidate();
+        }
+    }
+}

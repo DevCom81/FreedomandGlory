@@ -19,7 +19,15 @@ MonoBehaviour:
     maxAmmos: 200
     ammunitionStorage: 200
     fireRate: 0.5
-    maxCannonsNumber: 0
-    cannons: []
-    masts: []
+    boatPartsData:
+      maxMastsNumber: 3
+      masts:
+      - levelDamage: 0
+        maxLevelDamage: 3
+        maxSailsNumber: 2
+        sailDatas:
+        - deployment: 1
+        - deployment: 1
+      maxCannonsNumber: 3
+      cannons: []
     accuracy: 0

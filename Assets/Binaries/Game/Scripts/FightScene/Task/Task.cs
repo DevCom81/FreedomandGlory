@@ -74,12 +74,12 @@ namespace Tasks
             }
         }
 
-        private void OnCollisionEnter(Collision _collision)
+        private void OnTriggerEnter(Collider _collider)
         {
             isInCollider = true;
             Debug.Log("ENTER");
-            rtsController = _collision.gameObject.GetComponentInChildren<RTSPlayerController>();
-            collisonObject = _collision.gameObject;
+            rtsController = _collider.gameObject.GetComponentInChildren<RTSPlayerController>();
+            collisonObject = _collider.gameObject;
             //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
             //Debug.Log($"composant actif = {_rtsController.enabled}");
 
@@ -87,7 +87,7 @@ namespace Tasks
             //{
             //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
 
-            scriptableCharacter = _collision.gameObject.GetComponentInChildren<CrewMemberComponent>();
+            scriptableCharacter = _collider.gameObject.GetComponentInChildren<CrewMemberComponent>();
             //Debug.LogWarning("CrewMemberComponent trouvé sur " + collision.gameObject.name);
 
             //_rtsController.StopMovement();
@@ -115,7 +115,7 @@ namespace Tasks
             }
         }
 
-        private void OnCollisionExit(Collision _collision)
+        private void OnTriggerExit(Collider _collider)
         {
             isInCollider = false;
             crewMember.Task = TagTask.IDLE;
@@ -148,6 +148,7 @@ namespace Tasks
         {
             if (needToStopMovement) stage = ETaskStage.ENDING;
             OnTaskStopped?.Invoke();
+            if (needToStopMovement) UpdateSelectionManager(false);
         }
 
         protected virtual void FinalizeTask()
