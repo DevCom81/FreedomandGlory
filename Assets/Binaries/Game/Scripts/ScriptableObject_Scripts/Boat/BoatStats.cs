@@ -20,6 +20,8 @@ namespace Boat
 
         public float Accuracy { get { return boatStat.Accuracy; } }
 
+        public float Swiftness { get { return boatStat.Swiftness; } }
+
         public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 
         #region Health

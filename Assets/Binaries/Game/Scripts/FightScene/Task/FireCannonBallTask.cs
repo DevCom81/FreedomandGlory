@@ -2,6 +2,7 @@ using Attributes;
 using Boat;
 using Boat.Equipment;
 using CameraTransition;
+using Managers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -169,7 +170,9 @@ namespace Tasks
 
         public void FireCannons(Transform _aimCursor)
         {
+          
             BoatStats boat_stats = boatStats;
+            float swiftness_enemy = FightManager.Instance.GetEnemyBoatStats(boat_stats).Swiftness;
             foreach (var cannon in cannons)
             {
                 if (cannon.gameObject.activeSelf && cannon.IsLoaded)
@@ -184,7 +187,7 @@ namespace Tasks
                     // Calcul de l'offset maximal en fonction de la distance et de la précision
                     // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
-                    float maxOffset = distance * (1f - boat_stats.Accuracy) * offsetModifier;
+                    float maxOffset = distance * ((1f - boat_stats.Accuracy) + swiftness_enemy) * offsetModifier;
 
                     float randomX = Random.Range(-maxOffset, maxOffset);
                     float randomY = Random.Range(-maxOffset, maxOffset);
@@ -210,7 +213,7 @@ namespace Tasks
         {
             //BoatStats boat_stats = boat.Stats;
             BoatStats boat_stats = boatStats;
-
+            float swiftness_enemy = FightManager.Instance.GetEnemyBoatStats(boat_stats).Swiftness;
 
             foreach (var cannon in cannons)
             {
@@ -226,7 +229,7 @@ namespace Tasks
                     // Calcul de l'offset maximal en fonction de la distance et de la précision
                     // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
-                    float maxOffset = distance * (1f - boat_stats.Accuracy) * offsetModifier;
+                    float maxOffset = distance * ((1f - boat_stats.Accuracy) + swiftness_enemy)  * offsetModifier;
 
                     float randomX = Random.Range(-maxOffset, maxOffset);
                     float randomY = Random.Range(-maxOffset, maxOffset);

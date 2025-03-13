@@ -1,3 +1,4 @@
+using Boat;
 using Effects;
 using Health;
 using MyNameSpace;
@@ -93,6 +94,16 @@ namespace Managers
         }
 
         #endregion
+
+        public Boat.Boat GetEnemyBoat(Boat.Boat _boat)
+        {
+            return _boat == PlayerBoat ? EnemyBoat : PlayerBoat;
+        }
+
+        public Boat.BoatStats GetEnemyBoatStats(BoatStats _boatStats)
+        {
+            return _boatStats == PlayerBoat.Stats ? EnemyBoat.Stats : PlayerBoat.Stats;
+        }
 
         private void InitializeEnemyHealth()
         {
