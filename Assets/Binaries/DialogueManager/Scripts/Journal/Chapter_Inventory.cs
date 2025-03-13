@@ -9,36 +9,36 @@ namespace CrewManagement
 {
     public class Chapter_Inventory : Chapter
     {
-        [SerializeField] Crew _crew;
+        [SerializeField] Crew crew;
         [Header("Inventory")]
-        [SerializeField] Canvas _InventoryCanvas;
-        [SerializeField] private Transform _scrollViewContentTransform;
-        [SerializeField] private GameObject _InventoryItemPrefab;
-        private List<InventoryItemView> _itemViews = new List<InventoryItemView>();
+        [SerializeField] Canvas inventoryCanvas;
+        [SerializeField] private Transform scrollViewContentTransform;
+        [SerializeField] private GameObject inventoryItemPrefab;
+        private List<InventoryItemView> itemViews = new List<InventoryItemView>();
 
         public override void EndChapter()
         {
-            _InventoryCanvas.gameObject.SetActive(false);
+            inventoryCanvas.gameObject.SetActive(false);
         }
 
-        public override void StartChapter(bool readFromStart = true)
+        public override void StartChapter(bool _readFromStart = true)
         {
-            _InventoryCanvas.gameObject.SetActive(true);
+            inventoryCanvas.gameObject.SetActive(_readFromStart);
             PopulateInventory();
         }
         private void PopulateInventory()
         {
-            foreach (InventoryItemView itemView in _itemViews)
+            foreach (InventoryItemView itemView in itemViews)
             {
                 Destroy(itemView.gameObject);
             }
-            _itemViews.Clear();
+            itemViews.Clear();
 
-            foreach (KeyValuePair<ItemData, int> itemQuantity in _crew.inventory.GetInventoryItems())
+            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.data.inventory.GetInventoryItems())
             {
-                GameObject newInventoryItem = Instantiate(_InventoryItemPrefab, _scrollViewContentTransform);
+                GameObject newInventoryItem = Instantiate(inventoryItemPrefab, scrollViewContentTransform);
                 InventoryItemView newInventoryItemView = newInventoryItem.GetComponentInChildren<InventoryItemView>();
-                _itemViews.Add(newInventoryItemView);
+                itemViews.Add(newInventoryItemView);
                 newInventoryItemView.SetItemData(itemQuantity.Key);
                 newInventoryItemView.UpdateQuantity(itemQuantity.Value);
                 newInventoryItemView.Init();

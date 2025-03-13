@@ -54,7 +54,7 @@ namespace Spawner
 
         private void Start()
         {
-            crewMemberCount = crew.employedSeconds.Count;
+            crewMemberCount = crew.data.employedSeconds.Count;
             CalculateNavMeshBounds();
             SpawnCharacters();
         }
@@ -97,12 +97,12 @@ namespace Spawner
                 Vector3 randomPosition = GetRandomPointOnNavMesh();
                 if (randomPosition != Vector3.zero)
                 {
-                    // Récupérer le scriptableObject de la liste
-                    crewMemberScriptable = crew.employedSeconds[i];
+                    // Rï¿½cupï¿½rer le scriptableObject de la liste
+                    crewMemberScriptable = crew.data.employedSeconds[i];
                     prefabCharacter = crewMemberScriptable.PrefabCharacter;
                     instantiateCharacter = Instantiate(prefabCharacter, randomPosition, Quaternion.identity);
 
-                    // Configure le personnage ici, par exemple en ajoutant des composants ou en le parentant à characterSpawner
+                    // Configure le personnage ici, par exemple en ajoutant des composants ou en le parentant ï¿½ characterSpawner
                     instantiateCharacter.transform.SetParent(characterSpawner.transform);
                     Transform brainTransform = instantiateCharacter.transform.Find("Brain");
 
@@ -113,7 +113,7 @@ namespace Spawner
                         // Ajouter le composant ScriptableObject au GameObject "Graphics"
                         if (crewMemberScriptable != null)
                         {
-                            //supposons que tu veux ajouter une référence au ScriptableObject sur un script spécifique attaché à "Graphics"
+                            //supposons que tu veux ajouter une rï¿½fï¿½rence au ScriptableObject sur un script spï¿½cifique attachï¿½ ï¿½ "Graphics"
                             CrewMemberComponent crewMemberComponent = brain.AddComponent<CrewMemberComponent>();
                             crewMemberComponent.SetupCrewMember(crewMemberScriptable);
                         }
@@ -146,7 +146,7 @@ namespace Spawner
                 {
                     //Debug.Log($"Found valid point on NavMesh: {hit.position}");
                     finalPosition = hit.position;
-                    break; // Sortir de la boucle dès qu'un point valide est trouvé
+                    break; // Sortir de la boucle dï¿½s qu'un point valide est trouvï¿½
                 }
             }
 

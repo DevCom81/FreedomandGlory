@@ -7,11 +7,11 @@ namespace InventoryManagement
     [CreateAssetMenu(fileName = "AvailableItemList", menuName = "Inventory/AvailableItemList", order = 1)]
     public class AvailableItemList : ScriptableObject
     {
-        public List<ItemData> _itemList;
+        public List<ItemData> itemList;
 
         public ItemData GetItemDataFromId(string itemId)
         {
-            foreach(ItemData i in _itemList)
+            foreach(ItemData i in itemList)
             {
                 if (i.itemId == itemId)
                     return i;

@@ -8,43 +8,43 @@ namespace MyNameSpace
     [RequireComponent(typeof(Slider))]
     public class StatSlider : MonoBehaviour
     {
-        [SerializeField] private float _okLimit = 50;
-        [SerializeField] private float _badLimit = 10;
-        [SerializeField] private Color _goodColor;
-        [SerializeField] private Color _okColor;
-        [SerializeField] private Color _badColor;
-        [SerializeField] private Image _fillImage;
-        [SerializeField] private Sprite _goodImage;
-        [SerializeField] private Sprite _okImage;
-        [SerializeField] private Sprite _badImage;
-        [SerializeField] private Image _iconeImage;
+        [SerializeField] private float okLimit = 50;
+        [SerializeField] private float badLimit = 10;
+        [SerializeField] private Color goodColor;
+        [SerializeField] private Color okColor;
+        [SerializeField] private Color badColor;
+        [SerializeField] private Image fillImage;
+        [SerializeField] private Sprite goodImage;
+        [SerializeField] private Sprite okImage;
+        [SerializeField] private Sprite badImage;
+        [SerializeField] private Image iconeImage;
 
-        public float OkLimit { get => _okLimit; set => _okLimit = value; }
-        public float BadLimit { get => _badLimit; set => _badLimit = value; }
+        public float OkLimit { get => okLimit; set => okLimit = value; }
+        public float BadLimit { get => badLimit; set => badLimit = value; }
 
-        public void ChangeSliderMaximumValue(int value)
+        public void ChangeSliderMaximumValue(int _value)
         {
             Slider slider = gameObject.GetComponent<Slider>();
-            slider.maxValue = value;
+            slider.maxValue = _value;
         }
-        public void ChangeValue(float value)
+        public void ChangeValue(float _value)
         {
             Slider slider = gameObject.GetComponent<Slider>();
-            slider.value = value;
-            if (value < BadLimit)
+            slider.value = _value;
+            if (_value < BadLimit)
             {
-                _fillImage.color = _badColor;
-                _iconeImage.sprite = _badImage;
+                fillImage.color = badColor;
+                iconeImage.sprite = badImage;
             }
-            else if (value < OkLimit)
+            else if (_value < OkLimit)
             {
-                _fillImage.color = _okColor;
-                _iconeImage.sprite = _okImage;
+                fillImage.color = okColor;
+                iconeImage.sprite = okImage;
             }
             else
             {
-                _fillImage.color = _goodColor;
-                _iconeImage.sprite = _goodImage;
+                fillImage.color = goodColor;
+                iconeImage.sprite = goodImage;
             }
         }
     }

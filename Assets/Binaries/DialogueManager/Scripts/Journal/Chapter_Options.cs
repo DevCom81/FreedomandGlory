@@ -11,22 +11,22 @@ namespace CrewManagement
     {
         #region Champs
         [Header("Audio")]
-        [SerializeField] private AudioMixer _masterMixer;
-        [SerializeField] private Slider _musicSlider;
-        [SerializeField] private Slider _sfxSlider;
-        [SerializeField] private Slider _masterSlider;
+        [SerializeField] private AudioMixer masterMixer;
+        [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Slider masterSlider;
         [Header("UI")]
-        [SerializeField] private Canvas _optionsCanvas;
+        [SerializeField] private Canvas optionsCanvas;
 
         #endregion
         public override void EndChapter()
         {
-            _optionsCanvas.gameObject.SetActive(false);
+            optionsCanvas.gameObject.SetActive(false);
         }
 
-        public override void StartChapter(bool readFromStart = true)
+        public override void StartChapter(bool _readFromStart = true)
         {
-            _optionsCanvas.gameObject.SetActive(true);
+            optionsCanvas.gameObject.SetActive(true);
             if (PlayerPrefs.HasKey("musicVolume"))
             {
                 LoadVolume();
@@ -41,28 +41,28 @@ namespace CrewManagement
 
         public void SetMusicVolume()
         {
-            float volumeMusic = _musicSlider.value;
-            _masterMixer.SetFloat("music", Mathf.Log10(volumeMusic) * 20);
+            float volumeMusic = musicSlider.value;
+            masterMixer.SetFloat("music", Mathf.Log10(volumeMusic) * 20);
             PlayerPrefs.SetFloat("musicVolume", volumeMusic);
         }
         public void SetSFXVolume()
         {
-            float volumeSFX = _sfxSlider.value;
-            _masterMixer.SetFloat("sfx", Mathf.Log10(volumeSFX) * 20);
+            float volumeSFX = sfxSlider.value;
+            masterMixer.SetFloat("sfx", Mathf.Log10(volumeSFX) * 20);
             PlayerPrefs.SetFloat("sfxVolume", volumeSFX);
         }
 
         public void SetMasterVolume()
         {
-            float volumeMaster = _masterSlider.value;
-            _masterMixer.SetFloat("master", Mathf.Log10(volumeMaster) * 20);
+            float volumeMaster = masterSlider.value;
+            masterMixer.SetFloat("master", Mathf.Log10(volumeMaster) * 20);
             PlayerPrefs.SetFloat("masterVolume", volumeMaster);
         }
         private void LoadVolume()
         {
-            _musicSlider.value = PlayerPrefs.GetFloat("musicVolume");
-            _sfxSlider.value = PlayerPrefs.GetFloat("sfxVolume");
-            _masterSlider.value = PlayerPrefs.GetFloat("masterVolume");
+            musicSlider.value = PlayerPrefs.GetFloat("musicVolume");
+            sfxSlider.value = PlayerPrefs.GetFloat("sfxVolume");
+            masterSlider.value = PlayerPrefs.GetFloat("masterVolume");
             SetMusicVolume();
             SetSFXVolume();
             SetMasterVolume();

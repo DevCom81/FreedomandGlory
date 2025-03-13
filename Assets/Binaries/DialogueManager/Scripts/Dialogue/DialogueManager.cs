@@ -63,7 +63,7 @@ namespace Managers
         if (data.currentStory == null)
             data.currentStory = stories[0]; // TODO Load current story from save file
         
-        if (data.currentPassage._title.Equals("")) 
+        if (data.currentPassage.title.Equals("")) 
         {
             data.currentPassage = data.currentStory.GetPassages()[data.currentStory.GetFirstPassage()]; // TODO Load current passage from save file
         }
@@ -112,14 +112,14 @@ namespace Managers
         public void UpdateDialogue()
         {
             TweePassage currentPassage = data.currentPassage;
-            foreach (string eventName in currentPassage._events)
+            foreach (string eventName in currentPassage.events)
             {
                 if (eventName.Contains("dayPassed"))
                 {
                     dialogueViewer.DayPassedChanges();
                 }
             }
-            switch(currentPassage._ePassageType)
+            switch(currentPassage.ePassageType)
             {
                 case EPassageType.End: 
                     StoryEnd(currentPassage); 
@@ -140,9 +140,9 @@ namespace Managers
         {
             foreach (Story s in stories)
             {
-                if (s.GetTitle() == _currentPassage._title)
+                if (s.GetTitle() == _currentPassage.title)
                 {
-                    GoToStory(_currentPassage._title);
+                    GoToStory(_currentPassage.title);
                     return;
                 }
             }

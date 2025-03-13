@@ -30,7 +30,7 @@ namespace MyNameSpace
         }
         if(buffer.Contains("[Ship]"))
         {
-            buffer = buffer.Replace("[Ship]", crew.shipName);
+            buffer = buffer.Replace("[Ship]", crew.data.shipName);
         }
         if(buffer.Contains("[Location]"))
         {
@@ -244,18 +244,18 @@ namespace MyNameSpace
         return crew.GetSeconds()[sailorId];
 
     }                
-    public void ApplyEffect(string effectArgs)
+    public void ApplyEffect(string _effectArgs)
     {
-        int pipeId = effectArgs.IndexOf(':');
+        int pipeId = _effectArgs.IndexOf(':');
         if (pipeId == -1)
         {
-            throw new Exception("Effect '"+effectArgs+"' is missing parameter");
+            throw new Exception("Effect '"+_effectArgs+"' is missing parameter");
         }
         else 
         {
             //-- Parse given effect arguments --
-            string effectName = effectArgs.Substring(0, pipeId);
-            string effectParams = effectArgs.Substring(pipeId+1).Trim();
+            string effectName = _effectArgs.Substring(0, pipeId);
+            string effectParams = _effectArgs.Substring(pipeId+1).Trim();
             string effectValue;
             Sailor affectedSailor = null;
 
@@ -268,7 +268,7 @@ namespace MyNameSpace
                 {
                     if (affectedSailorId == 0)
                     {
-                        affectedSailor = crew.captain;
+                        affectedSailor = crew.data.captain;
                         Debug.Log("Affected Captain");
                     }
                     else
@@ -300,26 +300,26 @@ namespace MyNameSpace
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.SetSecondHealth(affectedSailor.GetName(), intValue);
+                                crew.SetSecondStat(ESecondStat.HEALTH,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetHealth(intValue);
+                                crew.SetAllSecondStat(ESecondStat.HEALTH,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "AddHealth" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.AddSecondHealth(affectedSailor.GetName(), intValue);
+                                crew.AddSecondStat(ESecondStat.HEALTH,affectedSailor.GetName(), intValue);
                             else
-                                crew.AddHealth(intValue);
+                                crew.AddAllSecondStat(ESecondStat.HEALTH,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     //Happiness
@@ -327,26 +327,26 @@ namespace MyNameSpace
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.SetSecondHappiness(affectedSailor.GetName(), intValue);
+                                crew.SetSecondStat(ESecondStat.HAPPINESS,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetHappiness(intValue);
+                                crew.SetAllSecondStat(ESecondStat.HAPPINESS, intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "AddHappiness" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.AddSecondHappiness(affectedSailor.GetName(), intValue);
+                                crew.AddSecondStat(ESecondStat.HAPPINESS,affectedSailor.GetName(), intValue);
                             else
-                                crew.AddHappiness(intValue);
+                                crew.SetAllSecondStat(ESecondStat.HAPPINESS,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     //Trust
@@ -354,26 +354,26 @@ namespace MyNameSpace
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.SetSecondTrust(affectedSailor.GetName(), intValue);
+                                crew.SetSecondStat(ESecondStat.TRUST,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetTrust(intValue);
+                                crew.SetAllSecondStat(ESecondStat.TRUST,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "AddTrust" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.AddSecondTrust(affectedSailor.GetName(), intValue);
+                                crew.AddSecondStat(ESecondStat.TRUST,affectedSailor.GetName(), intValue);
                             else
-                                crew.AddTrust(intValue);
+                                crew.AddAllSecondStat(ESecondStat.TRUST,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     //Pay
@@ -381,26 +381,26 @@ namespace MyNameSpace
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.SetSecondPay(affectedSailor.GetName(), intValue);
+                                crew.SetSecondStat(ESecondStat.PAY,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetSecondPay(intValue);
+                                crew.SetAllSecondStat(ESecondStat.PAY,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "AddSecondPay" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.AddSecondPay(affectedSailor.GetName(), intValue);
+                                crew.AddSecondStat(ESecondStat.PAY,affectedSailor.GetName(), intValue);
                             else
-                                crew.AddSecondPay(intValue);
+                                crew.AddAllSecondStat(ESecondStat.PAY,intValue);
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "AddCrewmatePay" :
@@ -410,7 +410,7 @@ namespace MyNameSpace
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     //Skills
@@ -418,7 +418,7 @@ namespace MyNameSpace
                         if(affectedSailor != null)
                             crew.AddSkillLevel(affectedSailor.GetName(), effectValue);
                         else
-                            throw new Exception("Effect '"+effectArgs+"' : must must be apply to a specific Sailor");
+                            throw new Exception("Effect '"+_effectArgs+"' : must must be apply to a specific Sailor");
                     break;
                     //Money
                     case "AddMoney" :
@@ -428,7 +428,7 @@ namespace MyNameSpace
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     case "SetMoney" :
@@ -438,7 +438,7 @@ namespace MyNameSpace
                         }
                         else
                         {
-                            throw new Exception("Effect '"+effectArgs+"' : value is not a number");
+                            throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
                     // Add Crew Member
@@ -486,14 +486,14 @@ namespace MyNameSpace
                         if (affectedSailor != null)
                             affectedSailor.AddEffect(effectValue);
                         else
-                            throw new Exception("Effect '"+effectArgs+"' : must must be apply to a specific Sailor");
+                            throw new Exception("Effect '"+_effectArgs+"' : must must be apply to a specific Sailor");
                     break;
                     case "UseItem" :
-                        crew.inventory.UseItem(effectValue);
+                        crew.data.inventory.UseItem(effectValue);
                     break;
                     case "AddItem" :
                         string[] itemParams = effectValue.Split(',');
-                        crew.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
+                        crew.data.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
                     break;
                     case "Save" :
                         // SaveManager.Instance.SaveGame(true);
@@ -615,15 +615,15 @@ namespace MyNameSpace
                 {   
                     //Sailor Stats
                     case "SailorHealthUnder":
-                        return crew.SecondHealthUnder(conditionValueInt);
+                        return crew.GetAverageStat(ESecondStat.HEALTH) < conditionValueInt;
                     case "SailorHappinessUnder":
-                        return crew.SecondHappinessUnder(conditionValueInt);
+                        return crew.GetAverageStat(ESecondStat.HAPPINESS) < conditionValueInt;
                     case "SailorTrustUnder":
-                        return crew.SecondTrustUnder(conditionValueInt);
+                        return crew.GetAverageStat(ESecondStat.TRUST) < conditionValueInt;
                     case "SailorDesiredPayUnder":
-                        return crew.SecondDesiredPayUnder(conditionValueInt);
+                        return crew.GetAverageStat(ESecondStat.PAY) < conditionValueInt;
                     case "SailorMutinyUnder":
-                        return crew.SecondMutinyUnder(conditionValueInt);
+                        return crew.GetAverageStat(ESecondStat.MUTINY) < conditionValueInt;
                     case "PayDifferenceOver" :
                         return crew.GetPayDifference() >= conditionValueInt;
                     case "PayDifferenceUnder" :
@@ -644,7 +644,7 @@ namespace MyNameSpace
                     case "HasntHappened":
                         return DialogueManager.Instance.data.happenedEvents.Contains(conditionValueString) == false;
                     case "Inventory":
-                        return crew.inventory.HasInventoryItem(conditionValueString);
+                        return crew.data.inventory.HasInventoryItem(conditionValueString);
                     case "HasRole":
                         switch(conditionValueString)
                         {
@@ -689,9 +689,9 @@ namespace MyNameSpace
                 switch (conditionName)
                 {
                     case "AvgHappinessOver":
-                        return crew.GetHappinessAverage() >= intValue;
+                        return crew.GetAverageStat(ESecondStat.HAPPINESS) >= intValue;
                     case "OneMutinyOver":
-                        return crew.SecondMutinyUnder(intValue);
+                        return crew.GetAverageStat(ESecondStat.MUTINY) < intValue;
                 }
             }
             else
@@ -730,7 +730,7 @@ namespace MyNameSpace
     private void ShareRum(int sharePercentage)
     {
 
-        crew.inventory.UseItem("Rum", (int)(sharePercentage/100f * crew.inventory.GetItemAmount("Rum")));
+        crew.data.inventory.UseItem("Rum", (int)(sharePercentage/100f * crew.data.inventory.GetItemAmount("Rum")));
     }
     #endregion
     }

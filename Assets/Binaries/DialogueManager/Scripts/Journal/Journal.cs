@@ -18,8 +18,8 @@ namespace CrewManagement
 
         private void Start() 
         {
-            Chapter._nextChapterEvent.AddListener(OnNextChapter);
-            Chapter._prevChapterEvent.AddListener(OnPrevChapter);
+            Chapter.nextChapterEvent.AddListener(OnNextChapter);
+            Chapter.prevChapterEvent.AddListener(OnPrevChapter);
         }
 
         public void OnPageLeft()

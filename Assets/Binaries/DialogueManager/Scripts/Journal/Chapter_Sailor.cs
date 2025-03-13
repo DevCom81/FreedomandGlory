@@ -13,61 +13,61 @@ namespace CrewManagement
     {
         #region Champs
             //INSPECTOR
-            [SerializeField] private Crew _crew;
+            [SerializeField] private Crew crew;
 
             [Header("First Page")]
-            [SerializeField] private Canvas _firstPageCanvas;
-            [SerializeField] private TMP_Text _crewSizeText;
-            [SerializeField] private Slider _crewHealthSlider;
-            [SerializeField] private Slider _crewMutinySlider;
+            [SerializeField] private Canvas firstPageCanvas;
+            [SerializeField] private TMP_Text crewSizeText;
+            [SerializeField] private Slider crewHealthSlider;
+            [SerializeField] private Slider crewMutinySlider;
             
             [Header("Crewmates")]
-            [SerializeField] private Canvas _crewmatesCanvas;
-            [SerializeField] private TMP_Text _crewmateNumberText;
-            [SerializeField] private TMP_Text _crewmateSalaryText;
-            [SerializeField] private Button _crewmateSalaryMinus;
-            [SerializeField] private Button _crewmateSalaryPlus;
-            [SerializeField] private List<Role> _crewmatesRole;
-            [SerializeField] private Transform _crewmateContent;
-            [SerializeField] private GameObject _crewmateViewPrefab;
-            [SerializeField] private Button _removeCrewmate;
+            [SerializeField] private Canvas crewmatesCanvas;
+            [SerializeField] private TMP_Text crewmateNumberText;
+            [SerializeField] private TMP_Text crewmateSalaryText;
+            [SerializeField] private Button crewmateSalaryMinus;
+            [SerializeField] private Button crewmateSalaryPlus;
+            [SerializeField] private List<Role> crewmatesRole;
+            [SerializeField] private Transform crewmateContent;
+            [SerializeField] private GameObject crewmateViewPrefab;
+            [SerializeField] private Button removeCrewmate;
 
             [Header("Left Sailor")]
-            [SerializeField] private Canvas _leftSailorCanvas;
-            [SerializeField] private Image _leftSailorSprite;
-            [SerializeField] private TMP_Text _leftSailorName;
-            [SerializeField] private StatSlider _leftSailorHealth;
-            [SerializeField] private StatSlider _leftSailorMutiny;
-            [SerializeField] private StatSlider _leftSailorHappiness;
-            [SerializeField] private StatSlider _leftSailorTrust;
-            [SerializeField] private TMP_Text _leftSailorSalary;
-            [SerializeField] private Button _leftSailorAddSalary;
-            [SerializeField] private Button _leftSailorRemoveSalary;
-            [SerializeField] private DropDownController _leftDropdownController;
-            [SerializeField] private TMP_Text _LeftSkillList;
-            [SerializeField] private TMP_Text _LeftSkillLevelList;
+            [SerializeField] private Canvas leftSailorCanvas;
+            [SerializeField] private Image leftSailorSprite;
+            [SerializeField] private TMP_Text leftSailorName;
+            [SerializeField] private StatSlider leftSailorHealth;
+            [SerializeField] private StatSlider leftSailorMutiny;
+            [SerializeField] private StatSlider leftSailorHappiness;
+            [SerializeField] private StatSlider leftSailorTrust;
+            [SerializeField] private TMP_Text leftSailorSalary;
+            [SerializeField] private Button leftSailorAddSalary;
+            [SerializeField] private Button leftSailorRemoveSalary;
+            [SerializeField] private DropDownController leftDropdownController;
+            [SerializeField] private TMP_Text LeftSkillList;
+            [SerializeField] private TMP_Text LeftSkillLevelList;
 
             [Header("Right Sailor")]
-            [SerializeField] private Canvas _rightSailorCanvas;
-            [SerializeField] private Image _rightSailorSprite;
-            [SerializeField] private TMP_Text _rightSailorName;
-            [SerializeField] private StatSlider _rightSailorHealth;
-            [SerializeField] private StatSlider _rightSailorMutiny;
-            [SerializeField] private StatSlider _rightSailorHappiness;
-            [SerializeField] private StatSlider _rightSailorTrust;
-            [SerializeField] private TMP_Text _rightSailorSalary;
-            [SerializeField] private Button _rightSailorAddSalary;
-            [SerializeField] private Button _rightSailorRemoveSalary;
-            [SerializeField] private DropDownController _rightDropdownController;
-            [SerializeField] private TMP_Text _rightSkillList;
-            [SerializeField] private TMP_Text _rightSkillLevelList;
+            [SerializeField] private Canvas rightSailorCanvas;
+            [SerializeField] private Image rightSailorSprite;
+            [SerializeField] private TMP_Text rightSailorName;
+            [SerializeField] private StatSlider rightSailorHealth;
+            [SerializeField] private StatSlider rightSailorMutiny;
+            [SerializeField] private StatSlider rightSailorHappiness;
+            [SerializeField] private StatSlider rightSailorTrust;
+            [SerializeField] private TMP_Text rightSailorSalary;
+            [SerializeField] private Button rightSailorAddSalary;
+            [SerializeField] private Button rightSailorRemoveSalary;
+            [SerializeField] private DropDownController rightDropdownController;
+            [SerializeField] private TMP_Text rightSkillList;
+            [SerializeField] private TMP_Text rightSkillLevelList;
 
             // Private
-            private Sailor _leftSailor;
-            private int _leftSailorId = -1;
-            private Sailor _rightSailor;
-            private int _rightSailorId = -1;
-            private List<GameObject> _crewmateViews = new List<GameObject>();
+            private Sailor leftSailor;
+            private int leftSailorId = -1;
+            private Sailor rightSailor;
+            private int rightSailorId = -1;
+            private List<GameObject> crewmateViews = new List<GameObject>();
 
         #endregion
 
@@ -80,25 +80,25 @@ namespace CrewManagement
         #endregion
 
         #region Navigation
-            public override void StartChapter(bool readFromStart = true)
+            public override void StartChapter(bool _readFromStart = true)
             {
-                _pageCount = (_crew.SecondCount()%2 != 0) ? _crew.SecondCount()/2 + 2 : _crew.SecondCount()/2 + 1;
-                _currentPage = readFromStart ? 0 : _pageCount-1; ;
+                pageCount = (crew.SecondCount()%2 != 0) ? crew.SecondCount()/2 + 2 : crew.SecondCount()/2 + 1;
+                currentPage = _readFromStart ? 0 : pageCount-1; ;
 
-                if (readFromStart)
+                if (_readFromStart)
                 {
                     SetFirstPage();
                 }
                 else
                 {
-                    if (_crew.SecondCount() < 1)
+                    if (crew.SecondCount() < 1)
                     {
                         SetFirstPage();
                     }
                     else
                     {
-                        _leftSailorId = (_crew.SecondCount()%2 != 0) ? _crew.SecondCount()-1 : _crew.SecondCount()-2;
-                        _rightSailorId = (_crew.SecondCount()%2 != 0) ? -1 : _crew.SecondCount()-1;
+                        leftSailorId = (crew.SecondCount()%2 != 0) ? crew.SecondCount()-1 : crew.SecondCount()-2;
+                        rightSailorId = (crew.SecondCount()%2 != 0) ? -1 : crew.SecondCount()-1;
                     }
                     UpdateLeftSailor();
                     UpdateRightSailor();  
@@ -106,40 +106,40 @@ namespace CrewManagement
             }
             private void SetFirstPage()
             {
-                _leftSailorId = -2;
-                _rightSailorId = -1;
+                leftSailorId = -2;
+                rightSailorId = -1;
 
-                _firstPageCanvas.gameObject.SetActive(true);
-                _leftSailorCanvas.gameObject.SetActive(false);
-                _rightSailorCanvas.gameObject.SetActive(false);
-                _crewSizeText.text = "Taille de l'équipage : " + _crew.TotalCrewCount();
-                _crewHealthSlider.value = _crew.GetHealthAverage();
-                _crewMutinySlider.value = _crew.GetMunityAverage();
+                firstPageCanvas.gameObject.SetActive(true);
+                leftSailorCanvas.gameObject.SetActive(false);
+                rightSailorCanvas.gameObject.SetActive(false);
+                crewSizeText.text = "Taille de l'équipage : " + crew.TotalCrewCount();
+                crewHealthSlider.value = crew.GetAverageStat(ESecondStat.HEALTH);
+                crewMutinySlider.value = crew.GetAverageStat(ESecondStat.MUTINY);
                 DisplayCrewmatesStats();
             }
             public override void EndChapter()
             {
-                _leftSailorCanvas.gameObject.SetActive(false);
-                _rightSailorCanvas.gameObject.SetActive(false);
-                _firstPageCanvas.gameObject.SetActive(false);
-                _crewmatesCanvas.gameObject.SetActive(false);
+                leftSailorCanvas.gameObject.SetActive(false);
+                rightSailorCanvas.gameObject.SetActive(false);
+                firstPageCanvas.gameObject.SetActive(false);
+                crewmatesCanvas.gameObject.SetActive(false);
             }
             public override void PageLeft()
             {
                 base.PageLeft();
 
-                if (_leftSailorId == -2)
+                if (leftSailorId == -2)
                 {
                     return;
                 }
-                if (_leftSailorId == 0) 
+                if (leftSailorId == 0) 
                 {
                     SetFirstPage();
                 }
                 else
                 {
-                    _leftSailorId -= 2;
-                    _rightSailorId = (_rightSailorId == -1) ? _crew.SecondCount()-2 : _rightSailorId - 2;
+                    leftSailorId -= 2;
+                    rightSailorId = (rightSailorId == -1) ? crew.SecondCount()-2 : rightSailorId - 2;
                     UpdateRightSailor();
                     UpdateLeftSailor();
                 }
@@ -148,10 +148,10 @@ namespace CrewManagement
             {
                 base.PageRight();
 
-                if (_leftSailorId < _crew.SecondCount()-2)
+                if (leftSailorId < crew.SecondCount()-2)
                 {
-                    _leftSailorId += 2;
-                    _rightSailorId = (_rightSailorId + 2 >=_crew.SecondCount()) ? -1 : _rightSailorId + 2;
+                    leftSailorId += 2;
+                    rightSailorId = (rightSailorId + 2 >=crew.SecondCount()) ? -1 : rightSailorId + 2;
 
                     UpdateRightSailor();
                     UpdateLeftSailor();
@@ -161,268 +161,268 @@ namespace CrewManagement
         #region Crewmates
             public void DisplayCrewmatesStats()
             {
-                _crewmateSalaryMinus.onClick.RemoveAllListeners();
-                _crewmateSalaryMinus.onClick.AddListener(() => AddCrewmatePay(-1));
-                _crewmateSalaryPlus.onClick.RemoveAllListeners();
-                _crewmateSalaryPlus.onClick.AddListener(() => AddCrewmatePay(1));
-                _crewmatesCanvas.gameObject.SetActive(true);
-                _crewmateSalaryText.text = _crew.GetCrewMateSalary().ToString();
-                _crewmateNumberText.text = "Matelots : "+_crew.CrewmateCount();
+                crewmateSalaryMinus.onClick.RemoveAllListeners();
+                crewmateSalaryMinus.onClick.AddListener(() => AddCrewmatePay(-1));
+                crewmateSalaryPlus.onClick.RemoveAllListeners();
+                crewmateSalaryPlus.onClick.AddListener(() => AddCrewmatePay(1));
+                crewmatesCanvas.gameObject.SetActive(true);
+                crewmateSalaryText.text = crew.GetCrewMateSalary().ToString();
+                crewmateNumberText.text = "Matelots : "+crew.CrewmateCount();
 
-                foreach(GameObject item in _crewmateViews)
+                foreach(GameObject item in crewmateViews)
                 {
                     Destroy(item);
                 }
-                _crewmateViews.Clear();
+                crewmateViews.Clear();
 
-                foreach(Role r in _crewmatesRole)
+                foreach(Role r in crewmatesRole)
                 {
-                    GameObject newCrewmateView = Instantiate(_crewmateViewPrefab, _crewmateContent);
+                    GameObject newCrewmateView = Instantiate(crewmateViewPrefab, crewmateContent);
                     newCrewmateView.GetComponent<CrewmateRoleView>().Set(r);
-                    _crewmateViews.Add(newCrewmateView);
+                    crewmateViews.Add(newCrewmateView);
                 }
             }
-            private void AddCrewmatePay(int value)
+            private void AddCrewmatePay(int _value)
             {
-                _crew.AddCrewmatePay(value);
-                _crewmateSalaryText.text = _crew.GetCrewMateSalary().ToString();
+                crew.AddCrewmatePay(_value);
+                crewmateSalaryText.text = crew.GetCrewMateSalary().ToString();
             }
             private void OnUpdatedCrewmateRole()
             {
-                if (_crew.CrewmateManager.GetCrewmatesByRole(ERoleId.CREWMATE) <= 0)
-                    _removeCrewmate.interactable = false;
+                if (crew.CrewmateManager.GetCrewmatesByRole(ERoleId.CREWMATE) <= 0)
+                    removeCrewmate.interactable = false;
                 else
-                    _removeCrewmate.interactable = true;
+                    removeCrewmate.interactable = true;
             }
             private void UpdateAllCrewmateRoleViews()
             {
-                foreach(GameObject item in _crewmateViews)
+                foreach(GameObject item in crewmateViews)
                 {
                     item.GetComponent<CrewmateRoleView>().UpdateView();
                 }
             }
             public void OnRemoveCrewmate()
             {
-                _crew.CrewmateManager.RemoveCrewmate();
-                _crewmateNumberText.text = "Matelots : "+_crew.CrewmateCount();
+                crew.CrewmateManager.RemoveCrewmate();
+                crewmateNumberText.text = "Matelots : "+crew.CrewmateCount();
                 UpdateAllCrewmateRoleViews();
             }
         #endregion
         #region CrewCharacterDisplay
-            private void DisplayCrewCharacter(Second sailor, bool isLeft)
+            private void DisplayCrewCharacter(Second _sailor, bool _isLeft)
             {
-                if (isLeft)
+                if (_isLeft)
                 {
-                    if (_leftDropdownController.Dropdown.options.Count == 0)
+                    if (leftDropdownController.Dropdown.options.Count == 0)
                     {
-                        SetDropdownOptions(_leftDropdownController);
+                        SetDropdownOptions(leftDropdownController);
                     }
 
-                    _leftSailorSprite.sprite = sailor.GetSprite();
-                    _leftSailorName.text = sailor.GetName();
-                    _leftSailorHealth.ChangeValue(sailor.GetHealth());
-                    _leftSailorMutiny.ChangeValue(sailor.GetMutiny());
-                    _leftSailorHappiness.ChangeValue(sailor.GetHappiness());
-                    _leftSailorTrust.ChangeValue(sailor.GetTrust());
-                    UpdateSalary(sailor, true, 0);
-                    _leftSailorAddSalary.onClick.RemoveAllListeners();
-                    _leftSailorAddSalary.onClick.AddListener(() => UpdateSalary(sailor, true, 1));
-                    _leftSailorRemoveSalary.onClick.RemoveAllListeners();
-                    _leftSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(sailor, true, -1));
+                    leftSailorSprite.sprite = _sailor.GetSprite();
+                    leftSailorName.text = _sailor.GetName();
+                    leftSailorHealth.ChangeValue(_sailor.GetHealth());
+                    leftSailorMutiny.ChangeValue(_sailor.GetMutiny());
+                    leftSailorHappiness.ChangeValue(_sailor.GetHappiness());
+                    leftSailorTrust.ChangeValue(_sailor.GetTrust());
+                    UpdateSalary(_sailor, true, 0);
+                    leftSailorAddSalary.onClick.RemoveAllListeners();
+                    leftSailorAddSalary.onClick.AddListener(() => UpdateSalary(_sailor, true, 1));
+                    leftSailorRemoveSalary.onClick.RemoveAllListeners();
+                    leftSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(_sailor, true, -1));
 
-                    int roleId = _leftDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole().roleName));
-                    _leftDropdownController.Dropdown.captionText.text = sailor.GetRole().roleName;
-                    _leftDropdownController.Dropdown.value = roleId;
+                    int roleId = leftDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, _sailor.GetRole().roleName));
+                    leftDropdownController.Dropdown.captionText.text = _sailor.GetRole().roleName;
+                    leftDropdownController.Dropdown.value = roleId;
 
-                    _LeftSkillList.text = GetSailorSkills(sailor);
-                    _LeftSkillLevelList.text = GetSailorSkillsLevel(sailor);
+                    LeftSkillList.text = GetSailorSkills(_sailor);
+                    LeftSkillLevelList.text = GetSailorSkillsLevel(_sailor);
                 }
                 else
                 {
-                    if (_rightDropdownController.Dropdown.options.Count == 0)
+                    if (rightDropdownController.Dropdown.options.Count == 0)
                     {
-                        SetDropdownOptions(_rightDropdownController);
+                        SetDropdownOptions(rightDropdownController);
                     }
 
-                    _rightSailorSprite.sprite = sailor.GetSprite();
-                    _rightSailorName.text = sailor.GetName();
-                    _rightSailorHealth.ChangeValue(sailor.GetHealth());
-                    _rightSailorMutiny.ChangeValue(sailor.GetMutiny());
-                    _rightSailorHappiness.ChangeValue(sailor.GetHappiness());
-                    _rightSailorTrust.ChangeValue(sailor.GetTrust());
-                    UpdateSalary(sailor, false, 0);
-                    _rightSailorAddSalary.onClick.RemoveAllListeners();
-                    _rightSailorAddSalary.onClick.AddListener(() => UpdateSalary(sailor, false, 1));
-                    _rightSailorRemoveSalary.onClick.RemoveAllListeners();
-                    _rightSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(sailor, false, -1));
+                    rightSailorSprite.sprite = _sailor.GetSprite();
+                    rightSailorName.text = _sailor.GetName();
+                    rightSailorHealth.ChangeValue(_sailor.GetHealth());
+                    rightSailorMutiny.ChangeValue(_sailor.GetMutiny());
+                    rightSailorHappiness.ChangeValue(_sailor.GetHappiness());
+                    rightSailorTrust.ChangeValue(_sailor.GetTrust());
+                    UpdateSalary(_sailor, false, 0);
+                    rightSailorAddSalary.onClick.RemoveAllListeners();
+                    rightSailorAddSalary.onClick.AddListener(() => UpdateSalary(_sailor, false, 1));
+                    rightSailorRemoveSalary.onClick.RemoveAllListeners();
+                    rightSailorRemoveSalary.onClick.AddListener(() => UpdateSalary(_sailor, false, -1));
 
-                    int roleId = _rightDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, sailor.GetRole().roleName));
-                    _rightDropdownController.Dropdown.captionText.text = sailor.GetRole().roleName;
-                    _rightDropdownController.Dropdown.value = roleId ;
+                    int roleId = rightDropdownController.Dropdown.options.FindIndex(o => string.Equals(o.text, _sailor.GetRole().roleName));
+                    rightDropdownController.Dropdown.captionText.text = _sailor.GetRole().roleName;
+                    rightDropdownController.Dropdown.value = roleId ;
 
-                    _rightSkillList.text = GetSailorSkills(sailor);
-                    _rightSkillLevelList.text = GetSailorSkillsLevel(sailor);
+                    rightSkillList.text = GetSailorSkills(_sailor);
+                    rightSkillLevelList.text = GetSailorSkillsLevel(_sailor);
                 }
             }
-            private void SetDropdownOptions(DropDownController dropDownController)
+            private void SetDropdownOptions(DropDownController _dropDownController)
             {
-                dropDownController.Dropdown.ClearOptions();
+                _dropDownController.Dropdown.ClearOptions();
 
-                if (_crew.GetRoles().Count > 0)
+                if (crew.GetRoles().Count > 0)
                 {
-                    foreach (Role r in _crew.GetRoles())
+                    foreach (Role r in crew.GetRoles())
                     {
-                        dropDownController.Dropdown.options.Add(new TMP_Dropdown.OptionData(r.roleName));
+                        _dropDownController.Dropdown.options.Add(new TMP_Dropdown.OptionData(r.roleName));
 
-                        if (_crew.GetSecondWithRole(r.Id)>=r.MaxSailorWithThisRole)
-                            dropDownController.EnableOption(r.roleName, false);
+                        if (crew.GetSecondWithRole(r.Id)>=r.MaxSailorWithThisRole)
+                            _dropDownController.EnableOption(r.roleName, false);
                     }
                 }
 
-                foreach(Sailor s in _crew.GetSeconds())
+                foreach(Sailor s in crew.GetSeconds())
                 {
                     EnableOption(s.GetRole().roleName, false); // Will disable role already taken in dropdown selection
                 }
             }
             private void UpdateLeftSailor()
             {
-                if (_leftSailorId < 0)
+                if (leftSailorId < 0)
                 {
-                    _leftSailorCanvas.gameObject.SetActive(false);
+                    leftSailorCanvas.gameObject.SetActive(false);
                     return;
                 }
-                _firstPageCanvas.gameObject.SetActive(false);
-                _crewmatesCanvas.gameObject.SetActive(false);
-                _leftSailorCanvas.gameObject.SetActive(true);
+                firstPageCanvas.gameObject.SetActive(false);
+                crewmatesCanvas.gameObject.SetActive(false);
+                leftSailorCanvas.gameObject.SetActive(true);
 
-                _leftSailor = _crew.GetSeconds()[_leftSailorId];
+                leftSailor = crew.GetSeconds()[leftSailorId];
 
-                if (_leftSailor.GetType().Equals(typeof(Second)))
+                if (leftSailor.GetType().Equals(typeof(Second)))
                 {
-                    DisplayCrewCharacter((Second)_leftSailor, true);
+                    DisplayCrewCharacter((Second)leftSailor, true);
                 }
             }
             private void UpdateRightSailor()
             {
-                if (_rightSailorId < 0)
+                if (rightSailorId < 0)
                 {
-                    _rightSailorCanvas.gameObject.SetActive(false);
+                    rightSailorCanvas.gameObject.SetActive(false);
                     return;
                 }
-                _rightSailorCanvas.gameObject.SetActive(true);
+                rightSailorCanvas.gameObject.SetActive(true);
 
-                _rightSailor = _crew.GetSeconds()[_rightSailorId];
+                rightSailor = crew.GetSeconds()[rightSailorId];
 
-                if (_rightSailor.GetType().Equals(typeof(Second)))
+                if (rightSailor.GetType().Equals(typeof(Second)))
                 {
-                    DisplayCrewCharacter((Second)_rightSailor, false);
+                    DisplayCrewCharacter((Second)rightSailor, false);
                 }
             }
             public void HandleLeftDropdown()
             {
-                if (!_leftDropdownController || !_leftDropdownController.Dropdown || _leftDropdownController.Dropdown.options.Count<=0)
+                if (!leftDropdownController || !leftDropdownController.Dropdown || leftDropdownController.Dropdown.options.Count<=0)
                     return;
 
-                string selectedRoleName = GetSelectedRoleName(_leftDropdownController.Dropdown.value);
-                if (_leftSailor.GetRole().roleName.Equals(selectedRoleName))
+                string selectedRoleName = GetSelectedRoleName(leftDropdownController.Dropdown.value);
+                if (leftSailor.GetRole().roleName.Equals(selectedRoleName))
                     return;
 
-                EnableOption(_leftSailor.GetRole().roleName, true);
-                _crew.SetSecondRole((Second)_leftSailor, selectedRoleName);
-                EnableOption(_leftSailor.GetRole().roleName, false);
+                EnableOption(leftSailor.GetRole().roleName, true);
+                crew.SetSecondRole((Second)leftSailor, selectedRoleName);
+                EnableOption(leftSailor.GetRole().roleName, false);
 
                 UpdateLeftSailor();
             }
             public void HandleRightDropdown()
             {
-                if (!_rightDropdownController || !_rightDropdownController.Dropdown || _rightDropdownController.Dropdown.options.Count<=0)
+                if (!rightDropdownController || !rightDropdownController.Dropdown || rightDropdownController.Dropdown.options.Count<=0)
                     return;
                 
-                string selectedRoleName = GetSelectedRoleName(_rightDropdownController.Dropdown.value, false);
-                if (_rightSailor.GetRole().roleName.Equals(selectedRoleName)) 
+                string selectedRoleName = GetSelectedRoleName(rightDropdownController.Dropdown.value, false);
+                if (rightSailor.GetRole().roleName.Equals(selectedRoleName)) 
                     return;
 
-                EnableOption(_rightSailor.GetRole().roleName, true);
-                _crew.SetSecondRole((Second)_rightSailor, selectedRoleName);
-                EnableOption(_rightSailor.GetRole().roleName, false);
+                EnableOption(rightSailor.GetRole().roleName, true);
+                crew.SetSecondRole((Second)rightSailor, selectedRoleName);
+                EnableOption(rightSailor.GetRole().roleName, false);
 
                 UpdateRightSailor();
             }
-            private void EnableOption(string roleName, bool enable)
+            private void EnableOption(string _roleName, bool _enable)
             {
-                if (_crew.GetRoleByString(roleName).MaxSailorWithThisRole == 1) // Ignores role that can be repeatable
+                if (crew.GetRoleByString(_roleName).MaxSailorWithThisRole == 1) // Ignores role that can be repeatable
                 {
-                    _crew.GetRoleByString(roleName).IsSelected = enable;
-                    _rightDropdownController.EnableOption(roleName, enable);
-                    _leftDropdownController.EnableOption(roleName, enable);
+                    crew.GetRoleByString(_roleName).IsSelected = _enable;
+                    rightDropdownController.EnableOption(_roleName, _enable);
+                    leftDropdownController.EnableOption(_roleName, _enable);
                 }
             }
-            private string GetSelectedRoleName(int val, bool isLeft = true)
+            private string GetSelectedRoleName(int _val, bool _isLeft = true)
             {
-                if (isLeft)
-                    return _leftDropdownController.Dropdown.options[val].text;
+                if (_isLeft)
+                    return leftDropdownController.Dropdown.options[_val].text;
                 else
-                    return _rightDropdownController.Dropdown.options[val].text;
+                    return rightDropdownController.Dropdown.options[_val].text;
             }
-            string GetSailorSkills(Sailor s)
+            string GetSailorSkills(Sailor _sailor)
             {
                 string skillList = "";
-                foreach(var skill in s.GetSkills())
+                foreach(var skill in _sailor.GetSkills())
                 {
                     if (skill.Value != 0)
-                        skillList += _crew.GetRoleById(skill.Key).roleName + "\n";
+                        skillList += crew.GetRoleById(skill.Key).roleName + "\n";
                 }
                 return skillList;
             }
-            string GetSailorSkillsLevel(Sailor s)
+            string GetSailorSkillsLevel(Sailor _sailor)
             {
                 string skillList = "";
-                foreach(var skill in s.GetSkills())
+                foreach(var skill in _sailor.GetSkills())
                 {
                     if (skill.Value != 0)
                         skillList += skill.Value + "\n";
                 }
                 return skillList;
             }
-            private void UpdateSalary(Second s, bool isLeft, int change)
+            private void UpdateSalary(Second _sailor, bool _isLeft, int _change)
             {
-                if (isLeft)
+                if (_isLeft)
                 {
-                    int newPay = math.max(s.GetPay()+change, 0);
-                    s.SetPay(newPay);
-                    _leftSailorSalary.text = newPay.ToString();
-                    if (newPay < s.GetDesiredPay())
+                    int newPay = math.max(_sailor.GetPay()+_change, 0);
+                    _sailor.SetPay(newPay);
+                    leftSailorSalary.text = newPay.ToString();
+                    if (newPay < _sailor.GetDesiredPay())
                     {
-                        _leftSailorSalary.color = Color.red;
+                        leftSailorSalary.color = Color.red;
                     }
-                    else if (newPay > s.GetDesiredPay())
+                    else if (newPay > _sailor.GetDesiredPay())
                     {
-                        _leftSailorSalary.color = Color.green;
+                        leftSailorSalary.color = Color.green;
                     }
                     else
                     {
-                        _leftSailorSalary.color = Color.black;
+                        leftSailorSalary.color = Color.black;
                     }
-                    _leftSailorMutiny.ChangeValue(s.GetMutiny());
+                    leftSailorMutiny.ChangeValue(_sailor.GetMutiny());
                 }
                 else
                 {
-                    int newPay = math.max(s.GetPay()+change, 0);
-                    s.SetPay(newPay);
-                    _rightSailorSalary.text = newPay.ToString();
-                    if (newPay < s.GetDesiredPay())
+                    int newPay = math.max(_sailor.GetPay()+_change, 0);
+                    _sailor.SetPay(newPay);
+                    rightSailorSalary.text = newPay.ToString();
+                    if (newPay < _sailor.GetDesiredPay())
                     {
-                        _rightSailorSalary.color = Color.red;
+                        rightSailorSalary.color = Color.red;
                     }
-                    else if (newPay > s.GetDesiredPay())
+                    else if (newPay > _sailor.GetDesiredPay())
                     {
-                        _rightSailorSalary.color = Color.green;
+                        rightSailorSalary.color = Color.green;
                     }
                     else
                     {
-                        _rightSailorSalary.color = Color.black;
+                        rightSailorSalary.color = Color.black;
                     }
-                    _rightSailorMutiny.ChangeValue(s.GetMutiny());
+                    rightSailorMutiny.ChangeValue(_sailor.GetMutiny());
                 }
             }
         #endregion

@@ -10,40 +10,40 @@ namespace CrewManagement
     {
         #region Champs
         //INSPECTOR
-        static public UnityEvent _nextChapterEvent = new UnityEvent();
-        static public UnityEvent _prevChapterEvent = new UnityEvent();
+        static public UnityEvent nextChapterEvent = new UnityEvent();
+        static public UnityEvent prevChapterEvent = new UnityEvent();
 
         //PROTECTED
-        protected int _currentPage = 0;
-        protected int _pageCount = 1;
-        protected bool _isReadFromStart = true;
+        protected int currentPage = 0;
+        protected int pageCount = 1;
+        protected bool isReadFromStart = true;
 
         //PRIVATE
         #endregion
 
         #region Methods
-        public abstract void StartChapter(bool readFromStart = true);
+        public abstract void StartChapter(bool _readFromStart = true);
         public abstract void EndChapter();
         public virtual void PageLeft()
         {
-            if (_currentPage == 0) // Chapter's first page
+            if (currentPage == 0) // Chapter's first page
             {
-                _prevChapterEvent.Invoke();
+                prevChapterEvent.Invoke();
             }
             else
             {
-                _currentPage--;
+                currentPage--;
             }
         }
         public virtual void PageRight()
         {
-            if (_currentPage == _pageCount-1) // Chapter's last page
+            if (currentPage == pageCount-1) // Chapter's last page
             {
-                _nextChapterEvent.Invoke();
+                nextChapterEvent.Invoke();
             }
             else
             {
-                _currentPage++;
+                currentPage++;
             }
         }
         #endregion

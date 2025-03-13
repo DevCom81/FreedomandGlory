@@ -30,6 +30,7 @@ namespace MyNameSpace
         [SerializeField] private Image characterIllu;
         [SerializeField] private TMP_Text mainDialogueText;
         [SerializeField] private TMP_Text characterName;
+        [SerializeField] private Image locationBackground;
 
         [Header("Day Passed Summary")]
         [SerializeField] private Canvas summaryCanvas;
@@ -39,8 +40,8 @@ namespace MyNameSpace
         [SerializeField] private Canvas resultsCanvas;
         [SerializeField] private TMP_Text currentRessourcesText;
 
-        [Header("Canvases")]
-        [SerializeField] public SerializableDictionary<string, Location> locationsCanvases;
+        [Header("Locations")]
+        [SerializeField] public SerializableDictionary<string, Location> locations;
 
 	    
         //PRIVATES
@@ -62,10 +63,10 @@ namespace MyNameSpace
             //Change Canvas
             dialogueCanvas.gameObject.SetActive(true);
 
-            
+            SetLocationBackground(currentPassage.location);
 
             // Update Character
-            DialogueCharacter character = DialogueManager.Instance.characters[currentPassage._character];
+            DialogueCharacter character = DialogueManager.Instance.characters[currentPassage.character];
             if (character.illuIsDone)
             {
                 wipIlluGameObject.SetActive(false);
@@ -79,7 +80,7 @@ namespace MyNameSpace
                 characterName.color = character.characterColor;
                 characterIllu.sprite = character.characterSprite;
                 //Update Main Text
-                mainDialogueText.text = passageParser.ApplyTextTags(currentPassage._body);
+                mainDialogueText.text = passageParser.ApplyTextTags(currentPassage.body);
             }
             else
             {
@@ -101,19 +102,19 @@ namespace MyNameSpace
                 wipCharacterName.color = character.characterColor;
                 wipCharacterIllu.sprite = character.characterSprite;
                 //Update Main Text
-                wipMainDialogueText.text = passageParser.ApplyTextTags(currentPassage._body);
+                wipMainDialogueText.text = passageParser.ApplyTextTags(currentPassage.body);
             }
 
             //Update Buttons
             int buttonId = 0;
             buttonNumber = 0;
-            for (int i = 0; i < currentPassage._links.Count; i++)
+            for (int i = 0; i < currentPassage.links.Count; i++)
             {
                 if (buttonId > 3)
                     break;
 
-                string nextPassage = currentPassage._links[i]._passageName;
-                if (passageParser.TestConditions(currentPassage._links[i]._conditions))
+                string nextPassage = currentPassage.links[i].passageName;
+                if (passageParser.TestConditions(currentPassage.links[i].conditions))
                 {
                     if (nextPassage.Equals("END"))
                     {
@@ -124,7 +125,7 @@ namespace MyNameSpace
                         optionButtons[buttonId].onClick.AddListener(() => { GoToPassage(nextPassage); });
                     }
 
-                    optionButtons[buttonId].GetComponentInChildren<TMP_Text>().text = currentPassage._links[i]._linkText;
+                    optionButtons[buttonId].GetComponentInChildren<TMP_Text>().text = currentPassage.links[i].linkText;
                     buttonNumber++;
                     buttonId++;
                 }
@@ -134,11 +135,11 @@ namespace MyNameSpace
         public void DisplaySideStory(TweePassage currentPassage)
         {
             DialogueManager.Instance.data.bookmarkStory = DialogueManager.Instance.data.currentStory;
-            DialogueManager.Instance.data.bookmarkPassageName = DialogueManager.Instance.data.currentPassage._links[0]._passageName;
+            DialogueManager.Instance.data.bookmarkPassageName = DialogueManager.Instance.data.currentPassage.links[0].passageName;
             List<Story> possibleSideStories = new List<Story>();
             foreach (Story story in DialogueManager.Instance.sideStories)
             {
-                if (story.GetTitle()==currentPassage._title)
+                if (story.GetTitle()==currentPassage.title)
                 {
                     possibleSideStories.Clear();
                     possibleSideStories.Add(story);
@@ -151,7 +152,7 @@ namespace MyNameSpace
             {
                 DialogueManager.Instance.data.bookmarkStory = null;
                 DialogueManager.Instance.data.bookmarkPassageName = null;
-                GoToPassage(currentPassage._links[0]._passageName);
+                GoToPassage(currentPassage.links[0].passageName);
             }
             else
             {
@@ -161,28 +162,46 @@ namespace MyNameSpace
         }
         public void DisplayStoryEnd(TweePassage currentPassage)
         {
-            passageParser.ApplyTextTags(currentPassage._body);
-            if (locationsCanvases.ContainsKey(currentPassage._title))
+            passageParser.ApplyTextTags(currentPassage.body);
+            if (locations.ContainsKey(currentPassage.title))
             {
                 dialogueCanvas.gameObject.SetActive(false);
-                locationsCanvases[currentPassage._title].OpenLocation();
+                locations[currentPassage.title].OpenLocation();
             }            
             passageParser.sailorsInStory.Clear();
 
+        }
+        private void SetLocationBackground(string _locationName)
+        {
+            if (_locationName == null || _locationName.Equals("default"))
+            {
+                locationBackground.gameObject.SetActive(false);
+                return;
+            }
+
+            foreach(KeyValuePair<string,Location> location in locations)
+            {
+                if (location.Key.Equals(_locationName))
+                {
+                    locationBackground.gameObject.SetActive(true);
+                    locationBackground.sprite = location.Value.background;
+                    return;
+                }
+            }
         }
         public void DayPassedChanges()
         {
             summaryCanvas.gameObject.SetActive(true);
             changesCanvas.gameObject.SetActive(true);
             treasureText.text = crew.GetMoney()+" + 0"+"- "+crew.GetCrewPay();
-            foodText.text = crew.inventory.GetItemAmount("Food")+" + 0"+"- "+(crew.TotalCrewCount()+1).ToString();
+            foodText.text = crew.data.inventory.GetItemAmount("Food")+" + 0"+"- "+(crew.TotalCrewCount()+1).ToString();
         }
         public void DayPassedResult()
         {
             crew.DayPassed();
             changesCanvas.gameObject.SetActive(false);
             resultsCanvas.gameObject.SetActive(true);
-            currentRessourcesText.text = crew.GetMoney()+"\n"+crew.inventory.GetItemAmount("Food");
+            currentRessourcesText.text = crew.GetMoney()+"\n"+crew.data.inventory.GetItemAmount("Food");
         }
         public void DayPassedClose()
         {

@@ -20,6 +20,7 @@ namespace Locations
         [Header("Location Info")]
         [SerializeField] public string locationName;
         [SerializeField] public ELocationId locationId;
+        [SerializeField] public Sprite background;
         [Header("Navigation")]
         [SerializeField] public List<Story> attachedStory = new List<Story>();
         [SerializeField] public SerializableDictionary<Button, Story> accessibleStories = new SerializableDictionary<Button, Story>();

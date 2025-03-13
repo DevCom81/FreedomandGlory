@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using InventoryManagement;
@@ -6,24 +7,29 @@ using UnityEngine;
 
 namespace InventoryManagement
 {
+    [Serializable]
+    public class InventoryData
+    {
+        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
+    }
     [CreateAssetMenu(fileName = "Inventory", menuName = "Inventory/Inventory", order = 2)]
     public class Inventory : ScriptableObject
     {
         #region Fields
-        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
+        [SerializeField] public InventoryData data;
         public AvailableItemList availableItemList;
         #endregion
         #region Methods
-         public SerializableDictionary<ItemData, int> GetInventoryItems() {return inventoryItems;}
+         public SerializableDictionary<ItemData, int> GetInventoryItems() {return data.inventoryItems;}
             public void AddItemToInventory(ItemData _item, int _amount = 1) 
             { 
-                if (inventoryItems.ContainsKey(_item))
+                if (data.inventoryItems.ContainsKey(_item))
                 {
-                    inventoryItems[_item]+=_amount;
+                    data.inventoryItems[_item]+=_amount;
                 }
                 else
                 {
-                    inventoryItems.Add(_item,_amount);
+                    data.inventoryItems.Add(_item,_amount);
                 }
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
@@ -35,7 +41,7 @@ namespace InventoryManagement
             }
             public bool HasInventoryItem(string _itemId)
             {
-                foreach(ItemData item in inventoryItems.Keys)
+                foreach(ItemData item in data.inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
                         return true;
@@ -48,21 +54,21 @@ namespace InventoryManagement
                     return;
                 
                 ItemData itemData = GetItemDataById(_itemId);
-                if(inventoryItems[itemData] > _amount)
-                    inventoryItems[itemData] -= _amount;
+                if(data.inventoryItems[itemData] > _amount)
+                    data.inventoryItems[itemData] -= _amount;
                 else
-                    inventoryItems.Remove(itemData);
+                    data.inventoryItems.Remove(itemData);
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
 
             }
             public void ClearInventory()
             {
-                inventoryItems.Clear();
+                data.inventoryItems.Clear();
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
             public ItemData GetItemDataById(string _itemId)
             {
-                foreach(ItemData item in inventoryItems.Keys)
+                foreach(ItemData item in data.inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
                         return item;
@@ -71,10 +77,10 @@ namespace InventoryManagement
             }
             public int GetItemAmount(string _itemId)
             {
-                foreach(ItemData item in inventoryItems.Keys)
+                foreach(ItemData item in data.inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
-                        return inventoryItems[item];
+                        return data.inventoryItems[item];
                 }
                 return 0;
             }

@@ -60,33 +60,33 @@ namespace Quests
                 case ECrewStat.HEALTH:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la vie moyenne de votre équipage au dessus de "+_amount+" ("+_crew.GetHealthAverage()+")";
-                        case EStatCompare.EQUAL: return "Passer la vie moyenne de votre équipage à "+_amount+" ("+_crew.GetHealthAverage()+")";
-                        case EStatCompare.UNDER:return "Baisser la vie moyenne de votre équipage en dessous de "+_amount+" ("+_crew.GetHealthAverage()+")";
+                        case EStatCompare.OVER: return "Augmenter la vie moyenne de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
+                        case EStatCompare.EQUAL: return "Passer la vie moyenne de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
+                        case EStatCompare.UNDER:return "Baisser la vie moyenne de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
                     }
                 break;
                 case ECrewStat.HAPPINESS:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+_amount+" ("+_crew.GetHappinessAverage()+")";
-                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+_amount+" ("+_crew.GetHappinessAverage()+")";
-                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+_amount+" ("+_crew.GetHappinessAverage()+")";
+                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
                     }
                 break;
                 case ECrewStat.TRUST:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter le respect de votre équipage au dessus de "+_amount+" ("+_crew.GetTrustAverage()+")";
-                        case EStatCompare.EQUAL: return "Passer le respect de votre équipage à "+_amount+" ("+_crew.GetTrustAverage()+")";
-                        case EStatCompare.UNDER:return "Baisser le respect de votre équipage en dessous de "+_amount+" ("+_crew.GetTrustAverage()+")";
+                        case EStatCompare.OVER: return "Augmenter le respect de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
+                        case EStatCompare.EQUAL: return "Passer le respect de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
+                        case EStatCompare.UNDER:return "Baisser le respect de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
                     }
                 break;
                 case ECrewStat.MUTINY:
                     switch (_compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la mutinerie de votre équipage au dessus de "+_amount+" ("+_crew.GetMunityAverage()+")";
-                        case EStatCompare.EQUAL: return "Passer la mutinerie de votre équipage à "+_amount+" ("+_crew.GetMunityAverage()+")";
-                        case EStatCompare.UNDER:return "Baisser la mutinerie de votre équipage en dessous de "+_amount+" ("+_crew.GetMunityAverage()+")";
+                        case EStatCompare.OVER: return "Augmenter la mutinerie de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
+                        case EStatCompare.EQUAL: return "Passer la mutinerie de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
+                        case EStatCompare.UNDER:return "Baisser la mutinerie de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
                     }
                 break;
                 case ECrewStat.NUMBER_OF_SECONDS:
@@ -159,13 +159,13 @@ namespace Quests
             {
                 case ECrewStat.MONEY: OnCrewStatChanged(ECrewStat.MONEY, _crew.GetMoney());
                     break;
-                case ECrewStat.HEALTH: OnCrewStatChanged(ECrewStat.HEALTH, _crew.GetHealthAverage());
+                case ECrewStat.HEALTH: OnCrewStatChanged(ECrewStat.HEALTH, _crew.GetAverageStat(ESecondStat.HEALTH));
                     break;
-                case ECrewStat.HAPPINESS: OnCrewStatChanged(ECrewStat.HAPPINESS, _crew.GetHappinessAverage());
+                case ECrewStat.HAPPINESS: OnCrewStatChanged(ECrewStat.HAPPINESS, _crew.GetAverageStat(ESecondStat.HAPPINESS));
                     break;
-                case ECrewStat.TRUST: OnCrewStatChanged(ECrewStat.TRUST, _crew.GetTrustAverage());
+                case ECrewStat.TRUST: OnCrewStatChanged(ECrewStat.TRUST, _crew.GetAverageStat(ESecondStat.TRUST));
                     break;
-                case ECrewStat.MUTINY: OnCrewStatChanged(ECrewStat.MUTINY, _crew.GetMunityAverage());
+                case ECrewStat.MUTINY: OnCrewStatChanged(ECrewStat.MUTINY, _crew.GetAverageStat(ESecondStat.MUTINY));
                     break;
                 case ECrewStat.NUMBER_OF_SECONDS: OnCrewStatChanged(ECrewStat.NUMBER_OF_SECONDS, _crew.SecondCount());
                     break;

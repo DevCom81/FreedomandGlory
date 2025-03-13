@@ -15,15 +15,15 @@ public class DropDownController : MonoBehaviour, IPointerClickHandler {
     [Tooltip("Indexes that should be ignored. Indexes are 0 based.")]
     public List<int> indexesToDisable = new List<int>();
 
-    private TMP_Dropdown _dropdown;
+    private TMP_Dropdown dropdown;
 
-    public TMP_Dropdown Dropdown { get => _dropdown; set => _dropdown = value; }
+    public TMP_Dropdown Dropdown { get => dropdown; set => dropdown = value; }
 
     private void Awake() {
         Dropdown = GetComponent<TMP_Dropdown>();
     }
 
-    public void OnPointerClick(PointerEventData eventData) {
+    public void OnPointerClick(PointerEventData _eventData) {
         var dropDownList = GetComponentInChildren<Canvas>();
         if(!dropDownList) return;
 
@@ -36,16 +36,16 @@ public class DropDownController : MonoBehaviour, IPointerClickHandler {
     }
 
     // Anytime change a value by index
-    public void EnableOption(int index, bool enable) {
-        if(enable) {
+    public void EnableOption(int _index, bool _enable) {
+        if(_enable) {
             // remove index from disabled list
-            if(indexesToDisable.Contains(index)) {
-                indexesToDisable.Remove(index);
+            if(indexesToDisable.Contains(_index)) {
+                indexesToDisable.Remove(_index);
             }
         } else {
             // add index to disabled list
-            if(!indexesToDisable.Contains(index)) {
-                indexesToDisable.Add(index);
+            if(!indexesToDisable.Contains(_index)) {
+                indexesToDisable.Add(_index);
             }
         }
 
@@ -56,16 +56,16 @@ public class DropDownController : MonoBehaviour, IPointerClickHandler {
 
         // If the dropdown was opened find the options toggles
         var toogles = dropDownList.GetComponentsInChildren<Toggle>(true);
-        toogles[index].interactable = enable;
+        toogles[_index].interactable = _enable;
     }
 
     // Anytime change a value by string label
-    public void EnableOption(string label, bool enable) {
+    public void EnableOption(string _label, bool _enable) {
         if (!Dropdown) return;
         
-        var index = Dropdown.options.FindIndex(o => string.Equals(o.text, label));
+        var index = Dropdown.options.FindIndex(o => string.Equals(o.text, _label));
 
         // We need a 1-based index
-        EnableOption(index/* + 1*/, enable);
+        EnableOption(index/* + 1*/, _enable);
     }
 }

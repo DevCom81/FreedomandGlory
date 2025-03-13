@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using InventoryManagement;
 using Managers;
+using NUnit.Framework.Internal;
 using Quests;
 using Stat;
 using StoryManager;
@@ -11,28 +12,38 @@ using UnityEngine.Events;
 
 namespace CrewManagement
 {
+    [Serializable]
+    public class CrewData
+    {
+        public Captain captain;
+        public string shipName;
+        public ShipStat shipStat;
+        public int crewmateSalary = 1;
+        public Inventory inventory;
+        public List<Second> employedSeconds;
+        public int money;
+    }
     [CreateAssetMenu(fileName = "Crew", menuName = "Crew & Ship/Crew", order = 2)]
     public class Crew : ScriptableObject
     {
         #region Champs
         //PUBLIC
-        public Captain captain;
-        public string shipName;
-        public ShipStat shipStat;
+        public CrewData data;
+        
         public string location = "Unknown Location";
-        public int crewmateSalary = 1;
+        
         public AvailableItemList availableItemList;
-        public Inventory inventory;
+        
         public List<Second> allSeconds;
-        public List<Second> employedSeconds;
+        
         public List<Role> crewRoles = new List<Role>();
 
         //PRIVATE
         private CrewmateManager crewmateManager = new CrewmateManager();
-        public int money;
+        
 
-        public ShipStat ShipStat { get => shipStat; set => shipStat = value; }
-        public List<Second> EmployedSeconds { get => employedSeconds; set => employedSeconds = value; }
+        public ShipStat ShipStat { get => data.shipStat; set => data.shipStat = value; }
+        public List<Second> EmployedSeconds { get => data.employedSeconds; set => data.employedSeconds = value; }
         public List<Second> AllSeconds { get => allSeconds; set => allSeconds = value; }
         public CrewmateManager CrewmateManager { get => crewmateManager; set => crewmateManager = value; }
         #endregion
@@ -42,63 +53,63 @@ namespace CrewManagement
         //inventory
 
         //Money
-        public int GetMoney() {return money;}
-            public void SetMoney(int money) 
+        public int GetMoney() {return data.money;}
+            public void SetMoney(int _money) 
             {
-                this.money = money;
-            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MONEY, this.money);
+                data.money = _money;
+            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MONEY, data.money);
             }
-            public void AddMoney(int money) 
+            public void AddMoney(int _money) 
             {
-                this.money += money;
-            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MONEY, this.money);
+                data.money += _money;
+            QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MONEY, data.money);
             }
-            public int GetCrewMateSalary() {return crewmateSalary;}
+            public int GetCrewMateSalary() {return data.crewmateSalary;}
         #endregion
 
         #region Seconds list
             public List<Second> GetSeconds() {return EmployedSeconds;}
-            public void AddSecond(int secondId)
+            public void AddSecond(int _secondId)
             {
                 foreach (Second s in AllSeconds)
                 {
-                    if (s.Id == secondId)
+                    if (s.Id == _secondId)
                     {
                         AddSecond(s);
                     }
                 }
             }
-            private void AddSecond(Second second)
+            private void AddSecond(Second _second)
             {
-                if (!EmployedSeconds.Contains(second))
+                if (!EmployedSeconds.Contains(_second))
                 {
-                    EmployedSeconds.Add(second);
+                    EmployedSeconds.Add(_second);
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_SECONDS, EmployedSeconds.Count);
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TOTAL_CREW_SIZE, TotalCrewCount());
                 }
                 else
-                    throw new System.Exception(second.sailorName + " is already in the crew");
+                    throw new System.Exception(_second.sailorName + " is already in the crew");
             }
-            public void RemoveSecond(int secondId)
+            public void RemoveSecond(int _secondId)
             {
                 foreach (Second s in AllSeconds)
                 {
-                    if (s.Id == secondId)
+                    if (s.Id == _secondId)
                     {
                         RemoveSecond(s);
                     }
                 }
             }
-            private void RemoveSecond(Second second)
+            private void RemoveSecond(Second _second)
             {
-                if (EmployedSeconds.Contains(second))
+                if (EmployedSeconds.Contains(_second))
                 {
-                    EmployedSeconds.Remove(second);
+                    EmployedSeconds.Remove(_second);
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.NUMBER_OF_SECONDS, EmployedSeconds.Count);
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TOTAL_CREW_SIZE, TotalCrewCount());
                 }
                 else
-                    throw new System.Exception(second.sailorName + " is not part of the crew");
+                    throw new System.Exception(_second.sailorName + " is not part of the crew");
             }
             public int SecondCount() {return EmployedSeconds.Count;}
             public int TotalCrewCount() {return EmployedSeconds.Count + CrewmateManager.GetCrewmateTotal();}
@@ -364,342 +375,17 @@ namespace CrewManagement
                 }
                 throw new System.Exception("Given name "+ name +" do not exist in crew list");
             }
-            
-        #endregion
-            #region oldStat
-            //Health 
-            public int GetHealthAverage()
-            {
-                if (EmployedSeconds.Count == 0)
-                    return 0;
-                int res = 0;
-                foreach (Second s in EmployedSeconds)
-                    res += s.GetHealth();
-                return res/EmployedSeconds.Count;
-            }
-            public void SetHealth(int health)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.SetHealth(health);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                }
-            }
-            public void AddHealth(int health)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.AddHealth(health);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                }
-            }
-            public int GetSecondHealth(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                        return s.GetHealth();
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void SetSecondHealth(string name, int health)
-            {
-                if (name.Equals(captain.GetName()))
-                {
-                    captain.SetHealth(health);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                    return;
-                }
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.SetHealth(health);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void AddSecondHealth(string name, int health)
-            {
-                if (name.Equals(captain.GetName()))
-                {
-                    captain.AddHealth(health);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                    return;
-                }
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.AddHealth(health);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HEALTH, GetHealthAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public bool SecondHealthUnder(int value)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetHealth()<=value)
-                        return true;
-                }
-                return false;
-            }
-            //Hapiness
-            public int GetHappinessAverage()
-            {
-                int res = 0;
-                foreach (Second s in EmployedSeconds)
-                    res += s.GetHappiness();
-                return res/EmployedSeconds.Count;
-            }
-            public void SetHappiness(int happiness)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.SetHappiness(happiness);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HAPPINESS, GetHappinessAverage());
-                }
-            }
-            public void AddHappiness(int happiness)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.AddHappiness(happiness);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HAPPINESS, GetHappinessAverage());
-                }
-            }
-            public int GetSecondHappiness(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                        return s.GetHappiness();
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void SetSecondHappiness(string name, int happiness)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.SetHappiness(happiness);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HAPPINESS, GetHappinessAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void AddSecondHappiness(string name, int happiness)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.AddHappiness(happiness);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.HAPPINESS, GetHappinessAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public bool SecondHappinessUnder(int value)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetHappiness()<=value)
-                        return true;
-                }
-                return false;
-            }
-            //Trust
-            public int GetTrustAverage()
-            {
-                int res = 0;
-                foreach (Second s in EmployedSeconds)
-                    res += s.GetTrust();
-                return res/EmployedSeconds.Count;
-            }
-            public void SetTrust(int trust)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.SetTrust(trust);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TRUST, GetTrustAverage());
-                }
-            }
-            public void AddTrust(int trust)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.AddTrust(trust);
-                    QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TRUST, GetTrustAverage());
-                }
-            }
-            public int GetSecondTrust(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                        return s.GetTrust();
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void SetSecondTrust(string name, int trust)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.SetTrust(trust);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TRUST, GetTrustAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void AddSecondTrust(string name, int trust)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.AddTrust(trust);
-                        QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TRUST, GetTrustAverage());
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            } 
-            public bool SecondTrustUnder(int value)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetTrust()<=value)
-                        return true;
-                }
-                return false;
-            }
-            //Pay
             public int GetCrewPay()
             {
                 int res = 0;
                 foreach (Second s in EmployedSeconds)
                     res += (int)s.GetPay();
-                return res + CrewmateCount() * crewmateSalary;
+                return res + CrewmateCount() * data.crewmateSalary;
             }
-            public int GetAvgSecondPay()
-            {
-                int res = 0;
-                foreach (Second s in EmployedSeconds)
-                    res += (int)s.GetPay();
-                return res/math.max(EmployedSeconds.Count,1);
-            }
-            public int GetCrewmatePay() {return crewmateSalary;}
             public int GetPayDifference()
             {
-                return GetAvgSecondPay() - crewmateSalary;
+                return GetAverageStat(ESecondStat.PAY) - data.crewmateSalary;
             }
-            public void SetSecondPay(int pay)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.SetPay(pay);
-                }
-            }
-            public void AddSecondPay(int pay)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    s.AddPay(pay);
-                }
-            }
-            public int GetSecondPay(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                        return s.GetPay();
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void SetSecondPay(string name, int pay)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.SetPay(pay);
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public void AddSecondPay(string name, int pay)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        s.AddPay(pay);
-                        return;
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            //Desired Pay
-            public int GetSecondDesiredPay(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                    {
-                        return s.GetDesiredPay()-captain.GetReputation("Crew");
-                    }
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public bool SecondDesiredPayUnder(int value)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetDesiredPay()<=value)
-                        return true;
-                }
-                return false;
-            }
-            //Mutiny
-            public int GetMunityAverage()
-            {
-                int res = 0;
-                foreach (Second s in EmployedSeconds)
-                    res += s.GetMutiny();
-                return res/EmployedSeconds.Count;
-            }
-            public int GetSecondMutiny(string name)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetName().Equals(name))
-                        return s.GetMutiny();
-                }
-                throw new System.Exception("Given name"+ name +" do not exist in crew list");
-            }
-            public bool SecondMutinyUnder(int value)
-            {
-                foreach (Second s in EmployedSeconds)
-                {
-                    if (s.GetMutiny()<=value)
-                        return true;
-                }
-                return false;
-            }
-        
         #endregion
         
         #region Crewmates
@@ -707,85 +393,85 @@ namespace CrewManagement
             {
                 return CrewmateManager.GetCrewmateTotal();
             }
-            public void AddCrewmatePay(int pay) 
+            public void AddCrewmatePay(int _pay) 
             {
-                crewmateSalary += pay;
-                if (crewmateSalary < 1)
-                    crewmateSalary = 1;
+                data.crewmateSalary += _pay;
+                if (data.crewmateSalary < 1)
+                    data.crewmateSalary = 1;
             }
         #endregion
 
         #region Captain
-            public Captain GetCaptain() {return captain;}  
+            public Captain GetCaptain() {return data.captain;}  
         #endregion
 
         #region Sailor Skils
-            public void AddSkillLevel(string sailorName, string skillName, int xp = 1)
+            public void AddSkillLevel(string _sailorName, string _skillName, int _xp = 1)
             {
-                Role role = GetRoleByString(skillName);
+                Role role = GetRoleByString(_skillName);
                 foreach (Second s in EmployedSeconds)
                 {
-                    if (s.GetName().Equals(sailorName))
+                    if (s.GetName().Equals(_sailorName))
                     {
-                        s.AddSkillXp(role.Id, xp);
+                        s.AddSkillXp(role.Id, _xp);
                         return;
                     }
                 }
-                if (sailorName.Equals(captain.GetName()))
+                if (_sailorName.Equals(data.captain.GetName()))
                 {
-                    captain.AddSkillXp(role.Id, xp);
+                    data.captain.AddSkillXp(role.Id, _xp);
                 }
-                throw new System.Exception("Given name"+ sailorName +" do not exist in crew list");
+                throw new System.Exception("Given name"+ _sailorName +" do not exist in crew list");
             }
         #endregion
 
         #region Roles
             public List<Role> GetRoles() {return crewRoles;}
-            public void SetSecondRole(Second sailor, string roleName)
+            public void SetSecondRole(Second _sailor, string _roleName)
             {
                 Role role = null;
                 foreach(Role r in crewRoles)
                 {
-                    if (r.roleName.Equals(roleName))
+                    if (r.roleName.Equals(_roleName))
                         role = r; 
                 }
                 if (role)
                 {
-                    sailor.SetRole(role);
+                    _sailor.SetRole(role);
                     QuestObserver.Instance.OnCrewRoleChanged.Invoke(ECrewStat.ROLE);
                 }
             }
-            public int GetSecondWithRole(ERoleId roleId)
+            public int GetSecondWithRole(ERoleId _roleId)
             {
                 int number = 0;
                 foreach (Second character in EmployedSeconds)
                 {
-                    if (character.GetRole().Id == roleId)
+                    if (character.GetRole().Id == _roleId)
                         number++;
                 }
                 return number;
             }
-            public Role GetRoleByString(string roleName)
+            public Role GetRoleByString(string _roleName)
             {
                 foreach (Role r in crewRoles)
-                    if (r.roleName.Equals(roleName))
+                    if (r.roleName.Equals(_roleName))
                         return r;
                         
                 return null;
             }
-            public Role GetRoleById(ERoleId roleID)
+            public Role GetRoleById(ERoleId _roleID)
             {
                 foreach (Role r in crewRoles)
-                    if (r.id == roleID)
+                    if (r.id == _roleID)
                         return r;
                         
                 return null;
             }
-            public bool HasSecondWithRole(ERoleId role)
+            public bool HasSecondWithRole(ERoleId _role)
             {
                 foreach (Second character in EmployedSeconds)
                 {
-                    if (character.GetRole().Id == role)
+                    if (character.GetRole().Id == _role)
                         return true;
                 }
                 return false;
@@ -795,37 +481,37 @@ namespace CrewManagement
         #region Events
             public void DayPassed()
             {
-                money -= GetCrewPay();
-                if (money < 0)
+                data.money -= GetCrewPay();
+                if (data.money < 0)
                 {
                     // Values are tbd
-                    AddHappiness(money);
-                    AddTrust(money*2);
+                    AddAllSecondStat(ESecondStat.HAPPINESS,data.money);
+                    AddAllSecondStat(ESecondStat.TRUST,data.money*2);
 
-                    money = 0;
+                    data.money = 0;
                 }
                 else
                 {
                     // Values are tbd
-                    AddHappiness(1);
-                    AddTrust(2);
+                    AddAllSecondStat(ESecondStat.HAPPINESS,1);
+                    AddAllSecondStat(ESecondStat.TRUST,2);
                 }
 
-                int missingFood = inventory.GetItemAmount("Food") - TotalCrewCount()+1;
-                inventory.UseItem("Food", TotalCrewCount()+1);
+                int missingFood = data.inventory.GetItemAmount("Food") - TotalCrewCount()+1;
+                data.inventory.UseItem("Food", TotalCrewCount()+1);
                 if (missingFood < 0)
                 {
                     // Values are tbd
-                    AddHappiness(missingFood);
-                    AddTrust(missingFood * 2);
+                    AddAllSecondStat(ESecondStat.HAPPINESS,missingFood);
+                    AddAllSecondStat(ESecondStat.TRUST,missingFood * 2);
                 }
                 else
                 {
                     // Values are tbd
-                    AddHappiness(5);
-                    AddTrust(10);
+                    AddAllSecondStat(ESecondStat.HAPPINESS,5);
+                    AddAllSecondStat(ESecondStat.TRUST,10);
                 }
-                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MUTINY, GetMunityAverage());
+                QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MUTINY, GetAverageStat(ESecondStat.MUTINY));
             }
         #endregion
 

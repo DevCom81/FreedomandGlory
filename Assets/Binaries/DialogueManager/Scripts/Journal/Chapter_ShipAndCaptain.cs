@@ -12,71 +12,71 @@ namespace CrewManagement
 {
     public class Chapter_Inventaire : Chapter
     {
-        [SerializeField] Crew _crew;
+        [SerializeField] Crew crew;
         [Header("Ship")]
-        [SerializeField] ShipStat _shipStat;
-        [SerializeField] Canvas _shipCanvas;
-        [SerializeField] TMP_InputField _shipNameText;
-        [SerializeField] StatSlider _shipHealth;
+        [SerializeField] ShipStat shipStat;
+        [SerializeField] Canvas shipCanvas;
+        [SerializeField] TMP_InputField shipNameText;
+        [SerializeField] StatSlider shipHealth;
         [Header("Captain")]
-        [SerializeField] Canvas _captaincanvas;
-        [SerializeField] TMP_InputField _captainNameText;
+        [SerializeField] Canvas captaincanvas;
+        [SerializeField] TMP_InputField captainNameText;
         //[SerializeField] TMP_Text _reputationText;
-        [SerializeField] TMP_Text _treasureText;
-        [SerializeField] TMP_Text _captainSkillText;
-        [SerializeField] TMP_Text _captainSkillLvlText;
-        [SerializeField] StatSlider _captainHealth;
+        [SerializeField] TMP_Text treasureText;
+        [SerializeField] TMP_Text captainSkillText;
+        [SerializeField] TMP_Text captainSkillLvlText;
+        [SerializeField] StatSlider captainHealth;
         private void Start() {
-            _shipNameText.onEndEdit.AddListener(ShipNameChanged);
-            _captainNameText.onEndEdit.AddListener(CaptainNameChanged);
+            shipNameText.onEndEdit.AddListener(ShipNameChanged);
+            captainNameText.onEndEdit.AddListener(CaptainNameChanged);
         }
         public override void EndChapter()
         {
-            _shipCanvas.gameObject.SetActive(false);
-            _captaincanvas.gameObject.SetActive(false);
+            shipCanvas.gameObject.SetActive(false);
+            captaincanvas.gameObject.SetActive(false);
         }
 
         public override void StartChapter(bool readFromStart = true)
         {
-            _shipCanvas.gameObject.SetActive(true);
-            _captaincanvas.gameObject.SetActive(true);
+            shipCanvas.gameObject.SetActive(true);
+            captaincanvas.gameObject.SetActive(true);
             
             //Ship
-            _shipNameText.text = _crew.shipName;
-            _shipHealth.OkLimit = _shipStat.MaxHealth / 2;
-            _shipHealth.BadLimit = _shipStat.MaxHealth * 10/100;
-            _shipHealth.ChangeSliderMaximumValue((int)_shipStat.MaxHealth);
-            _shipHealth.ChangeValue(_shipStat.CurrentHealth);
+            shipNameText.text = crew.data.shipName;
+            shipHealth.OkLimit = shipStat.MaxHealth / 2;
+            shipHealth.BadLimit = shipStat.MaxHealth * 10/100;
+            shipHealth.ChangeSliderMaximumValue((int)shipStat.MaxHealth);
+            shipHealth.ChangeValue(shipStat.CurrentHealth);
 
             //Captain
-            Captain captain = _crew.GetCaptain();
+            Captain captain = crew.GetCaptain();
 
-            _captainNameText.text = _crew.GetCaptain().GetName();
-            _treasureText.text = _crew.GetMoney().ToString();
+            captainNameText.text = crew.GetCaptain().GetName();
+            treasureText.text = crew.GetMoney().ToString();
             //_reputationText.text = captain.GetReputation().ToString();
-            _captainHealth.ChangeValue(captain.GetHealth());
+            captainHealth.ChangeValue(captain.GetHealth());
 
             string skillList = "";
             foreach(var skill in captain.GetSkills())
             {
-                skillList += _crew.GetRoleById(skill.Key).roleName + "\n";
+                skillList += crew.GetRoleById(skill.Key).roleName + "\n";
             }
-            _captainSkillText.text = skillList;
+            captainSkillText.text = skillList;
 
             skillList = "";
             foreach(var skill in captain.GetSkills())
             {
                 skillList += skill.Value + "\n";
             }
-            _captainSkillLvlText.text = skillList;
+            captainSkillLvlText.text = skillList;
         }
         private void ShipNameChanged(string newName)
         {
-            _crew.shipName = newName;
+            crew.data.shipName = newName;
         }
         private void CaptainNameChanged(string newName)
         {
-            _crew.captain.sailorName = newName;
+            crew.data.captain.sailorName = newName;
         }
     }
 }

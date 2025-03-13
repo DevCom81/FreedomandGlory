@@ -68,7 +68,7 @@ namespace Quests
                 _crew.AddMoney(completedQuest.RewardMoney);
                 foreach (KeyValuePair<ItemData, int> itemAmountPair in completedQuest.RewardItems)
                 {
-                    _crew.inventory.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
+                    _crew.data.inventory.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
                 }
                 foreach (int questId in completedQuest.RewardQuestIds)
                 {

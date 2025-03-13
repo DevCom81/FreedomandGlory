@@ -9,6 +9,7 @@ namespace Managers
 {
     public enum ELocationId
     {
+        SOMEWHERE,
         MAIN_ISLAND,
         TAVERN,
         PORT,
