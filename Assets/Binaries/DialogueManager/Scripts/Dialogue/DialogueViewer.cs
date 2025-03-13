@@ -173,7 +173,11 @@ namespace MyNameSpace
         }
         private void SetLocationBackground(string _locationName)
         {
-            if (_locationName == null || _locationName.Equals("default"))
+            if (_locationName == null)
+            {
+                return;
+            }
+            if (_locationName.Equals("default"))
             {
                 locationBackground.gameObject.SetActive(false);
                 return;

@@ -18,7 +18,7 @@ namespace CrewManagement
         const float _crewmateBonusCoef = 0.1f;
         const float _otherRoleBonusCoef = 0.3f;
         //PRIVATE
-        [SerializeField] public CrewmateManagerData data;
+        [SerializeField] public CrewmateManagerData data = new CrewmateManagerData();
         #endregion
 
         #region Methods

@@ -190,7 +190,7 @@ namespace Managers
         {
             LoadType.Instance._isNewGame = true;
             LoadType.Instance._loadFromMenu = true;
-            SaveManager.Instance.ResetGame();
+            //SaveManager.Instance.ResetGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
