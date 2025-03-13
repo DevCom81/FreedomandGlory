@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Boat.Parts
 {
-    public class Sail : MonoBehaviour
+    public class Sail : Part
     {
         #region Fields
 

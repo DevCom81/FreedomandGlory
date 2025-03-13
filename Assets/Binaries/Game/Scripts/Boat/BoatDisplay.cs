@@ -33,7 +33,7 @@ namespace Boat
         {
             foreach (GameObject go in gameObjects)
             {
-                go.SetActive(false);
+                go.GetComponent<MeshRenderer>().enabled = false;
             }
         }
 
@@ -42,7 +42,7 @@ namespace Boat
         {
             foreach (GameObject go in gameObjects)
             {
-                go.SetActive(true);
+                go.GetComponent<MeshRenderer>().enabled = true;
             }
         }
     }

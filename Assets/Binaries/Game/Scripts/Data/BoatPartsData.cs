@@ -13,9 +13,22 @@ namespace Boat.Data
         [Range(0f,1f)] public float deployment = 1f;
     }
 
+    public enum EMastRef
+    {
+        NONE,
+        BOW,
+        MAIN_DECK,
+        STERN
+    }
+
     [Serializable] 
     public class MastData : IEditor
     {
+
+        [Header("Settings")]
+        public bool available = true;
+        public EMastRef reference = EMastRef.NONE;
+
         [Header("Damage Level")]
         public int levelDamage = 0;
         public int maxLevelDamage = 3;
@@ -39,9 +52,21 @@ namespace Boat.Data
             }
             return somme / sailDatas.Count;
         }
+
+
+        public MastData Assign()
+        {
+            available = false;
+            return this;
+        }
+
         
         public void OnValidate()
         {
+            if(reference == EMastRef.NONE)
+            {
+                Debug.LogError("Mast Reference cannot be NONE");
+            }
             if(sailDatas.Count > maxSailsNumber)
             {
                 maxSailsNumber = sailDatas.Count;
@@ -57,6 +82,7 @@ namespace Boat.Data
                 levelDamage = 0;
             }
         }
+
     }
 
     [Serializable]
@@ -95,6 +121,24 @@ namespace Boat.Data
             return somme / masts.Count;
         }
 
+        public MastData GetAvailableMastData()
+        {
+            foreach(MastData mast in masts)
+            {
+                if (mast.available) return mast.Assign();
+            }
+            return null;
+        }
+
+        public MastData GetMastDataByReference(EMastRef _refMast)
+        {
+            foreach (MastData mast in masts)
+            {
+                if (mast.reference == _refMast) return mast;
+            }
+            return null;
+        }
+
         public void OnValidate()
         {
             // MASTS
@@ -104,7 +148,7 @@ namespace Boat.Data
             }
 
             foreach (MastData mast in masts)
-                mast.OnValidate();
+                mast.OnValidate(); 
 
             // CANNONS
 

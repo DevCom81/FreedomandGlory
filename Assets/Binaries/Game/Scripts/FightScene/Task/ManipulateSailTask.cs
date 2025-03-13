@@ -1,6 +1,8 @@
+using Boat.Parts;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Tasks
@@ -9,14 +11,17 @@ namespace Tasks
     {
         #region Fields
 
-        [SerializeField, Range(0f, 1f)] private float deployment = 1f; // 0 to enrolled sail ; 1 to deployed sail
-
         [SerializeField] private Slider ropesSlider;
+
+        [SerializeField] private Ropes ropes;
 
         #endregion
 
         #region Properties
-        public float SailDeployment { get { return deployment; } }
+
+        #endregion
+
+        #region Events
 
         #endregion
 
@@ -26,6 +31,7 @@ namespace Tasks
 
         private void OnValidate()
         {
+            ropes = GetComponent<Ropes>();
             if (ropesSlider == null)
             {
                 Debug.LogError("Please add the ropesSlider to this Component!");
@@ -49,7 +55,7 @@ namespace Tasks
         private void PrepareSlider()
         {
             ropesSlider.gameObject.SetActive(true);
-            ropesSlider.value = deployment;
+            ropesSlider.value = ropes.Mast.MastData.GetSailsDeployment();
             ropesSlider.onValueChanged.AddListener(OnChangeDeployment);
         }
 
@@ -61,8 +67,8 @@ namespace Tasks
 
         private void OnChangeDeployment(float _value)
         {
-            deployment = _value;
-            Debug.Log("New Ropes Value : " +  deployment);
+            ropes.Mast.MastData.SetSailsDeployment(_value);
+            Debug.Log("New Ropes Value : " + _value);
         }
 
         #endregion

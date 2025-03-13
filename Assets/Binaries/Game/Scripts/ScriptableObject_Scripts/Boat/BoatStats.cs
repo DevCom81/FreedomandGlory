@@ -18,7 +18,9 @@ namespace Boat
 
         #region Getter / Setter
 
-        public float Accuracy { get { return boatStat.accuracy; } }
+        public float Accuracy { get { return boatStat.Accuracy; } }
+
+        public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 
         #region Health
 
@@ -132,6 +134,8 @@ namespace Boat
         }
 
         #endregion
+
+
 
         #endregion
     }

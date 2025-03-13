@@ -1,0 +1,41 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Boat.Parts
+{
+    public class BoatParts : MonoBehaviour
+    {
+        [SerializeField] private BoatStats boatStats;
+        [SerializeField] private List<Part> parts = new List<Part>();
+
+        [SerializeField] private List<Mast> masts = new List<Mast>();
+
+        public BoatStats BoatStats { get { return boatStats; } }
+
+        private void OnValidate()
+        {
+            parts = GetComponentsInChildren<Part>().ToList();
+            masts = GetComponentsInChildren<Mast>().ToList();
+
+            foreach (var part in parts)
+            {
+                part.SetBoatParts(this);
+            }
+        }
+
+    }
+
+    public class Part : MonoBehaviour
+    {
+        protected BoatParts boatParts;
+
+        public BoatParts BoatStats { get { return boatParts; } }
+
+        public void SetBoatParts(BoatParts _boatParts)
+        {
+            boatParts = _boatParts;
+        }
+    }
+}

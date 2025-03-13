@@ -13,21 +13,40 @@ MonoBehaviour:
   m_Name: PlayerGalleonStats
   m_EditorClassIdentifier: 
   boatStat:
-    currentHealth: 500
+    currentHealth: 490
     maxHealth: 500
-    currentAmmos: 200
+    currentAmmos: 169
     maxAmmos: 200
     ammunitionStorage: 200
     fireRate: 0.5
     boatPartsData:
       maxMastsNumber: 3
       masts:
-      - levelDamage: 0
+      - available: 1
+        reference: 1
+        levelDamage: 0
         maxLevelDamage: 3
         maxSailsNumber: 2
         sailDatas:
-        - deployment: 1
-        - deployment: 1
+        - deployment: 0.80289334
+        - deployment: 0.80289334
+      - available: 1
+        reference: 2
+        levelDamage: 0
+        maxLevelDamage: 3
+        maxSailsNumber: 2
+        sailDatas:
+        - deployment: 0.44249552
+        - deployment: 0.44249552
+      - available: 1
+        reference: 3
+        levelDamage: 0
+        maxLevelDamage: 3
+        maxSailsNumber: 2
+        sailDatas:
+        - deployment: 0.30560577
+        - deployment: 0.30560577
       maxCannonsNumber: 3
       cannons: []
-    accuracy: 0
+    accuracy: 12.924955
+    sailDeploymentAccuracyModifier: 25
