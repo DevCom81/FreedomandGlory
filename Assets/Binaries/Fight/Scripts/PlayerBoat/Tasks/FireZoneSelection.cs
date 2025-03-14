@@ -110,7 +110,7 @@ namespace Tools
         public void ReloadAmmo()
         {
             //if (_currentAmmo > 0)
-            if (_currentAmmo > 0 && _task.CrewMember.BulletInArms == true)
+            if (_currentAmmo > 0 && _task.CrewMember.HasBulletInHands)
             {
                 _task.Stage = ETaskStage.SETUP;
                 _reload = StartCoroutine(_coroutines.ReloadingCoroutine(this, _task));

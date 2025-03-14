@@ -63,7 +63,7 @@ Transform:
   m_GameObject: {fileID: 309100444672779471}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -178,7 +178,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 112
+  m_Constraints: 80
   m_CollisionDetection: 0
 --- !u!114 &7919868020173776311
 MonoBehaviour:
@@ -653,6 +653,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1883286774382948433}
+  - component: {fileID: 880125474974820774}
   m_Layer: 6
   m_Name: Brain
   m_TagString: Untagged
@@ -675,6 +676,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5463738926547214054}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &880125474974820774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6467987728091771620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bdea3befec44e84a067dce994b83b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _crewMemberScriptable: {fileID: 0}
+  playerLogo: {fileID: 0}
 --- !u!1 &6830295257318557204
 GameObject:
   m_ObjectHideFlags: 0

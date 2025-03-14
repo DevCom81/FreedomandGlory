@@ -45,8 +45,8 @@ namespace Tasks
 
         #endregion
 
-
         #region Task
+
         protected override void InitializeTask()
         {
             base.InitializeTask();
@@ -71,7 +71,7 @@ namespace Tasks
             {
                 StopCoroutine(animationCoroutine);
                 animationCoroutine = null;
-                progressTask?.StopProgressTask();
+                scriptableCharacter.playerLogo.ProgressTask?.StopProgressTask();
                 OnTaskStopped?.Invoke();
             }
         }
@@ -81,7 +81,7 @@ namespace Tasks
             InitializeTask();
             OnTaskInitialized?.Invoke();
 
-            progressTask?.StartProgressTask(timer);
+            scriptableCharacter.playerLogo.ProgressTask?.StartProgressTask(timer);
 
             yield return new WaitForSeconds(timer);
 

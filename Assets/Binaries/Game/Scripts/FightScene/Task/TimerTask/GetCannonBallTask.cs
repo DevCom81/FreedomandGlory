@@ -22,12 +22,12 @@ namespace Tasks
 
         protected override void CanPerformTask()
         {
-            canPerformTask = !crewMember.BulletInArms;
+            canPerformTask = !crewMember.HasBulletInHands;
         }
 
         private void AddCannonBall()
         {
-            crewMember.BulletInArms = true;
+            crewMember.HasBulletInHands = true;
         }
 
         #endregion

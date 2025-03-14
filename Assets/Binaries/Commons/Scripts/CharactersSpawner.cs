@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using CrewManagement;
 using Unity.AI.Navigation;
 using UnityEngine.AI;
+using UI;
 
 
 namespace StateMachine
@@ -19,6 +20,8 @@ namespace StateMachine
         [SerializeField] GameObject _characterSpawner;
         [SerializeField] int _testPoints;
         [SerializeField] float _interval;
+        [SerializeField] private OverlayFollowObject followPlayer;
+
         //PRIVATES
         NavMeshSurface _navMeshSurface;
         Vector3 _meshMinBounds;
@@ -80,68 +83,27 @@ namespace StateMachine
             // lecture de la liste Crew.CrewMembers
             for (int i = 0; i < _crewMemberCount; i++)
             {
-                /*Vector3 randomPosition = GetRandomPointOnNavMesh();
-                if (randomPosition != Vector3.zero)
-                {
-                    // Récupérer le scriptableObject de la liste
-                    _crewMemberScriptable = _crew.EmployedSeconds[i];
-                    _prefabCharacter = _crewMemberScriptable.PrefabCharacter;
-                    _instantiateCharacter = Instantiate(_prefabCharacter, randomPosition, Quaternion.identity);
-
-                    // Configure le personnage ici, par exemple en ajoutant des composants ou en le parentant à _characterSpawner
-                    _instantiateCharacter.transform.SetParent(_characterSpawner.transform);
-                    Transform brainTransform = _instantiateCharacter.transform.Find("Brain");
-
-                    if (brainTransform != null)
-                    {
-                        GameObject brain = brainTransform.gameObject;
-
-                        // Ajouter le composant ScriptableObject au GameObject "Graphics"
-                        if (_crewMemberScriptable != null)
-                        {
-                            //supposons que tu veux ajouter une référence au ScriptableObject sur un script spécifique attaché à "Graphics"
-                            CrewMemberComponent crewMemberComponent = brain.AddComponent<CrewMemberComponent>();
-                            crewMemberComponent.SetupCrewMember(_crewMemberScriptable);    
-                        }
-                        else
-                        {
-                            Debug.LogError($"ScriptableObject for crew member {i} is null.");
-                        }
-                    }
-                    else
-                    {
-                        Debug.LogError($"Graphics child not found in instantiated character {_instantiateCharacter.name}.");
-                    }
-                
-                }
-                */
 
                 _crewMemberScriptable = _crew.EmployedSeconds[i];
                 _prefabCharacter = _crewMemberScriptable.PrefabCharacter;
                 _instantiateCharacter = Instantiate(_prefabCharacter, transform.position, Quaternion.identity);
 
-                Transform brainTransform = _instantiateCharacter.transform.Find("Brain");
+                followPlayer.FollowObject(_instantiateCharacter.transform);
 
-                if (brainTransform != null)
-                {
-                    GameObject brain = brainTransform.gameObject;
+                CrewMemberComponent crewMemberComponent = _instantiateCharacter.GetComponentInChildren<CrewMemberComponent>();
 
+    
                     // Ajouter le composant ScriptableObject au GameObject "Graphics"
-                    if (_crewMemberScriptable != null)
+                    if (_crewMemberScriptable != null && crewMemberComponent != null)
                     {
-                        //supposons que tu veux ajouter une référence au ScriptableObject sur un script spécifique attaché à "Graphics"
-                        CrewMemberComponent crewMemberComponent = brain.AddComponent<CrewMemberComponent>();
                         crewMemberComponent.SetupCrewMember(_crewMemberScriptable);
+                        crewMemberComponent.playerLogo = followPlayer.GetComponent<PlayerLogo>();
                     }
                     else
                     {
                         Debug.LogError($"ScriptableObject for crew member {i} is null.");
                     }
-                }
-                else
-                {
-                    Debug.LogError($"Graphics child not found in instantiated character {_characterSpawner.name}.");
-                }
+
             }
         }
         // Get  random vector to the NavMeshSurface

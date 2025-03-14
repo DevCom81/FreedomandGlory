@@ -15,7 +15,20 @@ namespace CrewManagement
         public SerializableDictionary<ERoleId, int> skillsLevel = new SerializableDictionary<ERoleId, int>();
         public SerializableDictionary<ERoleId, int> skillsXp = new SerializableDictionary<ERoleId, int>();
 
-	    //PRIVATE
+        [SerializeField] private bool hasBulletInHands = false;
+        [SerializeField] private bool hasPlankInHands = false;
+        [SerializeField] private bool hasBucketInHands = false;
+
+        
+        public bool HasSomethingInHands { get { return hasBulletInHands || hasPlankInHands || hasBucketInHands; } }
+
+        public bool HasBulletInHands { get { return hasBulletInHands; } set { hasBulletInHands = value; } }
+
+        public bool HasPlankInHands { get { return hasPlankInHands; } set { hasPlankInHands = value; } }
+
+        public bool HasBucketInHands { get { return hasBucketInHands; } set { hasBucketInHands = value; } }
+
+        //PRIVATE
         //Is set to public temporarly for testing purpose
         public List<string> effects = new List<string>();
         #endregion

@@ -38,7 +38,7 @@ namespace Tasks
 
         protected override void CanPerformTask()
         {
-            canPerformTask = crewMember.BulletInArms && !isReloadDone;
+            canPerformTask = crewMember.HasBulletInHands && !isReloadDone;
         }
 
         #endregion
@@ -52,7 +52,7 @@ namespace Tasks
                 cannon.Reload();
             }
             isReloadDone = true;
-            crewMember.BulletInArms = false;
+            crewMember.HasBulletInHands = false;
             fireCannonBallTask.ShowButton();
         }
 

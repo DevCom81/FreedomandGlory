@@ -81,7 +81,7 @@ namespace UI
                 textProgress.enabled = showTextProgress;
             }
 
-            DisplayProgressBar(false);
+            //DisplayProgressBar(false);
         }
 
 
@@ -133,7 +133,7 @@ namespace UI
 
         public void ResetProgress()
         {
-            DisplayProgressBar(false);
+            //DisplayProgressBar(false);
             progressImage.fillAmount = 0f;
             progress = 0f;
         }

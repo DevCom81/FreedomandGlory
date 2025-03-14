@@ -58,5 +58,7 @@ namespace UI
             currentRect = rects[_index];
             currentRect.gameObject.SetActive(true);
         }
+
+
     }
 }

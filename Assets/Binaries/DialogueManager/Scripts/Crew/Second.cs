@@ -32,7 +32,6 @@ namespace CrewManagement
         private int desiredPay = 2;
         private int mutinyLevel = 0;
         private TagTask task = TagTask.IDLE;
-        [SerializeField] bool bulletInArms;
 
 
 
@@ -42,7 +41,6 @@ namespace CrewManagement
         public List<Task> tasksToDo = new List<Task>();
 
         public GameObject PrefabCharacter { get => prefabCharacter; set => prefabCharacter = value; }
-        public bool BulletInArms { get => bulletInArms; set => bulletInArms = value; }
         public TagTask Task { get => task; set => task = value; }
         public int Id { get => id; set => id = value; }
         #endregion

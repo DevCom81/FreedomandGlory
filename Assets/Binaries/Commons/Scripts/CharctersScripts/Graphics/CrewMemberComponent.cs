@@ -8,6 +8,7 @@ using UnityEngine.UI;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UI;
 
 
 namespace StateMachine
@@ -19,6 +20,8 @@ namespace StateMachine
         public ScriptableObject _crewMemberScriptable;
         //PRIVATES
         //PUBLICS
+
+        public PlayerLogo playerLogo;
 
         #endregion
         #region Methods

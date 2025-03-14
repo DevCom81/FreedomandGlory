@@ -25,6 +25,7 @@ namespace Tasks
 
         [SerializeField] protected string taskName = "Task";
         [SerializeField] protected ERoleId role;
+        [SerializeField] protected Sprite logoTask;
 
         protected ETaskStage stage = ETaskStage.IDLE;
 
@@ -66,6 +67,10 @@ namespace Tasks
 
         protected virtual void Start()
         {
+            if(logoTask == null)
+            {
+                Debug.LogWarning($"Logo image is missing on {name}");
+            }
             stage = ETaskStage.IDLE;
             if (UnitSelectionManager.Instance.UnitsSelected.Count == 0)
             {
@@ -80,17 +85,9 @@ namespace Tasks
             Debug.Log("ENTER");
             rtsController = _collider.gameObject.GetComponentInChildren<RTSPlayerController>();
             collisonObject = _collider.gameObject;
-            //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
-            //Debug.Log($"composant actif = {_rtsController.enabled}");
 
-            //if (_rtsController.enabled == true)
-            //{
-            //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
 
             scriptableCharacter = _collider.gameObject.GetComponentInChildren<CrewMemberComponent>();
-            //Debug.LogWarning("CrewMemberComponent trouvé sur " + collision.gameObject.name);
-
-            //_rtsController.StopMovement();
 
             if (scriptableCharacter)
             {
@@ -136,6 +133,8 @@ namespace Tasks
         {
             if(needToStopMovement) stage = ETaskStage.SETUP;
             UpdateSelectionManager(true);
+
+            scriptableCharacter.playerLogo.OnTaskInitialized(logoTask);
         }
 
         protected virtual void PerformTask()
@@ -148,6 +147,7 @@ namespace Tasks
         {
             if (needToStopMovement) stage = ETaskStage.ENDING;
             OnTaskStopped?.Invoke();
+            scriptableCharacter.playerLogo.OnTaskInterrupted();
             if (needToStopMovement) UpdateSelectionManager(false);
         }
 
@@ -162,6 +162,7 @@ namespace Tasks
             stage = ETaskStage.ENDING;
             if (role != ERoleId.CREWMATE)
                 crewMember.AddSkillXp(role);
+            scriptableCharacter.playerLogo.OnTaskDone();
             UpdateSelectionManager(false);
         }
 
