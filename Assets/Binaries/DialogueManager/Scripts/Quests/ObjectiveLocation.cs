@@ -10,16 +10,16 @@ namespace Quests
     [CreateAssetMenu(fileName = "LocationObjective", menuName = "Quests/Objectives/Location", order = 1)]
     public class ObjectiveLocation : Objective
     {
-        [SerializeField] ELocationId _locationId;
-        public override void UnlockObjective(Crew crew)
+        [SerializeField] ELocationId locationId;
+        public override void UnlockObjective(Crew _crew)
         {
-            base.UnlockObjective(crew);
+            base.UnlockObjective(_crew);
             QuestObserver.Instance.OnLocationChanged.AddListener(OnLocationChanged);
             
         }
-        private void OnLocationChanged(ELocationId location)
+        private void OnLocationChanged(ELocationId _location)
         {
-            if (location.Equals(_locationId))
+            if (_location.Equals(locationId))
                 CompleteObjective();
         }
     }

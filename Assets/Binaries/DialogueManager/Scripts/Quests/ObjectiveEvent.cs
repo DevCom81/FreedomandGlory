@@ -11,16 +11,16 @@ namespace Quests
     [CreateAssetMenu(fileName = "EventObjective", menuName = "Quests/Objectives/Event", order = 1)]
     public class ObjectiveEvent : Objective
     {
-        [SerializeField] string _event;
-        public override void UnlockObjective(Crew crew)
+        [SerializeField] string @event;
+        public override void UnlockObjective(Crew _crew)
         {
-            base.UnlockObjective(crew);
+            base.UnlockObjective(_crew);
             QuestObserver.Instance.OnEventHappens.AddListener(OnEventHappens);
             
         }
-        private void OnEventHappens(string eventName)
+        private void OnEventHappens(string _eventName)
         {
-            if (_event.Equals(eventName))
+            if (@event.Equals(_eventName))
                 CompleteObjective();
         }
         protected override void TestObjective()

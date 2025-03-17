@@ -28,156 +28,156 @@ namespace Quests
     [CreateAssetMenu(fileName = "CrewStatObjective", menuName = "Quests/Objectives/CrewStat", order = 1)]
     public class ObjectiveCrewStat : ObjectiveStat
     {
-        [SerializeField] ECrewStat _crewStat;
-        [SerializeField] ERoleId _role;
-        public override void UnlockObjective(Crew crew)
+        [SerializeField] ECrewStat crewStat;
+        [SerializeField] ERoleId role;
+        public override void UnlockObjective(Crew _crew)
         {
-            base.UnlockObjective(crew);
+            base.UnlockObjective(_crew);
             QuestObserver.Instance.OnCrewStatChanged.AddListener(OnCrewStatChanged);
             QuestObserver.Instance.OnCrewRoleChanged.AddListener(OnCrewRoleChanged);
             
         }
         public override string Display()
         {
-            switch (_crewStat)
+            switch (crewStat)
             {
                 case ECrewStat.MONEY:
-                switch (_compare)
+                switch (compare)
                     {
-                        case EStatCompare.OVER: return "Avoir plus de " + _amount + " pieces d'or : ("+_crew.GetMoney()+")";
-                        case EStatCompare.EQUAL: return "Avoir " + _amount + " pieces d'or : "+_crew.GetMoney()+")";
-                        case EStatCompare.UNDER:return "Avoir moins de " + _amount + " pieces d'or : ("+_crew.GetMoney()+")";
+                        case EStatCompare.OVER: return "Avoir plus de " + amount + " pieces d'or : ("+crew.GetMoney()+")";
+                        case EStatCompare.EQUAL: return "Avoir " + amount + " pieces d'or : "+crew.GetMoney()+")";
+                        case EStatCompare.UNDER:return "Avoir moins de " + amount + " pieces d'or : ("+crew.GetMoney()+")";
                     }
                 break;
                 case ECrewStat.CREWMATE_SALARY:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter le salaire des matelots au dessus de "+_amount+" ("+_crew.GetCrewMateSalary()+")";
-                        case EStatCompare.EQUAL: return "Passer le salaire des matelots à "+_amount+" ("+_crew.GetCrewMateSalary()+")";
-                        case EStatCompare.UNDER:return "Baisser le salaire des matelots en dessous de "+_amount+" ("+_crew.GetCrewMateSalary()+")";
+                        case EStatCompare.OVER: return "Augmenter le salaire des matelots au dessus de "+amount+" ("+crew.GetCrewMateSalary()+")";
+                        case EStatCompare.EQUAL: return "Passer le salaire des matelots à "+amount+" ("+crew.GetCrewMateSalary()+")";
+                        case EStatCompare.UNDER:return "Baisser le salaire des matelots en dessous de "+amount+" ("+crew.GetCrewMateSalary()+")";
                     }
                 break;
                 case ECrewStat.HEALTH:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la vie moyenne de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
-                        case EStatCompare.EQUAL: return "Passer la vie moyenne de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
-                        case EStatCompare.UNDER:return "Baisser la vie moyenne de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HEALTH)+")";
+                        case EStatCompare.OVER: return "Augmenter la vie moyenne de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.HEALTH)+")";
+                        case EStatCompare.EQUAL: return "Passer la vie moyenne de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.HEALTH)+")";
+                        case EStatCompare.UNDER:return "Baisser la vie moyenne de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.HEALTH)+")";
                     }
                 break;
                 case ECrewStat.HAPPINESS:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
-                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
-                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
                     }
                 break;
                 case ECrewStat.TRUST:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter le respect de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
-                        case EStatCompare.EQUAL: return "Passer le respect de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
-                        case EStatCompare.UNDER:return "Baisser le respect de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.TRUST)+")";
+                        case EStatCompare.OVER: return "Augmenter le respect de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.TRUST)+")";
+                        case EStatCompare.EQUAL: return "Passer le respect de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.TRUST)+")";
+                        case EStatCompare.UNDER:return "Baisser le respect de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.TRUST)+")";
                     }
                 break;
                 case ECrewStat.MUTINY:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la mutinerie de votre équipage au dessus de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
-                        case EStatCompare.EQUAL: return "Passer la mutinerie de votre équipage à "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
-                        case EStatCompare.UNDER:return "Baisser la mutinerie de votre équipage en dessous de "+_amount+" ("+_crew.GetAverageStat(ESecondStat.MUTINY)+")";
+                        case EStatCompare.OVER: return "Augmenter la mutinerie de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.MUTINY)+")";
+                        case EStatCompare.EQUAL: return "Passer la mutinerie de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.MUTINY)+")";
+                        case EStatCompare.UNDER:return "Baisser la mutinerie de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.MUTINY)+")";
                     }
                 break;
                 case ECrewStat.NUMBER_OF_SECONDS:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Avoir plus de "+_amount+" seconds ("+_crew.SecondCount()+")";
-                        case EStatCompare.EQUAL: return "Avoir "+_amount+" seconds ("+_crew.SecondCount()+")";
-                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" seconds ("+_crew.SecondCount()+")";
+                        case EStatCompare.OVER: return "Avoir plus de "+amount+" seconds ("+crew.SecondCount()+")";
+                        case EStatCompare.EQUAL: return "Avoir "+amount+" seconds ("+crew.SecondCount()+")";
+                        case EStatCompare.UNDER:return "Avoir moins de "+amount+" seconds ("+crew.SecondCount()+")";
                     }
                 break;
                 case ECrewStat.NUMBER_OF_CREWMATES:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Avoir plus de "+_amount+" matelots ("+_crew.CrewmateCount()+")";
-                        case EStatCompare.EQUAL: return "Avoir "+_amount+" matelots ("+_crew.CrewmateCount()+")";
-                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" matelots ("+_crew.CrewmateCount()+")";
+                        case EStatCompare.OVER: return "Avoir plus de "+amount+" matelots ("+crew.CrewmateCount()+")";
+                        case EStatCompare.EQUAL: return "Avoir "+amount+" matelots ("+crew.CrewmateCount()+")";
+                        case EStatCompare.UNDER:return "Avoir moins de "+amount+" matelots ("+crew.CrewmateCount()+")";
                     }
                 break;
                 case ECrewStat.ROLE:
-                    Crew c = _crew;
-                    Role role = c.GetRoleById(_role);
-                    string roleName = role.roleName;
-                    switch (_compare)
+                    Crew c = crew;
+                    Role Role = c.GetRoleById(role);
+                    string roleName = Role.roleName;
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
-                        case EStatCompare.EQUAL: return "Avoir "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
-                        case EStatCompare.UNDER:return "Avoir moins de "+_amount+" "+roleName+" ("+_crew.GetSecondWithRole(_role)+")";
+                        case EStatCompare.OVER: return "Avoir "+ amount + " " + roleName + " (" + crew.GetSecondWithRole(this.role)+")";
+                        case EStatCompare.EQUAL: return "Avoir "+ amount + " " + roleName + " (" + crew.GetSecondWithRole(this.role)+")";
+                        case EStatCompare.UNDER:return "Avoir moins de "+ amount + " " + roleName + " (" + crew.GetSecondWithRole(this.role)+")";
                     }
                 break;
                 case ECrewStat.TOTAL_CREW_SIZE:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Avoir un équipage de plus de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
-                        case EStatCompare.EQUAL: return "Avoir un équipage de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
-                        case EStatCompare.UNDER:return "Avoir un équipage de moins de "+_amount+" personnes ("+_crew.TotalCrewCount()+")";
+                        case EStatCompare.OVER: return "Avoir un équipage de plus de "+amount+" personnes ("+crew.TotalCrewCount()+")";
+                        case EStatCompare.EQUAL: return "Avoir un équipage de "+amount+" personnes ("+crew.TotalCrewCount()+")";
+                        case EStatCompare.UNDER:return "Avoir un équipage de moins de "+amount+" personnes ("+crew.TotalCrewCount()+")";
                     }
                 break;
                 case ECrewStat.SHIP_LIFE:
-                    switch (_compare)
+                    switch (compare)
                     {
-                        case EStatCompare.OVER: return "Votre navire doit avoir plus de "+_amount+" points de vie ("+_crew.ShipStat.CurrentHealth+")";
-                        case EStatCompare.EQUAL: return "Votre navire doit avoir  "+_amount+" points de vie ("+_crew.ShipStat.CurrentHealth+")";
-                        case EStatCompare.UNDER:return "Votre navire doit avoir  moins de "+_amount+" points de vie ("+_crew.ShipStat.CurrentHealth+")";
+                        case EStatCompare.OVER: return "Votre navire doit avoir plus de "+amount+" points de vie ("+crew.ShipStat.CurrentHealth+")";
+                        case EStatCompare.EQUAL: return "Votre navire doit avoir  "+amount+" points de vie ("+crew.ShipStat.CurrentHealth+")";
+                        case EStatCompare.UNDER:return "Votre navire doit avoir  moins de "+amount+" points de vie ("+crew.ShipStat.CurrentHealth+")";
                     }
                 break;
             }
             return "Description non disponible";
         }
-        private void OnCrewStatChanged(ECrewStat stat, int value)
+        private void OnCrewStatChanged(ECrewStat _stat, int _value)
         {
-            if (_crewStat == ECrewStat.NUMBER_OF_CREWMATES)
+            if (crewStat == ECrewStat.NUMBER_OF_CREWMATES)
             {
-                UnityEngine.Debug.Log("nb crewmate " + _crew.CrewmateManager.GetCrewmateTotal());
+                UnityEngine.Debug.Log("nb crewmate " + crew.CrewmateManager.GetCrewmateTotal());
             }
-            if (_crewStat == stat)
+            if (crewStat == _stat)
             {
-                OnStatChanged(value);
+                OnStatChanged(_value);
             }
         }
-        private void OnCrewRoleChanged(ECrewStat stat)
+        private void OnCrewRoleChanged(ECrewStat _stat)
         {
-            if (_crewStat == stat)
+            if (crewStat == _stat)
             {
-                OnStatChanged(_crew.GetSecondWithRole(_role));
+                OnStatChanged(crew.GetSecondWithRole(role));
             }
         }
         protected override void TestObjective()
         {
-            switch (_crewStat)
+            switch (crewStat)
             {
-                case ECrewStat.MONEY: OnCrewStatChanged(ECrewStat.MONEY, _crew.GetMoney());
+                case ECrewStat.MONEY: OnCrewStatChanged(ECrewStat.MONEY, crew.GetMoney());
                     break;
-                case ECrewStat.HEALTH: OnCrewStatChanged(ECrewStat.HEALTH, _crew.GetAverageStat(ESecondStat.HEALTH));
+                case ECrewStat.HEALTH: OnCrewStatChanged(ECrewStat.HEALTH, crew.GetAverageStat(ESecondStat.HEALTH));
                     break;
-                case ECrewStat.HAPPINESS: OnCrewStatChanged(ECrewStat.HAPPINESS, _crew.GetAverageStat(ESecondStat.HAPPINESS));
+                case ECrewStat.HAPPINESS: OnCrewStatChanged(ECrewStat.HAPPINESS, crew.GetAverageStat(ESecondStat.HAPPINESS));
                     break;
-                case ECrewStat.TRUST: OnCrewStatChanged(ECrewStat.TRUST, _crew.GetAverageStat(ESecondStat.TRUST));
+                case ECrewStat.TRUST: OnCrewStatChanged(ECrewStat.TRUST, crew.GetAverageStat(ESecondStat.TRUST));
                     break;
-                case ECrewStat.MUTINY: OnCrewStatChanged(ECrewStat.MUTINY, _crew.GetAverageStat(ESecondStat.MUTINY));
+                case ECrewStat.MUTINY: OnCrewStatChanged(ECrewStat.MUTINY, crew.GetAverageStat(ESecondStat.MUTINY));
                     break;
-                case ECrewStat.NUMBER_OF_SECONDS: OnCrewStatChanged(ECrewStat.NUMBER_OF_SECONDS, _crew.SecondCount());
+                case ECrewStat.NUMBER_OF_SECONDS: OnCrewStatChanged(ECrewStat.NUMBER_OF_SECONDS, crew.SecondCount());
                     break;
-                case ECrewStat.NUMBER_OF_CREWMATES: OnCrewStatChanged(ECrewStat.NUMBER_OF_CREWMATES, _crew.CrewmateCount());
+                case ECrewStat.NUMBER_OF_CREWMATES: OnCrewStatChanged(ECrewStat.NUMBER_OF_CREWMATES, crew.CrewmateCount());
                     break;
-                case ECrewStat.TOTAL_CREW_SIZE: OnCrewStatChanged(ECrewStat.TOTAL_CREW_SIZE, _crew.TotalCrewCount());
+                case ECrewStat.TOTAL_CREW_SIZE: OnCrewStatChanged(ECrewStat.TOTAL_CREW_SIZE, crew.TotalCrewCount());
                     break;
                 case ECrewStat.ROLE: OnCrewRoleChanged(ECrewStat.ROLE);
                     break;
-                case ECrewStat.CREWMATE_SALARY: OnCrewStatChanged(ECrewStat.CREWMATE_SALARY, _crew.GetCrewMateSalary());
+                case ECrewStat.CREWMATE_SALARY: OnCrewStatChanged(ECrewStat.CREWMATE_SALARY, crew.GetCrewMateSalary());
                     break;
-                case ECrewStat.SHIP_LIFE: OnCrewStatChanged(ECrewStat.SHIP_LIFE, (int)math.ceil(_crew.ShipStat.CurrentHealth));
+                case ECrewStat.SHIP_LIFE: OnCrewStatChanged(ECrewStat.SHIP_LIFE, (int)math.ceil(crew.ShipStat.CurrentHealth));
                     break;
             }
         }

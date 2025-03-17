@@ -17,27 +17,27 @@ namespace Quests
     [CreateAssetMenu(fileName = "StatObjective", menuName = "Quests/Objectives/Stat", order = 1)]
     public class ObjectiveStat : Objective
     {
-        [SerializeField] protected EStatCompare _compare;
-        [SerializeField] protected int _amount;   
+        [SerializeField] protected EStatCompare compare;
+        [SerializeField] protected int amount;   
 
-        protected void OnStatChanged(int value)
+        protected void OnStatChanged(int _value)
         {
-            switch (_compare)
+            switch (compare)
             {
                 case EStatCompare.OVER:
-                    if (value >= _amount)
+                    if (_value >= amount)
                         CompleteObjective();
                     else
                         IsDone = false;
                 break;
                 case EStatCompare.EQUAL:
-                    if (value == _amount)
+                    if (_value == amount)
                         CompleteObjective();
                     else
                         IsDone = false;
                 break;
                 case EStatCompare.UNDER:
-                    if (value <= _amount)
+                    if (_value <= amount)
                         CompleteObjective();
                     else
                         IsDone = false;

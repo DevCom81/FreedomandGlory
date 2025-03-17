@@ -10,11 +10,18 @@ using Managers;
 
 namespace Quests
 {
+    [Serializable]
+    public class QuestManagerData
+    {
+        public List<int> completedQuestId;
+        [SerializeField] public List<Quest> currentQuests;
+
+    }
     public class QuestManager : MonoBehaviour
     {
-        [SerializeField] List<Quest> _quests;
-        [SerializeField] Crew _crew;
-        public List<Quest> _currentQuests;
+        [SerializeField] List<Quest> quests;
+        [SerializeField] Crew crew;
+        [SerializeField] public QuestManagerData data;
         public static QuestManager Instance;
         private void Awake()
         {
@@ -29,46 +36,47 @@ namespace Quests
         private void Start() 
         {
         }
-        public void UnlockQuest(int id)
+        public void UnlockQuest(int _id)
         {
-            foreach (Quest quest in _quests)
+            foreach (Quest quest in quests)
             {
-                if (quest.Id == id)
+                if (quest.Id == _id)
                 {
-                    if (_currentQuests.Contains(quest))
+                    if (data.currentQuests.Contains(quest))
                     {
                         return;
                     }
                     quest.Reset();
-                    quest._questFinishedEvent.AddListener(OnQuestCompleted);
-                    _currentQuests.Add(quest);
-                    quest.UnlockQuest(_crew);
+                    quest.questFinishedEvent.AddListener(OnQuestCompleted);
+                    data.currentQuests.Add(quest);
+                    quest.UnlockQuest(crew);
                     return;
                 }
             }
             throw new Exception("Given Quest ID doesn't exist");
         }
-        private void OnQuestCompleted(int finishedQuestId)
+        private void OnQuestCompleted(int _finishedQuestId)
         {
             int id = -1;
             string rewardEvent = "";
             List<int> questIds = new List<int>();
-            for (int i = 0; i < _currentQuests.Count; i++) 
+            for (int i = 0; i < data.currentQuests.Count; i++) 
             {
-                if (_currentQuests[i].Id == finishedQuestId)
+                if (data.currentQuests[i].Id == _finishedQuestId)
                 {
-                    _currentQuests[i]._questFinishedEvent.RemoveAllListeners();
+                    data.currentQuests[i].questFinishedEvent.RemoveAllListeners();
+                    data.completedQuestId.Add(_finishedQuestId);
                     id = i;
                 }
             }
             if (id != -1)
             {
                 // Get Rewards
-                Quest completedQuest = _currentQuests[id];
-                _crew.AddMoney(completedQuest.RewardMoney);
+                Quest completedQuest = data.currentQuests[id];
+                crew.AddMoney(completedQuest.RewardMoney);
                 foreach (KeyValuePair<ItemData, int> itemAmountPair in completedQuest.RewardItems)
                 {
-                    _crew.data.inventory.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
+                    crew.data.inventory.AddItemToInventory(itemAmountPair.Key, itemAmountPair.Value);
                 }
                 foreach (int questId in completedQuest.RewardQuestIds)
                 {
@@ -86,7 +94,7 @@ namespace Quests
                 {
                     LocationManager.Instance.SetLocationLockState(_eLocId, true);
                 }
-                _currentQuests.Remove(_currentQuests[id]);
+                data.currentQuests.Remove(data.currentQuests[id]);
             }
             if (!rewardEvent.Equals(""))
                 DialogueManager.Instance.Happens(rewardEvent);

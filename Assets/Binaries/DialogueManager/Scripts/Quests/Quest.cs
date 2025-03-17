@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using CrewManagement;
@@ -9,50 +10,58 @@ using UnityEngine.Events;
 
 namespace Quests
 {
+    [Serializable]
+    public class QuestData
+    {
+        public List<int> completedObjectivesId;
+
+    }
     [CreateAssetMenu(fileName = "Quest", menuName = "Quests/Quest", order = 1)]
     public class Quest : ScriptableObject
     {
         #region Champs
+        [SerializeField] QuestData data;
         // INSPECTOR
-        [SerializeField] int _id;
-        [SerializeField] bool _isHidden;
-        [SerializeField] string _title;
-        [SerializeField] string _description;
-        [SerializeField] public List<Objective> _objectives = new List<Objective>();
+        [SerializeField] int id;
+        [SerializeField] bool isHidden;
+        [SerializeField] string title;
+        [SerializeField] string description;
+        [SerializeField] public List<Objective> objectives = new List<Objective>();
         [Header("Rewards")]
-        [SerializeField] int _rewardMoney;
-        [SerializeField] SerializableDictionary<ItemData, int> _rewardItems;
-        [SerializeField] List<int> _rewardQuestIds;
-        [SerializeField] List<Story> _rewardStories;
-        [SerializeField] List<ELocationId> _RewardLocation = new List<ELocationId>();
-        [SerializeField] string _rewardEvent;
+        [SerializeField] int rewardMoney;
+        [SerializeField] SerializableDictionary<ItemData, int> rewardItems;
+        [SerializeField] List<int> rewardQuestIds;
+        [SerializeField] List<Story> rewardStories;
+        [SerializeField] List<ELocationId> rewardLocation = new List<ELocationId>();
+        [SerializeField] string rewardEvent;
         // PRIVATE
-        private bool _isDone = false;
-        [SerializeField] private bool _isUnlocked = false;
+        private bool isDone = false;
+        [SerializeField] private bool isUnlocked = false;
         // PUBLIC
-        public IntEvent _questFinishedEvent = new IntEvent();
-        public string Title { get => _title; set => _title = value; }
-        public string Description { get => _description; set => _description = value; }
-        public bool IsUnlocked { get => _isUnlocked; set => _isUnlocked = value; }
-        public bool IsDone { get => _isDone; set => _isDone = value; }
-        public int Id { get => _id; set => _id = value; }
-        public int RewardMoney { get => _rewardMoney; set => _rewardMoney = value; }
-        public SerializableDictionary<ItemData, int> RewardItems { get => _rewardItems; set => _rewardItems = value; }
-        public List<int> RewardQuestIds { get => _rewardQuestIds; set => _rewardQuestIds = value; }
-        public bool IsHidden { get => _isHidden; set => _isHidden = value; }
-        public List<Story> RewardStories { get => _rewardStories; set => _rewardStories = value; }
-        public string RewardEvent { get => _rewardEvent; set => _rewardEvent = value; }
-        public List<ELocationId> RewardLocation { get => _RewardLocation; set => _RewardLocation = value; }
+        public IntEvent questFinishedEvent = new IntEvent();
+        public string Title { get => title; set => title = value; }
+        public string Description { get => description; set => description = value; }
+        public bool IsUnlocked { get => isUnlocked; set => isUnlocked = value; }
+        public bool IsDone { get => isDone; set => isDone = value; }
+        public int Id { get => id; set => id = value; }
+        public int RewardMoney { get => rewardMoney; set => rewardMoney = value; }
+        public SerializableDictionary<ItemData, int> RewardItems { get => rewardItems; set => rewardItems = value; }
+        public List<int> RewardQuestIds { get => rewardQuestIds; set => rewardQuestIds = value; }
+        public bool IsHidden { get => isHidden; set => isHidden = value; }
+        public List<Story> RewardStories { get => rewardStories; set => rewardStories = value; }
+        public string RewardEvent { get => rewardEvent; set => rewardEvent = value; }
+        public List<ELocationId> RewardLocation { get => rewardLocation; set => rewardLocation = value; }
         #endregion
 
-        public void UnlockQuest(Crew crew)
+        public void UnlockQuest(Crew _crew)
         {
-            _isUnlocked = true;
-            foreach(Objective obj in _objectives)
+            isUnlocked = true;
+            data.completedObjectivesId.Clear();
+            foreach(Objective obj in objectives)
             {
                 obj.Reset();
                 obj.OnObjectiveFinished.AddListener(OnObjectiveComplete);
-                obj.UnlockObjective(crew);
+                obj.UnlockObjective(_crew);
             }
             OnObjectiveComplete();
         }
@@ -61,27 +70,30 @@ namespace Quests
         public void OnObjectiveComplete()
         {
             int objCompleted = 0;
-            foreach(Objective obj in _objectives)
+            foreach(Objective obj in objectives)
             {
                 if (obj.IsDone)
+                {
+                    data.completedObjectivesId.Add(obj.objectiveId);
                     objCompleted++;
+                }
             }
-            if (objCompleted >= _objectives.Count)
+            if (objCompleted >= objectives.Count)
             {
                 Debug.Log("Quest done");
-                _isDone = true;
-                foreach(Objective obj in _objectives)
+                isDone = true;
+                foreach(Objective obj in objectives)
                 {
                     Debug.Log("Remove listener from "+obj.Description);
                     obj.OnObjectiveFinished.RemoveAllListeners();
                 }
-                _questFinishedEvent.Invoke(_id);
+                questFinishedEvent.Invoke(id);
             }
         }
         public void Reset()
         {
-            _isDone = false;
-            _isUnlocked = false;
+            isDone = false;
+            isUnlocked = false;
         } 
         #endregion
     }

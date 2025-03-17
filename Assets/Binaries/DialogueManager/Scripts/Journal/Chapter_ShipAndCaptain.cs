@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Health;
 using MyNameSpace;
+using Quests;
 using Stat;
 using TMPro;
 using UnityEngine;
@@ -73,10 +74,12 @@ namespace CrewManagement
         private void ShipNameChanged(string newName)
         {
             crew.data.shipName = newName;
+            QuestObserver.Instance.OnEventHappens.Invoke("ShipNameChanged");
         }
         private void CaptainNameChanged(string newName)
         {
             crew.data.captain.sailorName = newName;
+            QuestObserver.Instance.OnEventHappens.Invoke("CaptainNameChanged");
         }
     }
 }

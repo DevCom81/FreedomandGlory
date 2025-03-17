@@ -10,11 +10,11 @@ namespace Quests
     [CreateAssetMenu(fileName = "ItemObjective", menuName = "Quests/Objectives/Item", order = 1)]
     public class ObjectiveItem : Objective
     {
-        [SerializeField] ItemData _item;
-        [SerializeField] int _amount;
-        public override void UnlockObjective(Crew crew)
+        [SerializeField] ItemData item;
+        [SerializeField] int amount;
+        public override void UnlockObjective(Crew _crew)
         {
-            base.UnlockObjective(crew);
+            base.UnlockObjective(_crew);
             QuestObserver.Instance.OnInventoryChanged.AddListener(OnInventoryChanged);
             TestObjective();
             
@@ -25,7 +25,7 @@ namespace Quests
         }
         private void OnInventoryChanged()
         {
-            if (_crew.data.inventory.GetItemAmount(_item.itemId) >= _amount)
+            if (crew.data.inventory.GetItemAmount(item.itemId) >= amount)
                 CompleteObjective();
         }
         protected override void TestObjective()

@@ -10,35 +10,33 @@ namespace Quests
     {
         #region Champs
         // INSPECTOR
-        [SerializeField] protected string _description;
+        [SerializeField] public int objectiveId;
+        [SerializeField] protected string description;
         // PRIVATE
-        [SerializeField] private bool _isDone = false;
-        [SerializeField] private bool _isUnlocked = false;
-        protected Crew _crew;
+        [SerializeField] private bool isDone = false;
+        protected Crew crew;
         // PUBLIC
-        public string Description { get => _description; set => _description = value; }
-        public bool IsDone { get => _isDone; set => _isDone = value; }
+        public string Description { get => description; set => description = value; }
+        public bool IsDone { get => isDone; set => isDone = value; }
         public UnityEvent OnObjectiveFinished = new UnityEvent();
         #endregion
 
         #region Methods
-        public virtual void UnlockObjective(Crew crew)
+        public virtual void UnlockObjective(Crew _crew)
         {
-            _isUnlocked = true;
-            _crew = crew;
+            this.crew = _crew;
             TestObjective();
         }
-        public virtual string Display() { return _description; }
+        public virtual string Display() { return description; }
         public virtual void Reset() 
         {
-            _isDone = false;
-            _isUnlocked = false;
+            isDone = false;
         }
         public void CompleteObjective()
         {
-            if (!_isDone && _isUnlocked)
+            if (!isDone)
             {
-                _isDone = true;
+                isDone = true;
                 OnObjectiveFinished.Invoke();
             }
         }

@@ -8,10 +8,10 @@ namespace Quests
 {
     public class ObjectiveView : MonoBehaviour
     {
-        [SerializeField] TMP_Text _text;
-        [SerializeField] Image _checkmark;
+        [SerializeField] TMP_Text text;
+        [SerializeField] Image checkmark;
 
-        public TMP_Text Text { get => _text; set => _text = value; }
-        public Image Checkmark { get => _checkmark; set => _checkmark = value; }
+        public TMP_Text Text { get => text; set => text = value; }
+        public Image Checkmark { get => checkmark; set => checkmark = value; }
     }
 }

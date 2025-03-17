@@ -34,14 +34,14 @@ namespace CrewManagement
         {
             questCanvas.gameObject.SetActive(true);
             PopulateQuestScrollView();
-            if (QuestManager.Instance._currentQuests.Count == 0)
+            if (QuestManager.Instance.data.currentQuests.Count == 0)
             {
                 questRightPage.SetActive(false);
             }
             else
             {
                 questRightPage.SetActive(true);
-                OnQuestClicked(QuestManager.Instance._currentQuests[0]);
+                OnQuestClicked(QuestManager.Instance.data.currentQuests[0]);
             }
         }
         private void PopulateQuestScrollView()
@@ -52,7 +52,7 @@ namespace CrewManagement
             }
             questViews.Clear();
 
-            foreach (Quest quest in QuestManager.Instance._currentQuests)
+            foreach (Quest quest in QuestManager.Instance.data.currentQuests)
             {
                 if (!quest.IsHidden)
                 {
@@ -86,7 +86,7 @@ namespace CrewManagement
                 Destroy(obj);
             }
             objectivesViews.Clear();
-            foreach (Objective obj in _quest._objectives)
+            foreach (Objective obj in _quest.objectives)
             {
                 GameObject go = Instantiate(objectivePrefab, objectiveContent);
                 objectivesViews.Add(go);
