@@ -2,7 +2,6 @@ using Boat;
 using Effects;
 using Health;
 using MyNameSpace;
-using Spawner;
 using Stat;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,7 +17,7 @@ namespace Managers
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] private ShipStat scriptablePlayerHealth;
+        [SerializeField] private BoatStats scriptablePlayerHealth;
         //[SerializeField] private BoatSpawner boatSpawner;
         [SerializeField] private GameObject boatSpawner;
         [SerializeField] private Fireworks fireworks;
@@ -41,7 +40,7 @@ namespace Managers
 
 
         private BoatHealth enemyBoatHealthScript;
-        private ShipStat scriptableEnemyShipStat;
+        private BoatStats scriptableEnemyShipStat;
 
         private bool isDefeat;
         private float scriptableEnemyCurrentHealth;
@@ -144,6 +143,11 @@ namespace Managers
                 scriptablePlayerHealth.CurrentHealth += 5f;
                 HandleVictory();
 
+            }
+            else if (scriptablePlayerHealth.BoatStatsData.HasSunk)
+            {
+                deathPlayerEvent.Invoke();
+                HandleDefeat();
             }
         }
 

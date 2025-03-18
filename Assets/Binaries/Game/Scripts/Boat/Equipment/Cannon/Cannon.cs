@@ -42,11 +42,12 @@ namespace Boat.Equipment
         {
             if (isLoaded)
             {
-                CannonBall new_cannon_ball = Instantiate(prefabCannonBall,
+                CannonBall new_cannon_ball = Instantiate(ball ? ball : prefabCannonBall,
                  cannonHole.position,
                  Quaternion.LookRotation(_target - cannonHole.position));
                  new_cannon_ball.target = _target;
-
+                new_cannon_ball.Fire();
+                ball = null;
                 isLoaded = false;
             }
         }

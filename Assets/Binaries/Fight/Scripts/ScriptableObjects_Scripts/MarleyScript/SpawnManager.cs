@@ -5,7 +5,7 @@ using MyNameSpace;
 using Stat;
 using UnityEngine;
 
-namespace Spawner
+namespace Spawner_Legacy
 {
     public class SpawnManager : MonoBehaviour
     {

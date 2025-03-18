@@ -11,7 +11,6 @@ namespace Tasks
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] protected ProgressTask progressTask;
         [SerializeField] protected float defaultTimer = 3f;
         protected float timer;
 
@@ -36,11 +35,6 @@ namespace Tasks
         protected override void Start()
         {
             base.Start();
-
-            if(progressTask == null)
-            {
-                progressTask = GetComponentInChildren<ProgressTask>();
-            }
         }
 
         #endregion

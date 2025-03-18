@@ -2,7 +2,7 @@ using Health;
 using Managers;
 using UnityEngine;
 
-namespace Spawner
+namespace Spawner_Legacy
 {
     public class BoatSpawner : MonoBehaviour
     {

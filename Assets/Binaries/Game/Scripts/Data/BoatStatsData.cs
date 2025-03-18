@@ -23,6 +23,13 @@ namespace Boat.Data
         public int ammunitionStorage;
         public float fireRate;
 
+        [Header("Planks")]
+        public int maxPlanks = 100;
+        public int planks = 50;
+
+        [Header("Water Flood")]
+        public float waterFlood = 0f;
+
         [Header("BoatParts")]
         public BoatPartsData boatPartsData = new BoatPartsData();
 
@@ -34,6 +41,16 @@ namespace Boat.Data
 
         public float Accuracy { get { CalculateAccuracy(); return accuracy; } }
         public float Swiftness { get { CalculateAccuracy(); return swiftness; } }
+
+        public float WaterFlood { get { return waterFlood; } set {  waterFlood = value; waterFlood = Mathf.Clamp(waterFlood, 0f, 100f); } } 
+
+        public bool HasSunk { get { return waterFlood == 100f; } }
+
+        #region Plank
+        public bool IsPlankEmpty { get { return planks == 0; } }
+        public bool IsPlankLeft { get { return planks > 0; } }
+
+        #endregion
 
         public void CalculateAccuracy()
         {
@@ -50,6 +67,12 @@ namespace Boat.Data
 
             swiftness += boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier;
         }
+
+        public void UsePlank()
+        {
+            planks--;
+        }
+
 
         public void OnValidate()
         {

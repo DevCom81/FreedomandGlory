@@ -129,6 +129,11 @@ namespace Tasks
             canPerformTask = true;
         }
 
+        public void ShowLogo()
+        {
+            scriptableCharacter.playerLogo.OnTaskInitialized(logoTask);
+        }
+
         protected virtual void InitializeTask()
         {
             if(needToStopMovement) stage = ETaskStage.SETUP;

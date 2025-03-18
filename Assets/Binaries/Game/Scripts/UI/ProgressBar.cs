@@ -156,7 +156,7 @@ namespace UI
                 progress = _progress;
 
                 OnProgress?.Invoke(_progress);
-                OnProgressCompleted?.Invoke();
+                if(progress == 1f)OnProgressCompleted?.Invoke();
             }
         }
 

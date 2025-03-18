@@ -76,7 +76,7 @@ namespace Boat.Parts
         }
 
         #endregion
-
+        
         #region Actions
 
         private void CreateFire()

@@ -8,7 +8,7 @@ using UnityEngine.AI;
 using StateMachine;
 
 
-namespace Spawner
+namespace Spawner_Legacy
 {
     public class CharactersSpawner : MonoBehaviour
     {

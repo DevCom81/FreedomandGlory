@@ -8,6 +8,9 @@ using CrewManagement;
 using Unity.AI.Navigation;
 using UnityEngine.AI;
 using UI;
+using Boat.Areas;
+using Attributes;
+using System.Linq;
 
 
 namespace StateMachine
@@ -16,6 +19,9 @@ namespace StateMachine
     {
         #region Champs
         //INSPECTOR
+        [SerializeField] private List<Spawner> spawners = new List<Spawner>();
+        [SerializeField] private Transform playerUI;
+
         [SerializeField] Crew _crew;
         [SerializeField] GameObject _characterSpawner;
         [SerializeField] int _testPoints;
@@ -23,11 +29,9 @@ namespace StateMachine
         [SerializeField] private OverlayFollowObject followPlayer;
 
         //PRIVATES
-        NavMeshSurface _navMeshSurface;
         Vector3 _meshMinBounds;
         Vector3 _meshMaxBounds;
         Vector3 _finalPosition;
-        GameObject _instantiateCharacter;
         GameObject _prefabCharacter;
         Second _crewMemberScriptable;
         Animator _animator;
@@ -35,7 +39,6 @@ namespace StateMachine
         //PUBLICS
         public Crew Crew { get => _crew; set => _crew = value; }
         public Second CrewMemberScriptable { get => _crewMemberScriptable; set => _crewMemberScriptable = value; }
-        public NavMeshSurface NavMeshSurface { get => _navMeshSurface; set => _navMeshSurface = value; }
         #endregion
         #region Default Informations
         void Reset()
@@ -46,37 +49,39 @@ namespace StateMachine
         }
         #endregion
         #region Unity LifeCycle
-        // Start is called before the first frame update
     
-        void Awake()
-        {
-            /*GameObject playerBoat = GameObject.Find("PlayerBoat");
-            _navMeshSurface = playerBoat.GetComponent<NavMeshSurface>();*/
-        }
+   
         void Start()
         {
             _crewMemberCount = _crew.EmployedSeconds.Count;
-            CalculateNavMeshBounds();
             SpawnCharacters();
         }
 
         // Update is called once per frame
         #endregion
         #region Methods
-        private void CalculateNavMeshBounds()
-        {
-            if (_navMeshSurface != null)
-            {
-                _meshMinBounds = _navMeshSurface.navMeshData.sourceBounds.min;
-                _meshMaxBounds = _navMeshSurface.navMeshData.sourceBounds.center;
-                //Debug.Log($"Min Bound = {_meshMinBounds} / Max Bound = {_meshMaxBounds}");
 
-            }
-            //else
-            //{
-            //    Debug.LogError("NavMeshSurface is not assigned.");
-            //}
+        [Button("Pick Up Spawners")]
+        public void PickUpSpawners()
+        {
+            spawners = GetComponentsInChildren<Spawner>().ToList();
         }
+
+        [Button("Clear Spawners")]
+        public void ClearSpawners()
+        {
+            spawners.Clear();
+        }
+
+        public Spawner GetAvailableSpawner()
+        {
+            foreach (Spawner spawner in spawners)
+            {
+                if (spawner.IsAvailable) return spawner;
+            }
+            return null;
+        }
+
 
         private void SpawnCharacters()
         {
@@ -86,18 +91,31 @@ namespace StateMachine
 
                 _crewMemberScriptable = _crew.EmployedSeconds[i];
                 _prefabCharacter = _crewMemberScriptable.PrefabCharacter;
-                _instantiateCharacter = Instantiate(_prefabCharacter, transform.position, Quaternion.identity);
 
-                followPlayer.FollowObject(_instantiateCharacter.transform);
+                Spawner spawner = GetAvailableSpawner();
+                GameObject instantiate_character;
 
-                CrewMemberComponent crewMemberComponent = _instantiateCharacter.GetComponentInChildren<CrewMemberComponent>();
+                if (spawner == null)
+                {
+                    instantiate_character = Instantiate(_prefabCharacter, transform.position, Quaternion.identity);
+                }
+                else
+                {
+                    instantiate_character = Instantiate(_prefabCharacter, spawner.transform.position, Quaternion.identity);
+                }
+
+                OverlayFollowObject instance_player_follow = Instantiate(followPlayer, playerUI);
+
+                instance_player_follow.FollowObject(instantiate_character.transform);
+
+                CrewMemberComponent crewMemberComponent = instantiate_character.GetComponentInChildren<CrewMemberComponent>();
 
     
                     // Ajouter le composant ScriptableObject au GameObject "Graphics"
                     if (_crewMemberScriptable != null && crewMemberComponent != null)
                     {
                         crewMemberComponent.SetupCrewMember(_crewMemberScriptable);
-                        crewMemberComponent.playerLogo = followPlayer.GetComponent<PlayerLogo>();
+                        crewMemberComponent.playerLogo = instance_player_follow.GetComponent<PlayerLogo>();
                     }
                     else
                     {

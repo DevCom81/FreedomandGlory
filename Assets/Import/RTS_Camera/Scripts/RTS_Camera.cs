@@ -27,6 +27,7 @@ namespace RTS_Cam
         #endregion
 
         private Transform m_Transform; //camera tranform
+        private Vector3 m_InitialPosition;
         public bool useFixedUpdate = false; //use FixedUpdate() or Update()
 
         #region Movement
@@ -195,6 +196,7 @@ namespace RTS_Cam
         private void Start()
         {
             m_Transform = transform;
+            m_InitialPosition = transform.position;
         }
 
         private void Update()
@@ -353,9 +355,9 @@ namespace RTS_Cam
             if (!limitMap)
                 return;
                 
-            m_Transform.position = new Vector3(Mathf.Clamp(m_Transform.position.x, -limitX, limitX),
+            m_Transform.position = new Vector3(Mathf.Clamp(m_Transform.position.x, -limitX + m_InitialPosition.x, limitX + m_InitialPosition.x) ,
                 m_Transform.position.y,
-                Mathf.Clamp(m_Transform.position.z, -limitY, limitY));
+                Mathf.Clamp(m_Transform.position.z, -limitY + m_InitialPosition.z, limitY + m_InitialPosition.z));
         }
 
         /// <summary>

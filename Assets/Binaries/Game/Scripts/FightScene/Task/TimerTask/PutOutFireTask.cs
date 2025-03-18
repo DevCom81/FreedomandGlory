@@ -110,6 +110,11 @@ namespace Tasks
 
         #endregion
 
+        protected override void CanPerformTask()
+        {
+            canPerformTask = crewMember.HasBucketInHands && crewMember.Bucket.IsFull;
+        }
+
         #endregion
     }
 }

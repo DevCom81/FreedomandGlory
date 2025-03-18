@@ -10,6 +10,7 @@ namespace UI
 
         void Start()
         {
+            gameObject.SetActive(true);
         }
 
 
@@ -25,7 +26,6 @@ namespace UI
         public void FollowObject(Transform _object)
         {
             isReadyToFollow = true;
-            gameObject.SetActive(true);
             Object = _object;
         }
     }

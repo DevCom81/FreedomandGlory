@@ -32,7 +32,7 @@ namespace Tools
         #region Methods
         public void GetBulletInArms(Task task)
         {
-            if (task.CrewMember.HasBulletInHands == false)
+            if (!task.CrewMember.HasCannonBullInHands )
             {
                 task.Stage = ETaskStage.SETUP;
                 _getBulletCoroutine = StartCoroutine(_coroutines.GetBulletInArmsCoroutines(task));

@@ -1,4 +1,5 @@
 ﻿using Boat.Parts;
+using StateMachine;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -8,11 +9,12 @@ using UnityEngine.Events;
 
 namespace Boat.Equipment
 {
-    public class CannonBall : MonoBehaviour
+    public class CannonBall : Tool
     {
         #region Fields
 
-        private Rigidbody rb;
+        [SerializeField] private MeshRenderer meshRenderer;
+        [SerializeField] private Rigidbody rb;
 
         [Header("Settings")]
         public float gravity = 9.81f;
@@ -24,6 +26,7 @@ namespace Boat.Equipment
 
         [SerializeField] private LayerMask layerMask;
 
+        private bool askToFire = false;
         public Vector3 target;
         public Vector3 targetVelocity;
 
@@ -45,11 +48,27 @@ namespace Boat.Equipment
 
         #region Unity Life Cycle
 
-        private void Start()
+        private void OnValidate()
+        {
+            meshRenderer = GetComponent<MeshRenderer>();
+            rb = GetComponent<Rigidbody>();
+            meshRenderer.enabled = false;
+        }
+
+        private void Awake()
         {
             rb = GetComponent<Rigidbody>();
-            rb.velocity = (target - transform.position).normalized * speed;
-            Destroy(gameObject, lifeDuration);
+            meshRenderer = GetComponent<MeshRenderer>();
+        }
+
+        private void Start()
+        {
+            if (askToFire)
+            {
+                meshRenderer.enabled = true;
+                rb.velocity = (target - transform.position).normalized * speed;
+                Destroy(gameObject, lifeDuration);
+            }
         }
 
         private void OnCollisionEnter(Collision _collision)
@@ -124,6 +143,31 @@ namespace Boat.Equipment
         }
 
         #endregion
+
+        public override void Take(CrewMemberComponent _crewMember)
+        {
+            SetCrewMember(_crewMember);
+            Debug.Log("Take Cannon Ball");
+            crewMember.playerLogo.SetObjectLogo(logoTool);
+        }
+
+        public override void Drop()
+        {
+            crewMember.playerLogo.DeleteObjectLogo();
+            Debug.Log("Drop Cannon Ball");
+        }
+
+        public override void Use()
+        {
+            crewMember.playerLogo.DeleteObjectLogo();
+            Debug.Log("Use Cannon Ball");
+        }
+
+        public void Fire()
+        {
+            if(equipmentManager) equipmentManager.BoatStats.UseAmmo();
+            askToFire = true;
+        }
 
         #endregion
     }

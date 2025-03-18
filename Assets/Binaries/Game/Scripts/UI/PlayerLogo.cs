@@ -5,7 +5,6 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace UI
-
 {
     public class PlayerLogo : MonoBehaviour
     {
@@ -39,6 +38,16 @@ namespace UI
             switcher = GetComponentInChildren<CanvasSwitcher>();
             progressBar = GetComponent<ProgressBar>();
             progressTask = GetComponent<ProgressTask>();
+        }
+
+        public void SetObjectLogo(Sprite _sprite)
+        {
+            currentLogoObject = _sprite;
+        }
+
+        public void DeleteObjectLogo()
+        {
+            currentLogoObject = null;
         }
 
         public void OnTaskInitialized(Sprite _spriteTask)
@@ -83,6 +92,7 @@ namespace UI
 
             if (currentLogoObject != null)
             {
+                logoObjectImage.sprite = currentLogoObject;
                 switcher.SwitchCanva(1);
             }
             else
@@ -101,6 +111,7 @@ namespace UI
 
             if (currentLogoObject != null)
             {
+                logoObjectImage.sprite = currentLogoObject;
                 switcher.SwitchCanva(1);
             }
             else

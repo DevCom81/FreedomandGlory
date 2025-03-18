@@ -40,7 +40,7 @@ namespace Tasks
 
         protected override void CanPerformTask()
         {
-            canPerformTask = isMastBroken;
+            canPerformTask = isMastBroken && crewMember.HasPlankInHands;
         }
 
         #region State
@@ -52,6 +52,7 @@ namespace Tasks
 
         private void RepairingDone()
         {
+            crewMember.UsePlank();
             Debug.Log("REPAIRING DONE");
             isMastBroken = false;
         }

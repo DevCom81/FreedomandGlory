@@ -1,3 +1,4 @@
+using Boat;
 using UI;
 using UnityEngine;
 
@@ -5,6 +6,7 @@ namespace Tasks
 {
     public class PumpWaterTask : Task
     {
+        [SerializeField] private BoatStats boatStats;
         [SerializeField, Range(0f, 100f)] private float floodPercent = 0f;
         [SerializeField, Range(0f, 100f)] private float maxPump = 25f;
         [SerializeField] private PumpSlider pumpSlider;
@@ -34,16 +36,16 @@ namespace Tasks
         private void Pump(float _value)
         {
             Debug.Log("Pump : " + _value);
-            floodPercent -= _value * maxPump;
+            boatStats.BoatStatsData.WaterFlood -= _value * maxPump;
 
-            floodPercent = Mathf.Clamp(floodPercent, 0f, 100f);
+            boatStats.BoatStatsData.WaterFlood = Mathf.Clamp(boatStats.BoatStatsData.WaterFlood, 0f, 100f);
         }
 
         private void Update()
         {
             if (pumpSlider.gameObject.activeSelf && !pumpSlider.IsReloading)
             {
-                pumpSlider.interactable = floodPercent != 0f;
+                pumpSlider.interactable = boatStats.BoatStatsData.WaterFlood != 0f;
             }
         }
     }

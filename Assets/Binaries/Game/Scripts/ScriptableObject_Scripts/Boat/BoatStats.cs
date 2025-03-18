@@ -22,6 +22,8 @@ namespace Boat
 
         public float Swiftness { get { return boatStat.Swiftness; } }
 
+        public BoatStatsData BoatStatsData { get { return boatStat; } }
+
         public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 
         #region Health

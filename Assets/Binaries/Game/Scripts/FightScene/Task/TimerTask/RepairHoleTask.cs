@@ -42,13 +42,25 @@ namespace Tasks
             OnTaskCompleted.AddListener(RepairingDone);
         }
 
+        private void OnValidate()
+        {
+            holesManager = GetComponentInParent<HoleTaskManager>();
+            hole = GetComponent<Hole>();
+        }
+
         #endregion
 
         #region State
 
+        protected override void CanPerformTask()
+        {
+            canPerformTask = crewMember.HasPlankInHands;
+        }
+
         private void RepairingDone()
         {
             Debug.Log("REPAIRING DONE");
+            crewMember.UsePlank();
             if (IsHoleMaxStep) holesManager.HoleRepaired();
             DisableHole();
         }
