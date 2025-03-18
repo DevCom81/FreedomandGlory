@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 namespace Player
-{
+{ 
     public class RTSPlayerController : MonoBehaviour
     {
         [SerializeField] LayerMask _ground;
@@ -66,6 +66,7 @@ namespace Player
             _speed = _agent.velocity.magnitude / _agent.speed; // Normaliser la vitesse
             _animator.SetFloat("Speed", _speed);
             _animator.SetBool("Task", _inTask);
+         
         }
     }
 }

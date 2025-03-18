@@ -1,7 +1,7 @@
+using Boat;
 using Effects;
 using Health;
 using MyNameSpace;
-using Spawner;
 using Stat;
 using System.Collections;
 using System.Collections.Generic;
@@ -17,8 +17,9 @@ namespace Managers
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] private ShipStat scriptablePlayerHealth;
-        [SerializeField] private BoatSpawner boatSpawner;
+        [SerializeField] private BoatStats scriptablePlayerHealth;
+        //[SerializeField] private BoatSpawner boatSpawner;
+        [SerializeField] private GameObject boatSpawner;
         [SerializeField] private Fireworks fireworks;
 
         [SerializeField] bool isVictory;
@@ -33,9 +34,13 @@ namespace Managers
         [SerializeField] private Button TakeOverButton;
         [SerializeField] private MinimapManager minimapManager;
 
+        [Header("Boats")]
+        [SerializeField] private Boat.Boat enemyBoat;
+        [SerializeField] private Boat.Boat playerBoat;
+
 
         private BoatHealth enemyBoatHealthScript;
-        private ShipStat scriptableEnemyShipStat;
+        private BoatStats scriptableEnemyShipStat;
 
         private bool isDefeat;
         private float scriptableEnemyCurrentHealth;
@@ -45,6 +50,9 @@ namespace Managers
         #region Properties
 
         public bool IsVictory { get => isVictory; set => isVictory = value; }
+
+        public Boat.Boat EnemyBoat { get { return enemyBoat; } }
+        public Boat.Boat PlayerBoat { get { return playerBoat; } }
 
         #endregion
 
@@ -66,8 +74,8 @@ namespace Managers
             InitializeEnemyHealth();
             isVictory = false;
             isDefeat = false;
-            TakeOverButton.onClick.AddListener(TakeOver);
-            TakeOverButton.gameObject.SetActive(false);
+            //TakeOverButton.onClick.AddListener(TakeOver);
+            //TakeOverButton.gameObject.SetActive(false);
         }
 
         private void Update()
@@ -85,6 +93,16 @@ namespace Managers
         }
 
         #endregion
+
+        public Boat.Boat GetEnemyBoat(Boat.Boat _boat)
+        {
+            return _boat == PlayerBoat ? EnemyBoat : PlayerBoat;
+        }
+
+        public Boat.BoatStats GetEnemyBoatStats(BoatStats _boatStats)
+        {
+            return _boatStats == PlayerBoat.Stats ? EnemyBoat.Stats : PlayerBoat.Stats;
+        }
 
         private void InitializeEnemyHealth()
         {
@@ -125,6 +143,11 @@ namespace Managers
                 scriptablePlayerHealth.CurrentHealth += 5f;
                 HandleVictory();
 
+            }
+            else if (scriptablePlayerHealth.BoatStatsData.HasSunk)
+            {
+                deathPlayerEvent.Invoke();
+                HandleDefeat();
             }
         }
 

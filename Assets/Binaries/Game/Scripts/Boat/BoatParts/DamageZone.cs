@@ -1,4 +1,5 @@
 using Attributes;
+using Boat.Equipment;
 using Health;
 using MyNameSpace;
 using System.Collections;
@@ -47,8 +48,8 @@ namespace Boat.Parts
         }
         private void OnCollisionEnter(Collision collision)
         {
-            BulletDirection bulletDirection = collision.collider.gameObject.GetComponent<BulletDirection>();
-            if (bulletDirection != null)
+            CannonBall cannon_ball = collision.collider.gameObject.GetComponent<CannonBall>();
+            if (cannon_ball != null)
             {
                 touchCount++;  // Increment the counter each time the collider is touched
                 if (isPlayer)
@@ -60,9 +61,8 @@ namespace Boat.Parts
                     if (Random.Range(0, 100) < damageMastChances)
                         DamageMast();
                 }
-                float bullet = bulletDirection.Damage;
+                float bullet = cannon_ball.Damage;
                 boatHealthScript.TakeDamage(bullet);
-                Destroy(collision.collider.gameObject);
             }
             else
             {
@@ -76,7 +76,7 @@ namespace Boat.Parts
         }
 
         #endregion
-
+        
         #region Actions
 
         private void CreateFire()

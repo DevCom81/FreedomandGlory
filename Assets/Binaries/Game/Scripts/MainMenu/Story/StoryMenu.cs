@@ -58,6 +58,12 @@ namespace MainMenu
         public void StoryChoosenAndStarted()
         {
             Close();
+            MainMenuManager.Instance.mainMenu.NewGame();
+        }
+
+        public void StoryChoosenAndContinue()
+        {
+            Close();
             MainMenuManager.Instance.mainMenu.Continue();
         }
 

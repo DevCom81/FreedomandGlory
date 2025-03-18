@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UI;
+using Boat;
 
 
 namespace Health
@@ -10,8 +12,8 @@ namespace Health
     public class BoatHealth : MonoBehaviour
     {
         // INSPECTOR NOT PUBLIC
-        [SerializeField] private ShipStat _scriptableBoat;
-        [SerializeField] private GameObject _healthBar;
+        [SerializeField] private BoatStats _scriptableBoat;
+        [SerializeField] private ProgressBar _healthBar;
         [SerializeField] UnityEvent _restoreEvent;
         [SerializeField] UnityEvent _damageEvent;
         //[SerializeField] UnityEvent _deathEvent;
@@ -24,7 +26,7 @@ namespace Health
         // PUBLIC
         public float CurrentHealth { get => _currentHealth; set => _currentHealth = value; }
         public float MaxHealth { get => _maxHealth; set => _maxHealth = value; }
-        public ShipStat ScriptableBoat { get => _scriptableBoat; set => _scriptableBoat = value; }
+        public BoatStats ScriptableBoat { get => _scriptableBoat; set => _scriptableBoat = value; }
 
         private void Awake()
         {  
@@ -36,9 +38,8 @@ namespace Health
             {
                 _scriptableBoat.CurrentHealth = _scriptableBoat.MaxHealth;
             }
-            _health = _healthBar.GetComponent<Image>();
-            _health.fillAmount = 1;
-            UpdateHealthBar();
+            _healthBar.SetFixedProgress(1f);
+            _healthBar.DisplayProgressBar(true);
         }
 
         private void Update()
@@ -71,11 +72,11 @@ namespace Health
         {
             if (_scriptableBoat.CurrentHealth > 0f)
             {
-                _health.fillAmount = _scriptableBoat.CurrentHealth / _scriptableBoat.MaxHealth;
+                _healthBar.SetFixedProgress(_scriptableBoat.CurrentHealth / _scriptableBoat.MaxHealth);
             }
             else
             {
-                _health.fillAmount = 0f;
+                _healthBar.SetFixedProgress(0f);
             }
         }
     }

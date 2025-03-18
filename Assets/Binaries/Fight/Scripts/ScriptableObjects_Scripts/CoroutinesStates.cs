@@ -18,7 +18,6 @@ namespace Managers
         {
             task.UpdateSelectionManager(true);
             yield return new WaitForSeconds(task.Timer);
-            task.CrewMember.BulletInArms = true;
             task.TaskCompleted();
         }
 
@@ -27,7 +26,6 @@ namespace Managers
             task.UpdateSelectionManager(true);
             yield return new WaitForSeconds(task.Timer);
             task.TaskCompleted();
-            task.CrewMember.BulletInArms = false;
             fireZoneSelection.Isready = true;
             fireZoneSelection.ChangeCamera.OnClick(true);
         }

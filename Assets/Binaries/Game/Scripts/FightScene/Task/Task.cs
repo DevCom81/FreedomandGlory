@@ -25,6 +25,7 @@ namespace Tasks
 
         [SerializeField] protected string taskName = "Task";
         [SerializeField] protected ERoleId role;
+        [SerializeField] protected Sprite logoTask;
 
         protected ETaskStage stage = ETaskStage.IDLE;
 
@@ -36,6 +37,7 @@ namespace Tasks
 
         #region Conditions
 
+        [SerializeField] protected bool needToStopMovement = true;
         protected bool canPerformTask = true;
         protected bool isInCollider = false;
 
@@ -65,6 +67,10 @@ namespace Tasks
 
         protected virtual void Start()
         {
+            if(logoTask == null)
+            {
+                Debug.LogWarning($"Logo image is missing on {name}");
+            }
             stage = ETaskStage.IDLE;
             if (UnitSelectionManager.Instance.UnitsSelected.Count == 0)
             {
@@ -73,29 +79,21 @@ namespace Tasks
             }
         }
 
-        private void OnCollisionEnter(Collision _collision)
+        private void OnTriggerEnter(Collider _collider)
         {
             isInCollider = true;
             Debug.Log("ENTER");
-            rtsController = _collision.gameObject.GetComponentInChildren<RTSPlayerController>();
-            collisonObject = _collision.gameObject;
-            //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
-            //Debug.Log($"composant actif = {_rtsController.enabled}");
+            rtsController = _collider.gameObject.GetComponentInChildren<RTSPlayerController>();
+            collisonObject = _collider.gameObject;
 
-            //if (_rtsController.enabled == true)
-            //{
-            //Debug.Log("RTSPlayerController trouvé sur " + collision.gameObject.name);
 
-            scriptableCharacter = _collision.gameObject.GetComponentInChildren<CrewMemberComponent>();
-            //Debug.LogWarning("CrewMemberComponent trouvé sur " + collision.gameObject.name);
-
-            //_rtsController.StopMovement();
+            scriptableCharacter = _collider.gameObject.GetComponentInChildren<CrewMemberComponent>();
 
             if (scriptableCharacter)
             {
                 crewMember = scriptableCharacter._crewMemberScriptable as Second;
 
-                //if (!crewMember.CheckTask(this)) return;
+                if (!crewMember.CheckTask(this)) return;
             }
 
             if (rtsController == null) return;
@@ -104,14 +102,17 @@ namespace Tasks
 
             if (canPerformTask)
             {
-                Debug.Log("Perform Task");
-                crewMember.Task = TagTask.IDLE;
-                rtsController.StopMovement();
+                if (needToStopMovement)
+                {
+                    crewMember.Task = TagTask.IDLE;
+                    rtsController.StopMovement();
+                }
+
                 PerformTask();
             }
         }
 
-        private void OnCollisionExit(Collision _collision)
+        private void OnTriggerExit(Collider _collider)
         {
             isInCollider = false;
             crewMember.Task = TagTask.IDLE;
@@ -128,10 +129,17 @@ namespace Tasks
             canPerformTask = true;
         }
 
+        public void ShowLogo()
+        {
+            scriptableCharacter.playerLogo.OnTaskInitialized(logoTask);
+        }
+
         protected virtual void InitializeTask()
         {
-            stage = ETaskStage.SETUP;
+            if(needToStopMovement) stage = ETaskStage.SETUP;
             UpdateSelectionManager(true);
+
+            scriptableCharacter.playerLogo.OnTaskInitialized(logoTask);
         }
 
         protected virtual void PerformTask()
@@ -142,8 +150,10 @@ namespace Tasks
 
         protected virtual void StopTask()
         {
-            stage = ETaskStage.ENDING;
+            if (needToStopMovement) stage = ETaskStage.ENDING;
             OnTaskStopped?.Invoke();
+            scriptableCharacter.playerLogo.OnTaskInterrupted();
+            if (needToStopMovement) UpdateSelectionManager(false);
         }
 
         protected virtual void FinalizeTask()
@@ -157,6 +167,7 @@ namespace Tasks
             stage = ETaskStage.ENDING;
             if (role != ERoleId.CREWMATE)
                 crewMember.AddSkillXp(role);
+            scriptableCharacter.playerLogo.OnTaskDone();
             UpdateSelectionManager(false);
         }
 
@@ -182,7 +193,7 @@ namespace Tasks
         {
             bool isSelected = rtsController.enabled;
             UnitSelectionManager.Instance.TriggerSelectionIndicator(collisonObject.gameObject, isSelected, isInTask);
-            rtsController.UpdateAnimator(isInTask);
+            if(needToStopMovement) rtsController.UpdateAnimator(isInTask);
         }
     }
 }

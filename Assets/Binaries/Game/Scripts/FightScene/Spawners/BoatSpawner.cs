@@ -2,7 +2,7 @@ using Health;
 using Managers;
 using UnityEngine;
 
-namespace Spawner
+namespace Spawner_Legacy
 {
     public class BoatSpawner : MonoBehaviour
     {
@@ -37,8 +37,8 @@ namespace Spawner
             // si le prefab est desactiver
             if (!obj.activeInHierarchy)
                 obj.SetActive(true);
-            obj.GetComponent<BoatHealth>().ScriptableBoat.Position = new Vector3(75, 50, 0);
-            MinimapManager.Instance.EnemyShip = obj.GetComponent<BoatHealth>().ScriptableBoat;
+           /* obj.GetComponent<BoatHealth>().ScriptableBoat.Position = new Vector3(75, 50, 0);
+            MinimapManager.Instance.EnemyShip = obj.GetComponent<BoatHealth>().ScriptableBoat;*/
         }
 
         #endregion

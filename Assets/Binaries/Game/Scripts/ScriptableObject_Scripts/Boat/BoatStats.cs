@@ -1,45 +1,16 @@
-using Boat.Equipment;
-using Boat.Parts;
-using System;
-using System.Collections.Generic;
+using Boat.Data;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Boat
 {
-    [Serializable]
-    public class BoatStatsData
-    {
-        [Header("Health")]
-        public float currentHealth;
-        public float maxHealth;
-
-        [Header("Ammos")]
-        public int currentAmmos;
-        public int maxAmmos;
-        public int ammunitionStorage;
-        public float fireRate;
-
-        [Header("Cannons")]
-        public int maxCannonsNumber;
-        public List<Cannon> cannons;
-        // Cannon ball
-
-        [Header("Parts")]
-        public List<Mast> masts;
-        // Hull
-
-        [Header("Settings")]
-        [Range(0f, 1f)] public float accuracy = 0f;
-    }
-
 
     [CreateAssetMenu(fileName = "BoatStats", menuName = "ScriptableObjects/Boat/Stats")]
     public class BoatStats : ScriptableObject
     {
         #region Fields
 
-        [SerializeField] private BoatStatsData boatStat;
+        [SerializeField] private BoatStatsData boatStat = new BoatStatsData();
 
         #endregion
 
@@ -47,7 +18,13 @@ namespace Boat
 
         #region Getter / Setter
 
-        public float Accuracy { get { return boatStat.accuracy; } }
+        public float Accuracy { get { return boatStat.Accuracy; } }
+
+        public float Swiftness { get { return boatStat.Swiftness; } }
+
+        public BoatStatsData BoatStatsData { get { return boatStat; } }
+
+        public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 
         #region Health
 
@@ -85,6 +62,15 @@ namespace Boat
         #endregion
 
         #region Methods
+
+        #region Unity Life Cycle
+
+        private void OnValidate()
+        {
+            boatStat.OnValidate();
+        }
+
+        #endregion
 
         #region Events
 
@@ -152,6 +138,8 @@ namespace Boat
         }
 
         #endregion
+
+
 
         #endregion
     }

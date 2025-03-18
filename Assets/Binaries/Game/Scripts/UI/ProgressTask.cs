@@ -12,12 +12,13 @@ namespace UI
 
         [Header("Settings")]
         [SerializeField] private float timerTask = 3f;
-        [SerializeField] private float timerTaskDone = 1f;
+        [SerializeField] private float timerTaskDone = 2f;
         [SerializeField] private Color progressColor = Color.red;
         [SerializeField] private Color progressDoneColor = Color.green;
 
         private ProgressBar progressBar;
 
+        private Coroutine currentAnimation;
 
         #endregion
 
@@ -49,14 +50,17 @@ namespace UI
 
         public void StopProgressTask()
         {
-            progressBar.StopProgress();
-            progressBar.ResetProgress();
-            ResetProgressTask();
+            if(currentAnimation == null)
+            {
+                progressBar.StopProgress();
+                progressBar.ResetProgress();
+                ResetProgressTask();
+            }
         }
 
         public void TaskCompleted()
         {
-            StartCoroutine(AnimationTaskCompleted());
+            currentAnimation = StartCoroutine(AnimationTaskCompleted());
         }
 
         private void ResetProgressTask()
@@ -72,7 +76,9 @@ namespace UI
         {
             progressBar.SetColor(progressDoneColor);
             yield return new WaitForSeconds(timerTaskDone);
-            StopProgressTask();
+            progressBar.StopProgress();
+            progressBar.ResetProgress();
+            ResetProgressTask();
         }
 
         #endregion

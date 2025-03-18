@@ -11,7 +11,6 @@ namespace Tasks
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] protected ProgressTask progressTask;
         [SerializeField] protected float defaultTimer = 3f;
         protected float timer;
 
@@ -36,17 +35,12 @@ namespace Tasks
         protected override void Start()
         {
             base.Start();
-
-            if(progressTask == null)
-            {
-                progressTask = GetComponentInChildren<ProgressTask>();
-            }
         }
 
         #endregion
 
-
         #region Task
+
         protected override void InitializeTask()
         {
             base.InitializeTask();
@@ -71,7 +65,7 @@ namespace Tasks
             {
                 StopCoroutine(animationCoroutine);
                 animationCoroutine = null;
-                progressTask?.StopProgressTask();
+                scriptableCharacter.playerLogo.ProgressTask?.StopProgressTask();
                 OnTaskStopped?.Invoke();
             }
         }
@@ -81,7 +75,7 @@ namespace Tasks
             InitializeTask();
             OnTaskInitialized?.Invoke();
 
-            progressTask?.StartProgressTask(timer);
+            scriptableCharacter.playerLogo.ProgressTask?.StartProgressTask(timer);
 
             yield return new WaitForSeconds(timer);
 

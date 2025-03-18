@@ -1,5 +1,6 @@
 using Cinemachine;
 using ScriptableObjects;
+using UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,7 @@ namespace CameraTransition
 
         [Header("UI")]
         [SerializeField] private GameObject cannons;
-        [SerializeField] private GameObject playerHealth;
+        [SerializeField] private ProgressBar playerHealth;
 
         [Header("Cameras GameObjects")]
         [SerializeField] private CinemachineVirtualCamera playerCamera;
@@ -21,7 +22,7 @@ namespace CameraTransition
         private Button btn;
         private ColorBlock thisColor;
         private CinemachineVirtualCamera vCam;
-        private GameObject enemyHealth;
+        [SerializeField] private ProgressBar enemyHealth;
         private bool click;
 
         #endregion
@@ -43,16 +44,17 @@ namespace CameraTransition
         private void Start()
         {
             vCam = enemyCamera.GetComponentInChildren<CinemachineVirtualCamera>();
-            var tag = enemyCamera.GetComponentInChildren<HealthTag>();
+            /*var tag = enemyCamera.GetComponentInChildren<HealthTag>();
             if (tag != null)
             {
                 enemyHealth = tag.gameObject;
                 enemyHealth.SetActive(false);
             }
-
+            */
             click = false;
             cannons.SetActive(false);
-            playerHealth.SetActive(true);
+            playerHealth.gameObject.SetActive(true);
+            enemyHealth.gameObject.SetActive(false);
         }
 
         #endregion
@@ -79,14 +81,14 @@ namespace CameraTransition
             {
                 case Fight.MANAGEMENT:
                     playerCamera.enabled = true;
-                    playerHealth.SetActive(true);
-                    enemyHealth.SetActive(false);
+                    playerHealth.gameObject.SetActive(true);
+                    enemyHealth.gameObject.SetActive(false);
                     break;
                 case Fight.ATTACK:
                     playerCamera.enabled = false;
-                    playerHealth.SetActive(false);
+                    playerHealth.gameObject.SetActive(false);
                     vCam.enabled = true;
-                    enemyHealth.SetActive(true);
+                    enemyHealth.gameObject.SetActive(true);
                     break;
                 default:
                     break;

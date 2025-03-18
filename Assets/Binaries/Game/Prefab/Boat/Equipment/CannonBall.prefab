@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 5.018, y: 3.985, z: 4.409}
-  m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2099761452076931977}
@@ -52,7 +52,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9091398591702711964}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -97,7 +97,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9091398591702711964}
   serializedVersion: 4
-  m_Mass: 1
+  m_Mass: 10
   m_Drag: 0
   m_AngularDrag: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -149,14 +149,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fbef8830b597554c8bb22b304be23f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  crewMember: {fileID: 0}
+  equipmentManager: {fileID: 0}
+  isReusable: 0
+  logoTool: {fileID: 21300000, guid: 768356cad33b46e4081f8d9505212c9a, type: 3}
   gravity: 9.81
-  heightDivider: 5
+  heightDivider: 20
   lifeDuration: 5
-  speed: 20
+  speed: 100
   damage: 10
-  gameObjectTag: DamageZone
-  target: {x: 0, y: 0, z: 0}
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 4194304
+  target: {x: 0, y: 0, z: 40}
   targetVelocity: {x: 0, y: 0, z: 0}
+  Damage: 10
   OnHit:
     m_PersistentCalls:
       m_Calls: []
