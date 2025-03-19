@@ -1,8 +1,5 @@
-using System.Collections;
-using System.Collections.Generic;
-using Stat;
+using Boat;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Managers
 {
@@ -14,15 +11,15 @@ namespace Managers
         [SerializeField] private GameObject _enemyIcon;
 
         [Header("Ships Stats")]
-        [SerializeField] private ShipStat _playerShip;
+        [SerializeField] private BoatStats _playerShip;
         [SerializeField] private float _distance;
-        private ShipStat _enemyShip;
+        private BoatStats _enemyShip;
 
         private Vector3 _downLeftCornerPosition;
         private float _widthUnit;
         private float _heightUnit;
 
-        public ShipStat EnemyShip { get => _enemyShip; set => _enemyShip = value; }
+        public BoatStats EnemyShip { get => _enemyShip; set => _enemyShip = value; }
         public float Distance { get => _distance; set => _distance = value; }
 
         protected override void StartInitialize()

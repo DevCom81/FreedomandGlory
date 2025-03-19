@@ -1,13 +1,7 @@
 using Boat;
 using Effects;
-using Health;
-using MyNameSpace;
-using Stat;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Managers
@@ -20,7 +14,6 @@ namespace Managers
         [SerializeField] private BoatStats scriptablePlayerHealth;
         //[SerializeField] private BoatSpawner boatSpawner;
         [SerializeField] private GameObject boatSpawner;
-        [SerializeField] private Fireworks fireworks;
 
         [SerializeField] bool isVictory;
 
@@ -31,7 +24,7 @@ namespace Managers
         [Header("UI")]
         [SerializeField] private GameObject victoryEvent;
         [SerializeField] private GameObject defeatEvent;
-        [SerializeField] private Button TakeOverButton;
+        //[SerializeField] private Button TakeOverButton;
         [SerializeField] private MinimapManager minimapManager;
 
         [Header("Boats")]
@@ -80,14 +73,15 @@ namespace Managers
 
         private void Update()
         {
-            if (minimapManager != null)
+            if (minimapManager == null)
             {
-                if ((minimapManager.Distance < 20) &&
+                Debug.LogError("Minimap Manager is missing!");
+                /*if ((minimapManager.Distance < 20) &&
                     (enemyBoatHealthScript.ScriptableBoat.CurrentHealth < scriptablePlayerHealth.CurrentHealth) &&
                     (enemyBoatHealthScript.ScriptableBoat.CurrentHealth < enemyBoatHealthScript.ScriptableBoat.MaxHealth / 2))
                 {
                     TakeOverButton.gameObject.SetActive(true);
-                }
+                }*/
             }
             CheckVictoryConditions();
         }
@@ -158,7 +152,6 @@ namespace Managers
         {
             //Debug.Log("Victory! The enemy boat has been destroyed.");
             victoryEvent.SetActive(isVictory = true);
-            fireworks.IsVictory(isVictory);
         }
 
         private void HandleDefeat()

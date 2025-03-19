@@ -1,7 +1,6 @@
 using System.IO;
 using UnityEngine;
 using CrewManagement;
-using Stat;
 using System.Collections.Generic;
 using StoryManager;
 using System.Security.Cryptography;

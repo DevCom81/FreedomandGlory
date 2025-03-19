@@ -198,7 +198,7 @@ namespace Tasks
 
                     Debug.Log("Offset Final : " + offset);
                     Debug.Log("Position Final : " + _aimCursor.position);
-                    cannon.Fire(_aimCursor.position + offset);
+                    cannon.Fire(_aimCursor.position);
 
                     // Utilisation d'une munition
                     boat_stats.UseAmmo();
@@ -240,7 +240,7 @@ namespace Tasks
 
                     Debug.Log("Offset Final : " + offset);
                     Debug.Log("Position Final : " + _aimCursor.position);
-                    cannon.Fire(_aimCursor.position + offset);
+                    cannon.Fire(_aimCursor.position);
 
                     // Utilisation d'une munition
                     boat_stats.UseAmmo();

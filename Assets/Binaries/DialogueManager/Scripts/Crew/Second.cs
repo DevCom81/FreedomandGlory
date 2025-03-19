@@ -1,5 +1,4 @@
 using Quests;
-using Stat;
 using System.Collections.Generic;
 using Tasks;
 using Unity.Mathematics;
@@ -31,8 +30,6 @@ namespace CrewManagement
         [SerializeField] GameObject prefabCharacter;
         private int desiredPay = 2;
         private int mutinyLevel = 0;
-        private TagTask task = TagTask.IDLE;
-
 
 
         //Stats Base Values
@@ -41,7 +38,6 @@ namespace CrewManagement
         public List<Task> tasksToDo = new List<Task>();
 
         public GameObject PrefabCharacter { get => prefabCharacter; set => prefabCharacter = value; }
-        public TagTask Task { get => task; set => task = value; }
         public int Id { get => id; set => id = value; }
         #endregion
 

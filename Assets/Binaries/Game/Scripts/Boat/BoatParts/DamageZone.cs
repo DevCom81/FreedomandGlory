@@ -1,14 +1,11 @@
 using Attributes;
 using Boat.Equipment;
-using Health;
 using MyNameSpace;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Tasks;
-using Tools;
 using UnityEngine;
-using Weapons;
 
 namespace Boat.Parts
 {
@@ -23,7 +20,7 @@ namespace Boat.Parts
         [Header("List of tasks")]
         [SerializeField] private List<PutOutFireTask> fireTasks = new List<PutOutFireTask>();
         [SerializeField] private List<RepairHoleTask> holeTasks = new List<RepairHoleTask>();
-        [SerializeField] private List<MastTask> mastTasks = new List<MastTask>();
+        //[SerializeField] private List<MastTask> mastTasks = new List<MastTask>();
 
         private BoatHealth boatHealthScript;
         private int touchCount = 0;  // Counter to keep track of the number of touches
@@ -143,7 +140,6 @@ namespace Boat.Parts
         {
             holeTasks.Clear();
             fireTasks.Clear();
-            mastTasks.Clear();
         }
 
         #endregion

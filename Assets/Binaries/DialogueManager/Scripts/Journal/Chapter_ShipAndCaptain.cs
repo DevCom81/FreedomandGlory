@@ -1,10 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Health;
+using Boat;
 using MyNameSpace;
 using Quests;
-using Stat;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,7 +14,7 @@ namespace CrewManagement
     {
         [SerializeField] Crew crew;
         [Header("Ship")]
-        [SerializeField] ShipStat shipStat;
+        [SerializeField] BoatStats shipStat;
         [SerializeField] Canvas shipCanvas;
         [SerializeField] TMP_InputField shipNameText;
         [SerializeField] StatSlider shipHealth;

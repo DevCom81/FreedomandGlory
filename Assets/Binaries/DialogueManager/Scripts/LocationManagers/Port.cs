@@ -1,8 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Boat;
 using Quests;
-using Stat;
 using StoryManager;
 using TMPro;
 using Unity.Mathematics;
@@ -14,7 +14,7 @@ namespace Locations
     public class Port : Location
     {
         //SERIALIZED FIELDS
-        [SerializeField] private ShipStat shipStat;
+        [SerializeField] private BoatStats shipStat;
         
         [Header("Recrutement")]
         [SerializeField] private Button recruitButton;

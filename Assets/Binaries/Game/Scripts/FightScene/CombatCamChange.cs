@@ -1,5 +1,4 @@
 using Cinemachine;
-using ScriptableObjects;
 using UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +10,6 @@ namespace CameraTransition
         #region Fields
 
         [Header("UI")]
-        [SerializeField] private GameObject cannons;
         [SerializeField] private ProgressBar playerHealth;
 
         [Header("Cameras GameObjects")]
@@ -52,7 +50,6 @@ namespace CameraTransition
             }
             */
             click = false;
-            cannons.SetActive(false);
             playerHealth.gameObject.SetActive(true);
             enemyHealth.gameObject.SetActive(false);
         }

@@ -3,7 +3,6 @@ using UnityEngine;
 using Player;
 using UnityEngine.UI;
 using ETouch = UnityEngine.InputSystem.EnhancedTouch;
-using Stat;
 using CrewManagement;
 using StateMachine;
 using Tasks;

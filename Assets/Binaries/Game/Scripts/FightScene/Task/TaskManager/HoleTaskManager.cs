@@ -1,12 +1,9 @@
 using System.Collections.Generic;
-using Tools;
 using UnityEngine;
 using UI;
 using System.Linq;
 using Attributes;
 using Boat;
-using Unity.VisualScripting;
-using Managers;
 
 namespace Tasks.Manager
 {

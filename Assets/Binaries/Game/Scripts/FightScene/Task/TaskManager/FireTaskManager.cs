@@ -2,8 +2,6 @@ using Attributes;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Tasks;
-using Tools;
 using UnityEngine;
 
 namespace Tasks

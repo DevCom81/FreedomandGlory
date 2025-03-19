@@ -188,16 +188,12 @@ namespace Managers
 
         private void PlayNewGame()
         {
-            LoadType.Instance._isNewGame = true;
-            LoadType.Instance._loadFromMenu = true;
             //SaveManager.Instance.ResetGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
         private void PlayContinue()
         {
-            LoadType.Instance._isNewGame = false;
-            LoadType.Instance._loadFromMenu = true;
             SceneTransitionManager.Instance.StartScene(level);
         }
 

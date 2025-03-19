@@ -1,9 +1,7 @@
 using CrewManagement;
-using interactable;
 using Managers;
 using MyNameSpace;
 using Player;
-using Stat;
 using StateMachine;
 using UnityEngine;
 using UnityEngine.Events;
@@ -33,7 +31,6 @@ namespace Tasks
         protected CrewMemberComponent scriptableCharacter;
         protected RTSPlayerController rtsController;
         protected GameObject collisonObject;
-        protected ITaskable currentTaskable;
 
         #region Conditions
 
@@ -104,7 +101,6 @@ namespace Tasks
             {
                 if (needToStopMovement)
                 {
-                    crewMember.Task = TagTask.IDLE;
                     rtsController.StopMovement();
                 }
 
@@ -115,7 +111,6 @@ namespace Tasks
         private void OnTriggerExit(Collider _collider)
         {
             isInCollider = false;
-            crewMember.Task = TagTask.IDLE;
             StopTask();
         }
 

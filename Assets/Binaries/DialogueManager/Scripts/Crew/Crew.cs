@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Boat;
 using InventoryManagement;
 using Managers;
 using NUnit.Framework.Internal;
 using Quests;
-using Stat;
 using StoryManager;
 using Unity.Mathematics;
 using UnityEngine;
@@ -17,7 +17,7 @@ namespace CrewManagement
     {
         public Captain captain;
         public string shipName;
-        public ShipStat shipStat;
+        public BoatStats shipStat;
         public int crewmateSalary = 1;
         public Inventory inventory;
         public List<Second> employedSeconds;
@@ -42,7 +42,7 @@ namespace CrewManagement
         private CrewmateManager crewmateManager = new CrewmateManager();
         
 
-        public ShipStat ShipStat { get => data.shipStat; set => data.shipStat = value; }
+        public BoatStats ShipStat { get => data.shipStat; set => data.shipStat = value; }
         public List<Second> EmployedSeconds { get => data.employedSeconds; set => data.employedSeconds = value; }
         public List<Second> AllSeconds { get => allSeconds; set => allSeconds = value; }
         public CrewmateManager CrewmateManager { get => crewmateManager; set => crewmateManager = value; }

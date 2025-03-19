@@ -1,16 +1,5 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using TMPro;
-using Cinemachine;
+﻿using System.Collections;
 using UnityEngine;
-using Weapons;
-using Managers;
-using UnityEngine.UI;
-using UnityEngine.Events;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
-using Tools;
 
 namespace Managers
 {
@@ -19,17 +8,14 @@ namespace Managers
         #region Fields
 
         [Header("COMPONENTS")]
-        [SerializeField] private BulletDirection bulletDirection;
         [SerializeField] private float coroutineTime;
         [SerializeField] private float xpMultiplier;
  
-        private EnterToTask enterToTask; // TODO SUPPRESS
         private Coroutine coroutine;
 
         #endregion
 
         #region Properties
-        public BulletDirection BulletDirection { get => bulletDirection; set => bulletDirection = value; }
 
         #endregion
 
@@ -67,8 +53,6 @@ namespace Managers
         private void HandleCannonDamage(float xp)
         {
             // Your logic for Cannon damage to BulletDirection
-            bulletDirection.Damage *= xp;
-            coroutine = StartCoroutine(CannonCoroutine(bulletDirection, coroutineTime));
         }
 
         private void HandleCannonReloading()
@@ -111,22 +95,7 @@ namespace Managers
 
         private void HandleDefaultExperience(float xp)
         {
-            if (enterToTask.Hapiness < enterToTask.HapinessMin)
-            {
-                xpMultiplier = 0.5f; // XP reduite
-            }
-            else if (enterToTask.Hapiness >= enterToTask.HapinessMin && enterToTask.Hapiness < enterToTask.HapinessMed)
-            {
-                xpMultiplier = 1.0f; // XP normale
-            }
-            else if (enterToTask.Hapiness >= enterToTask.HapinessMed && enterToTask.Hapiness < enterToTask.HapinessMax)
-            {
-                xpMultiplier = 1.25f; // XP augmentee
-            }
-            else
-            {
-                xpMultiplier = 1.50f; // XP maximum
-            }
+            
 
             float adjustedXP = Mathf.CeilToInt(xp * xpMultiplier); // Calculer l'XP ajust�e
             Debug.Log($"Default damage with XP: {adjustedXP}");
@@ -135,11 +104,6 @@ namespace Managers
 
         #region Coroutines
 
-        private IEnumerator CannonCoroutine(BulletDirection bulletDirection, float time)
-        {
-            yield return new WaitForSeconds(time);
-            bulletDirection.Damage = bulletDirection.InitDamage;
-        }
 
         #endregion
     }
