@@ -111,10 +111,10 @@ namespace Locations
         }
         private void BuyItem(ItemData _itemData)
         {
-            if (_itemData.itemPrice <= crew.GetMoney())
+            if (_itemData.price <= crew.GetMoney())
             {
                 crew.data.inventory.AddItemToInventory(_itemData);
-                crew.AddMoney(-_itemData.itemPrice);
+                crew.AddMoney(-_itemData.price);
                 marketData.inventory.marketItems[_itemData]--;
                 UpdateUI();
                 UpdateItemViews();
@@ -123,7 +123,7 @@ namespace Locations
         private void SellItem(ItemData _itemData)
         {
             crew.data.inventory.UseItem(_itemData.itemId);
-            crew.AddMoney(_itemData.itemPrice);
+            crew.AddMoney(_itemData.price);
             if (marketData.inventory.marketItems.ContainsKey(_itemData))
             {
                 marketData.inventory.marketItems[_itemData]++;
