@@ -73,8 +73,8 @@ namespace InventoryManagement
                         break;
 
                     second.AddHealth(item.value);
-                    crew.data.inventory.UseItem(item.itemId);
-                    if (crew.data.inventory.GetItemAmount(item.itemId) <= 0)
+                    crew.inventory.UseItem(item.itemId);
+                    if (crew.inventory.GetItemAmount(item.itemId) <= 0)
                     {
                         CloseSelection();
                     }

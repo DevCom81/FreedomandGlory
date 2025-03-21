@@ -1,20 +1,27 @@
 using Boat.Equipment;
 using Quests;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace CrewManagement
 {
-    public class Sailor : ScriptableObject
+    [Serializable]
+    public class SailorData
     {
-        #region Fields
-        //Scriptable values
         public string sailorName;
         public Sprite sailorSprite;
         public Role role = null;
         public int health = 100;
         public SerializableDictionary<ERoleId, int> skillsLevel = new SerializableDictionary<ERoleId, int>();
         public SerializableDictionary<ERoleId, int> skillsXp = new SerializableDictionary<ERoleId, int>();
+    }
+
+    public class Sailor : ScriptableObject
+    {
+        #region Fields
+        //Scriptable values
+        public SailorData sailorData;
 
         [SerializeField, Range(1, 10)] private int maxNumberObjectsCanHold = 1;
         private int currentObjectHeld = 0;
@@ -44,9 +51,9 @@ namespace CrewManagement
         #region Unity LifeCycle
         private void OnEnable()
         {
-            if (role)
+            if (sailorData.role)
             {
-                role.IsSelected = true;
+                sailorData.role.IsSelected = true;
             }
         }
         #endregion
@@ -55,41 +62,41 @@ namespace CrewManagement
 
             #region Stats Accessors
                 // Sailor Data
-                public string GetName() {return sailorName;}
-                public Sprite GetSprite() {return sailorSprite;}
-                public Role GetRole() {return role;}
+                public string GetName() {return sailorData.sailorName; }
+                public Sprite GetSprite() {return sailorData.sailorSprite;}
+                public Role GetRole() {return sailorData.role;}
                 public void SetRole(Role r) 
                 {
-                    role = r;
+                    sailorData.role = r;
                 }
                 //Health 
-                public int GetHealth() {return health;}
+                public int GetHealth() {return sailorData.health;}
                 public virtual void SetHealth(int _health) 
                 {
-                    this.health = _health;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorName, this.health);
+                    this.sailorData.health = _health;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorData.sailorName, this.sailorData.health);
         }
         public virtual void AddHealth(int _health)
         {
-            this.health += _health;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorName, this.health);
+            this.sailorData.health += _health;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorData.sailorName, this.sailorData.health);
         }
         #endregion
 
         #region Skills
-        public SerializableDictionary<ERoleId, int> GetSkills() { return skillsLevel; }
+        public SerializableDictionary<ERoleId, int> GetSkills() { return sailorData.skillsLevel; }
         public float GetSkillAverageLvl()
         {
             float avg = 0f;
-            foreach (KeyValuePair<ERoleId, int> Skill in skillsLevel)
+            foreach (KeyValuePair<ERoleId, int> Skill in sailorData.skillsLevel)
             {
                 avg += Skill.Value;
             }
-            return avg / skillsLevel.Count;
+            return avg / sailorData.skillsLevel.Count;
         }
         public bool SkillListContains(ERoleId _roleId)
         {
-            foreach (KeyValuePair<ERoleId, int> skill in skillsLevel)
+            foreach (KeyValuePair<ERoleId, int> skill in sailorData.skillsLevel)
             {
                 if (skill.Key == _roleId)
                     return true;
@@ -98,7 +105,7 @@ namespace CrewManagement
         }
         public int GetLevelInSkill(ERoleId _roleId)
         {
-            foreach (KeyValuePair<ERoleId, int> skill in skillsLevel)
+            foreach (KeyValuePair<ERoleId, int> skill in sailorData.skillsLevel)
             {
                 if (skill.Key == _roleId)
                     return skill.Value;
@@ -109,23 +116,23 @@ namespace CrewManagement
         {
             if (!SkillListContains(_roleId))
             {
-                skillsLevel.Add(_roleId, 0);
-                skillsXp.Add(_roleId, 0);
+                sailorData.skillsLevel.Add(_roleId, 0);
+                sailorData.skillsXp.Add(_roleId, 0);
             }
 
-            if (skillsLevel[_roleId] == 5)
+            if (sailorData.skillsLevel[_roleId] == 5)
                 return;
 
-            skillsXp[_roleId] += _xp;
-            if (skillsXp[_roleId] >= GetXpNeededToLevelUp(_roleId))
+            sailorData.skillsXp[_roleId] += _xp;
+            if (sailorData.skillsXp[_roleId] >= GetXpNeededToLevelUp(_roleId))
             {
-                skillsLevel[_roleId]++;
-                skillsXp[_roleId] = 0;
+                sailorData.skillsLevel[_roleId]++;
+                sailorData.skillsXp[_roleId] = 0;
             }
         }
         private int GetXpNeededToLevelUp(ERoleId _roleId)
         {
-            switch (skillsLevel[_roleId])
+            switch (sailorData.skillsLevel[_roleId])
             {
                 case 0: return 10;
                 case 1: return 15;

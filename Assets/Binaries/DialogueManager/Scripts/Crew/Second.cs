@@ -1,4 +1,5 @@
 using Quests;
+using System;
 using System.Collections.Generic;
 using Tasks;
 using Unity.Mathematics;
@@ -16,20 +17,32 @@ namespace CrewManagement
         PAY,
     }
 
+    [Serializable]
+    public class SecondData
+    {
+        public int id;
+        public int happiness = 50;
+        public int trust = 50;
+        public int pay = 5;
+        public int baseDesiredPay = 2;
+        public int desiredPay = 2;
+        public int mutinyLevel = 0;
+
+        public SailorData sailorData;
+
+    }
+
     [CreateAssetMenu(fileName = "CrewCharacter", menuName = "Crew & Ship/CrewCharacter", order = 1)]
     public class Second : Sailor
     {
         #region Champs
 
+        public SecondData secondData;
+
         //PRIVATES
         //Stats
-        [SerializeField] private int id;
-        [SerializeField] private int happiness = 50;
-        [SerializeField] private int trust = 50;
-        [SerializeField] private int pay = 5;
+
         [SerializeField] GameObject prefabCharacter;
-        private int desiredPay = 2;
-        private int mutinyLevel = 0;
 
 
         //Stats Base Values
@@ -38,68 +51,73 @@ namespace CrewManagement
         public List<Task> tasksToDo = new List<Task>();
 
         public GameObject PrefabCharacter { get => prefabCharacter; set => prefabCharacter = value; }
-        public int Id { get => id; set => id = value; }
+        public int Id { get => secondData.id; set => secondData.id = value; }
         #endregion
+
+        private void OnValidate()
+        {
+            secondData.sailorData = sailorData;
+        }
 
         #region Character Stats
         //Hapiness
-        public int GetHappiness() { return happiness; }
+        public int GetHappiness() { return secondData.happiness; }
         public void SetHappiness(int _happiness)
         {
-            happiness = _happiness;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorName, happiness);
+            secondData.happiness = _happiness;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorData.sailorName, secondData.happiness);
         }
         public void AddHappiness(int _happiness)
         {
-            happiness += _happiness;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorName, happiness);
+            secondData.happiness += _happiness;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorData.sailorName, secondData.happiness);
         }
         //Trust
-        public int GetTrust() { return trust; }
+        public int GetTrust() { return secondData.trust; }
         public void SetTrust(int _trust)
         {
-            trust = _trust;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.TRUST, sailorName, trust);
+            secondData.trust = _trust;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.TRUST, sailorData.sailorName, secondData.trust);
         }
         public void AddTrust(int _trust)
         {
-            trust += _trust;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.TRUST, sailorName, trust);
+            secondData.trust += _trust;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.TRUST, sailorData.sailorName, secondData.trust);
         }
         //Pay
-        public int GetPay() { return pay; }
+        public int GetPay() { return secondData.pay; }
         public void SetPay(int _pay)
         {
-            pay = _pay;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.PAY, sailorName, pay);
+            secondData.pay = _pay;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.PAY, sailorData.sailorName, secondData.pay);
         }
         public void AddPay(int _pay)
         {
-            pay += _pay;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.PAY, sailorName, pay);
+            secondData.pay += _pay;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.PAY, sailorData.sailorName, secondData.pay);
         }
 
         //Desired Pay
         public int GetDesiredPay()
         {
-            desiredPay = baseDesiredPay;
-            foreach (var skill in skillsLevel)
+            secondData.desiredPay = baseDesiredPay;
+            foreach (var skill in sailorData.skillsLevel)
             {
-                desiredPay += skill.Value;
+                secondData.desiredPay += skill.Value;
             }
-            desiredPay = math.max(desiredPay - ((trust / 10) - 5), baseDesiredPay);
+            secondData.desiredPay = math.max(secondData.desiredPay - ((secondData.trust / 10) - 5), baseDesiredPay);
 
-            return desiredPay;
+            return secondData.desiredPay;
         }
         //Mutiny
         public int GetMutiny()
         {
-            mutinyLevel = 0
-                + math.max(60 - happiness, 0)
-                + math.max(60 - trust, 0)
-                + ((desiredPay - pay) * 2);
-            mutinyLevel = math.clamp(mutinyLevel, 0, 100);
-            return mutinyLevel;
+            secondData.mutinyLevel = 0
+                + math.max(60 - secondData.happiness, 0)
+                + math.max(60 - secondData.trust, 0)
+                + ((secondData.desiredPay - secondData.pay) * 2);
+            secondData.mutinyLevel = math.clamp(secondData.mutinyLevel, 0, 100);
+            return secondData.mutinyLevel;
         }
 
         #endregion

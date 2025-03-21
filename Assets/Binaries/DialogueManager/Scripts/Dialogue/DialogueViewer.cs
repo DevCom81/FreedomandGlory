@@ -198,14 +198,14 @@ namespace MyNameSpace
             summaryCanvas.gameObject.SetActive(true);
             changesCanvas.gameObject.SetActive(true);
             treasureText.text = crew.GetMoney()+" + 0"+"- "+crew.GetCrewPay();
-            foodText.text = crew.data.inventory.GetItemAmount("Food")+" + 0"+"- "+(crew.TotalCrewCount()+1).ToString();
+            foodText.text = crew.inventory.GetItemAmount("Food")+" + 0"+"- "+(crew.TotalCrewCount()+1).ToString();
         }
         public void DayPassedResult()
         {
             crew.DayPassed();
             changesCanvas.gameObject.SetActive(false);
             resultsCanvas.gameObject.SetActive(true);
-            currentRessourcesText.text = crew.GetMoney()+"\n"+crew.data.inventory.GetItemAmount("Food");
+            currentRessourcesText.text = crew.GetMoney()+"\n"+crew.inventory.GetItemAmount("Food");
         }
         public void DayPassedClose()
         {

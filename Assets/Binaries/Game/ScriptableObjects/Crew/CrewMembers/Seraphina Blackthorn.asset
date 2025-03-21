@@ -12,21 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6501e24549b3224f92fd7efb6482bb5, type: 3}
   m_Name: Seraphina Blackthorn
   m_EditorClassIdentifier: 
-  sailorName: "S\xE9raphina Blackthorn"
-  sailorSprite: {fileID: 21300000, guid: de36ef404409028449ba0ef0ce43842c, type: 3}
-  role: {fileID: 11400000, guid: d20c077db01e03c4d8bc2f3565493d2a, type: 2}
-  health: 100
-  skillsLevel:
-    m_keys: 
-    m_values: 
-  skillsXp:
-    m_keys: 
-    m_values: 
+  sailorData:
+    sailorName: "S\xE9raphina Blackthorn"
+    sailorSprite: {fileID: 21300000, guid: de36ef404409028449ba0ef0ce43842c, type: 3}
+    role: {fileID: 11400000, guid: d20c077db01e03c4d8bc2f3565493d2a, type: 2}
+    health: 100
+    skillsLevel:
+      m_keys: 
+      m_values: 
+    skillsXp:
+      m_keys: 
+      m_values: 
+  maxNumberObjectsCanHold: 1
   effects: []
-  id: 2
-  happiness: 50
-  trust: 50
-  pay: 5
+  secondData:
+    id: 2
+    happiness: 50
+    trust: 50
+    pay: 5
+    baseDesiredPay: 2
+    desiredPay: 2
+    mutinyLevel: 0
+    sailorData:
+      sailorName: "S\xE9raphina Blackthorn"
+      sailorSprite: {fileID: 21300000, guid: de36ef404409028449ba0ef0ce43842c, type: 3}
+      role: {fileID: 11400000, guid: d20c077db01e03c4d8bc2f3565493d2a, type: 2}
+      health: 100
+      skillsLevel:
+        m_keys: 
+        m_values: 
+      skillsXp:
+        m_keys: 
+        m_values: 
   prefabCharacter: {fileID: 309100444672779471, guid: 00bdccfff203d4aa49df8586215bb557,
     type: 3}
-  bulletInArms: 0
+  tasksToDo: []

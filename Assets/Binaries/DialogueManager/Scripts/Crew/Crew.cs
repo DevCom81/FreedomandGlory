@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Boat;
 using InventoryManagement;
 using Managers;
@@ -15,21 +16,25 @@ namespace CrewManagement
     [Serializable]
     public class CrewData
     {
-        public Captain captain;
+        public CaptainData captainData;
         public string shipName;
-        public BoatStats shipStat;
         public int crewmateSalary = 1;
-        public Inventory inventory;
-        public List<Second> employedSeconds;
+        public InventoryData inventoryData;
+        public List<SecondData> employedSecondsData;
         public int money;
     }
+
     [CreateAssetMenu(fileName = "Crew", menuName = "Crew & Ship/Crew", order = 2)]
     public class Crew : ScriptableObject
     {
         #region Champs
         //PUBLIC
         public CrewData data;
-        
+
+        public Captain captain;
+        public Inventory inventory;
+        public List<Second> employedSeconds;
+
         public string location = "Unknown Location";
         
         public AvailableItemList availableItemList;
@@ -40,15 +45,26 @@ namespace CrewManagement
 
         //PRIVATE
         private CrewmateManager crewmateManager = new CrewmateManager();
-        
 
-        public BoatStats ShipStat { get => data.shipStat; set => data.shipStat = value; }
-        public List<Second> EmployedSeconds { get => data.employedSeconds; set => data.employedSeconds = value; }
+        [SerializeField] private BoatStats boatStats;
+
+        public BoatStats ShipStat { get => boatStats;}
+        public List<Second> EmployedSeconds { get => employedSeconds; set => employedSeconds = value; }
         public List<Second> AllSeconds { get => allSeconds; set => allSeconds = value; }
         public CrewmateManager CrewmateManager { get => crewmateManager; set => crewmateManager = value; }
         #endregion
         #region Events
+
         #endregion
+
+        private void OnValidate()
+        {
+            data.captainData = captain.captainData;
+
+            data.inventoryData = inventory.data;
+            data.employedSecondsData = employedSeconds.Select(second => second.secondData).ToList();
+        }
+
         #region Inventory and Money
         //inventory
 
@@ -88,7 +104,7 @@ namespace CrewManagement
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TOTAL_CREW_SIZE, TotalCrewCount());
                 }
                 else
-                    throw new System.Exception(_second.sailorName + " is already in the crew");
+                    throw new System.Exception(_second.sailorData.sailorName + " is already in the crew");
             }
             public void RemoveSecond(int _secondId)
             {
@@ -109,7 +125,7 @@ namespace CrewManagement
                     QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.TOTAL_CREW_SIZE, TotalCrewCount());
                 }
                 else
-                    throw new System.Exception(_second.sailorName + " is not part of the crew");
+                    throw new System.Exception(_second.sailorData.sailorName + " is not part of the crew");
             }
             public int SecondCount() {return EmployedSeconds.Count;}
             public int TotalCrewCount() {return EmployedSeconds.Count + CrewmateManager.GetCrewmateTotal();}
@@ -402,7 +418,7 @@ namespace CrewManagement
         #endregion
 
         #region Captain
-            public Captain GetCaptain() {return data.captain;}  
+            public Captain GetCaptain() {return captain;}  
         #endregion
 
         #region Sailor Skils
@@ -417,9 +433,9 @@ namespace CrewManagement
                         return;
                     }
                 }
-                if (_sailorName.Equals(data.captain.GetName()))
+                if (_sailorName.Equals(captain.GetName()))
                 {
-                    data.captain.AddSkillXp(role.Id, _xp);
+                    captain.AddSkillXp(role.Id, _xp);
                 }
                 throw new System.Exception("Given name"+ _sailorName +" do not exist in crew list");
             }
@@ -497,8 +513,8 @@ namespace CrewManagement
                     AddAllSecondStat(ESecondStat.TRUST,2);
                 }
 
-                int missingFood = data.inventory.GetItemAmount("Food") - TotalCrewCount()+1;
-                data.inventory.UseItem("Food", TotalCrewCount()+1);
+                int missingFood = inventory.GetItemAmount("Food") - TotalCrewCount()+1;
+                inventory.UseItem("Food", TotalCrewCount()+1);
                 if (missingFood < 0)
                 {
                     // Values are tbd
@@ -530,7 +546,7 @@ namespace CrewManagement
         {
             foreach (Second s in AllSeconds)
             {
-                if (s.sailorName.Equals(name))
+                if (s.sailorData.sailorName.Equals(name))
                 {
                     return s;
                 }

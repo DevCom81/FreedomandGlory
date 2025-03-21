@@ -78,7 +78,7 @@ namespace MyNameSpace
                 {
                     Second sailor = GetSailor(sailorArgs);
                     if (sailor != null)
-                        buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", sailor.sailorName);
+                        buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", sailor.sailorData.sailorName);
                     else
                         buffer = buffer.Replace("[Sailor|"+sailorArgs+"]", "un matelot");
                 }
@@ -268,7 +268,7 @@ namespace MyNameSpace
                 {
                     if (affectedSailorId == 0)
                     {
-                        affectedSailor = crew.data.captain;
+                        affectedSailor = crew.captain;
                         Debug.Log("Affected Captain");
                     }
                     else
@@ -489,11 +489,11 @@ namespace MyNameSpace
                             throw new Exception("Effect '"+_effectArgs+"' : must must be apply to a specific Sailor");
                     break;
                     case "UseItem" :
-                        crew.data.inventory.UseItem(effectValue);
+                        crew.inventory.UseItem(effectValue);
                     break;
                     case "AddItem" :
                         string[] itemParams = effectValue.Split(',');
-                        crew.data.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
+                        crew.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
                     break;
                     case "Save" :
                         // SaveManager.Instance.SaveGame(true);
@@ -644,7 +644,7 @@ namespace MyNameSpace
                     case "HasntHappened":
                         return DialogueManager.Instance.data.happenedEvents.Contains(conditionValueString) == false;
                     case "Inventory":
-                        return crew.data.inventory.HasInventoryItem(conditionValueString);
+                        return crew.inventory.HasInventoryItem(conditionValueString);
                     case "HasRole":
                         switch(conditionValueString)
                         {
@@ -730,7 +730,7 @@ namespace MyNameSpace
     private void ShareRum(int sharePercentage)
     {
 
-        crew.data.inventory.UseItem("Rum", (int)(sharePercentage/100f * crew.data.inventory.GetItemAmount("Rum")));
+        crew.inventory.UseItem("Rum", (int)(sharePercentage/100f * crew.inventory.GetItemAmount("Rum")));
     }
     #endregion
     }

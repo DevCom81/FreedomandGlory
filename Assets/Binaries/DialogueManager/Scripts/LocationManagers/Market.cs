@@ -87,7 +87,7 @@ namespace Locations
                 Destroy(item.gameObject);
             }
             itemViews.Clear();
-            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.data.inventory.data.inventoryItems)
+            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.inventory.data.inventoryItems)
             {
                 if (!itemQuantity.Key.isKey)
                 {
@@ -113,7 +113,7 @@ namespace Locations
         {
             if (_itemData.price <= crew.GetMoney())
             {
-                crew.data.inventory.AddItemToInventory(_itemData);
+                crew.inventory.AddItemToInventory(_itemData);
                 crew.AddMoney(-_itemData.price);
                 marketData.inventory.marketItems[_itemData]--;
                 UpdateUI();
@@ -122,7 +122,7 @@ namespace Locations
         }
         private void SellItem(ItemData _itemData)
         {
-            crew.data.inventory.UseItem(_itemData.itemId);
+            crew.inventory.UseItem(_itemData.itemId);
             crew.AddMoney(_itemData.price);
             if (marketData.inventory.marketItems.ContainsKey(_itemData))
             {
@@ -161,13 +161,13 @@ namespace Locations
             List<MarketItemView> itemsToRemove = new List<MarketItemView>();
             foreach(MarketItemView item in itemViews)
             {
-                if(crew.data.inventory.GetItemAmount(item.GetItemData().itemId) <= 0)
+                if(crew.inventory.GetItemAmount(item.GetItemData().itemId) <= 0)
                 {
                     itemsToRemove.Add(item);
                 }
                 else
                 {
-                    item.UpdateQuantity(crew.data.inventory.GetItemAmount(item.GetItemData().itemId));
+                    item.UpdateQuantity(crew.inventory.GetItemAmount(item.GetItemData().itemId));
                 }
             }
             foreach(MarketItemView item in itemsToRemove)

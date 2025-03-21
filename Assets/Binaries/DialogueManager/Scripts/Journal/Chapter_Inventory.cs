@@ -48,7 +48,7 @@ namespace CrewManagement
             }
             itemViews.Clear();
 
-            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.data.inventory.GetInventoryItems())
+            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.inventory.GetInventoryItems())
             {
                 if (filter != EItemType.ALL && filter != itemQuantity.Key.type)
                     continue;

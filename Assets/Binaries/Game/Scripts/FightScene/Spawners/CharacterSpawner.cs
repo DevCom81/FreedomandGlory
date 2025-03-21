@@ -54,7 +54,7 @@ namespace Spawner_Legacy
 
         private void Start()
         {
-            crewMemberCount = crew.data.employedSeconds.Count;
+            crewMemberCount = crew.employedSeconds.Count;
             CalculateNavMeshBounds();
             SpawnCharacters();
         }
@@ -98,7 +98,7 @@ namespace Spawner_Legacy
                 if (randomPosition != Vector3.zero)
                 {
                     // R�cup�rer le scriptableObject de la liste
-                    crewMemberScriptable = crew.data.employedSeconds[i];
+                    crewMemberScriptable = crew.employedSeconds[i];
                     prefabCharacter = crewMemberScriptable.PrefabCharacter;
                     instantiateCharacter = Instantiate(prefabCharacter, randomPosition, Quaternion.identity);
 
