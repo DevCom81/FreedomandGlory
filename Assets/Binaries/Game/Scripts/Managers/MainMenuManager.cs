@@ -20,6 +20,7 @@ namespace Managers
             NEW_GAME,
             OPTIONS,
             CREDITS,
+            OPTIONS_TO_MENU,
             QUIT
         }
 
@@ -43,6 +44,9 @@ namespace Managers
         [SerializeField] private PlayableDirector MenuToBoatAnimation;
 
         private bool playAnimation = false;
+
+        [Header("Settings System")]
+        [SerializeField] private SettingsSystem settings;
 
         #endregion
 
@@ -84,6 +88,9 @@ namespace Managers
                             break;
                         case ENavigation.CREDITS:
                             AfterShowCredits();
+                            break;
+                        case ENavigation.OPTIONS_TO_MENU:
+                            MenuFromOptions();
                             break;
                         case ENavigation.QUIT:
                             QuitGame();
@@ -128,6 +135,12 @@ namespace Managers
             MenuToBoatAnimation.Play();
         }
 
+        public void TransitionBoatToMenuCamera()
+        {
+            ResetBoatToMenuTimeline();
+            boatToMenuAnimation.Play();
+        }
+
         #endregion
 
         public void GoToFightScene()
@@ -145,18 +158,27 @@ namespace Managers
                     boatAnimate.Duration = 15f;
                     break;
                 case ENavigation.NEW_GAME:
+                    mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
                 case ENavigation.OPTIONS:
-                    boatAnimate.Duration = 10f;
+                    mainMenu.DisableMainMenu();
+                    boatAnimate.Duration = 5f;
                     break;
                 case ENavigation.CONTINUE:
+                    mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
                 case ENavigation.CREDITS:
+                    mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 25f;
                     break;
+                case ENavigation.OPTIONS_TO_MENU:
+                    mainMenu.DisableMainMenu();
+                    boatAnimate.Duration = 5f;
+                    break;
                 case ENavigation.QUIT:
+                    mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
                 default:
@@ -206,14 +228,20 @@ namespace Managers
         private void ShowOptions()
         {
             Debug.Log("Show Options");
+            settings.OnBoatArrived();
         }
 
         private void AfterShowCredits()
         {
             mainMenu.EnableMainMenu();
             Debug.Log("After Credits");
-            ResetBoatToMenuTimeline();
-            boatToMenuAnimation.Play();
+            TransitionBoatToMenuCamera();
+        }
+
+        private void MenuFromOptions()
+        {
+            TransitionBoatToMenuCamera();
+            mainMenu.EnableMainMenu();
         }
 
         private void QuitGame()
