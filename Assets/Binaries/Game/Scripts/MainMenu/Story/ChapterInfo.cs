@@ -8,6 +8,8 @@ namespace MainMenu
 {
     public class ChapterInfo : MonoBehaviour
     {
+        #region Fields
+
         private Chapter currentChapter;
         [SerializeField] private TextMeshProUGUI chapterNumber;
         [SerializeField] private TextMeshProUGUI chapterTitle;
@@ -15,10 +17,15 @@ namespace MainMenu
         [SerializeField] private TextMeshProUGUI chapterDescription;
         [SerializeField] private CanvasSwitcher canvasSwitcher;
         [SerializeField] private CanvasSwitcher lockUnlockSwitcher;
-        private void Start()
-        {
 
-        }
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+        #endregion
+
+        #region Setter
 
         public void SetCurrentChapter(Chapter _currentChapter)
         {
@@ -36,5 +43,9 @@ namespace MainMenu
                 canvasSwitcher.SwitchCanva(2);
             }
         }
+
+        #endregion
+
+        #endregion
     }
 }

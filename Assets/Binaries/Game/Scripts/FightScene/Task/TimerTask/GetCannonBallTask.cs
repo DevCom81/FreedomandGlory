@@ -24,7 +24,7 @@ namespace Tasks
 
         protected override void CanPerformTask()
         {
-            canPerformTask = !crewMember.HasSomethingInHands;
+            canPerformTask = !crewMember.HasCannonBullInHands;
         }
 
         private void AddCannonBall()

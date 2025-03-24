@@ -9,28 +9,39 @@ namespace MainMenu
 {
     public class SettingsSystem : MonoBehaviour
     {
+        #region Fields
+
+        [Header("Camera Animation")]
         [SerializeField] private PlayableDirector arriveBoat;
         [SerializeField] private PlayableDirector leaveBoat;
 
+        [Header("Dropdown Language")]
         [SerializeField] private LocalizedDropdown language;
-        // Start is called before the first frame update
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
         void Start()
         {
             language.GetComponent<TMP_Dropdown>().onValueChanged.AddListener(SwitchLanguage);
         }
 
-        // Update is called once per frame
-        void Update()
-        {
-        
-        }
+        #endregion
 
+        #region Switch
 
         public void SwitchLanguage(Int32 _index)
         {
             string _language = language.LocalizationKeys[_index].Split('.')[1]; // Get the language from the key list
             InternationalizationManager.Instance.SwitchLanguage(_language);
         }
+
+        #endregion
+
+        #region Boat State
 
         public void OnBoatArrived()
         {
@@ -45,6 +56,9 @@ namespace MainMenu
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.OPTIONS_TO_MENU);
         }
 
+        #endregion
+
+        #region Camera Animation
 
         private void ResetTimeLine(PlayableDirector _animation)
         {
@@ -52,5 +66,9 @@ namespace MainMenu
             _animation.Stop();
             _animation.Evaluate();
         }
+
+        #endregion
+
+        #endregion
     }
 }

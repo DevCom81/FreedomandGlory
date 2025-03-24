@@ -56,7 +56,7 @@ namespace Boat.Data
         {
             accuracy = 0f;
             // TODO : Define a tab with a percent of accuracy per objects which can modify the accuracy
-            float accuracySails = boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier;
+            float accuracySails = (boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier) / 100f;
 
             accuracy += accuracySails;
         }
@@ -65,7 +65,7 @@ namespace Boat.Data
         {
             swiftness = 0;
 
-            swiftness += boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier;
+            swiftness += (boatPartsData.GetAverageDeploymentSails() * sailDeploymentAccuracyModifier) / 100f;
         }
 
         public void UsePlank()

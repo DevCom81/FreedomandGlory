@@ -7,11 +7,23 @@ namespace MainMenu
 {
     public class Story : MonoBehaviour
     {
+        #region Fields
+
         public ChapterInfo chapterInfo;
         [SerializeField] private List<Chapter> chapters = new List<Chapter>();
         [SerializeField] private Chapter currentClickedChapter;
 
+        #endregion
+
+        #region Properties
+
         public Chapter CurrentClickedChapter { get { return currentClickedChapter; } }
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
 
         private void Awake()
         {
@@ -31,5 +43,9 @@ namespace MainMenu
             chapters = GetComponentsInChildren<Chapter>().ToList();
             currentClickedChapter = chapters[0];
         }
+
+        #endregion
+
+        #endregion
     }
 }

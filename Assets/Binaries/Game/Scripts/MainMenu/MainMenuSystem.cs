@@ -1,6 +1,5 @@
 using Attributes;
 using Managers;
-using Menu;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -141,6 +140,7 @@ namespace MainMenu
         }
         #endregion
 
+        #region Animation
 
         private IEnumerator QuitAnimation()
         {
@@ -149,6 +149,8 @@ namespace MainMenu
             yield return new WaitForSeconds(2f);
             Application.Quit();
         }
+
+        #endregion
 
         #endregion
     }

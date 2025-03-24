@@ -57,8 +57,6 @@ namespace Boat
 
         private void NextFrame(float _deltaTime)
         {
-
-
             if (reloadTimerEnabled)
             {
                 if (currentReloadTimer > reloadTimerStep)

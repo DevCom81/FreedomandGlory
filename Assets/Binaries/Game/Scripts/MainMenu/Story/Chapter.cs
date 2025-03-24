@@ -40,7 +40,10 @@ namespace MainMenu
 
         #endregion
 
-        // Start is called before the first frame update
+        #region Methdods
+
+        #region Unity Life Cycle
+
         void Start()
         {
             clickableButton = GetComponent<Button>();
@@ -56,6 +59,10 @@ namespace MainMenu
             lockImage.gameObject.SetActive(!isUnlocked);
         }
 
+        #endregion
+
+        #region Settings
+
         [Button("Reset Name")]
         public void ResetName()
         {
@@ -68,6 +75,8 @@ namespace MainMenu
             lockImage.gameObject.SetActive(false);
         }
 
+        #endregion
 
+        #endregion
     }
 }

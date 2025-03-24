@@ -46,6 +46,9 @@ namespace Tasks
         [SerializeField] private LayerMask layerMask;
 
         [Header("Display Hit")]
+        [SerializeField] private Texture2D cursorArrow;
+        [SerializeField] private Texture2D cursorTarget;
+
         [SerializeField] private Canvas canvas;
         [SerializeField] private TextMeshProUGUI tagDisplayText;
 
@@ -130,10 +133,21 @@ namespace Tasks
 
         private void StopAiming()
         {
+            ResetCursor();
             reloadCannonTask.IsReloadDone = false;
             HideButton();
             combatCamChange.OnClick(false);
             isActive = false;
+        }
+
+        private void SetCursorTarget()
+        {
+            Cursor.SetCursor(cursorTarget, Vector2.zero, CursorMode.ForceSoftware);
+        }
+
+        private void ResetCursor()
+        {
+            Cursor.SetCursor(cursorArrow, Vector2.zero, CursorMode.ForceSoftware);
         }
 
         public void Aim()
@@ -145,9 +159,10 @@ namespace Tasks
             Ray ray = Camera.main.ScreenPointToRay(mousePosition);
             RaycastHit hit;
 
+            ResetCursor();
+
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, layerMask))
             {
-
                 if (modeEasy)
                 {
                     canvas.transform.position = hit.point;
@@ -156,6 +171,7 @@ namespace Tasks
 
                 if (hit.collider != null)
                 {
+                    SetCursorTarget();
                     GameObject hitObject = hit.collider.gameObject;
                     Collider collider = hit.collider;
                     isFiring = inputAction.action.WasPerformedThisFrame();
@@ -189,6 +205,12 @@ namespace Tasks
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
                     float maxOffset = distance * ((1f - boat_stats.Accuracy) + swiftness_enemy) * offsetModifier;
 
+                    Debug.Log("Boat Accuracy Enemy : " + boat_stats.Accuracy);
+                    Debug.Log("Swiftness Player : " + swiftness_enemy);
+                    Debug.Log("Offset Modifier : " + offsetModifier);
+                    Debug.Log("Distance : " + distance);
+                    Debug.Log("Max Offset Enemy : " + maxOffset);
+
                     float randomX = Random.Range(-maxOffset, maxOffset);
                     float randomY = Random.Range(-maxOffset, maxOffset);
                     float randomZ = Random.Range(-maxOffset, maxOffset);
@@ -196,9 +218,9 @@ namespace Tasks
                     // Création d'un vecteur 3 avec l'offset aléatoire
                     Vector3 offset = new Vector3(randomX, randomY, randomZ);
 
-                    Debug.Log("Offset Final : " + offset);
-                    Debug.Log("Position Final : " + _aimCursor.position);
-                    cannon.Fire(_aimCursor.position);
+                    Debug.Log("Enemy Offset Final : " + offset);
+                    Debug.Log("Enemy Position Final : " + _aimCursor.position);
+                    cannon.Fire(_aimCursor.position + offset);
 
                     // Utilisation d'une munition
                     boat_stats.UseAmmo();
@@ -240,7 +262,7 @@ namespace Tasks
 
                     Debug.Log("Offset Final : " + offset);
                     Debug.Log("Position Final : " + _aimCursor.position);
-                    cannon.Fire(_aimCursor.position);
+                    cannon.Fire(_aimCursor.position + offset);
 
                     // Utilisation d'une munition
                     boat_stats.UseAmmo();

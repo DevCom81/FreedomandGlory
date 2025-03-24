@@ -32,12 +32,12 @@ namespace CrewManagement
         public Bucket Bucket { get { return bucket; } }
         public Plank Plank { get { return plank; } }
 
-        public CannonBall CannonBall {  get { return cannonBall; } }
+        public CannonBall CannonBall { get { return cannonBall; } }
 
 
         public bool HasSomethingInHands { get { return HasCannonBullInHands || HasPlankInHands || HasBucketInHands; } }
 
-        public bool HasCannonBullInHands { get { return cannonBall != null; }}
+        public bool HasCannonBullInHands { get { return cannonBall != null; } }
 
         public bool HasPlankInHands { get { return plank != null; } }
 
@@ -60,20 +60,20 @@ namespace CrewManagement
 
         #region Methods
 
-            #region Stats Accessors
-                // Sailor Data
-                public string GetName() {return sailorData.sailorName; }
-                public Sprite GetSprite() {return sailorData.sailorSprite;}
-                public Role GetRole() {return sailorData.role;}
-                public void SetRole(Role r) 
-                {
-                    sailorData.role = r;
-                }
-                //Health 
-                public int GetHealth() {return sailorData.health;}
-                public virtual void SetHealth(int _health) 
-                {
-                    this.sailorData.health = _health;
+        #region Stats Accessors
+        // Sailor Data
+        public string GetName() { return sailorData.sailorName; }
+        public Sprite GetSprite() { return sailorData.sailorSprite; }
+        public Role GetRole() { return sailorData.role; }
+        public void SetRole(Role r)
+        {
+            sailorData.role = r;
+        }
+        //Health 
+        public int GetHealth() { return sailorData.health; }
+        public virtual void SetHealth(int _health)
+        {
+            this.sailorData.health = _health;
             QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HEALTH, sailorData.sailorName, this.sailorData.health);
         }
         public virtual void AddHealth(int _health)
@@ -169,30 +169,26 @@ namespace CrewManagement
 
         public void SetBucket(Bucket _bucket)
         {
-            if (currentObjectHeld == maxNumberObjectsCanHold)
-            {
-                DropToolFromHands();
-            }
+
+            DropToolFromHands();
+
             bucket = _bucket;
             currentObjectHeld++;
         }
 
         public void SetPlank(Plank _plank)
         {
-            if (currentObjectHeld == maxNumberObjectsCanHold)
-            {
-                DropToolFromHands();
-            }
+
+            DropToolFromHands();
             plank = _plank;
             currentObjectHeld++;
         }
 
         public void SetCannonBall(CannonBall _cannonBall)
         {
-            if (currentObjectHeld == maxNumberObjectsCanHold)
-            {
-                DropToolFromHands();
-            }
+
+            DropToolFromHands();
+
             cannonBall = _cannonBall;
             currentObjectHeld++;
         }

@@ -24,6 +24,11 @@ namespace Tasks
             needToStopMovement = false;
         }
 
+        protected override void CanPerformTask()
+        {
+            //canPerformTask = !crewMember.HasBucketInHands;
+        }
+
         private void TakeBucket()
         {
             if (bucket.IsAtEmplacement)
