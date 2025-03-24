@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Reflection;
 using Attributes;
 
+#if UNITY_EDITOR
 [CustomEditor(typeof(MonoBehaviour), true)]
 public class ButtonInspectorEditor : Editor
 {
@@ -30,3 +31,4 @@ public class ButtonInspectorEditor : Editor
         }
     }
 }
+#endif
