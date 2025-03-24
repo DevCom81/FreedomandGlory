@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 
 namespace Managers
@@ -129,6 +130,11 @@ namespace Managers
 
         #endregion
 
+        public void GoToFightScene()
+        {
+            SceneManager.LoadScene("FightScene");
+        }
+
         #region Navigation
 
         private void InitializeNavigation()
@@ -163,12 +169,12 @@ namespace Managers
             playAnimation = true;
             navigation = _newNavigation;
 
+            boatAnimate.Container.gameObject.SetActive(false);
+            boatAnimate.Container = splineContainers[(int)navigation];
+            boatAnimate.Container.gameObject.SetActive(true);
+
             InitializeNavigation();
 
-            SplineContainer spline = splineContainers[(int)navigation];
-            boatAnimate.Container.gameObject.SetActive(false);
-            spline.gameObject.SetActive(true);
-            boatAnimate.Container = spline;
             boatAnimate.Restart(true);
         }
 

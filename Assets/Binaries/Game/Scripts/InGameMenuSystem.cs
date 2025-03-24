@@ -78,13 +78,14 @@ namespace Menu
             }
         }
 
-        /*private void SaveGame()
+        public void SaveGame()
         {
+            // TODO : Enable the Crypt
             SaveManager.Instance.SaveGame();
             Debug.Log("Game saved!");
         }
 
-        private void LoadGame()
+        /*private void LoadGame()
         {
             SaveManager.Instance.LoadGame();
             Debug.Log("Game loaded!");
