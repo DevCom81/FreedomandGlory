@@ -165,6 +165,21 @@ namespace Managers
             enemyBoatHealthScript.ScriptableBoat.CurrentHealth = 0;
         }
 
+        public void Continue()
+        {
+            Save();
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
+        }
+
+        #endregion
+
+        #region Save
+
+        public void Save()
+        {
+            SaveManager.Instance.SaveGame();
+        }
+
         #endregion
 
         #endregion

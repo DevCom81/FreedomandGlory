@@ -225,6 +225,8 @@ namespace Managers
             SceneTransitionManager.Instance.StartScene(level);
         }
 
+        
+
         private void ShowOptions()
         {
             Debug.Log("Show Options");

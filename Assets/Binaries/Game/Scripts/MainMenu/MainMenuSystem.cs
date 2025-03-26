@@ -1,4 +1,5 @@
 using Attributes;
+using Dialogue;
 using Managers;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ namespace MainMenu
         #region Fields
 
         [Header("Island Buttons")]
+        [SerializeField] private SO_Dialogue dialogueSO;
         [SerializeField] private float timerPerIslands = 0.3f;
         [SerializeField] private float timerIslandAppear = 2f;
         public List<IslandButton> islandButtons = new List<IslandButton>();
@@ -104,6 +106,13 @@ namespace MainMenu
             Debug.Log("Show Continue");
             LinkCameraToBoat();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
+        }
+
+        public void RestartStory()
+        {
+            Debug.Log("Show Restart");
+            LinkCameraToBoat();
+            MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
         }
 
         public void Options()

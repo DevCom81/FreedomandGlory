@@ -49,6 +49,8 @@ namespace MyNameSpace
         private TweePassage nextPassage;
         private int buttonNumber = 0;
         private System.Random random = new System.Random();
+
+        public PassageParser PassageParser { get => passageParser; }
         #endregion
 
         #region Setup
@@ -80,7 +82,7 @@ namespace MyNameSpace
                 characterName.color = character.characterColor;
                 characterIllu.sprite = character.characterSprite;
                 //Update Main Text
-                mainDialogueText.text = passageParser.ApplyTextTags(currentPassage.body);
+                mainDialogueText.text = PassageParser.ApplyTextTags(currentPassage.body);
             }
             else
             {
@@ -102,7 +104,7 @@ namespace MyNameSpace
                 wipCharacterName.color = character.characterColor;
                 wipCharacterIllu.sprite = character.characterSprite;
                 //Update Main Text
-                wipMainDialogueText.text = passageParser.ApplyTextTags(currentPassage.body);
+                wipMainDialogueText.text = PassageParser.ApplyTextTags(currentPassage.body);
             }
 
             //Update Buttons
@@ -114,7 +116,7 @@ namespace MyNameSpace
                     break;
 
                 string nextPassage = currentPassage.links[i].passageName;
-                if (passageParser.TestConditions(currentPassage.links[i].conditions))
+                if (PassageParser.TestConditions(currentPassage.links[i].conditions))
                 {
                     if (nextPassage.Equals("END"))
                     {
@@ -132,43 +134,16 @@ namespace MyNameSpace
             };
             UpdateButtons();
         }
-        public void DisplaySideStory(TweePassage currentPassage)
-        {
-            DialogueManager.Instance.data.bookmarkStory = DialogueManager.Instance.data.currentStory;
-            DialogueManager.Instance.data.bookmarkPassageName = DialogueManager.Instance.data.currentPassage.links[0].passageName;
-            List<Story> possibleSideStories = new List<Story>();
-            foreach (Story story in DialogueManager.Instance.sideStories)
-            {
-                if (story.GetTitle()==currentPassage.title)
-                {
-                    possibleSideStories.Clear();
-                    possibleSideStories.Add(story);
-                    break;
-                }
-                else if (story.IsUnlocked() && passageParser.TestConditions(story.GetConditions()))
-                    possibleSideStories.Add(story);
-            }
-            if (possibleSideStories.Count == 0)
-            {
-                DialogueManager.Instance.data.bookmarkStory = null;
-                DialogueManager.Instance.data.bookmarkPassageName = null;
-                GoToPassage(currentPassage.links[0].passageName);
-            }
-            else
-            {
-                DialogueManager.Instance.GoToSideStory(possibleSideStories[random.Next(possibleSideStories.Count-1)]);
-            }
-            DialogueManager.Instance.UpdateDialogue();
-        }
+
         public void DisplayStoryEnd(TweePassage currentPassage)
         {
-            passageParser.ApplyTextTags(currentPassage.body);
+            PassageParser.ApplyTextTags(currentPassage.body);
             if (locations.ContainsKey(currentPassage.title))
             {
                 dialogueCanvas.gameObject.SetActive(false);
                 locations[currentPassage.title].OpenLocation();
             }            
-            passageParser.sailorsInStory.Clear();
+            PassageParser.sailorsInStory.Clear();
 
         }
         private void SetLocationBackground(string _locationName)
@@ -226,18 +201,30 @@ namespace MyNameSpace
                 }
             }
         }
+        public void GoToPassage(TweePassage _nextPassage)
+        {
+            optionButtons[0].onClick.RemoveAllListeners();
+            optionButtons[1].onClick.RemoveAllListeners();
+            optionButtons[2].onClick.RemoveAllListeners();
+            optionButtons[3].onClick.RemoveAllListeners();
+
+            nextPassage = _nextPassage;
+            UpdateButtons();
+        }
+
         private void GoToPassage(string _nextPassage)
         {
             optionButtons[0].onClick.RemoveAllListeners();
             optionButtons[1].onClick.RemoveAllListeners();
             optionButtons[2].onClick.RemoveAllListeners();
             optionButtons[3].onClick.RemoveAllListeners();
-            
-            nextPassage = DialogueManager.Instance.data.currentStory.GetPassages()[_nextPassage];
-            DialogueManager.Instance.data.currentPassage = nextPassage;
+
+            nextPassage = DialogueManager.Instance.currentStory.GetPassages()[_nextPassage];
+            DialogueManager.Instance.currentPassage = nextPassage;
             DialogueManager.Instance.UpdateDialogue();
             UpdateButtons();
         }
+
         #endregion
         #region Coroutines
         private IEnumerator CGoToEnd()

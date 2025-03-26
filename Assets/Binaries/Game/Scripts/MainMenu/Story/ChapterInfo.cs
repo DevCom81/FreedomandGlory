@@ -1,3 +1,4 @@
+using Managers;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -36,7 +37,8 @@ namespace MainMenu
             chapterDescription.text = currentChapter.Description;
             lockUnlockSwitcher.SwitchCanva(currentChapter.IsUnlocked ? 0 : 1);
             if(currentChapter.IsUnlocked){
-                canvasSwitcher.SwitchCanva(currentChapter.IsAlreadyStart ? 0 : 1);
+                //canvasSwitcher.SwitchCanva(currentChapter.IsAlreadyStart ? 0 : 1);
+                canvasSwitcher.SwitchCanva(SaveManager.Instance.HasSaveData() ? 0 : 1);
             }
             else
             {

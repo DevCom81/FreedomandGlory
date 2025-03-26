@@ -12,6 +12,7 @@ using InventoryManagement;
 using Boat;
 using Boat.Data;
 using Attributes;
+using Dialogue;
 
 
 namespace Managers {
@@ -27,6 +28,7 @@ namespace Managers {
         //[SerializeField] private StoryData stories;
         [SerializeField] private BoatStats shipStat; // Reference to the ShipStat ScriptableObject
         [SerializeField] private Crew crew; // Reference to the Crew ScriptableObject
+        [SerializeField] private SO_Dialogue dialogue;
         [SerializeField] private bool useEncrypting = true;
 
         [Header("File & Folder Data")]
@@ -69,6 +71,7 @@ namespace Managers {
             {
                 boatStatsData = shipStat.BoatStatsData,
                 crewData = crew.data,
+                dialogueManagerData = dialogue.data, // WARNING : Need To Create a scriptable object for the dialogue manager, if we try to save without instantiate it, it will crash
             };
 
             Save<SaveData>(saveData, FileNewGamePath);
@@ -114,7 +117,7 @@ namespace Managers {
         public bool HasSaveData()
         {
             //Debug.Log(saveFilePath);
-            return File.Exists(saveFilePath);
+            return File.Exists(FileNewGamePath);
         }
 
         #region Save Methods
@@ -335,8 +338,7 @@ namespace Managers {
     {
         public BoatStatsData boatStatsData;
         public CrewData crewData;
-       /* public StoryData storyData;
-        public QuestManagerData questManagerData;*/
+        public DialogueManagerData dialogueManagerData;
     }
 
     // [System.Serializable]
