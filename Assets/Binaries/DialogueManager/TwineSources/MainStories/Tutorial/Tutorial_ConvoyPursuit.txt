@@ -1,0 +1,58 @@
+:: Passage sans titre [e:Start c:narrator] {"position":"900,450","size":"100,100"}
+Après avoir vérifier que votre navire et votre équipage était prêt, vous prenez le large. Si les rumeurs disent vrais vous devriez appercevoir le convoi au petit matin.
+
+[[Suite|Trip1]]
+
+:: Trip1 [c:narrator] {"position":"900,575","size":"100,100"}
+La terre ferme disparait derrière vous rapidement et un sentiment de liberté s'empare de vous. Ici, au large, rien ni personne ne peut dire quoi faire.
+
+Les vagues frappent la coque du [Ship], alors que l'équipage s'affaire sur le pont. 
+[!HasRole:Navigator] [Sailor|1Navigateur] est à la barre, criant ses ordres aux gabiers qui s'occupent des voiles. [/!]
+[!HasRole:Gunner] Vous apercevez [Sailor|1Cannonier] et quelques matelots vérifier l'état des cannons et le stock de boulets. [/!]
+
+[[Suite|FlyingFish]]
+
+:: FlyingFish [e:SideStory] {"position":"900,700","size":"100,100"}
+[[Suite|Dusk]]
+
+:: Dusk [c:narrator] {"position":"900,825","size":"100,100"}
+Le soleil se couche à l'horizon et après avoir manger en compagnie de votre équipage vous rentrer dans vos quartiers pour la nuit.
+
+[[Suite|EndOfDay]]
+
+:: EndOfDay [e:dayPassed c:advice] {"position":"900,950","size":"100,100"}
+A chaque fin de journée en mer, vous verrez un résumer des vivres consommé et de l'argent dépensé avec les salaires.
+
+[[Suite|BattleChoice]]
+
+:: BattleChoice [c:marcusJones] {"position":"900,1075","size":"100,100"}
+[=>Happens:RhumConvoy]
+[Cap], j'espère que tu es bien reposé. On devrais avoir le convoi en vue d'ici peu.
+Quel sont les ordres ?
+
+[[Attaquer le premier convoi|HasHappened:SailorsRumor|Battle1]]
+[[Attaquer le second convoi|HasHappened:InnkeeperRumors|Battle2]]
+
+:: Battle1 [e:Battle] {"position":"825,1200","size":"100,100"}
+[[Victory|Victory]]
+[[Defeat|Defeat]]
+
+:: Battle2 [e:Battle] {"position":"975,1200","size":"100,100"}
+[[Victory|Victory]]
+[[Defeat|Defeat]]
+
+:: Victory [c:narrator] {"position":"900,1325","size":"100,100"}
+[=>Happens:RhumConvoyWin]
+Les canons grondent, couvrant les cris et les flôts déchainés. Malgrès quelque dégâts vous êtes parvenu à faire plier la navire marchande qui n'a pas d'autre choix que de vous livrer le contenu de sa calle.
+[[Suite|BackToIsland]]
+
+:: BackToIsland [c:narrator] {"position":"900,1450","size":"100,100"}
+Fier de votre victoire, vous reprenez la mer en direction de l'île. Il ne vous reste plus qu'a vendre votre cargaison et fêter votre réussite.
+
+[[Rentrer sur l'île|MainIsland]]
+
+:: MainIsland [e:End] {"position":"900,1575","size":"100,100"}
+[=>Lock:ConvoyPursuit]
+
+:: Defeat [c:narrator] {"position":"1050,1425","size":"100,100"}
+[[Rentrer sur l'île|MainIsland]]

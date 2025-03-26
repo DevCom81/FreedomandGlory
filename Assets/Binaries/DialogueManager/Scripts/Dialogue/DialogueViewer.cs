@@ -20,6 +20,7 @@ namespace MyNameSpace
         [Header("Dialogue UI")]
         [SerializeField] private Canvas dialogueCanvas;
         [SerializeField] private GameObject wipIlluGameObject; // Temporary while all character don't have illu
+        [SerializeField] private GameObject wipIBgGameObject; // Temporary while all character don't have illu
         [SerializeField] private TMP_Text wipCharacterName; // Temporary while all character don't have illu
         [SerializeField] private TMP_Text wipMainDialogueText; // Temporary while all character don't have illu
         [SerializeField] private Image wipCharacterIllu; // Temporary while all character don't have illu
@@ -30,6 +31,7 @@ namespace MyNameSpace
         [SerializeField] private Image characterIllu;
         [SerializeField] private TMP_Text mainDialogueText;
         [SerializeField] private TMP_Text characterName;
+        [SerializeField] private GameObject bgGameObject;
         [SerializeField] private Image locationBackground;
 
         [Header("Day Passed Summary")]
@@ -72,9 +74,11 @@ namespace MyNameSpace
                 wipIlluGameObject.SetActive(false);
                 wipCharacterName.gameObject.SetActive(false);
                 wipMainDialogueText.gameObject.SetActive(false);
+                wipIBgGameObject.SetActive(false);
                 characterIllu.gameObject.SetActive(true);
                 characterName.gameObject.SetActive(true);
                 mainDialogueText.gameObject.SetActive(true);
+                bgGameObject.SetActive(true);
 
                 characterName.text = character.characterName;
                 characterName.color = character.characterColor;
@@ -87,9 +91,11 @@ namespace MyNameSpace
                 wipIlluGameObject.SetActive(true);
                 wipCharacterName.gameObject.SetActive(true);
                 wipMainDialogueText.gameObject.SetActive(true);
+                wipIBgGameObject.SetActive(true);
                 characterIllu.gameObject.SetActive(false);
                 characterName.gameObject.SetActive(false);
                 mainDialogueText.gameObject.SetActive(false);
+                bgGameObject.SetActive(false);
 
                 if (character.characterName == "cap")
                 {
