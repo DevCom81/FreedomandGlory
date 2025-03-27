@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Managers
 {
@@ -27,6 +28,7 @@ namespace Managers
                     {
                         GameObject obj = new GameObject(typeof(T).Name);
                         instance = obj.AddComponent<T>();
+                        Instantiate(instance); 
                     }
                 }
                 return instance;
@@ -86,6 +88,7 @@ namespace Managers
         {
             Debug.Log($"{typeof(T).Name} start initialized.");
         }
+
 
         #endregion
     }

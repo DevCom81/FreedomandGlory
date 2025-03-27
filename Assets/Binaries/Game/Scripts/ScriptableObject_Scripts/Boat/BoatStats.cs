@@ -22,7 +22,7 @@ namespace Boat
 
         public float Swiftness { get { return boatStat.Swiftness; } }
 
-        public BoatStatsData BoatStatsData { get { return boatStat; } }
+        public BoatStatsData BoatStatsData { get { return boatStat; } set { boatStat = value; } }
 
         public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 

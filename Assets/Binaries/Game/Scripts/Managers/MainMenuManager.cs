@@ -1,4 +1,7 @@
 using Attributes;
+using Boat;
+using CrewManagement;
+using Dialogue;
 using MainMenu;
 using Menu;
 using System.Collections;
@@ -47,6 +50,11 @@ namespace Managers
 
         [Header("Settings System")]
         [SerializeField] private SettingsSystem settings;
+
+        [Header("Scriptable Objects")]
+        [SerializeField] private SO_Dialogue SO_Dialogue;
+        [SerializeField] private BoatStats SO_BoatStats;
+        [SerializeField] private Crew SO_Crew;
 
         #endregion
 
@@ -216,7 +224,7 @@ namespace Managers
 
         private void PlayNewGame()
         {
-            //SaveManager.Instance.ResetGame();
+            SaveManager.Instance.LoadNewGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
