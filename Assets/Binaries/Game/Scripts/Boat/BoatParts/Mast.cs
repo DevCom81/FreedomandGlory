@@ -35,7 +35,11 @@ namespace Boat.Parts
         {
             sails = GetComponentsInChildren<Sail>();
             mastTask = GetComponent<RepairMastTask>();
-            if(reference == EMastRef.NONE)
+        }
+
+        private void Start()
+        {
+            if (reference == EMastRef.NONE)
             {
                 Debug.LogError("Mast Reference cannot be NONE");
             }
@@ -44,7 +48,7 @@ namespace Boat.Parts
                 mastData = boatParts.BoatStats.BoatPartsData.GetMastDataByReference(reference);
             }
 
-            if(mastData == null)
+            if (mastData == null)
             {
                 Debug.LogError("A Mast Data is missing");
             }

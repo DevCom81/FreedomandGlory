@@ -1560,11 +1560,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 711154cce9584fd419570b964b563647, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  boat: {fileID: 0}
   cannonSides:
   - {fileID: 4927438835745964386}
   - {fileID: 1389269368419242413}
   cannonBallStackManager: {fileID: 928263136009260456}
   waterPump: {fileID: 5495719959098339572}
+  tools: []
 --- !u!1 &598412106639008366
 GameObject:
   m_ObjectHideFlags: 0
@@ -4616,7 +4618,6 @@ MonoBehaviour:
   isPlayer: 0
   fireTasks: []
   holeTasks: []
-  mastTasks: []
   fireChances: 2
   holeChances: 10
   damageMastChances: 10
@@ -7638,7 +7639,6 @@ MonoBehaviour:
   isPlayer: 0
   fireTasks: []
   holeTasks: []
-  mastTasks: []
   fireChances: 2
   holeChances: 10
   damageMastChances: 10
@@ -8094,7 +8094,6 @@ MonoBehaviour:
   isPlayer: 0
   fireTasks: []
   holeTasks: []
-  mastTasks: []
   fireChances: 2
   holeChances: 10
   damageMastChances: 10
@@ -9003,8 +9002,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc73c93c7c17f7c44922ffd70ac9459c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  boat: {fileID: 0}
   waterProgressBar: {fileID: 0}
   slowRatio: 2
+  multiplyFloodPercent: 2
   holeTasks: []
 --- !u!1 &5013774634607993190
 GameObject:
@@ -11829,6 +11830,7 @@ MonoBehaviour:
   - {fileID: 8289163472149132987}
   - {fileID: 4978603221738896559}
   - {fileID: 2764227553711479374}
+  boat: {fileID: 0}
 --- !u!1 &6261709735165974227
 GameObject:
   m_ObjectHideFlags: 0
@@ -12357,7 +12359,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.16666667
+  m_VoxelSize: 0.11666667
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 7ffaa7ac73e90c5468663bcc628624f9, type: 2}
   m_BuildHeightMesh: 0
@@ -14653,7 +14655,6 @@ MonoBehaviour:
   isPlayer: 0
   fireTasks: []
   holeTasks: []
-  mastTasks: []
   fireChances: 2
   holeChances: 10
   damageMastChances: 10
@@ -15030,7 +15031,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83774377608ab8a4cbd2898cff5ec344, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  stats: {fileID: 11400000, guid: 4334893f6958c214a992fc60602a2de2, type: 2}
+  boatType: 1
+  crew: {fileID: 0}
+  stats: {fileID: 0}
   equipmentManager: {fileID: 6558473916151506693}
   areaManager: {fileID: 5404663866226535254}
   botCaptain: {fileID: 0}
@@ -15624,7 +15627,6 @@ MonoBehaviour:
   isPlayer: 0
   fireTasks: []
   holeTasks: []
-  mastTasks: []
   fireChances: 2
   holeChances: 10
   damageMastChances: 10

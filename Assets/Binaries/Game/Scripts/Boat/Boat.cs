@@ -1,6 +1,8 @@
 using Boat.Areas;
+using Boat.Data;
 using Boat.Equipment;
 using Boat.Parts;
+using CrewManagement;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +13,12 @@ namespace Boat
     {
         #region Fields
 
+        [Header("Boat Type")]
+        [SerializeField] public EBoatType boatType = EBoatType.NONE;
+
         [Header("Boat Stats")]
+
+        [SerializeField] private Crew crew;
         [SerializeField] private BoatStats stats;
 
         [SerializeField] private EquipmentManager equipmentManager;
@@ -24,18 +31,26 @@ namespace Boat
 
         #region Properties
 
-        public BoatStats Stats { get { return stats; } }
+        public BoatStats Stats { get { return stats; } set { stats = value; }  }
+        public Crew Crew { get { return crew; } set { crew = value; } }
+
+        public BotCaptain BotCaptain { get => botCaptain; set { botCaptain = value; } } 
 
         #endregion
 
-        #region Methods
+            #region Methods
 
-        #region Unity Life Cycle
+            #region Unity Life Cycle
 
         private void OnValidate()
         {
             equipmentManager = GetComponentInChildren<EquipmentManager>();
             areaManager = GetComponentInChildren<BoatAreaManager>();
+
+            if(EBoatType.NONE == boatType)
+            {
+                Debug.LogWarning("Boat type is NONE. Please use another type!");
+            }
         }
 
         private void Start()
@@ -57,6 +72,13 @@ namespace Boat
         }
 
         #endregion
+
+
+        public void BoatData(BoatStats _stats, BotCaptain _botCaptain = null)
+        {
+            stats = _stats;
+            botCaptain = _botCaptain;
+        }
 
         #endregion
 

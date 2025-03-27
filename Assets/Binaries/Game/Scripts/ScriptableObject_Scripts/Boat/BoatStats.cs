@@ -5,6 +5,7 @@ using UnityEngine.Events;
 namespace Boat
 {
 
+
     [CreateAssetMenu(fileName = "BoatStats", menuName = "ScriptableObjects/Boat/Stats")]
     public class BoatStats : ScriptableObject
     {

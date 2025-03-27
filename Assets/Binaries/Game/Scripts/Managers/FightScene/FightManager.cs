@@ -1,8 +1,13 @@
 using Boat;
+using CrewManagement;
 using Effects;
+using Spawner_Legacy;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using static Player.PlayerStateMachine;
 
 namespace Managers
 {
@@ -11,7 +16,7 @@ namespace Managers
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] private BoatStats scriptablePlayerHealth;
+        [SerializeField] private List<Boat.Boat> BoatPrefabs = new List<Boat.Boat>(); 
         //[SerializeField] private BoatSpawner boatSpawner;
         [SerializeField] private GameObject boatSpawner;
 
@@ -28,6 +33,14 @@ namespace Managers
         [SerializeField] private MinimapManager minimapManager;
 
         [Header("Boats")]
+        [SerializeField] private Crew playerCrew;
+        [SerializeField] private Crew enemyCrew;
+        [SerializeField] private BoatStats playerStats; // Use this to create the player boat
+        [SerializeField] private BoatStats enemyStats; // Use this to create the enemy boat
+        [SerializeField] private BotCaptain enemyBotCaptain;
+        [SerializeField] private BoatSpawner playerBoatSpawner; 
+        [SerializeField] private BoatSpawner enemyBoatSpawner;
+
         [SerializeField] private Boat.Boat enemyBoat;
         [SerializeField] private Boat.Boat playerBoat;
 
@@ -58,6 +71,7 @@ namespace Managers
             base.AwakeInitialize();
 
             needDontDestroyOnLoad = false;
+            SpawnBoats();
         }
 
         protected override void StartInitialize()
@@ -88,6 +102,20 @@ namespace Managers
 
         #endregion
 
+
+        public void SpawnBoats()
+        {
+            Boat.Boat player_boat =  Instantiate(BoatPrefabs.Find(boat => boat.boatType == playerStats.BoatStatsData.type), playerBoatSpawner.transform);
+            player_boat.Stats = playerStats;
+            player_boat.Crew = playerCrew;
+
+            Boat.Boat enemy_boat = Instantiate(BoatPrefabs.Find(boat => boat.boatType == enemyStats.BoatStatsData.type), enemyBoatSpawner.transform);
+            enemy_boat.Stats = enemyStats;
+            enemy_boat.Crew = enemyCrew;
+            enemy_boat.BotCaptain = enemyBotCaptain;
+
+        }
+
         public Boat.Boat GetEnemyBoat(Boat.Boat _boat)
         {
             return _boat == PlayerBoat ? EnemyBoat : PlayerBoat;
@@ -104,7 +132,7 @@ namespace Managers
             if (enemyBoatHealthScript != null)
             {
                 //scriptableEnemyCurrentHealth = scriptableEnemyShipStat.CurrentHealth;
-                scriptableEnemyCurrentHealth = enemyBoatHealthScript.ScriptableBoat.CurrentHealth;
+                scriptableEnemyCurrentHealth = enemyBoatHealthScript.Stats.CurrentHealth;
             }
             else
             {
@@ -118,27 +146,27 @@ namespace Managers
             //Debug.Log("Player Health: " + scriptablePlayerHealth.CurrentHealth);
             //Debug.Log("Enemy Boat Health: " + enemyBoatHealthScript.ScriptableBoat.CurrentHealth);
 
-            if (scriptablePlayerHealth.CurrentHealth <= 0 && enemyBoatHealthScript.ScriptableBoat.CurrentHealth > 0)
+            if (playerStats.CurrentHealth <= 0 && enemyBoatHealthScript.Stats.CurrentHealth > 0)
             {
                 //Debug.Log("You LOOSE");
                 deathPlayerEvent.Invoke();
                 HandleDefeat();
             }
-            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth > 0)
+            else if (enemyBoatHealthScript.Stats.CurrentHealth <= 0 && playerStats.CurrentHealth > 0)
             {
                 //Debug.Log("You WIN");
                 deathEnemyEvent.Invoke();
                 HandleVictory();
             }
-            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth <= 0)
+            else if (enemyBoatHealthScript.Stats.CurrentHealth <= 0 && playerStats.CurrentHealth <= 0)
             {
                 //Debug.Log("You WIN");
                 deathEnemyEvent.Invoke();
-                scriptablePlayerHealth.CurrentHealth += 5f;
+                playerStats.CurrentHealth += 5f;
                 HandleVictory();
 
             }
-            else if (scriptablePlayerHealth.BoatStatsData.HasSunk)
+            else if (playerStats.BoatStatsData.HasSunk)
             {
                 deathPlayerEvent.Invoke();
                 HandleDefeat();
@@ -162,7 +190,7 @@ namespace Managers
 
         public void TakeOver()
         {
-            enemyBoatHealthScript.ScriptableBoat.CurrentHealth = 0;
+            enemyBoatHealthScript.Stats.CurrentHealth = 0;
         }
 
         public void Continue()

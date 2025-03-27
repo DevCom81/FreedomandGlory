@@ -10,7 +10,7 @@ namespace Boat.Equipment
     {
         #region Fields
 
-        [SerializeField] private BoatStats boatStats;
+        [SerializeField] private Boat boat;
         [SerializeField] private List<CannonSide> cannonSides = new List<CannonSide>();
         [SerializeField] private CannonBallStackManager cannonBallStackManager;
         [SerializeField] private WaterPump waterPump;
@@ -21,7 +21,7 @@ namespace Boat.Equipment
 
         #region Properties
 
-        public BoatStats BoatStats { get { return boatStats; } }
+        public BoatStats BoatStats { get { return boat.Stats; } }
 
         #endregion
 
@@ -29,8 +29,13 @@ namespace Boat.Equipment
 
         #region Unity Life Cycle
 
+        private void Start()
+        {
+        }
+
         private void OnValidate()
         {
+            boat = GetComponentInParent<Boat>();
             cannonSides = GetComponentsInChildren<CannonSide>().ToList();
             cannonBallStackManager = GetComponentInChildren<CannonBallStackManager>();
             waterPump = GetComponentInChildren<WaterPump>();

@@ -12,7 +12,7 @@ namespace Tasks.Manager
         #region Fields
 
 
-        [SerializeField] private BoatStats boatStats;
+        [SerializeField] private Boat.Boat boat;
         [Header("Water Progression")]
         [SerializeField] private ProgressBar waterProgressBar;
         [SerializeField, Range(1, 10)] private float slowRatio = 2f;
@@ -24,14 +24,24 @@ namespace Tasks.Manager
 
         #endregion
 
+        #region Properties
+
+        public BoatStats BoatStats { get {  return boat.Stats; } }
+
+        #endregion  
+
         #region Methods 
 
         #region Unity Life Cycle
 
+        private void OnValidate()
+        {
+            boat = GetComponentInParent<Boat.Boat>();
+        }
         private void Start()
         {
             holeTasks = GetComponentsInChildren<RepairHoleTask>().ToList();
-            waterProgressBar.SetFixedProgress(boatStats.BoatStatsData.WaterFlood / 100f);
+            waterProgressBar.SetFixedProgress(BoatStats.BoatStatsData.WaterFlood / 100f);
             DisableAllHoles();
         }
 
@@ -39,14 +49,14 @@ namespace Tasks.Manager
         {
             if (countHoleAppeared > 0)
             {
-                boatStats.BoatStatsData.WaterFlood += ratio * Time.deltaTime * multiplyFloodPercent;
+                BoatStats.BoatStatsData.WaterFlood += ratio * Time.deltaTime * multiplyFloodPercent;
 
-                if (boatStats.BoatStatsData.HasSunk)
+                if (BoatStats.BoatStatsData.HasSunk)
                 {
                     BoatSinks();
                 }
             }
-            waterProgressBar.SetFixedProgress(boatStats.BoatStatsData.WaterFlood / 100f);//TO CHANGE
+            waterProgressBar.SetFixedProgress(BoatStats.BoatStatsData.WaterFlood / 100f);//TO CHANGE
         }
 
         #endregion

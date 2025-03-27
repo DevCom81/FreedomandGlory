@@ -10,9 +10,19 @@ namespace Boat.Data
         void OnValidate();
     }
 
+    public enum EBoatType
+    {
+        NONE = 0,
+        GALLEON = 1,
+    }
+
     [Serializable]
     public class BoatStatsData : IEditor
     {
+        [Header("Boat Type")]
+        public EBoatType type = EBoatType.GALLEON;
+
+
         [Header("Health")]
         public float currentHealth;
         public float maxHealth;
