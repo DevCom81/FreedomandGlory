@@ -2180,7 +2180,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c386ae48e21a24486b06aa81445f2fdc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bc78df8d128679d468591c08e2c77cc1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3816,8 +3816,8 @@ MonoBehaviour:
     happenedEvents: []
   dialogueViewer: {fileID: 292860348}
   stories:
-  - {fileID: 11400000, guid: 3fc7850eaf7a6c844806e1f6a1089991, type: 2}
-  - {fileID: 11400000, guid: 9e7ca07f12689964db6f793b00e1d0f7, type: 2}
+  - {fileID: 11400000, guid: 157b280a7faae7249972ed81920fe058, type: 2}
+  - {fileID: 11400000, guid: 8e3fc520a21107244906a93c7607a8e7, type: 2}
   - {fileID: 11400000, guid: d03306640d3da5043a6771fe90277d58, type: 2}
   - {fileID: 11400000, guid: cb2a4a13e333ba34ca47455869791516, type: 2}
   - {fileID: 11400000, guid: 073314757838dd74ba7c8e328fdca0a4, type: 2}
@@ -3839,6 +3839,9 @@ MonoBehaviour:
     - janeClive
     - advice
     - seraphina
+    - drunkSailor
+    - drunkSailor2
+    - innkeeper
     m_values:
     - {fileID: 11400000, guid: a752b6cd9eeedb247bb91a9b74a26e62, type: 2}
     - {fileID: 11400000, guid: 6cfc6d55795f52949839faf7067b3896, type: 2}
@@ -3848,6 +3851,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: abcb3f379e1c38643984e36db290be91, type: 2}
     - {fileID: 11400000, guid: 35bdb587b535bad40bad652d4c4f0caa, type: 2}
     - {fileID: 11400000, guid: f86b2dab603f9954d9ec22f7a901a10d, type: 2}
+    - {fileID: 11400000, guid: ef69eaef55af23a458e44adc16a94aab, type: 2}
+    - {fileID: 11400000, guid: 49bc97864983769499f5598b9fbc9e39, type: 2}
+    - {fileID: 11400000, guid: 598acacb5995a734e9ad5a85b229f917, type: 2}
 --- !u!1 &218065575
 GameObject:
   m_ObjectHideFlags: 0
@@ -5256,7 +5262,7 @@ MonoBehaviour:
     m_keys:
     - {fileID: 311011964}
     m_values:
-    - {fileID: 11400000, guid: 9e7ca07f12689964db6f793b00e1d0f7, type: 2}
+    - {fileID: 11400000, guid: 8e3fc520a21107244906a93c7607a8e7, type: 2}
   accessibleLocation:
     m_keys:
     - {fileID: 654923640}
@@ -5904,6 +5910,7 @@ MonoBehaviour:
   crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
   dialogueCanvas: {fileID: 1491654875}
   wipIlluGameObject: {fileID: 867173353}
+  wipIBgGameObject: {fileID: 922838907}
   wipCharacterName: {fileID: 934489880}
   wipMainDialogueText: {fileID: 1109419750}
   wipCharacterIllu: {fileID: 1052188592}
@@ -5914,6 +5921,7 @@ MonoBehaviour:
   characterIllu: {fileID: 1236739268}
   mainDialogueText: {fileID: 946249343}
   characterName: {fileID: 1141442631}
+  bgGameObject: {fileID: 1014832572}
   locationBackground: {fileID: 133652281}
   summaryCanvas: {fileID: 444888107}
   changesCanvas: {fileID: 2010303754}
@@ -12656,7 +12664,7 @@ MonoBehaviour:
   locationId: 2
   background: {fileID: 21300000, guid: bc78df8d128679d468591c08e2c77cc1, type: 3}
   attachedStory:
-  - {fileID: 11400000, guid: 3fc7850eaf7a6c844806e1f6a1089991, type: 2}
+  - {fileID: 11400000, guid: 157b280a7faae7249972ed81920fe058, type: 2}
   - {fileID: 11400000, guid: d03306640d3da5043a6771fe90277d58, type: 2}
   - {fileID: 11400000, guid: cb2a4a13e333ba34ca47455869791516, type: 2}
   accessibleStories:
@@ -18809,6 +18817,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 919873065}
   m_CullTransparentMesh: 1
+--- !u!1 &922838907
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 922838908}
+  - component: {fileID: 922838910}
+  - component: {fileID: 922838909}
+  m_Layer: 5
+  m_Name: WipMainTextBg
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &922838908
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 922838907}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1445629086}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.07, y: 0}
+  m_AnchorMax: {x: 0.93, y: 1}
+  m_AnchoredPosition: {x: 32, y: -85.516}
+  m_SizeDelta: {x: 301.2939, y: 137.0767}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &922838909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 922838907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.8392157, g: 0.8392157, b: 0.8392157, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 228046effcabac042b4e87461c080be7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &922838910
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 922838907}
+  m_CullTransparentMesh: 1
 --- !u!1 &925322266
 GameObject:
   m_ObjectHideFlags: 0
@@ -19819,8 +19902,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.2, y: 0.15}
   m_AnchorMax: {x: 0.8, y: 0.65}
-  m_AnchoredPosition: {x: 52.88217, y: 0}
-  m_SizeDelta: {x: -105.7645, y: 0}
+  m_AnchoredPosition: {x: 83.519, y: -152}
+  m_SizeDelta: {x: 78.7224, y: -126.6364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &946249343
 MonoBehaviour:
@@ -19845,10 +19928,7 @@ MonoBehaviour:
   m_text: "Long texte passionnant \xE0 d\xE9vorer de ses deux yeux bien ouverts rempli
     d'intrigues de myst\xE8res et de secrets soignesement gard\xE9s pour vous laisser
     une narration \xE0 couper le souffle qui restera grav\xE9 au fin fond de votre
-    m\xE9moire.\n\nLong texte passionnant \xE0 d\xE9vorer de ses deux yeux bien ouverts
-    rempli d'intrigues de myst\xE8res et de secrets soignesement gard\xE9s pour vous
-    laisser une narration \xE0 couper le souffle qui restera grav\xE9 au fin fond
-    de votre m\xE9moire."
+    m\xE9moire.\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b77a4d813fb85ec4c9982084495335f7, type: 2}
   m_sharedMaterial: {fileID: 6408592809405336717, guid: b77a4d813fb85ec4c9982084495335f7,
@@ -19858,8 +19938,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280229663
-  m_fontColor: {r: 0.122641504, g: 0.122641504, b: 0.122641504, a: 1}
+    rgba: 4294835709
+  m_fontColor: {r: 0.990566, g: 0.990566, b: 0.990566, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19876,15 +19956,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 35
   m_fontStyle: 0
   m_HorizontalAlignment: 8
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -19914,7 +19994,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -0.0000304937, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -20713,7 +20793,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1014832573
 RectTransform:
   m_ObjectHideFlags: 0
@@ -20730,8 +20810,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.07, y: 0}
   m_AnchorMax: {x: 0.93, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.000061035156, y: -254}
+  m_SizeDelta: {x: 178.08, y: -4.9614}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1014832574
 MonoBehaviour:
@@ -20753,9 +20833,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 228046effcabac042b4e87461c080be7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e95dbab79870c524195f0d4e7431317d, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -23393,7 +23473,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.2, y: 0.7}
   m_AnchorMax: {x: 0.7, y: 0.85}
-  m_AnchoredPosition: {x: 91.34178, y: 0}
+  m_AnchoredPosition: {x: -29.658, y: -237}
   m_SizeDelta: {x: -182.6837, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1141442631
@@ -23426,8 +23506,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4280558628
-  m_fontColor: {r: 0.14150941, g: 0.14150941, b: 0.14150941, a: 1}
+    rgba: 4293848814
+  m_fontColor: {r: 0.9339623, g: 0.9339623, b: 0.9339623, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -23579,7 +23659,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1463599801}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.9037735
+  m_Size: 0.9044863
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -25423,7 +25503,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -529, y: -85.516}
+  m_AnchoredPosition: {x: -553, y: -113}
   m_SizeDelta: {x: 918.8715, y: 765.0325}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1236739268
@@ -25446,7 +25526,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bea279766c6853243a6610a7d7c260eb, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 14045412de55fc44ba32da057dd2d51e, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -28363,7 +28443,7 @@ MonoBehaviour:
   crewMutinySlider: {fileID: 1370582057}
   crewmatesCanvas: {fileID: 1283714845}
   crewmateNumberText: {fileID: 925322268}
-  crewmateSalaryText: {fileID: 78788197}
+  crewmateSalaryText: {fileID: 1658387492}
   crewmateSalaryMinus: {fileID: 960370386}
   crewmateSalaryPlus: {fileID: 889263636}
   crewmatesRole:
@@ -29697,8 +29777,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 212643468}
-        m_TargetAssemblyTypeName: StoryManager.DialogueViewer, Assembly-CSharp
+      - m_Target: {fileID: 292860348}
+        m_TargetAssemblyTypeName: MyNameSpace.DialogueViewer, Assembly-CSharp
         m_MethodName: DayPassedClose
         m_Mode: 1
         m_Arguments:
@@ -30163,15 +30243,16 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1014832573}
-  - {fileID: 1686041093}
   - {fileID: 946249342}
-  - {fileID: 934489881}
   - {fileID: 1141442630}
+  - {fileID: 1236739267}
+  - {fileID: 922838908}
+  - {fileID: 1686041093}
+  - {fileID: 934489881}
   - {fileID: 1196302681}
   - {fileID: 643809424}
   - {fileID: 1791642138}
   - {fileID: 1140491982}
-  - {fileID: 1236739267}
   m_Father: {fileID: 1491654871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.3}
@@ -30583,7 +30664,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1782530055}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.09622651}
+  m_AnchorMin: {x: 0, y: 0.0955137}
   m_AnchorMax: {x: 1, y: 0.9999998}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
@@ -36447,7 +36528,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 23.937302}
+  m_SizeDelta: {x: 0, y: 23.759995}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1675194242
 MonoBehaviour:
@@ -45334,7 +45415,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2033632575
 RectTransform:
   m_ObjectHideFlags: 0
@@ -47054,8 +47135,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.53, y: 0.71}
   m_AnchorMax: {x: 0.83, y: 0.8}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -0.7406, y: 0}
+  m_SizeDelta: {x: 42.9509, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2109719639
 MonoBehaviour:
@@ -47077,7 +47158,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Le myst\xE8re d'Isla Azul"
+  m_text: 'Le Journal : Un navire digne de ce nom '
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0d5a62eb2c42d9541b25d9a776e6ba59, type: 2}
   m_sharedMaterial: {fileID: 3786667238872546320, guid: 0d5a62eb2c42d9541b25d9a776e6ba59,
@@ -47240,8 +47321,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 212643468}
-        m_TargetAssemblyTypeName: StoryManager.DialogueViewer, Assembly-CSharp
+      - m_Target: {fileID: 292860348}
+        m_TargetAssemblyTypeName: MyNameSpace.DialogueViewer, Assembly-CSharp
         m_MethodName: DayPassedResult
         m_Mode: 1
         m_Arguments:
