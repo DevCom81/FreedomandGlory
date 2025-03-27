@@ -122,7 +122,29 @@ namespace Managers {
 
         #region Save Methods
 
-      
+        public void SaveGame(bool returnToText = false)
+        {
+            /*SaveData saveData = new SaveData
+            {
+                shipStatData = new shipStatData(shipStat),
+                crewData = new CrewData(crew),
+                storyData = new StoryData(stories, returnToText),
+                questManagerData = new QuestManagerData()
+            };*/
+
+            //Save<SaveData>(saveData, FileNewGamePath);
+        }
+
+        #region Encrypt
+        public void Save<T>(T saveData, string filePath)
+        {
+            string json = JsonUtility.ToJson(saveData);
+            string encryptedjson = useEncrypting ? Encrypt(json) : json;
+
+            File.WriteAllText(filePath, encryptedjson);
+        }
+
+        #endregion
 
         #endregion
 
@@ -132,7 +154,6 @@ namespace Managers {
         {
             if (!HasSaveData(saveFilePath))
             {
-                LoadNewGame();
                 return;
             }
             SaveData saveData = Load<SaveData>(saveFilePath);
@@ -167,17 +188,99 @@ namespace Managers {
 
         private void LoadSaveData(SaveData saveData)
         {
-            shipStat.BoatStatsData = saveData.boatStatsData;
-            crew.data = saveData.crewData;
-            dialogue.data = saveData.dialogueManagerData;
+            // Load ShipStat data
+            shipStat.CurrentHealth = saveData.boatStatsData.currentHealth;
+            shipStat.MaxHealth = saveData.boatStatsData.maxHealth;
+            shipStat.CurrentAmmos = saveData.boatStatsData.currentAmmos;
+            shipStat.MaxAmmos = saveData.boatStatsData.maxAmmos;
+            shipStat.AmmunitionStorage = saveData.boatStatsData.ammunitionStorage;
+            shipStat.FireRate = saveData.boatStatsData.fireRate;
+
+            // Load Crew data
+            //crew.employedSeconds.Clear();
+            /*foreach (SecondData sd in saveData.crewData.secondsData)
+            {
+                LoadSecond(sd);
+            }
+
+            LoadCaptain(saveData.crewData.captainData);*/
+            //crew.shipName = saveData.crewData.shipName;
+            //crew.location = saveData.crewData.location;
+            //crew.crewmateSalary = saveData.crewData.crewmateSalary;
+            //crew.inventory = saveData.crewData.inventoryItems;
+            //crew.money = saveData.crewData.money;
+            //crew.CrewmateManager._crewmateDictionary = saveData.crewData.crewmateDictionary;
+
+            /*stories.HappenedEvents = saveData.storyData.happenedEvents;
+            stories._hasSeenIntro = saveData.storyData.hasSeenIntro;
+            foreach (Story s in stories._stories)
+            {
+                if (saveData.storyData.storiesLockStatut.ContainsKey(s.GetTitle()))
+                {
+                    s.SetUnlocked(saveData.storyData.storiesLockStatut[s.GetTitle()]);
+                }
+            }
+            foreach (Story s in stories._sideStories)
+            {
+                if (saveData.storyData.sideStoriesLockStatut.ContainsKey(s.GetTitle()))
+                {
+                    s.SetUnlocked(saveData.storyData.sideStoriesLockStatut[s.GetTitle()]);
+                }
+            }
+            if (saveData.storyData.returnToText)
+            {
+                stories.GoToStory(saveData.storyData.storyName, saveData.storyData.passageName);
+                OnLoadToText.Invoke();
+            }
+            //stories._unlockedLocations = saveData.storyData.unlockedLocations;
+            stories._fullyOpenShop = saveData.storyData.fullyOpenShop;
+
+            foreach (Quest q in QuestManager.Instance._currentQuests)
+            {
+                q.Reset();
+            }
+            QuestManager.Instance._currentQuests.Clear();
+            foreach (int i in saveData.questManagerData.currentQuests)
+            {
+                QuestManager.Instance.UnlockQuest(i);
+            }*/
+        }
+        private void LoadCaptain(CaptainData captainData)
+        {
+            /*crew.captain.SetHealth(captainData.health);
+            crew.captain._reputations = captainData.reputations;
+            crew.captain.skillsLevel = captainData.skillsLevel;
+            crew.captain.skillsXp = captainData.skillsXp;
+            crew.captain.effects = captainData.effects;
+            crew.captain.name = captainData.name;*/
         }
 
-
         #endregion
 
         #endregion
 
- 
+        // Market
+        // public void SaveMarketItems(MarketManager marketManager)
+        // {
+        //     MarketSaveData saveData = new MarketSaveData
+        //     {
+        //         marketData = new MarketData(marketManager)
+        //     };
+        //     string json = JsonUtility.ToJson(saveData);
+        //     File.WriteAllText(marketSaveFilePath, json);
+        // }
+        // public void LoadMarketItems(MarketManager marketManager)
+        // {
+        //     if (!HasSaveData(marketSaveFilePath))
+        //     {
+        //         return;
+        //     }
+
+        //     string json = File.ReadAllText(marketSaveFilePath);
+        //     MarketSaveData marketSaveData = JsonUtility.FromJson<MarketSaveData>(json);
+
+        //     marketManager._marketItems = marketSaveData.marketData.marketItems;
+        // }
         public void ResetGame()
         {
             if (File.Exists(saveFilePath))
@@ -189,17 +292,6 @@ namespace Managers {
                 File.Delete(marketSaveFilePath);
             }
         }
-
-        #region EncryptSave
-        public void Save<T>(T saveData, string filePath)
-        {
-            string json = JsonUtility.ToJson(saveData);
-            string encryptedjson = useEncrypting ? Encrypt(json) : json;
-
-            File.WriteAllText(filePath, encryptedjson);
-        }
-
-        #endregion
 
 
         #region Crypto
@@ -248,4 +340,88 @@ namespace Managers {
         public CrewData crewData;
         public DialogueManagerData dialogueManagerData;
     }
+
+    // [System.Serializable]
+    // public class MarketSaveData
+    // {
+    //     public MarketData marketData;
+    // }
+
+    [System.Serializable]
+    public class shipStatData
+    {
+        //public float zoneHealth;
+        public float currentHealth;
+        public float maxHealth;
+        public int currentAmmos;
+        public int maxFireAmmos;
+        public int ammunitionStorage;
+        public float fireRate;
+
+        /*public shipStatData(ShipStat shipStat)
+        {
+            //zoneHealth = shipStat.ZoneHealth;
+            currentHealth = shipStat.CurrentHealth;
+            maxHealth = shipStat.MaxHealth;
+            currentAmmos = shipStat.CurrentAmmos;
+            maxFireAmmos = shipStat.MaxFireAmmos;
+            ammunitionStorage = shipStat.AmmunitionStorage;
+            fireRate = shipStat.FireRate;
+        }*/
+    }
+
+   /* [System.Serializable]
+    public class CrewData
+    {
+        public List<SecondData> secondsData;
+        public CaptainData captainData;
+        public string shipName;
+        public string location;
+        public int crewmateSalary;
+        public SerializableDictionary<ItemData, int> inventoryItems;
+        public int money;
+        public SerializableDictionary<ERoleId, int> crewmateDictionary = new SerializableDictionary<ERoleId, int>();
+
+        public CrewData(Crew crew)
+        {
+            secondsData = new List<SecondData>();
+            foreach (Second s in crew.employedSeconds)
+            {
+                secondsData.Add(new SecondData(s));
+            }
+            captainData = new CaptainData(crew.GetCaptain());
+            shipName = crew.shipName;
+            location = crew.location;
+            crewmateSalary = crew.crewmateSalary;
+            //inventoryItems = crew.inventoryItems;
+            money = crew.money;
+            //crewmateDictionary = crew.crewmateManager.crewmateDictionary;
+        }
+
+    }*/
+ 
+  
+    [System.Serializable]
+    public class QuestManagerData
+    {
+        public List<int> currentQuests = new List<int>();
+        public QuestManagerData()
+        {
+            currentQuests.Clear();
+            /*foreach (Quest q in QuestManager.Instance._currentQuests)
+            {
+                currentQuests.Add(q.Id);
+            }*/
+        }
+    }
+    // [System.Serializable]
+    // public class MarketData
+    // {
+    //     public SerializableDictionary<ItemData, int> marketItems;
+    //     public MarketData(MarketManager marketManager)
+    //     {
+    //         marketItems = marketManager._marketItems;
+    //     }
+    // }
+
 }

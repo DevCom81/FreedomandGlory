@@ -17,7 +17,7 @@ namespace Dialogue
         [SerializeField, HideInInspector] public List<string> happenedEvents = new List<string>();
     }
 
-    [CreateAssetMenu(fileName = "Dialogue", menuName = "Dialogue/DialogueInfo", order = 3)]
+    [CreateAssetMenu(fileName = "Dialogue", menuName = "Dialogue/DialogueInfo", order = 2)]
     public class SO_Dialogue : ScriptableObject
     {
         [SerializeField] public DialogueManagerData data;

@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace Managers
 {
-    public class DialogueManager : Manager<DialogueManager>
+     public class DialogueManager : Manager<DialogueManager>
     {
         #region Field
         //SERIALIZED
@@ -156,7 +156,7 @@ namespace Managers
             if (bookmarkStory != null)
             {
                 GoToStory(bookmarkStory.GetTitle(), bookmarkPassageName);
-                ResetBookmark();
+ ResetBookmark();
                 UpdateDialogue();
                 return;
             }

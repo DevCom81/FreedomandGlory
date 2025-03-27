@@ -67,7 +67,7 @@ namespace MainMenu
             MainMenuManager.Instance.mainMenu.Continue();
         }
 
-        public void StoryChoosenAndRestart()
+        public void StoryChoosenAndReload()
         {
             Close();
             MainMenuManager.Instance.mainMenu.RestartStory();

@@ -216,13 +216,12 @@ namespace Managers
 
         private void PlayNewGame()
         {
-            SaveManager.Instance.LoadNewGame();
+            //SaveManager.Instance.ResetGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
         private void PlayContinue()
         {
-            SaveManager.Instance.LoadGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
