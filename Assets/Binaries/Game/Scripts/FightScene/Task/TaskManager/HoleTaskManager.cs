@@ -46,7 +46,7 @@ namespace Tasks.Manager
 
         private void Start()
         {
-            holeTasks = GetComponentsInChildren<RepairHoleTask>().ToList();
+            PickUpHoles();
             waterProgressBar.SetFixedProgress(BoatStats.BoatStatsData.WaterFlood / 100f);
             DisableAllHoles();
         }

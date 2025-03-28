@@ -13,14 +13,51 @@ MonoBehaviour:
   m_Name: Crew
   m_EditorClassIdentifier: 
   data:
-    captain: {fileID: 11400000, guid: de40b4e0a5a1639428e544293d2924fc, type: 2}
+    captainData:
+      _reputations:
+        m_keys: []
+        m_values: 
+      sailorData:
+        sailorName: 
+        sailorSprite: {fileID: 0}
+        role: {fileID: 0}
+        health: 100
+        skillsLevel:
+          m_keys: 
+          m_values: 
+        skillsXp:
+          m_keys: 
+          m_values: 
     shipName: Plack Bearl
-    shipStat: {fileID: 11400000, guid: 4334893f6958c214a992fc60602a2de2, type: 2}
     crewmateSalary: 1
-    inventory: {fileID: 11400000, guid: 2981879fb3761904190ed67e0a888a9d, type: 2}
-    employedSeconds:
-    - {fileID: 11400000, guid: 0605399c9fe49774c900eb87620c9ac9, type: 2}
+    inventoryData:
+      inventoryItems:
+        m_keys: []
+        m_values: 
+    employedSecondsData:
+    - id: 0
+      happiness: 50
+      trust: 50
+      pay: 5
+      baseDesiredPay: 2
+      desiredPay: 2
+      mutinyLevel: 0
+      sailorData:
+        sailorName: 
+        sailorSprite: {fileID: 0}
+        role: {fileID: 0}
+        health: 100
+        skillsLevel:
+          m_keys: 
+          m_values: 
+        skillsXp:
+          m_keys: 
+          m_values: 
     money: 60
+  captain: {fileID: 11400000, guid: de40b4e0a5a1639428e544293d2924fc, type: 2}
+  inventory: {fileID: 11400000, guid: 2981879fb3761904190ed67e0a888a9d, type: 2}
+  employedSeconds:
+  - {fileID: 11400000, guid: 0605399c9fe49774c900eb87620c9ac9, type: 2}
   location: Main Island
   availableItemList: {fileID: 11400000, guid: cb39e68562af59c4083319387c15aab4, type: 2}
   allSeconds:
@@ -30,3 +67,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d20c077db01e03c4d8bc2f3565493d2a, type: 2}
   - {fileID: 11400000, guid: 42920a8b1cfe95d498f96daf8144b592, type: 2}
   - {fileID: 11400000, guid: f1fae214253054b488e5fa96a967419f, type: 2}
+  boatStats: {fileID: 11400000, guid: 4334893f6958c214a992fc60602a2de2, type: 2}

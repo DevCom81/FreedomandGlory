@@ -32,7 +32,7 @@ namespace Tasks
 
         private void Start()
         {
-            if(fireTasks.Count == 0 ) fireTasks = GetComponentsInChildren<PutOutFireTask>().ToList();
+            PickUpFires();
             DisableFires();
         }
 

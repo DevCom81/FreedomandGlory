@@ -61,6 +61,7 @@ namespace StateMachine
         {
             Crew = boat.Crew;
             crewMemberCount = crew.EmployedSeconds.Count;
+            PickUpSpawners();
             SpawnCharacters();
         }
 
@@ -108,7 +109,7 @@ namespace StateMachine
                 else
                 {
                     instantiate_character = Instantiate(prefabCharacter, spawner.transform.position, Quaternion.identity);
-
+                }
                     OverlayFollowObject instance_player_follow = Instantiate(followPlayer, characterBoatUI.transform);
 
                     instance_player_follow.FollowObject(instantiate_character.transform);
@@ -126,7 +127,7 @@ namespace StateMachine
                     {
                         Debug.LogError($"ScriptableObject for crew member {i} is null.");
                     }
-                }
+                
             }
         }
 
