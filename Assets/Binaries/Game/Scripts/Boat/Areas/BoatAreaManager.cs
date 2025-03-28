@@ -27,6 +27,10 @@ namespace Boat.Areas
 
         #region Unity Life Cycle
 
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat>();
+        }
         private void OnValidate()
         {
             boat = GetComponentInParent<Boat>();

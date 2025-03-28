@@ -11,48 +11,61 @@ using UI;
 using Boat.Areas;
 using Attributes;
 using System.Linq;
+using Boat.UI;
+using MyNameSpace;
 
 
 namespace StateMachine
 {
     public class CharactersSpawner : MonoBehaviour
     {
-        #region Champs
+        #region Fields
+
         [SerializeField] private Boat.Boat boat;
-        //INSPECTOR
         [SerializeField] private List<Spawner> spawners = new List<Spawner>();
-        [SerializeField] private Transform playerUI;
+        [SerializeField] private CharacterBoatUI characterBoatUI;
 
         [SerializeField] Crew crew;
-        [SerializeField] GameObject _characterSpawner;
-        [SerializeField] int _testPoints;
-        [SerializeField] float _interval;
         [SerializeField] private OverlayFollowObject followPlayer;
 
         //PRIVATES
-        GameObject _prefabCharacter;
-        Second _crewMemberScriptable;
-        int _crewMemberCount;
-        //PUBLICS
-        public Crew Crew { get => crew; set => crew = value; }
-        public Second CrewMemberScriptable { get => _crewMemberScriptable; set => _crewMemberScriptable = value; }
+        GameObject prefabCharacter;
+        Second crewMemberScriptable;
+        int crewMemberCount;
+
         #endregion
+
+        #region Propreties
+
+        public Crew Crew { get => crew; set => crew = value; }
+        public Second CrewMemberScriptable { get => crewMemberScriptable; set =>crewMemberScriptable = value; }
+
+        #endregion
+
+        #region Methods
 
         #region Unity LifeCycle
 
         private void OnValidate()
         {
             boat = GetComponentInParent<Boat.Boat>();
+
+        }
+
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat.Boat>();
+            characterBoatUI = boat.CharacterBoatUI;
         }
         void Start()
         {
             Crew = boat.Crew;
-            _crewMemberCount = crew.EmployedSeconds.Count;
+            crewMemberCount = crew.EmployedSeconds.Count;
             SpawnCharacters();
         }
 
         #endregion
-        #region Methods
+
 
         [Button("Pick Up Spawners")]
         public void PickUpSpawners()
@@ -79,44 +92,44 @@ namespace StateMachine
         private void SpawnCharacters()
         {
             // lecture de la liste Crew.CrewMembers
-            for (int i = 0; i < _crewMemberCount; i++)
+            for (int i = 0; i < crewMemberCount; i++)
             {
 
-                _crewMemberScriptable = crew.EmployedSeconds[i];
-                _prefabCharacter = _crewMemberScriptable.PrefabCharacter;
+                crewMemberScriptable = crew.EmployedSeconds[i];
+                prefabCharacter = crewMemberScriptable.PrefabCharacter;
 
                 Spawner spawner = GetAvailableSpawner();
                 GameObject instantiate_character;
 
                 if (spawner == null)
                 {
-                    instantiate_character = Instantiate(_prefabCharacter, transform.position, Quaternion.identity);
+                    instantiate_character = Instantiate(prefabCharacter, transform.position, Quaternion.identity);
                 }
                 else
                 {
-                    instantiate_character = Instantiate(_prefabCharacter, spawner.transform.position, Quaternion.identity);
-                }
+                    instantiate_character = Instantiate(prefabCharacter, spawner.transform.position, Quaternion.identity);
 
-                OverlayFollowObject instance_player_follow = Instantiate(followPlayer, playerUI);
+                    OverlayFollowObject instance_player_follow = Instantiate(followPlayer, characterBoatUI.transform);
 
-                instance_player_follow.FollowObject(instantiate_character.transform);
+                    instance_player_follow.FollowObject(instantiate_character.transform);
 
-                CrewMemberComponent crewMemberComponent = instantiate_character.GetComponentInChildren<CrewMemberComponent>();
+                    CrewMemberComponent crewMemberComponent = instantiate_character.GetComponentInChildren<CrewMemberComponent>();
 
-    
+
                     // Ajouter le composant ScriptableObject au GameObject "Graphics"
-                    if (_crewMemberScriptable != null && crewMemberComponent != null)
+                    if (crewMemberScriptable != null && crewMemberComponent != null)
                     {
-                        crewMemberComponent.SetupCrewMember(_crewMemberScriptable);
+                        crewMemberComponent.SetupCrewMember(crewMemberScriptable);
                         crewMemberComponent.playerLogo = instance_player_follow.GetComponent<PlayerLogo>();
                     }
                     else
                     {
                         Debug.LogError($"ScriptableObject for crew member {i} is null.");
                     }
-
+                }
             }
         }
+
         #endregion
     }
 }

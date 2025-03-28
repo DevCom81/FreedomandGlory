@@ -23,6 +23,8 @@ namespace Boat.Equipment
         private FireCannonBallTask fireTask;
         private ReloadCannonTask reloadTask;
 
+        private bool isEnabled = true;
+
         #endregion
 
         #region Properties
@@ -38,7 +40,7 @@ namespace Boat.Equipment
 
         #region Unity Life Cycle
 
-        private void Start()
+        private void Awake()
         {
             fireTask = GetComponent<FireCannonBallTask>();
             reloadTask = GetComponent<ReloadCannonTask>();
@@ -50,6 +52,25 @@ namespace Boat.Equipment
             {
                 Debug.LogError("You should choose a side");
             }
+        }
+
+        #endregion
+
+        #region Enable/Disable
+
+        public void Disable()
+        {
+            isEnabled = false;
+            FireCannonBallTask.enabled = isEnabled;
+            ReloadTask.enabled = isEnabled;
+        }
+
+
+        public void Enable()
+        {
+            isEnabled = true;
+            FireCannonBallTask.enabled = isEnabled;
+            ReloadTask.enabled = isEnabled;
         }
 
         #endregion

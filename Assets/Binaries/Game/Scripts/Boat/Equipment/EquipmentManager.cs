@@ -1,5 +1,4 @@
 using Managers;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -29,8 +28,9 @@ namespace Boat.Equipment
 
         #region Unity Life Cycle
 
-        private void Start()
+        private void Awake()
         {
+            boat = GetComponentInParent<Boat>();
         }
 
         private void OnValidate()
@@ -42,9 +42,38 @@ namespace Boat.Equipment
 
             tools = GetComponentsInChildren<Tool>().ToList();
 
-            foreach(var tool in tools)
+            foreach (var tool in tools)
             {
                 tool.SetEquipmentManager(this);
+            }
+        }
+
+        private void Start()
+        {
+            foreach (var cannon_side in cannonSides)
+            {
+                if (cannon_side.Side == CannonSide.ESide.LEFT)
+                {
+                    if (boat.IsBot)
+                    {
+                        cannon_side.Enable();
+                    }
+                    else
+                    {
+                        cannon_side.Disable();
+                    }
+                }
+                else if (cannon_side.Side == CannonSide.ESide.RIGHT)
+                {
+                    if (boat.IsBot)
+                    {
+                        cannon_side.Disable();
+                    }
+                    else
+                    {
+                        cannon_side.Enable();
+                    }
+                }
             }
         }
 
@@ -63,7 +92,7 @@ namespace Boat.Equipment
         {
             foreach (var cannon_side in cannonSides)
             {
-                if(cannon_side.Side == CannonSide.ESide.LEFT)
+                if (cannon_side.Side == CannonSide.ESide.LEFT)
                     cannon_side.FireCannonBallTask.FireCannons(FightManager.Instance.PlayerBoat.transform);
             }
         }

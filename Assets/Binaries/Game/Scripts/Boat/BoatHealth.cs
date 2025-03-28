@@ -9,18 +9,31 @@ namespace Boat
 {
     public class BoatHealth : MonoBehaviour
     {
-        // INSPECTOR NOT PUBLIC
-        [SerializeField] private Boat boat;
-        [SerializeField] private GameObject _healthBar;
-        [SerializeField] UnityEvent _restoreEvent;
-        [SerializeField] UnityEvent _damageEvent;
-        //[SerializeField] UnityEvent _deathEvent;
-        [SerializeField] bool _ennemy;
-        // PRIVATE
+        #region Fields
+
+        [SerializeField] private Boat boat; 
+
         [SerializeField] private ProgressBar hpBar;
+
+        #endregion
+
+        #region Properties
 
         // PUBLIC
         public BoatStats Stats { get => boat.Stats; set => boat.Stats = value; }
+
+        #endregion
+
+        #region Events
+
+        [SerializeField] private UnityEvent _restoreEvent;
+        [SerializeField] private UnityEvent _damageEvent;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
 
         private void OnValidate()
         {
@@ -28,17 +41,22 @@ namespace Boat
         }
         private void Awake()
         {
+            boat = GetComponent<Boat>();
         }
 
         private void Start()
         {
-            if (_ennemy)
+            if (boat.IsBot)
             {
                 Stats.CurrentHealth = Stats.MaxHealth;
             }
             hpBar.SetFixedProgress(Stats.CurrentHealth / Stats.MaxHealth);
 
         }
+
+        #endregion
+
+        #region Action
 
         public void TakeDamage(float amount)
         {
@@ -57,5 +75,9 @@ namespace Boat
                 _restoreEvent.Invoke();
             }
         }
+
+        #endregion
+
+        #endregion
     }
 }

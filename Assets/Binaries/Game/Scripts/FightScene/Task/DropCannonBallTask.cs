@@ -7,7 +7,15 @@ namespace Tasks
 {
     public class DropCannonBallTask : Task
     {
+        #region Fields
+
         [SerializeField] private Button dropButton;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
 
         protected override void Start()
         {
@@ -17,10 +25,18 @@ namespace Tasks
             OnTaskStopped.AddListener(() => DisplayDrop(false));
         }
 
+        #endregion
+
+        #region Task
+
         protected override void CanPerformTask()
         {
             canPerformTask = crewMember.HasCannonBullInHands;
         }
+
+        #endregion
+
+        #region Action
 
         public void DisplayDrop(bool _state)
         {
@@ -41,5 +57,8 @@ namespace Tasks
             DisplayDrop(false);
         }
 
+        #endregion
+
+        #endregion
     }
 }

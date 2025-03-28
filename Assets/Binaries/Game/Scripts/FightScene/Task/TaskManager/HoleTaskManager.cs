@@ -38,6 +38,12 @@ namespace Tasks.Manager
         {
             boat = GetComponentInParent<Boat.Boat>();
         }
+
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat.Boat>();
+        }
+
         private void Start()
         {
             holeTasks = GetComponentsInChildren<RepairHoleTask>().ToList();

@@ -1,26 +1,23 @@
 using Cinemachine;
+using Managers;
 using UI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CameraTransition
 {
-    public class CombatCamChange : MonoBehaviour
+    public class CombatCameraManager : Manager<CombatCameraManager>
     {
         #region Fields
 
-        [Header("UI")]
-        [SerializeField] private ProgressBar playerHealth;
+        [Header("Managers")]
+        [SerializeField] private FightManager fightManager;
 
         [Header("Cameras GameObjects")]
         [SerializeField] private CinemachineVirtualCamera playerCamera;
         [SerializeField] private GameObject enemyCamera;
 
         private Fight currentState;
-        private Button btn;
-        private ColorBlock thisColor;
         private CinemachineVirtualCamera vCam;
-        [SerializeField] private ProgressBar enemyHealth;
         private bool click;
 
         #endregion
@@ -41,17 +38,11 @@ namespace CameraTransition
 
         private void Start()
         {
+            fightManager = FightManager.Instance;
             vCam = enemyCamera.GetComponentInChildren<CinemachineVirtualCamera>();
-            /*var tag = enemyCamera.GetComponentInChildren<HealthTag>();
-            if (tag != null)
-            {
-                enemyHealth = tag.gameObject;
-                enemyHealth.SetActive(false);
-            }
-            */
             click = false;
-            playerHealth.gameObject.SetActive(true);
-            enemyHealth.gameObject.SetActive(false);
+            fightManager.PlayerBoat.BoatUIManager.ShowHealth();
+            fightManager.EnemyBoat.BoatUIManager.HideHealth();
         }
 
         #endregion
@@ -78,14 +69,14 @@ namespace CameraTransition
             {
                 case Fight.MANAGEMENT:
                     playerCamera.enabled = true;
-                    playerHealth.gameObject.SetActive(true);
-                    enemyHealth.gameObject.SetActive(false);
+                    fightManager.PlayerBoat.BoatUIManager.ShowHealth();
+                    fightManager.EnemyBoat.BoatUIManager.HideHealth();
                     break;
                 case Fight.ATTACK:
                     playerCamera.enabled = false;
-                    playerHealth.gameObject.SetActive(false);
+                    fightManager.PlayerBoat.BoatUIManager.HideHealth();
                     vCam.enabled = true;
-                    enemyHealth.gameObject.SetActive(true);
+                    fightManager.EnemyBoat.BoatUIManager.ShowHealth();
                     break;
                 default:
                     break;

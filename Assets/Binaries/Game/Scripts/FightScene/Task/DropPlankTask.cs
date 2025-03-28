@@ -7,7 +7,15 @@ namespace Tasks
 {
     public class DropPlankTask : Task
     {
+        #region Fields
+
         [SerializeField] private Button dropButton;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
 
         protected override void Start()
         {
@@ -17,10 +25,18 @@ namespace Tasks
             OnTaskStopped.AddListener(() => DisplayDrop(false));
         }
 
+        #endregion
+
+        #region Task
+
         protected override void CanPerformTask()
         {
             canPerformTask = crewMember.HasPlankInHands;
         }
+
+        #endregion
+
+        #region Action
 
         public void DisplayDrop(bool _state)
         {
@@ -40,5 +56,9 @@ namespace Tasks
             crewMember.DropToolFromHands();
             DisplayDrop(false);
         }
+
+        #endregion
+
+        #endregion
     }
 }

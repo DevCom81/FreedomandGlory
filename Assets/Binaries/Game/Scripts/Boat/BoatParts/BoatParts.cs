@@ -26,6 +26,11 @@ namespace Boat.Parts
             }
         }
 
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat>();
+        }
+
     }
 
     public class Part : MonoBehaviour
@@ -33,6 +38,11 @@ namespace Boat.Parts
         protected BoatParts boatParts;
 
         public BoatParts BoatStats { get { return boatParts; } }
+
+        private void Awake()
+        {
+            boatParts = GetComponentInParent<BoatParts>();
+        }
 
         public void SetBoatParts(BoatParts _boatParts)
         {
