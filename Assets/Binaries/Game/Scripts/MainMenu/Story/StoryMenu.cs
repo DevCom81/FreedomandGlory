@@ -27,13 +27,13 @@ namespace MainMenu
                 story.chapterInfo = chapterInfo;
             }
             currentStory = stories[0];
-            chapterInfo.SetCurrentChapter(currentStory.CurrentClickedChapter);
 
             canvasGroup.alpha = 0f;
         }
 
         private void Start()
         {
+            chapterInfo.SetCurrentChapter(currentStory.CurrentClickedChapter);
             gameObject.SetActive(false);
         }
 
@@ -65,6 +65,12 @@ namespace MainMenu
         {
             Close();
             MainMenuManager.Instance.mainMenu.Continue();
+        }
+
+        public void StoryChoosenAndRestart()
+        {
+            Close();
+            MainMenuManager.Instance.mainMenu.RestartStory();
         }
 
         private IEnumerator OpenStoryAnimation()

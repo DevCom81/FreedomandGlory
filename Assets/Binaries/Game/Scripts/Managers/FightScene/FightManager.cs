@@ -1,8 +1,14 @@
 using Boat;
+using CrewManagement;
 using Effects;
+using Spawner_Legacy;
+using System.Collections.Generic;
+using System.Linq;
+using UI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using static Player.PlayerStateMachine;
 
 namespace Managers
 {
@@ -11,9 +17,7 @@ namespace Managers
         #region Fields
 
         [Header("Settings")]
-        [SerializeField] private BoatStats scriptablePlayerHealth;
-        //[SerializeField] private BoatSpawner boatSpawner;
-        [SerializeField] private GameObject boatSpawner;
+        [SerializeField] private List<Boat.Boat> BoatPrefabs = new List<Boat.Boat>();
 
         [SerializeField] bool isVictory;
 
@@ -22,21 +26,23 @@ namespace Managers
         [SerializeField] private UnityEvent deathEnemyEvent = new UnityEvent();
 
         [Header("UI")]
-        [SerializeField] private GameObject victoryEvent;
-        [SerializeField] private GameObject defeatEvent;
+        [SerializeField] private EndScreenFight endScreen;
         //[SerializeField] private Button TakeOverButton;
         [SerializeField] private MinimapManager minimapManager;
 
         [Header("Boats")]
+        [SerializeField] private Crew playerCrew;
+        [SerializeField] private Crew enemyCrew;
+        [SerializeField] private BoatStats playerStats; // Use this to create the player boat
+        [SerializeField] private BoatStats enemyStats; // Use this to create the enemy boat
+        [SerializeField] private BotCaptain enemyBotCaptain;
+        [SerializeField] private BoatSpawner playerBoatSpawner; 
+        [SerializeField] private BoatSpawner enemyBoatSpawner;
+
         [SerializeField] private Boat.Boat enemyBoat;
         [SerializeField] private Boat.Boat playerBoat;
 
 
-        private BoatHealth enemyBoatHealthScript;
-        private BoatStats scriptableEnemyShipStat;
-
-        private bool isDefeat;
-        private float scriptableEnemyCurrentHealth;
 
         #endregion
 
@@ -56,19 +62,15 @@ namespace Managers
         protected override void AwakeInitialize()
         {
             base.AwakeInitialize();
-
+            SpawnBoats();
             needDontDestroyOnLoad = false;
         }
 
         protected override void StartInitialize()
         {
             base.StartInitialize();
-
             InitializeEnemyHealth();
             isVictory = false;
-            isDefeat = false;
-            //TakeOverButton.onClick.AddListener(TakeOver);
-            //TakeOverButton.gameObject.SetActive(false);
         }
 
         private void Update()
@@ -88,6 +90,24 @@ namespace Managers
 
         #endregion
 
+        public void GoBackToDialogueScene()
+        {
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
+        }
+
+        public void SpawnBoats()
+        {
+            playerBoat =  Instantiate(BoatPrefabs.Find(boat => boat.boatType == playerStats.BoatStatsData.type), playerBoatSpawner.transform);
+            playerBoat.Stats = playerStats;
+            playerBoat.Crew = playerCrew;
+
+            enemyBoat = Instantiate(BoatPrefabs.Find(boat => boat.boatType == enemyStats.BoatStatsData.type), enemyBoatSpawner.transform);
+            enemyBoat.Stats = enemyStats;
+            enemyBoat.Crew = enemyCrew;
+            enemyBoat.BotCaptain = enemyBotCaptain;
+
+        }
+
         public Boat.Boat GetEnemyBoat(Boat.Boat _boat)
         {
             return _boat == PlayerBoat ? EnemyBoat : PlayerBoat;
@@ -100,16 +120,7 @@ namespace Managers
 
         private void InitializeEnemyHealth()
         {
-            enemyBoatHealthScript = boatSpawner.GetComponentInChildren<BoatHealth>();
-            if (enemyBoatHealthScript != null)
-            {
-                //scriptableEnemyCurrentHealth = scriptableEnemyShipStat.CurrentHealth;
-                scriptableEnemyCurrentHealth = enemyBoatHealthScript.ScriptableBoat.CurrentHealth;
-            }
-            else
-            {
-                Debug.LogError("No BoatHealth component found in BoatSpawner's children.");
-            }
+
         }
 
         // A ne pas appeler a toutes les frames, seulement quand le bateau perd des pvs
@@ -118,27 +129,27 @@ namespace Managers
             //Debug.Log("Player Health: " + scriptablePlayerHealth.CurrentHealth);
             //Debug.Log("Enemy Boat Health: " + enemyBoatHealthScript.ScriptableBoat.CurrentHealth);
 
-            if (scriptablePlayerHealth.CurrentHealth <= 0 && enemyBoatHealthScript.ScriptableBoat.CurrentHealth > 0)
+            if (playerStats.CurrentHealth <= 0 && enemyStats.CurrentHealth > 0)
             {
                 //Debug.Log("You LOOSE");
                 deathPlayerEvent.Invoke();
                 HandleDefeat();
             }
-            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth > 0)
+            else if (enemyStats.CurrentHealth <= 0 && playerStats.CurrentHealth > 0)
             {
                 //Debug.Log("You WIN");
                 deathEnemyEvent.Invoke();
                 HandleVictory();
             }
-            else if (enemyBoatHealthScript.ScriptableBoat.CurrentHealth <= 0 && scriptablePlayerHealth.CurrentHealth <= 0)
+            else if (enemyStats.CurrentHealth <= 0 && playerStats.CurrentHealth <= 0)
             {
                 //Debug.Log("You WIN");
                 deathEnemyEvent.Invoke();
-                scriptablePlayerHealth.CurrentHealth += 5f;
+                playerStats.CurrentHealth += 5f;
                 HandleVictory();
 
             }
-            else if (scriptablePlayerHealth.BoatStatsData.HasSunk)
+            else if (playerStats.BoatStatsData.HasSunk)
             {
                 deathPlayerEvent.Invoke();
                 HandleDefeat();
@@ -151,18 +162,33 @@ namespace Managers
         private void HandleVictory()
         {
             //Debug.Log("Victory! The enemy boat has been destroyed.");
-            victoryEvent.SetActive(isVictory = true);
+            endScreen.ShowEndScreen(true);
         }
 
         private void HandleDefeat()
         {
             //Debug.Log("Defeat! Your boat has been destroyed.");
-            defeatEvent.SetActive(isDefeat = true);
+            endScreen.ShowEndScreen(false);
         }
 
         public void TakeOver()
         {
-            enemyBoatHealthScript.ScriptableBoat.CurrentHealth = 0;
+            enemyStats.CurrentHealth = 0;
+        }
+
+        public void Continue()
+        {
+            Save();
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
+        }
+
+        #endregion
+
+        #region Save
+
+        public void Save()
+        {
+            SaveManager.Instance.SaveGame();
         }
 
         #endregion

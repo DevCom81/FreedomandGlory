@@ -6,13 +6,22 @@ namespace Tasks
 {
     public class WatchEnemyBoatTask : Task
     {
-        [SerializeField] private CombatCamChange combatCamChange;
+        #region Fields
+
+        [SerializeField] private CombatCameraManager combatCamChange;
         [SerializeField] private Button watchButton;
         [SerializeField] private Button backButton;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
 
         protected override void Start()
         {
             base.Start();
+            combatCamChange = CombatCameraManager.Instance;
             watchButton.onClick.AddListener(StartWatching);
             backButton.onClick.AddListener(StopWatching);
 
@@ -25,6 +34,10 @@ namespace Tasks
                 DisplayButton(false, backButton);
             });
         }
+
+        #endregion
+
+        #region Action
 
         private void DisplayButton(bool _state, Button _actionButton)
         {
@@ -44,5 +57,9 @@ namespace Tasks
             DisplayButton(true, watchButton);
             DisplayButton(false, backButton);
         }
+
+        #endregion
+
+        #endregion
     }
 }

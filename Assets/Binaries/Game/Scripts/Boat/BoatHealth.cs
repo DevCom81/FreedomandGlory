@@ -9,49 +9,75 @@ namespace Boat
 {
     public class BoatHealth : MonoBehaviour
     {
-        // INSPECTOR NOT PUBLIC
-        [SerializeField] private BoatStats boatStats;
-        [SerializeField] private GameObject _healthBar;
-        [SerializeField] UnityEvent _restoreEvent;
-        [SerializeField] UnityEvent _damageEvent;
-        //[SerializeField] UnityEvent _deathEvent;
-        [SerializeField] bool _ennemy;
-        // PRIVATE
+        #region Fields
+
+        [SerializeField] private Boat boat; 
+
         [SerializeField] private ProgressBar hpBar;
 
-        // PUBLIC
-        public BoatStats ScriptableBoat { get => boatStats; set => boatStats = value; }
+        #endregion
 
+        #region Properties
+
+        // PUBLIC
+        public BoatStats Stats { get => boat.Stats; set => boat.Stats = value; }
+
+        #endregion
+
+        #region Events
+
+        [SerializeField] private UnityEvent _restoreEvent;
+        [SerializeField] private UnityEvent _damageEvent;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
+        private void OnValidate()
+        {
+            boat = GetComponent<Boat>();
+        }
         private void Awake()
         {
+            boat = GetComponent<Boat>();
         }
 
         private void Start()
         {
-            if (_ennemy)
+            if (boat.IsBot)
             {
-                boatStats.CurrentHealth = boatStats.MaxHealth;
+                Stats.CurrentHealth = Stats.MaxHealth;
             }
-            hpBar.SetFixedProgress(boatStats.CurrentHealth / boatStats.MaxHealth);
+            hpBar.SetFixedProgress(Stats.CurrentHealth / Stats.MaxHealth);
 
         }
 
+        #endregion
+
+        #region Action
+
         public void TakeDamage(float amount)
         {
-            boatStats.CurrentHealth -= amount;
+            Stats.CurrentHealth -= amount;
             _damageEvent.Invoke();
-            hpBar.SetFixedProgress(boatStats.CurrentHealth / boatStats.MaxHealth);
+            hpBar.SetFixedProgress(Stats.CurrentHealth / Stats.MaxHealth);
 
         }
 
         public void RestoreDamage(float amount)
         {
-            boatStats.CurrentHealth += amount;
-            if (boatStats.CurrentHealth > boatStats.MaxHealth)
+            Stats.CurrentHealth += amount;
+            if (Stats.CurrentHealth > Stats.MaxHealth)
             {
-                boatStats.CurrentHealth = boatStats.MaxHealth;
+                Stats.CurrentHealth = Stats.MaxHealth;
                 _restoreEvent.Invoke();
             }
         }
+
+        #endregion
+
+        #endregion
     }
 }

@@ -11,6 +11,7 @@ namespace Boat.Areas
         #region Fields
 
         [SerializeField] private List<DamageZone> damageZones = new List<DamageZone>();
+        [SerializeField] private Boat boat;
 
         #endregion
 
@@ -26,8 +27,13 @@ namespace Boat.Areas
 
         #region Unity Life Cycle
 
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat>();
+        }
         private void OnValidate()
         {
+            boat = GetComponentInParent<Boat>();
             damageZones = GetComponentsInChildren<DamageZone>().ToList();
         }
 

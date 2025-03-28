@@ -45,10 +45,16 @@ namespace Boat
 
         #region Methods
 
+        #region Unity Life Cycle
+
         public void Awake()
         {
             ResetData();
         }
+
+        #endregion
+
+        #region Update
 
         public void PlayUpdate(float _deltaTime)
         {
@@ -92,6 +98,10 @@ namespace Boat
 
         }
 
+        #endregion
+
+        #region Data
+
         public void ResetData()
         {
             shootTimerEnabled = false;
@@ -104,6 +114,10 @@ namespace Boat
             reloadTimerStep = Random.Range(minReloadTimer, maxReloadTimer);
         }
 
+        #endregion
+
+        #region Action
+
         public void StopShooting()
         {
             ResetData();
@@ -113,6 +127,8 @@ namespace Boat
         {
             reloadTimerEnabled = true;
         }
+
+        #endregion
 
         #endregion
     }

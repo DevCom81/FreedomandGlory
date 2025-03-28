@@ -5,6 +5,7 @@ using UnityEngine.Events;
 namespace Boat
 {
 
+
     [CreateAssetMenu(fileName = "BoatStats", menuName = "ScriptableObjects/Boat/Stats")]
     public class BoatStats : ScriptableObject
     {
@@ -22,7 +23,7 @@ namespace Boat
 
         public float Swiftness { get { return boatStat.Swiftness; } }
 
-        public BoatStatsData BoatStatsData { get { return boatStat; } }
+        public BoatStatsData BoatStatsData { get { return boatStat; } set { boatStat = value; } }
 
         public BoatPartsData BoatPartsData { get { return boatStat.boatPartsData; } }
 

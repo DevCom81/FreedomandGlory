@@ -7,15 +7,16 @@ namespace Boat.Parts
 {
     public class BoatParts : MonoBehaviour
     {
-        [SerializeField] private BoatStats boatStats;
+        [SerializeField] private Boat boat;
         [SerializeField] private List<Part> parts = new List<Part>();
 
         [SerializeField] private List<Mast> masts = new List<Mast>();
 
-        public BoatStats BoatStats { get { return boatStats; } }
+        public BoatStats BoatStats { get { return boat.Stats; } }
 
         private void OnValidate()
         {
+            boat = GetComponentInParent<Boat>();    
             parts = GetComponentsInChildren<Part>().ToList();
             masts = GetComponentsInChildren<Mast>().ToList();
 
@@ -25,6 +26,11 @@ namespace Boat.Parts
             }
         }
 
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat>();
+        }
+
     }
 
     public class Part : MonoBehaviour
@@ -32,6 +38,11 @@ namespace Boat.Parts
         protected BoatParts boatParts;
 
         public BoatParts BoatStats { get { return boatParts; } }
+
+        private void Awake()
+        {
+            boatParts = GetComponentInParent<BoatParts>();
+        }
 
         public void SetBoatParts(BoatParts _boatParts)
         {

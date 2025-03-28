@@ -1,5 +1,4 @@
 using Managers;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -10,7 +9,7 @@ namespace Boat.Equipment
     {
         #region Fields
 
-        [SerializeField] private BoatStats boatStats;
+        [SerializeField] private Boat boat;
         [SerializeField] private List<CannonSide> cannonSides = new List<CannonSide>();
         [SerializeField] private CannonBallStackManager cannonBallStackManager;
         [SerializeField] private WaterPump waterPump;
@@ -21,7 +20,7 @@ namespace Boat.Equipment
 
         #region Properties
 
-        public BoatStats BoatStats { get { return boatStats; } }
+        public BoatStats BoatStats { get { return boat.Stats; } }
 
         #endregion
 
@@ -29,17 +28,52 @@ namespace Boat.Equipment
 
         #region Unity Life Cycle
 
+        private void Awake()
+        {
+            boat = GetComponentInParent<Boat>();
+        }
+
         private void OnValidate()
         {
+            boat = GetComponentInParent<Boat>();
             cannonSides = GetComponentsInChildren<CannonSide>().ToList();
             cannonBallStackManager = GetComponentInChildren<CannonBallStackManager>();
             waterPump = GetComponentInChildren<WaterPump>();
 
             tools = GetComponentsInChildren<Tool>().ToList();
 
-            foreach(var tool in tools)
+            foreach (var tool in tools)
             {
                 tool.SetEquipmentManager(this);
+            }
+        }
+
+        private void Start()
+        {
+            foreach (var cannon_side in cannonSides)
+            {
+                if (cannon_side.Side == CannonSide.ESide.LEFT)
+                {
+                    if (boat.IsBot)
+                    {
+                        cannon_side.Enable();
+                    }
+                    else
+                    {
+                        cannon_side.Disable();
+                    }
+                }
+                else if (cannon_side.Side == CannonSide.ESide.RIGHT)
+                {
+                    if (boat.IsBot)
+                    {
+                        cannon_side.Disable();
+                    }
+                    else
+                    {
+                        cannon_side.Enable();
+                    }
+                }
             }
         }
 
@@ -58,7 +92,7 @@ namespace Boat.Equipment
         {
             foreach (var cannon_side in cannonSides)
             {
-                if(cannon_side.Side == CannonSide.ESide.LEFT)
+                if (cannon_side.Side == CannonSide.ESide.LEFT)
                     cannon_side.FireCannonBallTask.FireCannons(FightManager.Instance.PlayerBoat.transform);
             }
         }

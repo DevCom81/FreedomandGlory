@@ -34,7 +34,7 @@ namespace Tasks
             ropes = GetComponent<Ropes>();
             if (ropesSlider == null)
             {
-                Debug.LogError("Please add the ropesSlider to this Component!");
+                //Debug.LogError("Please add the ropesSlider to this Component!");
             }
         }
 

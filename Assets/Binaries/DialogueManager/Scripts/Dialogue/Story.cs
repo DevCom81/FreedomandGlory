@@ -5,12 +5,18 @@ using TwineParser;
 
 namespace StoryManager
 {
-    [CreateAssetMenu(fileName = "Story", menuName = "Story/Story", order = 0)]
     [System.Serializable]
+    public class StoryData
+    {
+        public string title;
+    }
+
+    [CreateAssetMenu(fileName = "Story", menuName = "Story/Story", order = 0)]
     public class Story : ScriptableObject
     {
         #region Champs
         //INSPECTOR
+        [SerializeField] public StoryData data;
         [SerializeField] private TextAsset sourceText;
         [SerializeField] private string title;
         [SerializeField] private List<string> conditions;

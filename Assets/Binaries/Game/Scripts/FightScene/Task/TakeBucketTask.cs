@@ -6,8 +6,17 @@ namespace Tasks
 {
     public class TakeBucketTask : Task
     {
+        #region Fields
+
         [SerializeField] private Bucket bucket;
         [SerializeField] private Button dropButton;
+
+        #endregion
+
+        #region Methods
+
+        #region Unity Life Cycle
+
 
         protected override void Start()
         {
@@ -24,10 +33,18 @@ namespace Tasks
             needToStopMovement = false;
         }
 
+        #endregion
+
+        #region Task
+
         protected override void CanPerformTask()
         {
             //canPerformTask = !crewMember.HasBucketInHands;
         }
+
+        #endregion
+
+        #region Action
 
         private void TakeBucket()
         {
@@ -54,5 +71,9 @@ namespace Tasks
         {
             dropButton.gameObject.SetActive(_state);
         }
+
+        #endregion
+
+        #endregion
     }
 }

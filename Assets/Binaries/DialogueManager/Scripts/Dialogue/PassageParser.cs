@@ -640,9 +640,9 @@ namespace MyNameSpace
                 {
                     
                     case "HasHappened":
-                        return DialogueManager.Instance.data.happenedEvents.Contains(conditionValueString) == true;
+                        return DialogueManager.Instance.dialogueScriptableObject.data.happenedEvents.Contains(conditionValueString) == true;
                     case "HasntHappened":
-                        return DialogueManager.Instance.data.happenedEvents.Contains(conditionValueString) == false;
+                        return DialogueManager.Instance.dialogueScriptableObject.data.happenedEvents.Contains(conditionValueString) == false;
                     case "Inventory":
                         return crew.inventory.HasInventoryItem(conditionValueString);
                     case "HasRole":
@@ -699,9 +699,9 @@ namespace MyNameSpace
                 switch (conditionName)
                 {
                     case "HasHappened":
-                        return DialogueManager.Instance.data.happenedEvents.Contains(conditionValue) == true;
+                        return DialogueManager.Instance.dialogueScriptableObject.data.happenedEvents.Contains(conditionValue) == true;
                     case "HasntHappened":
-                        return DialogueManager.Instance.data.happenedEvents.Contains(conditionValue) == false;
+                        return DialogueManager.Instance.dialogueScriptableObject.data.happenedEvents.Contains(conditionValue) == false;
                     case "HasRole":
                         switch(conditionValue)
                         {

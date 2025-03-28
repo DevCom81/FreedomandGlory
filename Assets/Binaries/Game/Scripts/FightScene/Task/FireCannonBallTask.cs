@@ -22,7 +22,7 @@ namespace Tasks
         [SerializeField] private BoatStats boatStats; // TEMPO
         private ReloadCannonTask reloadCannonTask;
 
-        [SerializeField] private CombatCamChange combatCamChange;
+        [SerializeField] private CombatCameraManager combatCamChange;
 
         [Header("Action Map")]
         [SerializeField] private InputActionReference inputAction;
@@ -72,6 +72,7 @@ namespace Tasks
             OnTaskStopped.AddListener(HideButton);
             CaptureCannons();
             reloadCannonTask = GetComponent<ReloadCannonTask>();
+            combatCamChange = CombatCameraManager.Instance;
         }
 
         private void Update()
