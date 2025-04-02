@@ -44,6 +44,7 @@ namespace MainMenu
 
         public void OpenStory()
         {
+            Debug.Log("OpenStorySelect");
             gameObject.SetActive(true);
             StartCoroutine(OpenStoryAnimation());
 
@@ -58,19 +59,19 @@ namespace MainMenu
         public void StoryChoosenAndStarted()
         {
             Close();
-            MainMenuManager.Instance.mainMenu.NewGame();
+            MainMenuManager.Instance.mainMenu.Play();
         }
 
         public void StoryChoosenAndContinue()
         {
             Close();
-            MainMenuManager.Instance.mainMenu.Continue();
+            MainMenuManager.Instance.mainMenu.Play();
         }
 
         public void StoryChoosenAndRestart()
         {
             Close();
-            MainMenuManager.Instance.mainMenu.RestartStory();
+            MainMenuManager.Instance.mainMenu.Play();
         }
 
         private IEnumerator OpenStoryAnimation()

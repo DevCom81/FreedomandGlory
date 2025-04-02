@@ -89,19 +89,19 @@ namespace MainMenu
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
         }
 
-        public void Play()
+        public void ShowStorySelection()
         {
             MainMenuManager.Instance.ShowStoryMenu();
         }
-
-        public void NewGame()
+        public void Play()
         {
-            Debug.Log("Show New Game");
+            Debug.Log("Show Play");
             LinkCameraToBoat();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
         }
 
-        public void Continue()
+
+        /*public void Continue()
         {
             Debug.Log("Show Continue");
             LinkCameraToBoat();
@@ -113,7 +113,7 @@ namespace MainMenu
             Debug.Log("Show Restart");
             LinkCameraToBoat();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
-        }
+        }*/
 
         public void Options()
         {

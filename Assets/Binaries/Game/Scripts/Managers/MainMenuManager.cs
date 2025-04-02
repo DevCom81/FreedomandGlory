@@ -22,8 +22,8 @@ namespace Managers
             CONTINUE = 1,
             NEW_GAME,
             OPTIONS,
-            CREDITS,
             OPTIONS_TO_MENU,
+            CREDITS,
             QUIT
         }
 
@@ -85,20 +85,20 @@ namespace Managers
                         case ENavigation.MAIN_MENU:
                             PlayAfterIntro();
                             break;
+                        case ENavigation.CONTINUE:
+                            PlayContinue();
+                            break;
                         case ENavigation.NEW_GAME:
                             PlayNewGame();
                             break;
                         case ENavigation.OPTIONS:
                             ShowOptions();
                             break;
-                        case ENavigation.CONTINUE:
-                            PlayContinue();
+                        case ENavigation.OPTIONS_TO_MENU:
+                            MenuFromOptions();
                             break;
                         case ENavigation.CREDITS:
                             AfterShowCredits();
-                            break;
-                        case ENavigation.OPTIONS_TO_MENU:
-                            MenuFromOptions();
                             break;
                         case ENavigation.QUIT:
                             QuitGame();
@@ -165,25 +165,27 @@ namespace Managers
                 case ENavigation.MAIN_MENU:
                     boatAnimate.Duration = 15f;
                     break;
+                case ENavigation.CONTINUE:
+                    mainMenu.DisableMainMenu();
+                    boatAnimate.Duration = 10f;
+                    break;
                 case ENavigation.NEW_GAME:
                     mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
                 case ENavigation.OPTIONS:
                     mainMenu.DisableMainMenu();
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.ZAxis;
                     boatAnimate.Duration = 5f;
-                    break;
-                case ENavigation.CONTINUE:
-                    mainMenu.DisableMainMenu();
-                    boatAnimate.Duration = 10f;
-                    break;
-                case ENavigation.CREDITS:
-                    mainMenu.DisableMainMenu();
-                    boatAnimate.Duration = 25f;
                     break;
                 case ENavigation.OPTIONS_TO_MENU:
                     mainMenu.DisableMainMenu();
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.NegativeZAxis;
                     boatAnimate.Duration = 5f;
+                    break;
+                case ENavigation.CREDITS:
+                    mainMenu.DisableMainMenu();
+                    boatAnimate.Duration = 45f;
                     break;
                 case ENavigation.QUIT:
                     mainMenu.DisableMainMenu();
@@ -216,11 +218,11 @@ namespace Managers
             boatToMenuAnimation.Play();
             mainMenu.AppearMainMenu();
         }
-
         public void ShowStoryMenu()
         {
             storyMenu.OpenStory();
         }
+
 
         private void PlayNewGame()
         {
@@ -231,9 +233,7 @@ namespace Managers
         private void PlayContinue()
         {
             SceneTransitionManager.Instance.StartScene(level);
-        }
-
-        
+        }        
 
         private void ShowOptions()
         {

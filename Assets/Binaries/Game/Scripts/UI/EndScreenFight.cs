@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Dialogue;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,9 +14,12 @@ namespace UI
         [Header("Components")]
         [SerializeField] private Image backgroundImage;
         [SerializeField] private TextMeshProUGUI endText;
+        [SerializeField] private Button continueButton;
         [Header("Settings")]
         [SerializeField] private Color defeatColor = Color.red;
         [SerializeField] private Color victoryColor = Color.green;
+        [Header("Dialogue Link")]
+        [SerializeField] private SO_Dialogue dialogueSO;
 
         #endregion
 
@@ -41,11 +45,15 @@ namespace UI
             {
                 backgroundImage.color = victoryColor;
                 endText.text = "Victory";
+                continueButton.onClick.RemoveAllListeners();
+                continueButton.onClick.AddListener(dialogueSO.Victory);
             }
             else
             {
                 backgroundImage.color = defeatColor;
                 endText.text = "Defeat";
+                continueButton.onClick.RemoveAllListeners();
+                continueButton.onClick.AddListener(dialogueSO.Defeat);
             }
         }
 

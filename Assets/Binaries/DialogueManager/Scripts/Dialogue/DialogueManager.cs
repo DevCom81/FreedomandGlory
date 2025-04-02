@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using TwineParser;
+using Unity.Android.Gradle.Manifest;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -43,7 +44,17 @@ namespace Managers
         {
             Parse();
             dialogueViewer.SetupButton();
-            if (!dialogueScriptableObject.data.hasSeenIntro)
+            if (dialogueScriptableObject.data.battleStatus == EBattleStatus.VICTORY)
+            {
+                dialogueScriptableObject.data.battleStatus = EBattleStatus.NOT_IN_BATTLE;
+                Victory();
+            }
+            else if (dialogueScriptableObject.data.battleStatus == EBattleStatus.DEFEAT)
+            {
+                dialogueScriptableObject.data.battleStatus = EBattleStatus.NOT_IN_BATTLE;
+                Defeat();
+            }
+            else if (!dialogueScriptableObject.data.hasSeenIntro)
             {
                 dialogueScriptableObject.data.hasSeenIntro = true;
                 dialogueScriptableObject.data.happenedEvents.Clear();
@@ -51,12 +62,14 @@ namespace Managers
                 StartDialogue();
             }
 
-            if (dialogueScriptableObject.data.returnToText)
+            else if (dialogueScriptableObject.data.returnToText)
             {
                 dialogueScriptableObject.data.returnToText = false;
                 StartDialogue();
             }
         }
+        #endregion
+        #region Parsing
         public void Parse()
         {
             if (stories.Count == 0)
@@ -297,6 +310,26 @@ namespace Managers
             bookmarkStory = null;
             bookmarkPassageName = null;
             dialogueScriptableObject.data.bookmarkStoryData = null;
+        }
+         public void Victory()
+        {
+            if (currentPassage.ePassageType != EPassageType.Battle)
+            {
+                throw new Exception("ERROR - The current passage isn't a battle");
+            }
+            BattlePassage battlePassage = (BattlePassage)currentPassage;
+            currentPassage = currentStory.GetPassages()[battlePassage.GetVictoryLink().passageName];
+            
+        }
+        public void Defeat()
+        {
+            if (currentPassage.ePassageType != EPassageType.Battle)
+            {
+                throw new Exception("ERROR - The current passage isn't a battle");
+            }
+            BattlePassage battlePassage = (BattlePassage)currentPassage;
+            currentPassage = currentStory.GetPassages()[battlePassage.GetDefeatLink().passageName];
+            SceneManager.LoadScene("DialogueScene");
         }
     }
 }
