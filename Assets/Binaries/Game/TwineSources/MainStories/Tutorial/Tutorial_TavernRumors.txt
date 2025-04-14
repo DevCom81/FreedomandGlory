@@ -1,0 +1,63 @@
+:: Début [e:Start c:narrator l:Tavern] {"position":"800,400","size":"100,100"}
+Vous entrez dans la taverne en fin d'après-midi à la recherche de rumeurs. Il y a déjà une petite dizaine de personnes qui discutent alors que le tavernier fait l'inventaire de ses stocks, profitant du calme avant que l'endroit ne se remplisse.
+
+Vous voyez aussi deux hommes assis au comptoir, le tenue suggère qu'il sont marins et vous devinez à leurs geste ample et disjoint qu'ils sont déjà ivre.
+
+[[Ecouter les marins|DrunkSailors]]
+[[Aller parler au tavernier|Inkeeper]]
+
+:: DrunkSailors [c:narrator] {"position":"700,525","size":"100,100"}
+Vous vous installer nom loin des deux hommes et commander une boisson en tendant l'oreille pour capter leur discussion.
+
+[[Suite|DrunkSailors2]]
+
+:: Inkeeper [c:narrator] {"position":"900,525","size":"100,100"}
+Je vous approchez du comptoir et faite signe au tavernier, l'homme au larges épaules se retourne en souriant. 
+[[Suite|Inkeeper2]]
+
+:: DrunkSailors2 [c:drunkSailor] {"position":"700,650","size":"100,100"}
+T'es sûr de ce que tu dit ? Un convoi de rhum qui passe proche de cette île ? Tu sait ce qu'en pense le capitaine ?
+
+[[Suite|DrunkSailors3]]
+
+:: Inkeeper2 [c:innkeeper] {"position":"900,650","size":"100,100"}
+[=>Happens:InnkeeperMeet]
+Bien le bonjour et bienvenue dans mon établissement je ne crois pas avoir déjà vu ta tête dans le coin. Que puis-je pour toi ?
+
+[[Aurait tu entendu des rumeurs ?|Rumors]]
+
+:: Rumors [c:innkeeper] {"position":"900,775","size":"100,100"}
+Ah ! Des rumeurs dit-tu, il se pourrait que je connaisse des chose. Mais je garderait pas ma place bien longtemps si je donnait mes informations gratuitement au premier venu.
+
+[[Lui donner 10 pièces|info]]
+[[Le remercier et tendre l'oreille pour entendre ce que les marins disent|HasntHappened:SailorsRumor|DrunkSailors2]]
+
+:: info [c:innkeeper] {"position":"900,900","size":"100,100"}
+[=>AddMoney:-10]
+Merci pour ton patronage, voila ce que j'ai entendu : on parle d'un petit convoi qui passera proche de l'île prochainement. Mais d'après ce que j'ai entendu, il ne sera pas seul, il y a deux bateau.
+
+[[Suite|info2]]
+
+:: DrunkSailors3 [c:drunkSailor2] {"position":"700,775","size":"100,100"}
+[=>Happens:SailorsRumor]
+J'te jure que c'est ce que j'ai entendu ! Le capitaine pensent que c'est un petit convoi et qu'il n'y a pas grand chose a un trouver mais ça pourrait être notre occasion de prouver notre valeur avec un job facile.
+
+[[Suite|DrunkSailors4]]
+
+:: DrunkSailors4 [c:drunkSailor] {"position":"700,900","size":"100,100"}
+Haha, t'as bien raison. c'est le moment de montrer au capitaine qu'on mérite mieux que de laver le pont.
+
+Tavernier ! Deux autres verres par ici ! Pour nous donner de la force avant de partir.
+
+[[Parler au tavernier|HasntHappened:InnkeeperMeet|Inkeeper2]]
+[[Payer le tavernier pour ses information (10 pieces)|HasHappened:InnkeeperMeet|info]]
+[[Se lever pour partir|Tavern]]
+
+:: Tavern [e:End] {"position":"800,1150","size":"100,100"}
+[=>Lock:TavernRumors]
+
+:: info2 [c:innkeeper] {"position":"900,1025","size":"100,100"}
+[=>Happens:InnkeeperRumors]
+Le premier passera plus tôt et est moins défendu, une proie facile pour un jeune capitaine comme vous. Mais si vous êtes patient vous pourrez intercepter le second navire, il est mieux armé mais ses cales sont plus rempli.
+
+[[Merci pour ces informations|Tavern]]

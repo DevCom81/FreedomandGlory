@@ -1,0 +1,170 @@
+:: Untitled Passage [e:Start c:narrator l:Tavern] {"position":"900,400","size":"100,100"}
+Vous rentrez dans le bar à la recherche d'une meilleure ambiance et d'un peu de réconfort.
+
+Au fond, à sa table, le marquis continue de parler à son entourage sans vous quitter de son regard froid.
+[!Happened:Beatdown] Il finit par se reconcentrer sur sa discussion en vous lachant un rictus moqueur. [/!]
+
+[[Trouver une table tranquille|JaneCliveMeet]]
+[[Le confronter|HasHappened:WonFight|MarquisConfrontation]]
+
+:: MarquisConfrontation [c:narrator] {"position":"750,525","size":"100,100"}
+Fort d'avoir repoussé l'assaut de ses hommes de main plus tôt. Vous vous dirigez d'un pas confiant vers la table du Marquis.
+
+Sur le côté, adossée au mur, vous croisez le regard d'une femme. Les manches déchirées de sa veste laissent apparaitre ses bras couverts de tatouages. Elle est entourée d’autres femmes qui discutent et jouent. Mais son allure laisse penser qu’elle fait partie des autres capitaines de l’île. 
+Elle semble vous déconseiller de continuer d'avancer le marquis en faisant discretement non de la tête.
+
+[[Confronter le Marquis|MarquisConfrontation2]]
+[[S'approcher de la femme|JaneCliveHeadsUp]]
+
+:: JaneCliveMeet [c:narrator] {"position":"1000,525","size":"100,100"}
+Vous trouvez sans peine une table libre à laquelle vous et les quelques matelots qui vous ont suivi pouvez vous asseoir.
+
+Alors que vous vous levez pour aller commander la première tournée, vous êtes interpellé par une femme. Les manches déchirées de sa veste laissent apparaitre ses bras couverts de tatouages. Elle est entourée d’autres femmes qui discutent et jouent. Mais son allure laisse penser qu’elle fait partie des autres capitaines de l’île.
+
+[[Suite|JaneHey]]
+
+:: MarquisConfrontation2 [c:narrator] {"position":"625,650","size":"100,100"}
+Décidé à vous confronter au capitaine français, vous continuez de vous rapprocher.
+Les discussions s'arrêtent autour de vous et le Marquis et ses hommes se tiennent prêts à répondre à ce que vous allez faire.
+
+[[Attaquer le Marquis|FightInBar]]
+[[Se moquer et repartir|HasHappened:WonFight|Punchline]]
+[[S'excuser et proposer un marché|Apologies]]
+
+:: JaneCliveHeadsUp [c:janeClive] {"position":"875,825","size":"100,100"}
+Si j'étais toi, je n'irai pas me frotter à ce serpent. Lui voler une carte est peut-être de la bravoure, mais t'approcher de cette bête enragée et entourée de ses chiens de forban. C'est de la folie.
+
+Pour dire, je ne pensai pas que tu reviendrais dans cette taverne de si tôt. Mais je suis heureuse de faire ta connaissance [Cap]. Je suis Jane Clive, capitaine du Crépuscule.
+
+[[Merci, mais j'ai des choses à lui dire|MarquisConfrontation2]]
+[[Tu connais mon nom ?|CaptainPresentation]]
+
+:: FightInBar [c:narrator] {"position":"500,775","size":"100,100"}
+[=>AddReputation:Brumeux,1]
+[=>AddReputation:JaneClive,1]
+[=>Happens:Beatdown]
+Un lourd silence remplit la taverne, tous les regards sont tournés vers vous.
+Vous sentez une pression monter en vous et l'adrénaline coule à flot dans vos veines.
+
+Vous sautez sur le marquis, un cri de surprise retentit et vous profitez de cet instant suspendu pour rendre au capitaine les coups qu'il vous a fait subir.
+Malheureusement, vous êtes seul et entouré d'une dizaine de membres de l'équipage du marquis.
+
+[[Suite|FightInBar2]]
+
+
+:: Punchline [c:captain] {"position":"750,650","size":"100,100"}
+[=>AddReputation:Marquis,-5]
+[=>AddReputation:Brumeux,5]
+[=>AddReputation:JaneClive,5]
+Vous pensiez que cinq matelots seraient capables de m'atteindre ?
+Derrière vos grands airs, il n'y a qu'un rat plein de menaces, vide et d'orgueil.
+
+Restez en dehors de mon chemin, et merci pour la carte.
+[[Suite|JaneCliveMeetAlt]] 
+
+:: Beatdown [c:narrator] {"position":"500,1025","size":"100,100"}
+[=>SetHealth:S0:20]
+[=>ShareRum:99]
+Vous vous réveillerez quelques heures plus tard, dans votre cabine. Votre équipage a réussi à récupérer votre corps inconscient après la bagarre dans la taverne.
+
+Vous êtes en mauvais état et Marcus vous apprend que le marquis vous a pris quasiment toute votre cargaison à l'exception d'un baril.
+
+Vous vous promettez de vous venger, mais pour l'heure, vous ne pouvez pas faire grand-chose d'autre que de vous reposer.
+[[Suite|Port]]
+
+:: Port [e:End] {"position":"500,1150","size":"100,100"}
+[=>Lock:Marquis03_StealingConsequences]
+
+:: FightInBar2 [c:narrator] {"position":"500,900","size":"100,100"}
+Autour de vous, une bagarre générale éclate. Les tensions jusqu'à présent silencieuses profitent de votre attaque pour exploser au grand jour.
+
+Dans la mêlée qui se forme, vous êtes vite retrouvé par les Français et, en surnombre, ils vous rouent de coups et vous perdez connaissance.
+[[Suite|Beatdown]]
+
+:: Apologies [c:captain] {"position":"625,775","size":"100,100"}
+[=>AddReputation:Marquis,3]
+[=>AddReputation:Brumeux,-5]
+[=>AddReputation:JaneClive,-5]
+Bonjour monsieur le Marquis,
+J'ai un marché à vous proposer. J'espère que vous avez pu constater que je n'étais pas à prendre à la légère.
+
+Je pense que nous pouvons désormais faire affaire si vous me traitez avec un peu plus de respect.
+[[Suite|Aplogies2]]
+
+:: Aplogies2 [c:narrator] {"position":"625,900","size":"100,100"}
+Le marquis de Berrurier vous regarde silencieusement pendant quelques secondes. Il semble surpris et méfiant.
+
+Autour de vous, la taverne semblait s'être désintéressée, à part quelques oreilles discrètes.
+
+Coupant le silence, le marquis vous répond.
+[[Suite|Aplogies3]]
+
+:: Aplogies3 [c:marquisDeBerrurier] {"position":"625,1025","size":"100,100"}
+Je suis impressionné.
+Peu de personnes ont l'audace de me doubler. Encore moins y survivent. Mais venir me proposer un marché après m'avoir volé. Vous êtes le premier, l'ami.
+
+Je crois que je vais vous donner une autre chance. Mais soyons clairs, si vous osez me trahir à nouveau, il n'y aura pas un endroit sur cette terre où vous pourrez vous cacher. Je vous traquerai moi-même et plus personne n'entendra parler de vous.
+
+[[Suite|NewDeal]]
+
+:: NewDeal [c:narrator] {"position":"625,1150","size":"100,100"}
+[=>ShareRum:50]
+Après une courte discussion, vous vous accordez sur un partage 50/50 pour cette cargaison et des informations sur les convois environnants quand il en a.
+
+Vous ressortez de la taverne, content de votre négociation.
+
+Comme prévu, une partie de l'équipage du marquis arrive dans la journée et récupère la part convenue de rhum.
+
+Il ne vous reste maintenant qu'à trouver un acheteur pour le reste de votre cargaison.
+[[Suite|MainIsland]]
+
+:: MainIsland [e:End] {"position":"625,1275","size":"100,100"}
+[=>Lock:Marquis03_StealingConsequences]
+
+:: CaptainPresentation [c:janeClive] {"position":"975,950","size":"100,100"}
+Bien sûr, tu sais attirer l'attention. S'en prendre au marquis, de la sorte, dès ton arrivée, ça se remarque.
+Reste à voir si tu réussiras à assumer cette renommée. Quoiqu'il en soit, je te remercie d'amener un peu d'intérêt à cette île qui en manque cruellement dernièrement.
+
+[[Tu n'apprecies pas Tortuga ?|BadIsland]]
+[[Que peux-tu me dire sur le marquis ?|MarquisInfo]]
+[[Merci, au revoir|end]]
+
+:: BadIsland [c:janeClive] {"position":"900,1150","size":"100,100"}
+Quand je suis arrivée il y a quelques années, cette île était pleine d'espoir et de liberté. Loin des royaumes et de leur règles, de leurs traditions et des préjugés.
+Mais avec le temps et le nombre grandissant de capitaines dégoulinants d'envie et d'ego, nos rêves de liberté ont bien réduit.
+
+[[Que peux-tu me dire sur le marquis ?|MarquisInfo]]
+[[Merci, au revoir|end]]
+
+:: MarquisInfo [c:janeClive] {"position":"1100,1100","size":"100,100"}
+Ah, le marquis de Berrurier.
+Un serpent, un rat, un vieux noble sans émotions.
+On dit qu'il était amiral et que sa famille contrôlait des terres en France. Mais qu'il a été exilé et s'est tourné vers la piraterie. C'est un tyran manipulateur qui ne s'attaque qu'à ceux qu'il considère inférieurs.
+
+[[Suite|MarquisInfo2]]
+
+:: end [c:narrator] {"position":"1000,1350","size":"100,100"}
+Vous saluez la capitaine du Crépuscule et rejoignez quelqu'un de vos matelots pour passer une bonne soirée animée de jeu de cartes et d'histoires de marins et des créatures terrifiantes tapient sous les vagues.
+
+Il ne vous reste plus qu'à trouver un acheteur pour votre rhum avant que le marquis ne tente de vous en empêcher.
+
+[[Suite|MainIsland]] 
+
+:: JaneHey [c:janeClive] {"position":"1000,650","size":"100,100"}
+C'est donc toi [Cap], j'entends parler de toi depuis quelques jours ?
+
+Je suis Jane Clive, capitaine du Crépuscule. Je voulais te rencontrer pour te déconseiller de faire affaire avec le serpent de Berrurier mais visiblement, tu ne t'es pas laissé endormir par ses promesses.
+
+[[Tu connais mon nom ?|CaptainPresentation]]
+
+:: JaneCliveMeetAlt [c:narrator] {"position":"875,575","size":"100,100"}
+Alors que vous trouvez un endroit où vous installer, la femme que vous avez vue plus tôt vient vous parler.
+[[Suite|JaneHey]]
+
+:: MarquisInfo2 [c:janeClive] {"position":"1100,1225","size":"100,100"}
+Tu as bien fait de ne pas vous associer à lui, mais je resterai sur mes gardes à ta place. Je ne connais pas d'homme capable de plus de rancœur que le marquis.
+
+Il y a de bien meilleures personnes à rencontrer sur cette île, elles se présenteront à toi si tu arrives à te faire un nom dans la région.
+
+[[Tu n'apprecies pas Tortuga ?|BadIsland]]
+[[Merci, au revoir|end]]

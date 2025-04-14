@@ -77,7 +77,7 @@ namespace Managers
         **/
         protected virtual void AwakeInitialize()
         {
-            Debug.Log($"{typeof(T).Name} awake initialized.");
+            //Debug.Log($"{typeof(T).Name} awake initialized.");
         }
 
         /* <summary>
@@ -86,7 +86,7 @@ namespace Managers
          **/
         protected virtual void StartInitialize()
         {
-            Debug.Log($"{typeof(T).Name} start initialized.");
+            //Debug.Log($"{typeof(T).Name} start initialized.");
         }
 
 

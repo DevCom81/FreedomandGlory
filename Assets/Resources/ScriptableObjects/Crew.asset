@@ -18,9 +18,9 @@ MonoBehaviour:
         m_keys: []
         m_values: 
       sailorData:
-        sailorName: 
-        sailorSprite: {fileID: 0}
-        role: {fileID: 0}
+        sailorName: Cap
+        sailorSprite: {fileID: 21300000, guid: ab3954376db33e1419d1453f6ec725a2, type: 3}
+        role: {fileID: 11400000, guid: 760b920f7d1a30947bd01120f56d9056, type: 2}
         health: 100
         skillsLevel:
           m_keys: 
@@ -28,24 +28,26 @@ MonoBehaviour:
         skillsXp:
           m_keys: 
           m_values: 
-    shipName: Plack Bearl
+    shipName: Bateau
     crewmateSalary: 1
     inventoryData:
       inventoryItems:
-        m_keys: []
-        m_values: 
+        m_keys:
+        - {fileID: 11400000, guid: 5278005f5676a0e4abb645e07835f9e5, type: 2}
+        - {fileID: 11400000, guid: 18cbb7b376431144399ae74c66d38674, type: 2}
+        m_values: 010000000a000000
     employedSecondsData:
     - id: 0
       happiness: 50
       trust: 50
-      pay: 5
+      pay: 3
       baseDesiredPay: 2
       desiredPay: 2
-      mutinyLevel: 0
+      mutinyLevel: 18
       sailorData:
-        sailorName: 
-        sailorSprite: {fileID: 0}
-        role: {fileID: 0}
+        sailorName: Marcus Jones
+        sailorSprite: {fileID: 21300000, guid: 9a0d3b7cf4bdaa8439a6d9df5838163b, type: 3}
+        role: {fileID: 11400000, guid: 42920a8b1cfe95d498f96daf8144b592, type: 2}
         health: 100
         skillsLevel:
           m_keys: 
@@ -53,7 +55,7 @@ MonoBehaviour:
         skillsXp:
           m_keys: 
           m_values: 
-    money: 60
+    money: 20
   captain: {fileID: 11400000, guid: de40b4e0a5a1639428e544293d2924fc, type: 2}
   inventory: {fileID: 11400000, guid: 2981879fb3761904190ed67e0a888a9d, type: 2}
   employedSeconds:

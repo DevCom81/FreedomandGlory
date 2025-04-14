@@ -1,0 +1,97 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using CrewManagement;
+using Dialogue;
+using Managers;
+using UnityEngine;
+
+namespace MainMenu
+{
+    [Serializable]
+    public class ProfileManagerData
+    {
+        public List<ProfileData> profilesData = new List<ProfileData>();
+    }
+    public class ProfileManager : Manager<ProfileManager>
+    {
+        [SerializeField] public Crew crew;
+        [SerializeField] private SO_Dialogue dialogue;
+        [SerializeField] public List<SO_ProfileData> profiles = new List<SO_ProfileData>();
+        public int currentProfileId;
+
+        public SO_ProfileData CurrentProfile { get => profiles[currentProfileId]; set => profiles[currentProfileId] = value; }
+
+        #region Fields
+        [SerializeField] public ProfileManagerData data;
+
+        #endregion
+        #region Unity Life Cycle
+        private void OnValidate()
+        {
+            data.profilesData = profiles.Select(profile => profile.data).ToList();
+        }
+        protected override void AwakeInitialize()
+        {
+            base.AwakeInitialize();
+        }
+
+        protected override void StartInitialize()
+        {
+            base.StartInitialize();
+            SaveManager.Instance.LoadProfiles();
+        }
+        #endregion
+        #region Accessor
+        public Adventure CurrentAdventure()
+        {
+            foreach(Adventure adventure in dialogue.adventures)
+            {
+                if (adventure.adventureId == CurrentProfile.data.currentAdventureId)
+                {
+                    return adventure;
+                }
+            }
+            return dialogue.adventures[0];
+        }
+        public DialogueChapter CurrentChapter()
+        {
+            Adventure currentAdventure = CurrentAdventure();
+            foreach(DialogueChapter chap in currentAdventure.chapters)
+            {
+                if (chap.chapterId == CurrentProfile.data.currentChapterId)
+                {
+                    return chap;
+                }
+            }
+            return currentAdventure.chapters[0];
+        }
+        #endregion
+        #region ProfileManagement
+        public void CreateNewProfile(SO_ProfileData selectedProfile)
+        {
+            selectedProfile.data.isUsed = true;
+            currentProfileId = selectedProfile.data.profileId;
+        }
+        public void SelectProfile(SO_ProfileData selectedProfile)
+        {
+            currentProfileId = selectedProfile.data.profileId;
+        }
+        public void UpdateProfile()
+        {
+            profiles[currentProfileId].data.captainName = crew.captain.GetName();
+            profiles[currentProfileId].data.shipName = crew.data.shipName;
+            profiles[currentProfileId].data.currentStoryTitle = dialogue.data.currentSceneData.title;
+            profiles[currentProfileId].data.currentChapterId = 1;
+        }
+        public void UpdateProfiles()
+        {
+            for (int i = 0; i<data.profilesData.Count; i++)
+            {
+                profiles[i].data = data.profilesData[i];
+            }
+        }
+        #endregion
+    }
+}

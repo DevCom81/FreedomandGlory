@@ -143,6 +143,7 @@ namespace Managers
         public void StartScene(SceneKeyTag _tag, LoadSceneMode _loadSceneMode = LoadSceneMode.Single)
         {
             string scene_name = GetSceneNameByTag(_tag);
+            Debug.Log(scene_name);
             if (scene_name != null)
             {
                 currentSceneKeyTag = _tag;
@@ -192,13 +193,13 @@ namespace Managers
 
         private IEnumerator LoadScene(string _sceneName, LoadSceneMode _loadSceneMode)
         {
-            // Début du fondu vers noir
+            // Dï¿½but du fondu vers noir
             yield return StartCoroutine(FadeIn());
 
-            // Chargement de la nouvelle scène
+            // Chargement de la nouvelle scï¿½ne
             SceneManager.LoadScene(_sceneName, _loadSceneMode);
 
-            // Attendre la fin du chargement de la scène
+            // Attendre la fin du chargement de la scï¿½ne
             yield return null;
 
             // Fondu depuis le noir
@@ -207,13 +208,13 @@ namespace Managers
 
         private IEnumerator LoadScene(int _sceneIndex, LoadSceneMode _loadSceneMode)
         {
-            // Début du fondu vers noir
+            // Dï¿½but du fondu vers noir
             yield return StartCoroutine(FadeIn());
 
-            // Chargement de la nouvelle scène
+            // Chargement de la nouvelle scï¿½ne
             SceneManager.LoadScene(_sceneIndex, _loadSceneMode);
 
-            // Attendre la fin du chargement de la scène
+            // Attendre la fin du chargement de la scï¿½ne
             yield return null;
 
             // Fondu depuis le noir

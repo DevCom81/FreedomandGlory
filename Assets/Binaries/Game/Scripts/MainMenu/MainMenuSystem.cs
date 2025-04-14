@@ -22,6 +22,7 @@ namespace MainMenu
         [Header("Links")]
         [SerializeField] private SerializableDictionary<string, string> links = new SerializableDictionary<string, string>(); // Create Buttons with it
 
+        [SerializeField] public ProfileSelection profilSelection;
         #endregion
 
         #region Methods
@@ -95,9 +96,8 @@ namespace MainMenu
         }
         public void Play()
         {
-            Debug.Log("Show Play");
-            LinkCameraToBoat();
-            MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
+            //LinkCameraToBoat();
+            profilSelection.Open();
         }
 
 
@@ -117,14 +117,12 @@ namespace MainMenu
 
         public void Options()
         {
-            Debug.Log("Show Options");
             LinkCameraToBoat();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.OPTIONS);
         }
 
         public void Credits()
         {
-            Debug.Log("Show Credits");
             LinkCameraToBoat();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CREDITS);
         }

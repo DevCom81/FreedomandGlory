@@ -54,8 +54,10 @@ namespace UI
             {
                 _index = 0;
             }
-            currentRect.gameObject.SetActive(false);
-            currentRect = rects[_index];
+            currentIndex = _index;
+            if (currentRect)
+                currentRect.gameObject.SetActive(false);
+            currentRect = rects[currentIndex];
             currentRect.gameObject.SetActive(true);
         }
 

@@ -1,3 +1,4 @@
+using Dialogue;
 using MainMenu;
 using Managers;
 using System.Collections;
@@ -9,71 +10,105 @@ namespace MainMenu
 {
     public class StoryMenu : MonoBehaviour
     {
-        [SerializeField] private List<Story> stories = new List<Story>();
-
-        [SerializeField] private Story currentStory;
-
-        [SerializeField] private ChapterInfo chapterInfo;
-
+        [SerializeField] private SO_Dialogue dialogue;
+        [SerializeField] private GameObject adventureSelectItemPrefab;
+        [SerializeField] private Transform adventureListContent;
+        [SerializeField] private List<AdventureSelectionItem> adventureSelectItems = new List<AdventureSelectionItem>();
+        [SerializeField] private AdventureSelectionItem currentAdventureItem;
+        [SerializeField] private ChapterInfoUI chapterInfo;
         [SerializeField] private float fadeDuration = 1f;
 
         private CanvasGroup canvasGroup;
+        private int currentAdventurItemIdx;
 
+        #region Methods
+        #region Unity Life Cycle
         private void Awake()
         {
             canvasGroup = GetComponent<CanvasGroup>();
-            foreach (Story story in stories)
-            {
-                story.chapterInfo = chapterInfo;
-            }
-            currentStory = stories[0];
 
+            adventureSelectItems.Clear();
+            foreach (Adventure a in dialogue.adventures)
+            {
+                AdventureSelectionItem newAdventureSelectItem = Instantiate(adventureSelectItemPrefab, adventureListContent).GetComponent<AdventureSelectionItem>();
+                newAdventureSelectItem.adventure = a;
+                newAdventureSelectItem.chapterInfoUI = chapterInfo;
+                newAdventureSelectItem.SetChapterItems();
+                newAdventureSelectItem.gameObject.SetActive(false);
+                adventureSelectItems.Add(newAdventureSelectItem);
+            } 
+            SetCurrentAdventure(0);
             canvasGroup.alpha = 0f;
         }
 
         private void Start()
         {
-            chapterInfo.SetCurrentChapter(currentStory.CurrentClickedChapter);
+            //chapterInfo.SetCurrentChapter(currentAdventureItem.GetCurrentChapSelectItem());
             gameObject.SetActive(false);
         }
 
         private void OnValidate()
         {
-            stories = GetComponentsInChildren<Story>().ToList();
+            adventureSelectItems = GetComponentsInChildren<AdventureSelectionItem>().ToList();
         }
+        #endregion
 
         public void OpenStory()
         {
-            Debug.Log("OpenStorySelect");
             gameObject.SetActive(true);
             StartCoroutine(OpenStoryAnimation());
 
         }
-
         public void Close()
         {
             StartCoroutine(CloseStoryAnimation());
 
         }
 
+        #region Button Interaction
         public void StoryChoosenAndStarted()
         {
             Close();
-            MainMenuManager.Instance.mainMenu.Play();
+            dialogue.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
+            dialogue.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            MainMenuManager.Instance.TransitionMenuToBoatCamera();
+            MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }
 
         public void StoryChoosenAndContinue()
         {
             Close();
-            MainMenuManager.Instance.mainMenu.Play();
+            dialogue.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
+            dialogue.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            MainMenuManager.Instance.TransitionMenuToBoatCamera();
+            MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }
-
-        public void StoryChoosenAndRestart()
+        public void NextAdventure()
         {
-            Close();
-            MainMenuManager.Instance.mainMenu.Play();
+            if (currentAdventurItemIdx == adventureSelectItems.Count-1)
+            {
+                currentAdventurItemIdx = 0;
+            }
+            else
+            {
+                currentAdventurItemIdx++;
+            }
+            SetCurrentAdventure(currentAdventurItemIdx);
         }
-
+        public void PrevAdventure()
+        {
+            if (currentAdventurItemIdx == 0)
+            {
+                currentAdventurItemIdx = adventureSelectItems.Count-1;
+            }
+            else
+            {
+                currentAdventurItemIdx--;
+            }
+            SetCurrentAdventure(currentAdventurItemIdx);
+        }
+        #endregion
+        #region Coroutines
         private IEnumerator OpenStoryAnimation()
         {
             float t = 0f;
@@ -102,5 +137,25 @@ namespace MainMenu
             canvasGroup.alpha = 0f;
             canvasGroup.gameObject.SetActive(false);
         }
+        #endregion
+        public void SetCurrentAdventure(int idx)
+        {
+            if (adventureSelectItems.Count == 0)
+            {
+                Debug.LogError("No adventure items in storyMenu");
+            }
+            else if (idx > adventureSelectItems.Count-1)
+            {
+                idx = 0;
+            }
+            currentAdventureItem?.gameObject.SetActive(false);
+
+            currentAdventurItemIdx = idx;
+            currentAdventureItem = adventureSelectItems[idx]; 
+
+            currentAdventureItem.gameObject.SetActive(true);
+            chapterInfo.SetCurrentAdventure(currentAdventureItem);
+        }
+        #endregion
     }
 }

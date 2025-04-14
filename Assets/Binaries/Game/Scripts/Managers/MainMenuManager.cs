@@ -19,7 +19,8 @@ namespace Managers
         public enum ENavigation
         {
             MAIN_MENU = 0,
-            CONTINUE = 1,
+            RETURN_TO_MENU = 1,
+            CONTINUE,
             NEW_GAME,
             OPTIONS,
             OPTIONS_TO_MENU,
@@ -85,6 +86,9 @@ namespace Managers
                         case ENavigation.MAIN_MENU:
                             PlayAfterIntro();
                             break;
+                        case ENavigation.RETURN_TO_MENU:
+                            PlayAfterIntro();
+                            break;
                         case ENavigation.CONTINUE:
                             PlayContinue();
                             break;
@@ -134,7 +138,14 @@ namespace Managers
         [Button("Play")]
         public void StartCameraTransition()
         {
-            SwitchNavigation(ENavigation.MAIN_MENU);
+            if (SO_Dialogue.data.hasSeenIntro)
+            {
+                SwitchNavigation(ENavigation.RETURN_TO_MENU);
+            }
+            else
+            {
+                SwitchNavigation(ENavigation.MAIN_MENU);
+            }
         }
 
         public void TransitionMenuToBoatCamera()
@@ -165,11 +176,17 @@ namespace Managers
                 case ENavigation.MAIN_MENU:
                     boatAnimate.Duration = 15f;
                     break;
+                case ENavigation.RETURN_TO_MENU:
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.ZAxis;
+                    boatAnimate.Duration = 5f;
+                    break;
                 case ENavigation.CONTINUE:
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.NegativeZAxis;
                     mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
                 case ENavigation.NEW_GAME:
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.NegativeZAxis;
                     mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
@@ -184,10 +201,12 @@ namespace Managers
                     boatAnimate.Duration = 5f;
                     break;
                 case ENavigation.CREDITS:
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.NegativeZAxis;
                     mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 45f;
                     break;
                 case ENavigation.QUIT:
+                    boatAnimate.ObjectUpAxis = SplineComponent.AlignAxis.ZAxis;
                     mainMenu.DisableMainMenu();
                     boatAnimate.Duration = 10f;
                     break;
@@ -214,7 +233,6 @@ namespace Managers
 
         private void PlayAfterIntro()
         {
-            Debug.Log("Play");
             boatToMenuAnimation.Play();
             mainMenu.AppearMainMenu();
         }
@@ -224,27 +242,26 @@ namespace Managers
         }
 
 
-        private void PlayNewGame()
+        public void PlayNewGame()
         {
             SaveManager.Instance.LoadNewGame();
             SceneTransitionManager.Instance.StartScene(level);
         }
 
-        private void PlayContinue()
+        public void PlayContinue()
         {
+            SaveManager.Instance.LoadGame(ProfileManager.Instance.currentProfileId);
             SceneTransitionManager.Instance.StartScene(level);
         }        
 
         private void ShowOptions()
         {
-            Debug.Log("Show Options");
             settings.OnBoatArrived();
         }
 
         private void AfterShowCredits()
         {
             mainMenu.EnableMainMenu();
-            Debug.Log("After Credits");
             TransitionBoatToMenuCamera();
         }
 

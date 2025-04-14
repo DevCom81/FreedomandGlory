@@ -3,6 +3,8 @@ using Boat;
 using Boat.Data;
 using CrewManagement;
 using Dialogue;
+using Locations;
+using MainMenu;
 using System;
 using System.IO;
 using System.Security.Cryptography;
@@ -31,24 +33,26 @@ namespace Managers
         [Header("File & Folder Data")]
         [SerializeField] private TextAsset startSave;
         [SerializeField] private string folderName = "Save";
-        [SerializeField] private string newGameFileName = "NewGame";
+        [SerializeField] private string gameFileName = "GameSave";
+        [SerializeField] private string profilesFileName = "Profiles";
         [SerializeField] private string saveFormat = "json";
         [SerializeField] private string resourceSOPath = "ScriptableObjects\\";
 
         // Paths
         private string folderPath;
-        private string saveFilePath;
+        private string gameFilePath;
+        private string profilesFilePath;
         private string marketSaveFilePath;
 
         #endregion
 
         #region Properties
 
-        public string NewGameFileName { get => newGameFileName + "." + saveFormat; }
-
+        public string GameFileName { get => gameFileName; }
+        public string ProfilesFileName { get => profilesFileName + "." + saveFormat; }
         public string FolderPath { get => folderPath; }
-
-        public string FileNewGamePath { get => saveFilePath; }
+        public string GameFilePath { get => gameFilePath; }
+        public string ProfileFilePath { get => profilesFilePath;}
 
         #endregion
 
@@ -66,29 +70,44 @@ namespace Managers
             if (crew == null) crew = Resources.Load<Crew>(resourceSOPath+"Crew");
             if (dialogue == null) dialogue = Resources.Load<SO_Dialogue>(resourceSOPath+"Dialogue");
         }
+        private void OnEnable()
+        {
+            folderPath = Path.Combine(Application.persistentDataPath, folderName);
+            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
+        }
 
+        #region Save
         [Button("Save")]
         public void SaveGame()
         {
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
-            saveFilePath = Path.Combine(folderPath, NewGameFileName);
+            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
             marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
-            Debug.Log(saveFilePath);
+            
+            crew.SetData();
             SaveData saveData = new SaveData
             {
                 boatStatsData = shipStat.BoatStatsData,
                 crewData = crew.data,
-                dialogueManagerData = dialogue.data, // WARNING : Need To Create a scriptable object for the dialogue manager, if we try to save without instantiate it, it will crash
+                dialogueManagerData = dialogue.data,
             };
-
-            Save<SaveData>(saveData, FileNewGamePath);
+            Save<SaveData>(saveData, GameFilePath);
+            SaveProfiles();
         }
 
-        private void OnEnable()
+        [Button("Save Profiles")]
+        public void SaveProfiles()
         {
+            ProfileManager.Instance.UpdateProfile();
+
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
-            saveFilePath = Path.Combine(folderPath, NewGameFileName);
-            marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
+            profilesFilePath = Path.Combine(folderPath, ProfilesFileName);
+            ProfileManagerData profileManagerData = new ProfileManagerData()
+            {
+                profilesData = ProfileManager.Instance.data.profilesData
+            };
+            Save<ProfileManagerData>(profileManagerData, profilesFilePath);
         }
 
         private void CreateNewGameSave()
@@ -98,23 +117,22 @@ namespace Managers
                 Directory.CreateDirectory(folderPath);
             }
 
-            startSave = Resources.Load<TextAsset>(newGameFileName);
-
+            startSave = Resources.Load<TextAsset>(gameFileName);
             if (startSave != null)
             {
-                if (!File.Exists(saveFilePath))
+                if (File.Exists(gameFilePath))
                 {
-                    File.Delete(saveFilePath);
+                    File.Delete(gameFilePath);
                 }
                 Debug.Log("Create File");
 
-                File.WriteAllText(FileNewGamePath, useEncrypting ? Encrypt(startSave.text) : startSave.text);
+                File.WriteAllText(GameFilePath, useEncrypting ? Encrypt(startSave.text) : startSave.text);
 
 
             }
             else
             {
-                Debug.LogError($"Le fichier {newGameFileName}.{saveFormat} est introuvable dans Resources !");
+                Debug.LogError($"Le fichier {gameFileName}.{saveFormat} est introuvable dans Resources !");
             }
         }
 
@@ -126,22 +144,7 @@ namespace Managers
         public bool HasSaveData()
         {
             //Debug.Log(saveFilePath);
-            return File.Exists(FileNewGamePath);
-        }
-
-        #region Save Methods
-
-        public void SaveGame(bool returnToText = false)
-        {
-            /*SaveData saveData = new SaveData
-            {
-                shipStatData = new shipStatData(shipStat),
-                crewData = new CrewData(crew),
-                storyData = new StoryData(stories, returnToText),
-                questManagerData = new QuestManagerData()
-            };*/
-
-            //Save<SaveData>(saveData, FileNewGamePath);
+            return File.Exists(GameFilePath);
         }
 
         #region Encrypt
@@ -159,20 +162,35 @@ namespace Managers
 
         #region Load
 
-        public void LoadGame()
+        [Button("Load")]
+        public void LoadGame(int profileId)
         {
-            if (!HasSaveData(saveFilePath))
+            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            if (!HasSaveData(gameFilePath))
+            {
+                Debug.Log("No file at path "+gameFilePath);
+                return;
+            }
+            SaveData saveData = Load<SaveData>(gameFilePath);
+            LoadSaveData(saveData);
+        }
+
+        [Button("Load Profiles")]
+        public void LoadProfiles()
+        {
+            profilesFilePath = Path.Combine(folderPath, ProfilesFileName);
+            if (!HasSaveData(profilesFilePath))
             {
                 return;
             }
-            SaveData saveData = Load<SaveData>(saveFilePath);
+            ProfileManagerData saveData = Load<ProfileManagerData>(profilesFilePath);
             LoadSaveData(saveData);
         }
 
         public void LoadNewGame()
         {
             CreateNewGameSave();
-            SaveData saveData = Load<SaveData>(FileNewGamePath);
+            SaveData saveData = Load<SaveData>(GameFilePath);
             LoadSaveData(saveData);
         }
 
@@ -201,6 +219,11 @@ namespace Managers
             crew.data = saveData.crewData;
             dialogue.data = saveData.dialogueManagerData;
         }
+        private void LoadSaveData(ProfileManagerData saveData)
+        {
+           ProfileManager.Instance.data.profilesData = saveData.profilesData;
+           ProfileManager.Instance.UpdateProfiles();
+        }
 
         #endregion
 
@@ -208,9 +231,9 @@ namespace Managers
 
         public void ResetGame()
         {
-            if (File.Exists(saveFilePath))
+            if (File.Exists(gameFilePath))
             {
-                File.Delete(saveFilePath);
+                File.Delete(gameFilePath);
             }
             if (File.Exists(marketSaveFilePath))
             {
@@ -264,5 +287,7 @@ namespace Managers
         public BoatStatsData boatStatsData;
         public CrewData crewData;
         public DialogueManagerData dialogueManagerData;
+        //public MarketData marketData;
+        public ProfileManagerData profileManagerData;
     }
 }
