@@ -34,14 +34,14 @@ namespace CrewManagement
         {
             questCanvas.gameObject.SetActive(true);
             PopulateQuestScrollView();
-            if (QuestManager.Instance.data.currentQuests.Count == 0)
+            if (QuestManager.Instance.currentQuests.Count == 0)
             {
                 questRightPage.SetActive(false);
             }
             else
             {
                 questRightPage.SetActive(true);
-                OnQuestClicked(QuestManager.Instance.data.currentQuests[0]);
+                OnQuestClicked(QuestManager.Instance.currentQuests[0]);
             }
         }
         private void PopulateQuestScrollView()
@@ -52,7 +52,7 @@ namespace CrewManagement
             }
             questViews.Clear();
 
-            foreach (Quest quest in QuestManager.Instance.data.currentQuests)
+            foreach (Quest quest in QuestManager.Instance.currentQuests)
             {
                 if (!quest.IsHidden)
                 {

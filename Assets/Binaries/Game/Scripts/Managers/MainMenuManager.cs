@@ -33,6 +33,7 @@ namespace Managers
         [Header("Systems")]
         [SerializeField] public MainMenuSystem mainMenu;
         [SerializeField] private StoryMenu storyMenu;
+        [SerializeField] private SO_Dialogue dialogue;
 
         [Header("LEVELS TEXT COMPONENTS")]
         [SerializeField] private SceneKey.SceneKeyTag level;
@@ -145,6 +146,7 @@ namespace Managers
             else
             {
                 SwitchNavigation(ENavigation.MAIN_MENU);
+                SO_Dialogue.data.hasSeenIntro = true;
             }
         }
 
@@ -245,12 +247,13 @@ namespace Managers
         public void PlayNewGame()
         {
             SaveManager.Instance.LoadNewGame();
+            dialogue.data.returnToText = true;
             SceneTransitionManager.Instance.StartScene(level);
         }
 
         public void PlayContinue()
         {
-            SaveManager.Instance.LoadGame(ProfileManager.Instance.currentProfileId);
+            SaveManager.Instance.LoadGame();
             SceneTransitionManager.Instance.StartScene(level);
         }        
 

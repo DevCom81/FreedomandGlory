@@ -17,7 +17,18 @@ namespace Dialogue
         [SerializeField] public SerializableDictionary<string, DialogueCharacter> characters;
         #endregion
         #region Methods
-        
+        public DialogueScene GetScene(string _sceneTitle)
+        {
+            foreach(DialogueChapter chap in chapters)
+            {
+                foreach(DialogueScene s in chap.scenes)
+                {
+                    if (s.GetTitle().Equals(_sceneTitle))
+                        return s;
+                }
+            }
+            return null;
+        }
         #endregion
     }
 }

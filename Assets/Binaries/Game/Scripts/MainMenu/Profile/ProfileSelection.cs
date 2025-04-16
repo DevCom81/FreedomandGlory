@@ -15,12 +15,13 @@ namespace MainMenu
         {
             gameObject.SetActive(true);
             StartCoroutine(OpenStoryAnimation());
-            foreach(SO_ProfileData profil in ProfileManager.Instance.profiles)
+            foreach(SO_ProfileData profile in ProfileManager.Instance.profiles)
             {
                 ProfileSelectionItem newProfilSelectionItem = Instantiate(profileSelectionItemPrefab, content).GetComponentInChildren<ProfileSelectionItem>();
-                newProfilSelectionItem.SetupProfilInfo(profil);
-                newProfilSelectionItem.newProfileButton.onClick.AddListener(() => {OnNewProfil(profil);});
-                newProfilSelectionItem.selectProfileButton.onClick.AddListener(() => {OnSelectProfil(profil);});
+                newProfilSelectionItem.SetupProfilInfo(profile);
+                newProfilSelectionItem.newProfileButton.onClick.AddListener(() => {OnNewProfil(profile);});
+                newProfilSelectionItem.selectProfileButton.onClick.AddListener(() => {OnSelectProfil(profile);});
+                newProfilSelectionItem.deleteProfileButton.onClick.AddListener(() => {newProfilSelectionItem.DeleteProfile(profile);});
             }
         }
         public void OnNewProfil(SO_ProfileData profile)

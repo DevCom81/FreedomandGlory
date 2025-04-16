@@ -54,10 +54,13 @@ namespace CrewManagement
         public int Id { get => secondData.id; set => secondData.id = value; }
         #endregion
 
-        private void OnValidate()
+        #region Event
+        public void OnLoad()
         {
-            secondData.sailorData = sailorData;
+            sailorData = secondData.sailorData;
         }
+        #endregion
+        
 
         #region Character Stats
         //Hapiness

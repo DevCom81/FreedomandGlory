@@ -10,26 +10,47 @@ namespace InventoryManagement
     [Serializable]
     public class InventoryData
     {
-        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
+        public SerializableDictionary<string, int> inventoryItemsId = new SerializableDictionary<string, int>();
     }
     [CreateAssetMenu(fileName = "Inventory", menuName = "Inventory/Inventory", order = 2)]
     public class Inventory : ScriptableObject
     {
         #region Fields
+        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
         [SerializeField] public InventoryData data;
         public AvailableItemList availableItemList;
         #endregion
+
+        #region Events
+        private void OnValidate()
+        {
+            data.inventoryItemsId.Clear();
+            foreach(KeyValuePair<ItemData, int> itemIdPair in inventoryItems)
+            {
+                data.inventoryItemsId.Add(itemIdPair.Key.itemId, itemIdPair.Value);
+            }
+        }
+        public void OnLoad()
+        {
+            inventoryItems.Clear();
+            foreach(KeyValuePair<string, int> itemIdPair in data.inventoryItemsId)
+            {
+                inventoryItems.Add(availableItemList.GetItemDataFromId(itemIdPair.Key), itemIdPair.Value);
+            }
+        }
+        #endregion
+
         #region Methods
-         public SerializableDictionary<ItemData, int> GetInventoryItems() {return data.inventoryItems;}
+         public SerializableDictionary<ItemData, int> GetInventoryItems() {return inventoryItems;}
             public void AddItemToInventory(ItemData _item, int _amount = 1) 
             { 
-                if (data.inventoryItems.ContainsKey(_item))
+                if (inventoryItems.ContainsKey(_item))
                 {
-                    data.inventoryItems[_item]+=_amount;
+                    inventoryItems[_item]+=_amount;
                 }
                 else
                 {
-                    data.inventoryItems.Add(_item,_amount);
+                    inventoryItems.Add(_item,_amount);
                 }
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
@@ -41,7 +62,7 @@ namespace InventoryManagement
             }
             public bool HasInventoryItem(string _itemId)
             {
-                foreach(ItemData item in data.inventoryItems.Keys)
+                foreach(ItemData item in inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
                         return true;
@@ -54,21 +75,21 @@ namespace InventoryManagement
                     return;
                 
                 ItemData itemData = GetItemDataById(_itemId);
-                if(data.inventoryItems[itemData] > _amount)
-                    data.inventoryItems[itemData] -= _amount;
+                if(inventoryItems[itemData] > _amount)
+                    inventoryItems[itemData] -= _amount;
                 else
-                    data.inventoryItems.Remove(itemData);
+                    inventoryItems.Remove(itemData);
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
 
             }
             public void ClearInventory()
             {
-                data.inventoryItems.Clear();
+                inventoryItems.Clear();
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
             public ItemData GetItemDataById(string _itemId)
             {
-                foreach(ItemData item in data.inventoryItems.Keys)
+                foreach(ItemData item in inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
                         return item;
@@ -77,10 +98,10 @@ namespace InventoryManagement
             }
             public int GetItemAmount(string _itemId)
             {
-                foreach(ItemData item in data.inventoryItems.Keys)
+                foreach(ItemData item in inventoryItems.Keys)
                 {
                     if (_itemId.Equals(item.itemId))
-                        return data.inventoryItems[item];
+                        return inventoryItems[item];
                 }
                 return 0;
             }

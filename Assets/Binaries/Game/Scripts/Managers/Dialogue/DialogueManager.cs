@@ -1,11 +1,11 @@
 using Dialogue;
+using MainMenu;
 using MyNameSpace;
 using Quests;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using TwineParser;
-using Unity.Android.Gradle.Manifest;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -53,14 +53,26 @@ namespace Managers
                 dialogueScriptableObject.data.battleStatus = EBattleStatus.NOT_IN_BATTLE;
                 Defeat();
             }
-            if (dialogueScriptableObject.data.currentSceneData.title.Equals(""))
+
+            if (dialogueScriptableObject.data.returnToText)
             {
-                DialogueSceneData data = dialogueScriptableObject.CurrentChapter.scenes[0].data;
-                dialogueScriptableObject.data.currentSceneData = data;
+                dialogueScriptableObject.data.returnToText = false;
+                string profileSceneTitle = ProfileManager.Instance.CurrentProfile.data.currentSceneTitle;
+                currentScene = dialogueScriptableObject.CurrentAdventure.GetScene(profileSceneTitle);
+
+                if (!currentScene)
+                {
+                    currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
+                    ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
+                }
+                characters = dialogueScriptableObject.CurrentAdventure.characters;
+                GoToScene(ProfileManager.Instance.CurrentProfile.data.currentSceneTitle);
+                StartDialogue();
             }
-            characters = dialogueScriptableObject.CurrentAdventure.characters;
-            GoToStory(dialogueScriptableObject.data.currentSceneData.title);
-            StartDialogue();
+            else
+            {
+                dialogueViewer.locations["MainIsland"].OpenLocation();
+            }
         }
         #endregion
         #region Parsing
@@ -73,14 +85,14 @@ namespace Managers
             ParseStories();
             if (currentScene == null)
             {
-                currentScene = dialogueScriptableObject.CurrentChapter.scenes[0]; // TODO Load current story from save file
+                currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
             }
 
-            dialogueScriptableObject.data.currentSceneData = currentScene.data;
+            ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
 
             if (currentPassage.title.Equals(""))
             {
-                currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()]; // TODO Load current passage from save file
+                currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
             }
         }
         private void ParseStories()
@@ -156,14 +168,14 @@ namespace Managers
             {
                 if (s.GetTitle() == _currentPassage.title)
                 {
-                    GoToStory(_currentPassage.title);
+                    GoToScene(_currentPassage.title);
                     return;
                 }
             }
             if (bookmarkScene != null)
             {
-                GoToStory(bookmarkScene.GetTitle(), bookmarkPassageName);
- ResetBookmark();
+                GoToScene(bookmarkScene.GetTitle(), bookmarkPassageName);
+                ResetBookmark();
                 UpdateDialogue();
                 return;
             }
@@ -171,41 +183,42 @@ namespace Managers
         }
         #endregion
         #region Story Navigation
-        public void GoToStory(string storyTitle, string passageName = null)
+        public void GoToScene(string _sceneTitle, string _passageName = null)
         {
             foreach (DialogueScene s in dialogueScriptableObject.CurrentChapter.scenes)
             {
-                if (s.GetTitle().Equals(storyTitle))
+                if (s.GetTitle().Equals(_sceneTitle))
                 {
                     currentScene = s;
-                    if (passageName == null)
+                    ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = s.data.title;
+                    if (_passageName == null)
                     {
                         currentPassage = s.GetPassages()[s.GetFirstPassage()];
                     }
                     else
                     {
-                        if (s.GetPassages().ContainsKey(passageName))
-                            currentPassage = s.GetPassages()[passageName];
+                        if (s.GetPassages().ContainsKey(_passageName))
+                            currentPassage = s.GetPassages()[_passageName];
                         else
-                            throw new Exception("ERROR - Passage : " + passageName + " in story " + storyTitle + " was not found");
+                            throw new Exception("ERROR - Passage : " + _passageName + " in story " + _sceneTitle + " was not found");
                     }
                     return;
                 }
             }
             foreach (DialogueScene s in sideScenes)
             {
-                if (s.GetTitle().Equals(storyTitle))
+                if (s.GetTitle().Equals(_sceneTitle))
                 {
-                    GoToSideStory(s, passageName);
+                    GoToSideStory(s, _passageName);
                     return;
                 }
             }
-            throw new Exception("ERROR - Story : " + storyTitle + " was not found");
+            throw new Exception("ERROR - Story : " + _sceneTitle + " was not found");
         }
         public void GoToSideStory(DialogueScene sideStory, string passageName = null)
         {
-
             currentScene = sideStory;
+            ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = sideStory.data.title;
             if (passageName == null)
             {
                 currentPassage = sideStory.GetPassages()[sideStory.GetFirstPassage()];
@@ -284,10 +297,10 @@ namespace Managers
         /**
          * Use this function in order to switch dialogueScriptableObject.data in DialogueManagerData
          */
-        public void SetCurrentStory(DialogueScene _story)
+        public void SetCurrentScene(DialogueScene _scene)
         {
-            currentScene = _story;
-            dialogueScriptableObject.data.currentSceneData = _story.data;
+            currentScene = _scene;
+            ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = _scene.data.title;
         }
 
         public void SetSideStory(DialogueScene _sideStory)
@@ -296,14 +309,13 @@ namespace Managers
             bookmarkPassageName = currentPassage.links[0].passageName;
 
             currentScene = _sideStory;
-            dialogueScriptableObject.data.currentSceneData = _sideStory.data;
+            ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = _sideStory.data.title;
         }
 
         public void ResetBookmark()
         {
             bookmarkScene = null;
             bookmarkPassageName = null;
-            dialogueScriptableObject.data.bookmarkSceneData = null;
         }
          public void Victory()
         {

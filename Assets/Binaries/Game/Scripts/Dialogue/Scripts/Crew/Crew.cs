@@ -61,6 +61,24 @@ namespace CrewManagement
         {
             SetData();
         }
+        public void OnLoad()
+        {
+            employedSeconds.Clear();
+            foreach(SecondData _secondData in data.employedSecondsData)
+            {
+                Second second = GetSecondInAllSecondsById(_secondData.id);
+                if (second != null)
+                {
+                    second.secondData = _secondData;
+                    second.OnLoad();
+                    second.role = GetRoleById(_secondData.sailorData.roleId);
+                    employedSeconds.Add(second);
+                }
+            }
+            captain.captainData = data.captainData;
+            inventory.data = data.inventoryData;
+            inventory.OnLoad();
+        }
         public void SetData()
         {
             data.captainData = captain.captainData;
@@ -549,6 +567,17 @@ namespace CrewManagement
             foreach (Second s in AllSeconds)
             {
                 if (s.sailorData.sailorName.Equals(name))
+                {
+                    return s;
+                }
+            }
+            return null;
+        }
+        public Second GetSecondInAllSecondsById(int id)
+        {
+            foreach (Second s in AllSeconds)
+            {
+                if (s.secondData.id == id)
                 {
                     return s;
                 }

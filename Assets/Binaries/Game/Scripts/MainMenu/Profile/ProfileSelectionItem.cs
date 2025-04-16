@@ -11,6 +11,7 @@ namespace MainMenu
         #region Fields
         [SerializeField] public Button newProfileButton;
         [SerializeField] public Button selectProfileButton;
+        [SerializeField] public Button deleteProfileButton;
         [SerializeField] public GameObject info;
         [SerializeField] public TMP_Text capName;
         [SerializeField] public TMP_Text shipName;
@@ -33,8 +34,13 @@ namespace MainMenu
             newProfileButton.gameObject.SetActive(false);
             capName.text = profile.data.captainName;
             shipName.text = profile.data.shipName;
-            storyName.text = profile.data.currentStoryTitle;
+            storyName.text = profile.data.currentSceneTitle;
             chapterName.text = ": Chapitre "+profile.data.currentChapterId;
+        }
+        public void DeleteProfile(SO_ProfileData profile)
+        {
+            profile.data.isUsed = false;
+            SetupProfilInfo(profile);
         }
         #endregion
     }

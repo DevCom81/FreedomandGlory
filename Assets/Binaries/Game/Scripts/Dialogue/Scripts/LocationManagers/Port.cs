@@ -93,6 +93,7 @@ namespace Locations
         #region Reparation
         public void SetRepairPopUp()
         {
+            repairCanvas.gameObject.SetActive(true);
             shipDamages = (int)((shipStat.MaxHealth - shipStat.CurrentHealth)/shipStat.MaxHealth * 100);
             currentRepairPercentage = shipDamages;
             repairCost = currentRepairPercentage * 2;

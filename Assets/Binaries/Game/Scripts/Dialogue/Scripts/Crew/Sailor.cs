@@ -10,8 +10,7 @@ namespace CrewManagement
     public class SailorData
     {
         public string sailorName;
-        public Sprite sailorSprite;
-        public Role role = null;
+        public ERoleId roleId;
         public int health = 100;
         public SerializableDictionary<ERoleId, int> skillsLevel = new SerializableDictionary<ERoleId, int>();
         public SerializableDictionary<ERoleId, int> skillsXp = new SerializableDictionary<ERoleId, int>();
@@ -22,6 +21,8 @@ namespace CrewManagement
         #region Fields
         //Scriptable values
         public SailorData sailorData;
+        public Sprite sailorSprite;
+        public Role role = null;
 
         [SerializeField, Range(1, 10)] private int maxNumberObjectsCanHold = 1;
         private int currentObjectHeld = 0;
@@ -51,9 +52,10 @@ namespace CrewManagement
         #region Unity LifeCycle
         private void OnEnable()
         {
-            if (sailorData.role)
+            if (role)
             {
-                sailorData.role.IsSelected = true;
+                role.IsSelected = true;
+                sailorData.roleId = role.id;
             }
         }
         #endregion
@@ -63,11 +65,12 @@ namespace CrewManagement
         #region Stats Accessors
         // Sailor Data
         public string GetName() { return sailorData.sailorName; }
-        public Sprite GetSprite() { return sailorData.sailorSprite; }
-        public Role GetRole() { return sailorData.role; }
+        public Sprite GetSprite() { return sailorSprite; }
+        public Role GetRole() { return role; }
         public void SetRole(Role r)
         {
-            sailorData.role = r;
+            role = r;
+            sailorData.roleId = r.id;
         }
         //Health 
         public int GetHealth() { return sailorData.health; }

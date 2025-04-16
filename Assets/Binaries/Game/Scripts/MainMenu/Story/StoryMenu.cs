@@ -69,8 +69,8 @@ namespace MainMenu
         public void StoryChoosenAndStarted()
         {
             Close();
-            dialogue.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
-            dialogue.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            ProfileManager.Instance.CurrentProfile.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
+            ProfileManager.Instance.CurrentProfile.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }
@@ -78,8 +78,8 @@ namespace MainMenu
         public void StoryChoosenAndContinue()
         {
             Close();
-            dialogue.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
-            dialogue.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            ProfileManager.Instance.CurrentProfile.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
+            ProfileManager.Instance.CurrentProfile.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }

@@ -1,4 +1,5 @@
 using Dialogue;
+using MainMenu;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -16,10 +17,6 @@ namespace Dialogue
     [Serializable]
     public class DialogueManagerData
     {
-        public int currentAdventureId;
-        public int currentChapterId;
-        [SerializeField, ReadOnly(true)] public DialogueSceneData currentSceneData;
-        [SerializeField, ReadOnly(true)] public DialogueSceneData bookmarkSceneData;
         public bool hasSeenIntro = false;
         public bool returnToText = false;
         public EBattleStatus battleStatus = EBattleStatus.NOT_IN_BATTLE;
@@ -32,13 +29,11 @@ namespace Dialogue
         public List<Adventure> adventures;
         public DialogueManagerData data;
 
-        public Adventure CurrentAdventure { get => adventures[data.currentAdventureId]; }
-        public DialogueChapter CurrentChapter { get => CurrentAdventure.chapters[data.currentChapterId]; }
+        public Adventure CurrentAdventure { get => adventures[ProfileManager.Instance.CurrentProfile.data.currentAdventureId]; }
+        public DialogueChapter CurrentChapter { get => CurrentAdventure.chapters[ProfileManager.Instance.CurrentProfile.data.currentChapterId]; }
 
         public void NewGame()
         {
-            data.currentSceneData = null;
-            data.bookmarkSceneData = null;
             data.hasSeenIntro = false;
             data.returnToText = false;
         }

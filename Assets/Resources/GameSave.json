@@ -1,5 +1,6 @@
 {
     "boatStatsData": {
+        "type": 1,
         "currentHealth": 480.0,
         "maxHealth": 500.0,
         "currentAmmos": 50,
@@ -8,7 +9,7 @@
         "fireRate": 0.5,
         "maxPlanks": 100,
         "planks": 50,
-        "waterFlood": 0,
+        "waterFlood": 0.0,
         "boatPartsData": {
             "maxMastsNumber": 3,
             "masts": [
@@ -73,12 +74,7 @@
             },
             "sailorData": {
                 "sailorName": "Capitaine",
-                "sailorSprite": {
-                    "instanceID": 59692
-                },
-                "role": {
-                    "instanceID": 58936
-                },
+                "roleId": 0,
                 "health": 100,
                 "skillsLevel": {
                     "m_keys": [],
@@ -93,7 +89,7 @@
         "shipName": "Navire",
         "crewmateSalary": 1,
         "inventoryData": {
-            "inventoryItems": {
+            "inventoryItemsId": {
                 "m_keys": [],
                 "m_values": []
             }
@@ -102,19 +98,14 @@
             {
                 "id": 1,
                 "happiness": 50,
-                "trust": 60,
+                "trust": 50,
                 "pay": 1,
                 "baseDesiredPay": 2,
                 "desiredPay": 2,
                 "mutinyLevel": 0,
                 "sailorData": {
                     "sailorName": "Marcus Jones",
-                    "sailorSprite": {
-                        "instanceID": 59690
-                    },
-                    "role": {
-                        "instanceID": 58614
-                    },
+                    "roleId": 1,
                     "health": 80,
                     "skillsLevel": {
                         "m_keys": [],
@@ -129,15 +120,35 @@
         ],
         "money": 50
     },
-    "dialogueManagerData": {
-        "currentStoryData": {
-            "title": ""
+    "marketData": {
+        "marketItemsId": {
+            "m_keys": [
+                "Food"
+            ],
+            "m_values": [
+                10
+            ]
+        }
+    },
+    "questData": {
+        "completedQuestId": [],
+        "currentQuestsId": []
+    },
+    "locationManagerData": {
+        "locationsLockState": {
+            "m_keys": [
+                1,
+                4,
+                2,
+                3
+            ],
+            "m_values": [
+                true,
+                false,
+                false,
+                false
+            ]
         },
-        "bookmarkStoryData": {
-            "title": ""
-        },
-        "hasSeenIntro": false,
-        "returnToText": false,
-        "happenedEvents": []
+        "marketFullyOpen": false
     }
 }

@@ -14,7 +14,7 @@ namespace Quests
         [SerializeField] protected string description;
         // PRIVATE
         [SerializeField] private bool isDone = false;
-        protected Crew crew;
+        public Crew crew;
         // PUBLIC
         public string Description { get => description; set => description = value; }
         public bool IsDone { get => isDone; set => isDone = value; }
@@ -31,6 +31,9 @@ namespace Quests
         public virtual void Reset() 
         {
             isDone = false;
+        }
+        public virtual void ResetInstances() 
+        {
         }
         public void CompleteObjective()
         {

@@ -15,6 +15,7 @@ namespace Locations
     {
         #region Field
         [SerializeField] public MarketInventory inventory;
+        
         #endregion
 
         #region Methods
@@ -87,7 +88,7 @@ namespace Locations
                 Destroy(item.gameObject);
             }
             itemViews.Clear();
-            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.inventory.data.inventoryItems)
+            foreach (KeyValuePair<ItemData, int> itemQuantity in crew.inventory.inventoryItems)
             {
                 if (!itemQuantity.Key.isKey)
                 {
@@ -116,6 +117,7 @@ namespace Locations
                 crew.inventory.AddItemToInventory(_itemData);
                 crew.AddMoney(-_itemData.price);
                 marketData.inventory.marketItems[_itemData]--;
+                marketData.inventory.data.marketItemsId[_itemData.itemId]--;
                 UpdateUI();
                 UpdateItemViews();
             }
@@ -127,10 +129,12 @@ namespace Locations
             if (marketData.inventory.marketItems.ContainsKey(_itemData))
             {
                 marketData.inventory.marketItems[_itemData]++;
+                marketData.inventory.data.marketItemsId[_itemData.itemId]++;
             }
             else
             {
                 marketData.inventory.marketItems.Add(_itemData,1);
+                marketData.inventory.data.marketItemsId.Add(_itemData.itemId, 1);
             }
             UpdateUI();
             UpdateSellItemViews();
@@ -153,6 +157,7 @@ namespace Locations
             {
                     itemViews.Remove(item);
                     marketData.inventory.marketItems.Remove(item.GetItemData());
+                    marketData.inventory.data.marketItemsId.Remove(item.GetItemData().itemId);
                     Destroy(item.gameObject);
             }
         }

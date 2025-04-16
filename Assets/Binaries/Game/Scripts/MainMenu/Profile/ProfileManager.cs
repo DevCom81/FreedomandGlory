@@ -82,8 +82,6 @@ namespace MainMenu
         {
             profiles[currentProfileId].data.captainName = crew.captain.GetName();
             profiles[currentProfileId].data.shipName = crew.data.shipName;
-            profiles[currentProfileId].data.currentStoryTitle = dialogue.data.currentSceneData.title;
-            profiles[currentProfileId].data.currentChapterId = 1;
         }
         public void UpdateProfiles()
         {

@@ -3,8 +3,10 @@ using Boat;
 using Boat.Data;
 using CrewManagement;
 using Dialogue;
+using InventoryManagement;
 using Locations;
 using MainMenu;
+using Quests;
 using System;
 using System.IO;
 using System.Security.Cryptography;
@@ -27,7 +29,7 @@ namespace Managers
         //[SerializeField] private StoryData stories;
         [SerializeField] private BoatStats shipStat; // Reference to the ShipStat ScriptableObject
         [SerializeField] private Crew crew; // Reference to the Crew ScriptableObject
-        [SerializeField] private SO_Dialogue dialogue;
+        [SerializeField] private MarketInventory marketInventory;
         [SerializeField] private bool useEncrypting = true;
 
         [Header("File & Folder Data")]
@@ -68,7 +70,6 @@ namespace Managers
 
             if (shipStat == null) shipStat = Resources.Load<BoatStats>(resourceSOPath+"PlayerGalleonStats");
             if (crew == null) crew = Resources.Load<Crew>(resourceSOPath+"Crew");
-            if (dialogue == null) dialogue = Resources.Load<SO_Dialogue>(resourceSOPath+"Dialogue");
         }
         private void OnEnable()
         {
@@ -90,7 +91,9 @@ namespace Managers
             {
                 boatStatsData = shipStat.BoatStatsData,
                 crewData = crew.data,
-                dialogueManagerData = dialogue.data,
+                questData = QuestManager.Instance.data,
+                marketData = marketInventory.data,  
+                locationManagerData = LocationManager.Instance.data,              
             };
             Save<SaveData>(saveData, GameFilePath);
             SaveProfiles();
@@ -163,7 +166,7 @@ namespace Managers
         #region Load
 
         [Button("Load")]
-        public void LoadGame(int profileId)
+        public void LoadGame()
         {
             gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
             if (!HasSaveData(gameFilePath))
@@ -192,6 +195,8 @@ namespace Managers
             CreateNewGameSave();
             SaveData saveData = Load<SaveData>(GameFilePath);
             LoadSaveData(saveData);
+            ProfileManager.Instance.CurrentProfile.data.currentAdventureId = 0;
+            ProfileManager.Instance.CurrentProfile.data.currentChapterId = 0;
         }
 
         #region Decrypt
@@ -217,7 +222,12 @@ namespace Managers
         {
             shipStat.BoatStatsData = saveData.boatStatsData;
             crew.data = saveData.crewData;
-            dialogue.data = saveData.dialogueManagerData;
+            crew.OnLoad();
+            QuestManager.Instance.data = saveData.questData;
+            QuestManager.Instance.OnLoad();
+            marketInventory.data = saveData.marketData;
+            marketInventory.OnLoad();
+            LocationManager.Instance.data = saveData.locationManagerData;
         }
         private void LoadSaveData(ProfileManagerData saveData)
         {
@@ -286,8 +296,8 @@ namespace Managers
     {
         public BoatStatsData boatStatsData;
         public CrewData crewData;
-        public DialogueManagerData dialogueManagerData;
-        //public MarketData marketData;
-        public ProfileManagerData profileManagerData;
+        public MarketInventoryData marketData;
+        public QuestManagerData questData;
+        public LocationManagerData locationManagerData;
     }
 }

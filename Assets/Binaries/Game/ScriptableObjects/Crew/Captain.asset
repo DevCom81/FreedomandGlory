@@ -10,12 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3a9f93d2621cd5043a0079eeb146078d, type: 3}
-  m_Name: Barbe Rouge
+  m_Name: Captain
   m_EditorClassIdentifier: 
   sailorData:
-    sailorName: Barbe Rouge
-    sailorSprite: {fileID: 21300000, guid: ab3954376db33e1419d1453f6ec725a2, type: 3}
-    role: {fileID: 11400000, guid: 760b920f7d1a30947bd01120f56d9056, type: 2}
+    sailorName: Capitaine
+    roleId: 0
     health: 100
     skillsLevel:
       m_keys: 
@@ -23,6 +22,8 @@ MonoBehaviour:
     skillsXp:
       m_keys: 
       m_values: 
+  sailorSprite: {fileID: 0}
+  role: {fileID: 11400000, guid: 760b920f7d1a30947bd01120f56d9056, type: 2}
   maxNumberObjectsCanHold: 1
   effects: []
   captainData:
@@ -30,9 +31,8 @@ MonoBehaviour:
       m_keys: []
       m_values: 
     sailorData:
-      sailorName: Barbe Rouge
-      sailorSprite: {fileID: 21300000, guid: ab3954376db33e1419d1453f6ec725a2, type: 3}
-      role: {fileID: 11400000, guid: 760b920f7d1a30947bd01120f56d9056, type: 2}
+      sailorName: Capitaine
+      roleId: 0
       health: 100
       skillsLevel:
         m_keys: 

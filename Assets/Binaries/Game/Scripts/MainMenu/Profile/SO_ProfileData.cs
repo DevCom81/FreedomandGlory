@@ -14,7 +14,7 @@ namespace MainMenu
         public string shipName;
         public int currentAdventureId;
         public int currentChapterId;
-        public string currentStoryTitle;
+        public string currentSceneTitle;
     }
     [CreateAssetMenu(fileName = "SO_ProfilData", menuName = "Menu/SO_ProfilData", order = 2)]
     public class SO_ProfileData : ScriptableObject

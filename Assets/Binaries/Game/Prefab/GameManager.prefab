@@ -1,5 +1,104 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1885657072105709434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6685040417581728692}
+  - component: {fileID: 317191034775836649}
+  - component: {fileID: 2714754367886758548}
+  m_Layer: 0
+  m_Name: QuestManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6685040417581728692
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885657072105709434}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.434562, y: -6.7331514, z: 11.640837}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4725103610484061772}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &317191034775836649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885657072105709434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1fe55281321f244fb586d060aad7ada, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentQuests: []
+  quests:
+  - {fileID: 11400000, guid: 4ed94c5a55d056a438178da006c02497, type: 2}
+  - {fileID: 11400000, guid: a7ee5d54521e5db4bbbc8ea89f08d015, type: 2}
+  - {fileID: 11400000, guid: 5b9e9b0f76a6e1a428b7b0b42555f943, type: 2}
+  - {fileID: 11400000, guid: 29be30c853388654fb089416e0d2a42a, type: 2}
+  - {fileID: 11400000, guid: 337df39cbdbb59947aff948854b2b290, type: 2}
+  - {fileID: 11400000, guid: dc167694e5b257842baf87a08798db70, type: 2}
+  - {fileID: 11400000, guid: 51f191047ed8e6f48a56ff67a4f835bf, type: 2}
+  - {fileID: 11400000, guid: d568bfd09024e36488357bd06830294e, type: 2}
+  - {fileID: 11400000, guid: a131bbbc207436c498db8b5193423f50, type: 2}
+  - {fileID: 11400000, guid: f04b613cb0823ec46a2b45a8214b7a3a, type: 2}
+  - {fileID: 11400000, guid: f7097c42f9b674644a25e747449d3ccf, type: 2}
+  - {fileID: 11400000, guid: 2c6fd0563f226cb40a41e235d92248a7, type: 2}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  data:
+    completedQuestId: 
+    currentQuestsId: 
+--- !u!114 &2714754367886758548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885657072105709434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc21272986b322e4287657d5bfe03367, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  OnLocationChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnEventHappens:
+    m_PersistentCalls:
+      m_Calls: []
+  OnInventoryChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnCrewStatChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnCrewRoleChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnSecondStatChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnCaptainStatChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnReputationChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &3662839222844836509
 GameObject:
   m_ObjectHideFlags: 0
@@ -47,7 +146,7 @@ MonoBehaviour:
   needDontDestroyOnLoad: 1
   shipStat: {fileID: 11400000, guid: 4334893f6958c214a992fc60602a2de2, type: 2}
   crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  dialogue: {fileID: 11400000, guid: e4aae465842c3fd4a99e4f205f7b33db, type: 2}
+  marketInventory: {fileID: 0}
   useEncrypting: 0
   startSave: {fileID: 4900000, guid: 19470f62e54458a49b2eecf646574016, type: 3}
   folderName: Save
@@ -92,6 +191,8 @@ Transform:
   - {fileID: 3032836250394111755}
   - {fileID: 8113052406194273138}
   - {fileID: 2597187934192182939}
+  - {fileID: 6685040417581728692}
+  - {fileID: 5515001051349574420}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4298306844353444652
@@ -456,23 +557,97 @@ MonoBehaviour:
   data:
     profilesData:
     - profileId: 0
-      isUsed: 1
-      captainName: Barbe Rouge
-      shipName: Bateau
+      isUsed: 0
+      captainName: Capitaine
+      shipName: Navire
       currentAdventureId: 0
-      currentChapterId: 1
-      currentStoryTitle: 
+      currentChapterId: 0
+      currentSceneTitle: 
     - profileId: 1
       isUsed: 0
       captainName: Barbe Rouge
       shipName: Test2
       currentAdventureId: 0
       currentChapterId: 0
-      currentStoryTitle: 
+      currentSceneTitle: 
     - profileId: 2
       isUsed: 0
       captainName: 
       shipName: 
       currentAdventureId: 0
       currentChapterId: 0
-      currentStoryTitle: 
+      currentSceneTitle: 
+--- !u!1001 &6887219947212255251
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4725103610484061772}
+    m_Modifications:
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 550.5706
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 338.3787
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.9169345
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509329709206114357, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+        type: 3}
+      propertyPath: m_Name
+      value: LocationManager
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0711b5a87e24f334f953b6c8484b9b2d, type: 3}
+--- !u!4 &5515001051349574420 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1377373822986670855, guid: 0711b5a87e24f334f953b6c8484b9b2d,
+    type: 3}
+  m_PrefabInstance: {fileID: 6887219947212255251}
+  m_PrefabAsset: {fileID: 0}

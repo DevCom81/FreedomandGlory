@@ -4137,8 +4137,8 @@ MonoBehaviour:
   - {fileID: 5271517182094024165}
   - {fileID: 9164564071374907694}
   hpBar: {fileID: 3917931547876650659}
-  enemyPositionHPBar: {x: -175, y: -50, z: 0}
-  playerPositionHPBar: {x: 175, y: -50, z: 0}
+  enemyPositionHPBar: {x: -175, y: -50}
+  playerPositionHPBar: {x: 175, y: -50}
 --- !u!1 &1859550173708651390
 GameObject:
   m_ObjectHideFlags: 0
@@ -23225,7 +23225,7 @@ MonoBehaviour:
   OnTaskDisabled:
     m_PersistentCalls:
       m_Calls: []
-  boatStats: {fileID: 11400000, guid: 4334893f6958c214a992fc60602a2de2, type: 2}
+  equipmentManager: {fileID: 0}
   floodPercent: 100
   maxPump: 25
   pumpSlider: {fileID: 8570966623362083448}
@@ -28836,6 +28836,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1529394507718355415}
     m_Modifications:
+    - target: {fileID: 2008179944955739987, guid: bec490b3324e70242bcb69e8c36d2cad,
+        type: 3}
+      propertyPath: damage
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 2008179944955739987, guid: bec490b3324e70242bcb69e8c36d2cad,
         type: 3}
       propertyPath: equipmentManager

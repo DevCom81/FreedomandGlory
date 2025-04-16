@@ -3,114 +3,63 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Events;
 using Managers;
+using Dialogue;
 
 namespace Menu
 {
     public class InGameMenuSystem : MonoBehaviour
     {
+        [SerializeField] private SO_Dialogue dialogue;
         [Header("CANVAS COMPONENTS")]
-        [SerializeField] private Canvas _inGameMenuCanvas;
+        [SerializeField] private Canvas inGameMenuCanvas;
 
         [Header("BUTTON COMPONENTS")]
-        [SerializeField] private Button _saveButton;
-        [SerializeField] private Button _loadButton;
-        [SerializeField] private Button _returnToMainMenuButton;
-
-        [Header("LOAD CONFIRMATION COMPONENTS")]
-        [SerializeField] private GameObject _loadConfirmationPanel;
-        [SerializeField] private Button _confirmLoadButton;
-        [SerializeField] private Button _cancelLoadButton;
+        [SerializeField] private Button optionsButton;
+        [SerializeField] private Button returnToMainMenuButton;
 
         // Allows locations to refresh buttons on save
         public UnityEvent CloseMenu = new  UnityEvent();
 
         private void Start()
         {
-            if (_inGameMenuCanvas != null)
+            if (inGameMenuCanvas != null)
             {
-                _inGameMenuCanvas.gameObject.SetActive(false);
+                inGameMenuCanvas.gameObject.SetActive(false);
             }
 
-            if (_saveButton != null)
+            if (optionsButton != null)
             {
                 //_saveButton.onClick.AddListener(SaveGame);
             }
 
-            if (_loadButton != null)
+            if (returnToMainMenuButton != null)
             {
-                _loadButton.onClick.AddListener(ShowLoadConfirmationPanel);
-            }
-
-            if (_returnToMainMenuButton != null)
-            {
-                _returnToMainMenuButton.onClick.AddListener(ReturnToMainMenu);
-            }
-
-            if (_loadConfirmationPanel != null)
-            {
-                _loadConfirmationPanel.SetActive(false);
-            }
-
-            if (_confirmLoadButton != null)
-            {
-                //_confirmLoadButton.onClick.AddListener(LoadGame);
-            }
-
-            if (_cancelLoadButton != null)
-            {
-                _cancelLoadButton.onClick.AddListener(HideLoadConfirmationPanel);
+                returnToMainMenuButton.onClick.AddListener(ReturnToMainMenu);
             }
         }
 
         public void OpenInGameMenu()
         {
-            if (_inGameMenuCanvas != null)
+            if (inGameMenuCanvas != null)
             {
-                _inGameMenuCanvas.gameObject.SetActive(true);
+                inGameMenuCanvas.gameObject.SetActive(true);
             }
         }
 
         public void CloseInGameMenu()
         {
-            if (_inGameMenuCanvas != null && _inGameMenuCanvas.gameObject.activeSelf)
+            if (inGameMenuCanvas != null && inGameMenuCanvas.gameObject.activeSelf)
             {
-                _inGameMenuCanvas.gameObject.SetActive(false);
+                inGameMenuCanvas.gameObject.SetActive(false);
             }
         }
-
-        public void SaveGame()
-        {
-            // TODO : Enable the Crypt
-            SaveManager.Instance.SaveGame();
-            Debug.Log("Game saved!");
-        }
-
-        /*private void LoadGame()
-        {
-            SaveManager.Instance.LoadGame();
-            Debug.Log("Game loaded!");
-            HideLoadConfirmationPanel();
-        }*/
 
         private void ReturnToMainMenu()
         {
+            SaveManager.Instance.SaveGame();
+            SaveManager.Instance.SaveProfiles();
+            dialogue.data.hasSeenIntro = true;
             SceneManager.LoadScene("Menu");
-        }
-
-        private void ShowLoadConfirmationPanel()
-        {
-            if (_loadConfirmationPanel != null)
-            {
-                _loadConfirmationPanel.SetActive(true);
-            }
-        }
-
-        private void HideLoadConfirmationPanel()
-        {
-            if (_loadConfirmationPanel != null)
-            {
-                _loadConfirmationPanel.SetActive(false);
-            }
         }
     }
 }

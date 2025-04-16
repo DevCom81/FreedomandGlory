@@ -18,6 +18,7 @@ namespace Locations
         [Header("Data")]
         [SerializeField] protected Crew crew;
         [Header("Location Info")]
+        [SerializeField] public GameObject locationCamera;
         [SerializeField] public string locationName;
         [SerializeField] public ELocationId locationId;
         [SerializeField] public Sprite background;
@@ -30,6 +31,11 @@ namespace Locations
         #endregion
 
         #region Methods
+        public void MoveToLocation()
+        {
+            gameObject.SetActive(true);
+            StartCoroutine("MovingToLocationAnim");
+        }
         public virtual void OpenLocation()
         {
             crew.SetLocation(locationId);
@@ -59,6 +65,7 @@ namespace Locations
                 }
             }
     
+            GetComponent<CanvasGroup>().alpha = 1;
             gameObject.SetActive(true);
             SetupButtons();
         }
@@ -94,20 +101,30 @@ namespace Locations
         }
         public void CloseLocation()
         {
+            GetComponent<CanvasGroup>().alpha = 0;
             gameObject.SetActive(false);
+            locationCamera.SetActive(false);
             //TODO Save the game
         }
         protected void ChangeLocation(Location newLocation)
         {
             CloseLocation();
-            newLocation.OpenLocation();
+            newLocation.locationCamera.SetActive(true);
+            newLocation.MoveToLocation();
         }
+
         protected void GoToStory(string storyTitle)
         {
-            DialogueManager.Instance.GoToStory(storyTitle);
+            DialogueManager.Instance.GoToScene(storyTitle);
             DialogueManager.Instance.StartStory();
             LocationManager.Instance.currentLocation = null;
             CloseLocation();
+        }
+
+        private IEnumerator MovingToLocationAnim()
+        {
+            yield return new WaitForSeconds(2f);
+            OpenLocation();
         }
         #endregion
     }

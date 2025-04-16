@@ -15,6 +15,7 @@ namespace Dialogue
         public Color characterColor;
         public Sprite characterSprite;
         public bool illuIsDone = false;
+        public Vector2 IlluPosition;
         #endregion
     }
 }
