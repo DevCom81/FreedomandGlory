@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using TwineParser;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,13 +18,13 @@ namespace Managers
         //SERIALIZED
         [Header("Data")]
         [SerializeField] public SO_Dialogue dialogueScriptableObject;
-        [SerializeField] private DialogueViewer dialogueViewer;
+        [SerializeField, ReadOnly(true)] public DialogueViewer dialogueViewer;
         [Header("Stories")]
+        [SerializeField, ReadOnly(true)] public DialogueChapter currentChapter = null;
         [SerializeField, ReadOnly(true)] public DialogueScene currentScene = null;
         [SerializeField, ReadOnly(true)] public TweePassage currentPassage = null;
         [SerializeField, ReadOnly(true)] public DialogueScene bookmarkScene = null;
         [SerializeField, ReadOnly(true)] public string bookmarkPassageName;
-        [SerializeField] public List<DialogueScene> sideScenes;
         [SerializeField] public SerializableDictionary<string, DialogueCharacter> characters;
 
         private System.Random random = new System.Random();
@@ -37,36 +38,48 @@ namespace Managers
 
         #endregion
 
-        #region Unity Life Cycle
-        private void Start()
+        #region Initialisation
+        public void Initialize()
         {
-            Parse();
-            
-            dialogueViewer.SetupButton();
-            if (dialogueScriptableObject.data.battleStatus == EBattleStatus.VICTORY)
+            currentChapter = dialogueScriptableObject.CurrentChapter;
+
+            string sceneTitleInProfile = ProfileManager.Instance.CurrentProfile.data.currentSceneTitle;
+            currentScene = currentChapter.GetScene(sceneTitleInProfile);
+            if (!currentScene)
             {
-                dialogueScriptableObject.data.battleStatus = EBattleStatus.NOT_IN_BATTLE;
-                Victory();
-            }
-            else if (dialogueScriptableObject.data.battleStatus == EBattleStatus.DEFEAT)
-            {
-                dialogueScriptableObject.data.battleStatus = EBattleStatus.NOT_IN_BATTLE;
-                Defeat();
+                currentScene = currentChapter.scenes[0];
+                ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
             }
 
+            string passageTitleInProfile = ProfileManager.Instance.CurrentProfile.data.currentPassageTitle;
+            if (currentScene.GetPassages().ContainsKey(passageTitleInProfile))
+            {
+                currentPassage = currentScene.GetPassages()[passageTitleInProfile];
+            }
+            else
+            {
+                currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
+            }
+            ProfileManager.Instance.CurrentProfile.data.currentPassageTitle = currentPassage.title;
+
+            characters = dialogueScriptableObject.CurrentAdventure.characters;
+        }
+        public void OnDialogueSceneLoaded()
+        {
             if (dialogueScriptableObject.data.returnToText)
             {
                 dialogueScriptableObject.data.returnToText = false;
-                string profileSceneTitle = ProfileManager.Instance.CurrentProfile.data.currentSceneTitle;
-                currentScene = dialogueScriptableObject.CurrentAdventure.GetScene(profileSceneTitle);
-
-                if (!currentScene)
+                if (dialogueScriptableObject.battleStatus == EBattleStatus.VICTORY)
                 {
-                    currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
-                    ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
+                    dialogueScriptableObject.battleStatus = EBattleStatus.NOT_IN_BATTLE;
+                    Victory();
                 }
-                characters = dialogueScriptableObject.CurrentAdventure.characters;
-                GoToScene(ProfileManager.Instance.CurrentProfile.data.currentSceneTitle);
+                else if (dialogueScriptableObject.battleStatus == EBattleStatus.DEFEAT)
+                {
+                    dialogueScriptableObject.battleStatus = EBattleStatus.NOT_IN_BATTLE;
+                    Defeat();
+                }
+
                 StartDialogue();
             }
             else
@@ -76,30 +89,31 @@ namespace Managers
         }
         #endregion
         #region Parsing
-        public void Parse()
+        public void Parse(DialogueChapter chapter)
         {
-            if (dialogueScriptableObject.CurrentChapter.scenes.Count == 0)
+            currentChapter = chapter;
+            if (currentChapter.scenes.Count == 0)
             {
-                throw new Exception("No story found");
+                throw new Exception("No scene to parse");
             }
-            ParseStories();
-            if (currentScene == null)
-            {
-                currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
-            }
+            ParseScenes();
+            // if (currentScene == null)
+            // {
+            //     currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
+            // }
 
-            ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
+            // ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
 
-            if (currentPassage.title.Equals(""))
-            {
-                currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
-            }
+            // if (currentPassage.title.Equals(""))
+            // {
+            //     currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
+            // }
         }
-        private void ParseStories()
+        private void ParseScenes()
         {
             Dictionary<string, TweePassage> passages;
             string firstPassage;
-            foreach (DialogueScene _scene in dialogueScriptableObject.CurrentChapter.scenes)
+            foreach (DialogueScene _scene in currentChapter.scenes)
             {
                 if (_scene.GetPassages().Count == 0)
                 {
@@ -111,16 +125,16 @@ namespace Managers
                     _scene.SetFirstPassage(firstPassage);
                 }
             }
-            foreach (DialogueScene story in sideScenes)
+            foreach (DialogueScene _sideScene in currentChapter.sideScenes)
             {
-                if (story.GetPassages().Count == 0)
+                if (_sideScene.GetPassages().Count == 0)
                 {
                     passages = new Dictionary<string, TweePassage>();
                     firstPassage = null;
-                    StoryParser.Parse(story.GetSourceText(), ref passages, ref firstPassage);
+                    StoryParser.Parse(_sideScene.GetSourceText(), ref passages, ref firstPassage);
 
-                    story.SetPassages(passages);
-                    story.SetFirstPassage(firstPassage);
+                    _sideScene.SetPassages(passages);
+                    _sideScene.SetFirstPassage(firstPassage);
                 }
             }
         }
@@ -151,7 +165,6 @@ namespace Managers
                     StoryEnd(currentPassage);
                     break;
                 case EPassageType.Battle:
-                    dialogueScriptableObject.data.returnToText = true;
                     SceneManager.LoadScene("FightScene");
                     break;
                 case EPassageType.Narration:
@@ -164,7 +177,7 @@ namespace Managers
         }
         private void StoryEnd(TweePassage _currentPassage)
         {
-            foreach (DialogueScene s in dialogueScriptableObject.CurrentChapter.scenes)
+            foreach (DialogueScene s in currentChapter.scenes)
             {
                 if (s.GetTitle() == _currentPassage.title)
                 {
@@ -185,7 +198,7 @@ namespace Managers
         #region Story Navigation
         public void GoToScene(string _sceneTitle, string _passageName = null)
         {
-            foreach (DialogueScene s in dialogueScriptableObject.CurrentChapter.scenes)
+            foreach (DialogueScene s in currentChapter.scenes)
             {
                 if (s.GetTitle().Equals(_sceneTitle))
                 {
@@ -205,7 +218,7 @@ namespace Managers
                     return;
                 }
             }
-            foreach (DialogueScene s in sideScenes)
+            foreach (DialogueScene s in currentChapter.sideScenes)
             {
                 if (s.GetTitle().Equals(_sceneTitle))
                 {
@@ -238,6 +251,11 @@ namespace Managers
             {
                 LocationManager.Instance.data.marketFullyOpen = true;
             }
+            if (eventName.Equals("ChapterEnd"))
+            {
+                currentChapter.state = EDialogueChapterState.DONE;
+                currentChapter.scenes[currentChapter.scenes.Count-1].SetUnlocked(true);
+            }
             if (!dialogueScriptableObject.data.happenedEvents.Contains(eventName))
             {
                 dialogueScriptableObject.data.happenedEvents.Add(eventName);
@@ -248,13 +266,17 @@ namespace Managers
         {
             dialogueScriptableObject.data.happenedEvents.Remove(eventName);
         }
-        public void UnlockStory(string storyName, bool isUnlocked = true)
+        public void UnlockScene(string storyName, bool isUnlocked = true)
         {
             foreach (DialogueScene s in dialogueScriptableObject.CurrentChapter.scenes)
             {
                 if (s.GetTitle().Equals(storyName))
                 {
                     s.SetUnlocked(isUnlocked);
+                    if (isUnlocked)
+                        dialogueScriptableObject.data.unlockedScenesTitle.Add(s.data.title);
+                    else
+                        dialogueScriptableObject.data.unlockedScenesTitle.Remove(s.data.title);
                     return;
                 }
             }
@@ -264,7 +286,7 @@ namespace Managers
         private void ChooseSideStory()
         {
             List<DialogueScene> possibleSideStories = new List<DialogueScene>();
-            foreach (DialogueScene story in DialogueManager.Instance.sideScenes)
+            foreach (DialogueScene story in currentChapter.sideScenes)
             {
                 if (story.GetTitle() == currentPassage.title)
                 {
@@ -335,7 +357,6 @@ namespace Managers
             }
             BattlePassage battlePassage = (BattlePassage)currentPassage;
             currentPassage = currentScene.GetPassages()[battlePassage.GetDefeatLink().passageName];
-            SceneManager.LoadScene("DialogueScene");
         }
     }
 }

@@ -1,5 +1,6 @@
 using Dialogue;
 using MainMenu;
+using Managers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -17,36 +18,120 @@ namespace Dialogue
     [Serializable]
     public class DialogueManagerData
     {
-        public bool hasSeenIntro = false;
         public bool returnToText = false;
-        public EBattleStatus battleStatus = EBattleStatus.NOT_IN_BATTLE;
-        [SerializeField, HideInInspector] public List<string> happenedEvents = new List<string>();
+        [SerializeField] public List<string> happenedEvents = new List<string>();
+        [SerializeField] public List<string> unlockedScenesTitle = new List<string>();
     }
 
     [CreateAssetMenu(fileName = "DialogueInfo", menuName = "Dialogue/DialogueInfo", order = 3)]
     public class SO_Dialogue : ScriptableObject
     {
-        public List<Adventure> adventures;
+        #region Fields
         public DialogueManagerData data;
+        public List<Adventure> adventures;
+        public EBattleStatus battleStatus = EBattleStatus.NOT_IN_BATTLE;
 
-        public Adventure CurrentAdventure { get => adventures[ProfileManager.Instance.CurrentProfile.data.currentAdventureId]; }
-        public DialogueChapter CurrentChapter { get => CurrentAdventure.chapters[ProfileManager.Instance.CurrentProfile.data.currentChapterId]; }
+        public Adventure CurrentAdventure;
+        public DialogueChapter CurrentChapter;
+        #endregion
 
+        #region Methods
+        public void OnLoad()
+        {
+            foreach(Adventure a in adventures)
+            {
+                foreach(DialogueChapter c in a.chapters)
+                {
+                    foreach(DialogueScene s in c.scenes)
+                    {
+                        if (data.unlockedScenesTitle.Contains(s.data.title))
+                            s.SetUnlocked(true);
+                    }
+                }
+            }
+        }
+        public void SetCurrent()
+        {
+            CurrentAdventure = GetAdventureById(ProfileManager.Instance.CurrentProfile.data.currentAdventureId);
+            CurrentChapter = CurrentAdventure.GetChapterById(ProfileManager.Instance.CurrentProfile.data.currentChapterId);
+        }
+        public void SetChapterState(SO_ProfileData profil = null)
+        {
+            if (!profil)
+            {
+                foreach(Adventure a in adventures)
+                {
+                    foreach(DialogueChapter c in a.chapters)
+                    {
+                        if (c.state != EDialogueChapterState.IN_WRITTING && c.state != EDialogueChapterState.AVAILABLE)
+                        {
+                            c.state = EDialogueChapterState.UNLOCKED;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (profil.data.chapterStates.Count == 0)
+                {
+                    return;
+                }
+                
+                foreach(Adventure a in adventures)
+                {
+                    foreach(DialogueChapter c in a.chapters)
+                    {
+                        if (profil.data.chapterStates.ContainsKey(c.chapterId))
+                        {
+                            c.state = profil.data.chapterStates[c.chapterId];
+                        }
+                        else if (c.state != EDialogueChapterState.IN_WRITTING && c.state != EDialogueChapterState.AVAILABLE)
+                        {
+                            c.state = EDialogueChapterState.UNLOCKED;
+                        }
+                    }
+                }
+            }
+        }
+        public void GetChapterState(SO_ProfileData profil)
+        {
+            profil.data.chapterStates.Clear();
+            foreach(Adventure a in adventures)
+            {
+                foreach(DialogueChapter c in a.chapters)
+                {
+                    profil.data.chapterStates.Add(c.chapterId, c.state);
+                }
+            }
+        }
         public void NewGame()
         {
-            data.hasSeenIntro = false;
             data.returnToText = false;
         }
 
         public void Victory()
         {
-            data.battleStatus = EBattleStatus.VICTORY;
-            SceneManager.LoadScene("DialogueScene");
+            battleStatus = EBattleStatus.VICTORY;
+            data.returnToText = true;
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
         }
         public void Defeat()
         {
-            data.battleStatus = EBattleStatus.DEFEAT;
-            SceneManager.LoadScene("DialogueScene");
+            battleStatus = EBattleStatus.DEFEAT;
+            data.returnToText = true;
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
         }
+        #region Accessors
+        public Adventure GetAdventureById(int _adventureId)
+        {
+            foreach(Adventure adventure in adventures)
+            {
+                if(adventure.adventureId == _adventureId)
+                    return adventure;
+            }
+            return null;
+        }
+        #endregion
+        #endregion
     }
 }

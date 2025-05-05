@@ -124,7 +124,7 @@ namespace Boat
             OnAmmoChanged?.Invoke(boatStat.currentAmmos);
         }
 
-        public void AddHealth(int _health)
+        public void AddHealth(float _health)
         {
             boatStat.currentHealth += _health;
         }

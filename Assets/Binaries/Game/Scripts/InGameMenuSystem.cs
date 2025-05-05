@@ -16,6 +16,7 @@ namespace Menu
         [Header("BUTTON COMPONENTS")]
         [SerializeField] private Button optionsButton;
         [SerializeField] private Button returnToMainMenuButton;
+        [SerializeField] private Button returnToChapterSelectionButton;
 
         // Allows locations to refresh buttons on save
         public UnityEvent CloseMenu = new  UnityEvent();
@@ -35,6 +36,11 @@ namespace Menu
             if (returnToMainMenuButton != null)
             {
                 returnToMainMenuButton.onClick.AddListener(ReturnToMainMenu);
+            }
+
+            if (returnToChapterSelectionButton != null)
+            {
+                returnToChapterSelectionButton.onClick.AddListener(ReturnToChapterSelection);
             }
         }
 
@@ -58,8 +64,15 @@ namespace Menu
         {
             SaveManager.Instance.SaveGame();
             SaveManager.Instance.SaveProfiles();
-            dialogue.data.hasSeenIntro = true;
-            SceneManager.LoadScene("Menu");
+            GameManager.Instance.eProvenance = EMainMenuProvenance.BACK_TO_MENU;
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
+        }
+        private void ReturnToChapterSelection()
+        {
+            SaveManager.Instance.SaveGame();
+            SaveManager.Instance.SaveProfiles();
+            GameManager.Instance.eProvenance = EMainMenuProvenance.BACK_TO_CHAPTER_SELECTION;
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
         }
     }
 }

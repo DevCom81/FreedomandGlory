@@ -9,14 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9af4bd885d26ec54fa0756499bf51b31, type: 3}
+  m_Script: {fileID: 11500000, guid: f946b30171b56da4d96b40f791ab3109, type: 3}
   m_Name: 10_SellBooty
   m_EditorClassIdentifier: 
   objectiveId: 10
-  description: Vendre le rhum
-  isDone: 0
+  description: "Allez au march\xE9 et vendez le rhum"
+  isDone: 1
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
   OnObjectiveFinished:
     m_PersistentCalls:
       m_Calls: []
-  item: {fileID: 11400000, guid: ef56f79cfb8e26f4ba0528d6fe325cf3, type: 2}
-  amount: 0
+  locationId: 4

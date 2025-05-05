@@ -83,7 +83,7 @@ namespace CrewManagement
             public override void StartChapter(bool _readFromStart = true)
             {
                 pageCount = (crew.SecondCount()%2 != 0) ? crew.SecondCount()/2 + 2 : crew.SecondCount()/2 + 1;
-                currentPage = _readFromStart ? 0 : pageCount-1; ;
+                currentPage = _readFromStart ? 0 : pageCount-1;
 
                 if (_readFromStart)
                 {

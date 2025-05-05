@@ -48,11 +48,12 @@ namespace Tasks
 
         private void TakeBucket()
         {
+            //Debug.Log("TakeBucketTask_TakeBucket");
             if (bucket.IsAtEmplacement)
             {
+                crewMember.SetBucket(bucket);
                 bucket.Take(scriptableCharacter);
                 bucket.Fill();
-                crewMember.SetBucket(bucket);
                 scriptableCharacter.playerLogo.SetObjectLogo(logoTask);
             }
             DisplayButton(true);
@@ -60,8 +61,9 @@ namespace Tasks
             dropButton.onClick.AddListener(DropBucket);
         }
 
-        private void DropBucket()
+        public void DropBucket()
         {
+            //Debug.Log("TakeBucketTask_Drop");
             crewMember.DropToolFromHands();
             scriptableCharacter.playerLogo.DeleteObjectLogo();
             DisplayButton(false);

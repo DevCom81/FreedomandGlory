@@ -27,11 +27,20 @@ A chaque fin de journée en mer, vous verrez un résumer des vivres consommé et
 
 :: BattleChoice [c:marcusJones] {"position":"900,1075","size":"100,100"}
 [=>Happens:RhumConvoy]
+[=>UnlockHelp:0]
+[=>UnlockHelp:1]
+[=>UnlockHelp:2]
+[=>UnlockHelp:3]
 [Cap], j'espère que tu es bien reposé. On devrais avoir le convoi en vue d'ici peu.
 Quel sont les ordres ?
 
+[[[Explications sur les batailles]|TutoBattle]]
 [[Attaquer le premier convoi|HasHappened:SailorsRumor|Battle1]]
 [[Attaquer le second convoi|HasHappened:InnkeeperRumors|Battle2]]
+
+:: TutoBattle [c:advice] {"position":"825,1200","size":"100,100"}
+Allez à la fin de votre journal pour trouver des pages explicatives sur le déroulement des batailles.
+[[Suite|BattleChoice]]
 
 :: Battle1 [e:Battle] {"position":"825,1200","size":"100,100"}
 [[Victory|Victory]]
@@ -49,10 +58,10 @@ Les canons grondent, couvrant les cris et les flôts déchainés. Malgrès quelq
 :: BackToIsland [c:narrator] {"position":"900,1450","size":"100,100"}
 Fier de votre victoire, vous reprenez la mer en direction de l'île. Il ne vous reste plus qu'a vendre votre cargaison et fêter votre réussite.
 
-[[Rentrer sur l'île|MainIsland]]
+[[Suite|MainIsland]]
 
 :: MainIsland [e:End] {"position":"900,1575","size":"100,100"}
 [=>Lock:ConvoyPursuit]
 
 :: Defeat [c:narrator] {"position":"1050,1425","size":"100,100"}
-[[Rentrer sur l'île|MainIsland]]
+[[Suite|MainIsland]]

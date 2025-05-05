@@ -4,6 +4,12 @@ using UnityEngine;
 
 namespace Managers
 {
+    public enum EMainMenuProvenance
+    {
+        GAME_LAUNCH,
+        BACK_TO_MENU,
+        BACK_TO_CHAPTER_SELECTION
+    }
     public class GameManager : Manager<GameManager>
     {
         #region Fields
@@ -11,6 +17,7 @@ namespace Managers
         // General Managers
         SceneTransitionManager sceneTransitionManager;
         SoundManager soundManager;
+        public EMainMenuProvenance eProvenance = EMainMenuProvenance.GAME_LAUNCH;
 
         #endregion
 

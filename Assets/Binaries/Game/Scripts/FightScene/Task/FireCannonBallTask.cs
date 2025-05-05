@@ -28,7 +28,7 @@ namespace Tasks
         [SerializeField] private InputActionReference inputAction;
 
         [Header("Settings")]
-        [SerializeField] private float timerAfterShoot = 4f;
+        [SerializeField] private float timerAfterShoot = 2f;
         [SerializeField] private float offsetModifier = 5f;
 
         [SerializeField] private bool modeEasy;
@@ -178,17 +178,17 @@ namespace Tasks
                     isFiring = inputAction.action.WasPerformedThisFrame();
                     if (isFiring)
                     {
-                        Debug.Log("Position : " + hit.transform.position);
+                        //Debug.Log("Position : " + hit.transform.position);
                         StartCoroutine(ShootCoroutine(hit.transform));
                     }
                 }
             }
         }
 
-        public void FireCannons(Transform _aimCursor)
+        public void FireCannons(Transform _aimCursor, bool _isPlayer = true)
         {
           
-            BoatStats boat_stats = boatStats;
+            BoatStats boat_stats = _isPlayer ? boatStats : FightManager.Instance.GetEnemyBoatStats(boatStats);
             float swiftness_enemy = FightManager.Instance.GetEnemyBoatStats(boat_stats).Swiftness;
             foreach (var cannon in cannons)
             {
@@ -201,26 +201,26 @@ namespace Tasks
                     // Calcul de la distance entre le canon et la cible
                     float distance = Vector3.Distance(cannon.CannonHole.position, _aimCursor.position);
 
-                    // Calcul de l'offset maximal en fonction de la distance et de la précision
+                    // Calcul de l'offset maximal en fonction de la distance et de la prï¿½cision
                     // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
                     float maxOffset = distance * ((1f - boat_stats.Accuracy) + swiftness_enemy) * offsetModifier;
 
-                    Debug.Log("Boat Accuracy Enemy : " + boat_stats.Accuracy);
-                    Debug.Log("Swiftness Player : " + swiftness_enemy);
-                    Debug.Log("Offset Modifier : " + offsetModifier);
-                    Debug.Log("Distance : " + distance);
-                    Debug.Log("Max Offset Enemy : " + maxOffset);
+                    //Debug.Log("Boat Accuracy Enemy : " + boat_stats.Accuracy);
+                    //Debug.Log("Swiftness Player : " + swiftness_enemy);
+                    //Debug.Log("Offset Modifier : " + offsetModifier);
+                    //Debug.Log("Distance : " + distance);
+                    //Debug.Log("Max Offset Enemy : " + maxOffset);
 
                     float randomX = Random.Range(-maxOffset, maxOffset);
                     float randomY = Random.Range(-maxOffset, maxOffset);
                     float randomZ = Random.Range(-maxOffset, maxOffset);
 
-                    // Création d'un vecteur 3 avec l'offset aléatoire
+                    // Crï¿½ation d'un vecteur 3 avec l'offset alï¿½atoire
                     Vector3 offset = new Vector3(randomX, randomY, randomZ);
 
-                    Debug.Log("Enemy Offset Final : " + offset);
-                    Debug.Log("Enemy Position Final : " + _aimCursor.position);
+                    //Debug.Log("Enemy Offset Final : " + offset);
+                    //Debug.Log("Enemy Position Final : " + _aimCursor.position);
                     cannon.Fire(_aimCursor.position + offset);
 
                     // Utilisation d'une munition
@@ -249,7 +249,7 @@ namespace Tasks
                     // Calcul de la distance entre le canon et la cible
                     float distance = Vector3.Distance(cannon.CannonHole.position, _aimCursor.position);
 
-                    // Calcul de l'offset maximal en fonction de la distance et de la précision
+                    // Calcul de l'offset maximal en fonction de la distance et de la prï¿½cision
                     // Si Accuracy = 1.0 => (1 - Accuracy) = 0 => pas d'offset
                     // Si Accuracy = 0.5 => (1 - 0.5) = 0.5 => offset plus important
                     float maxOffset = distance * ((1f - boat_stats.Accuracy) + swiftness_enemy)  * offsetModifier;
@@ -258,11 +258,11 @@ namespace Tasks
                     float randomY = Random.Range(-maxOffset, maxOffset);
                     float randomZ = Random.Range(-maxOffset, maxOffset);
 
-                    // Création d'un vecteur 3 avec l'offset aléatoire
+                    // Crï¿½ation d'un vecteur 3 avec l'offset alï¿½atoire
                     Vector3 offset = new Vector3(randomX, randomY, randomZ);
 
-                    Debug.Log("Offset Final : " + offset);
-                    Debug.Log("Position Final : " + _aimCursor.position);
+                    //Debug.Log("Offset Final : " + offset);
+                    //Debug.Log("Position Final : " + _aimCursor.position);
                     cannon.Fire(_aimCursor.position + offset);
 
                     // Utilisation d'une munition

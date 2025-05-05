@@ -21,7 +21,9 @@ namespace CrewManagement
         public int crewmateSalary = 1;
         public InventoryData inventoryData;
         public List<SecondData> employedSecondsData;
+        public CrewmateManagerData crewmateManagerData;
         public int money;
+        public List<int> unlockedHelpPageIds = new List<int>();
     }
 
     [CreateAssetMenu(fileName = "Crew", menuName = "Crew & Ship/Crew", order = 2)]
@@ -75,6 +77,7 @@ namespace CrewManagement
                     employedSeconds.Add(second);
                 }
             }
+            crewmateManager.data = data.crewmateManagerData;
             captain.captainData = data.captainData;
             inventory.data = data.inventoryData;
             inventory.OnLoad();
@@ -84,6 +87,7 @@ namespace CrewManagement
             data.captainData = captain.captainData;
             data.inventoryData = inventory.data;
             data.employedSecondsData = employedSeconds.Select(second => second.secondData).ToList();
+            data.crewmateManagerData = crewmateManager.data;
         }
         #region Inventory and Money
         //inventory
@@ -583,6 +587,10 @@ namespace CrewManagement
                 }
             }
             return null;
+        }
+        public void AddHelpPage(int id)
+        {
+            data.unlockedHelpPageIds.Add(id);
         }
     }
 }

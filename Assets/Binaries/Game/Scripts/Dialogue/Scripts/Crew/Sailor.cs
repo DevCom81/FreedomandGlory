@@ -204,6 +204,7 @@ namespace CrewManagement
 
         public void DropToolFromHands()
         {
+            //Debug.Log("Sailor_DropToolFromHand");
             if (HasBucketInHands)
             {
                 bucket.Drop();
@@ -225,7 +226,9 @@ namespace CrewManagement
 
         public void UseBucket()
         {
-            Bucket.Use();
+            //Debug.Log("Sailor_UseBucket");
+            bucket.Use();
+            bucket.Drop();
             //bucket = null;
         }
 

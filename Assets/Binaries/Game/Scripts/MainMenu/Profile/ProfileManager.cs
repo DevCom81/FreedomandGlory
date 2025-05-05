@@ -5,6 +5,7 @@ using System.Linq;
 using CrewManagement;
 using Dialogue;
 using Managers;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace MainMenu
@@ -72,16 +73,26 @@ namespace MainMenu
         public void CreateNewProfile(SO_ProfileData selectedProfile)
         {
             selectedProfile.data.isUsed = true;
+            selectedProfile.data.captainName = "Capitaine";
+            selectedProfile.data.shipName = "Navire";
+            selectedProfile.data.currentAdventureId = 0;
+            selectedProfile.data.currentChapterId = 0;
+            selectedProfile.data.currentSceneTitle = "";
+            selectedProfile.data.currentPassageTitle = "";
             currentProfileId = selectedProfile.data.profileId;
+            dialogue.SetChapterState();
         }
         public void SelectProfile(SO_ProfileData selectedProfile)
         {
             currentProfileId = selectedProfile.data.profileId;
+            dialogue.SetChapterState(selectedProfile);
         }
-        public void UpdateProfile()
+        public void UpdateCurrentProfile()
         {
-            profiles[currentProfileId].data.captainName = crew.captain.GetName();
-            profiles[currentProfileId].data.shipName = crew.data.shipName;
+            SO_ProfileData current = profiles[currentProfileId];
+            current.data.captainName = crew.captain.GetName();
+            current.data.shipName = crew.data.shipName;
+            dialogue.GetChapterState(current);
         }
         public void UpdateProfiles()
         {

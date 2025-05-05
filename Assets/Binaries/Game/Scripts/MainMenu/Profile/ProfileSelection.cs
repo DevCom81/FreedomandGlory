@@ -10,14 +10,23 @@ namespace MainMenu
         [SerializeField] GameObject profileSelectionItemPrefab;
         [SerializeField] Transform content;
         [SerializeField] private float fadeDuration = 1f;
+        private List<GameObject> profilItems = new List<GameObject>();
 
         public void Open()
         {
             gameObject.SetActive(true);
             StartCoroutine(OpenStoryAnimation());
+
+            foreach (var item in profilItems)
+            {
+                Destroy(item);
+            }
+            profilItems.Clear();
+
             foreach(SO_ProfileData profile in ProfileManager.Instance.profiles)
             {
                 ProfileSelectionItem newProfilSelectionItem = Instantiate(profileSelectionItemPrefab, content).GetComponentInChildren<ProfileSelectionItem>();
+                profilItems.Add(newProfilSelectionItem.gameObject);
                 newProfilSelectionItem.SetupProfilInfo(profile);
                 newProfilSelectionItem.newProfileButton.onClick.AddListener(() => {OnNewProfil(profile);});
                 newProfilSelectionItem.selectProfileButton.onClick.AddListener(() => {OnSelectProfil(profile);});

@@ -77,6 +77,7 @@ namespace CrewManagement
         }
         private void CaptainNameChanged(string newName)
         {
+            crew.data.captainData.sailorData.sailorName = newName;
             crew.captain.sailorData.sailorName = newName;
             QuestObserver.Instance.OnEventHappens.Invoke("CaptainNameChanged");
         }

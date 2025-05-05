@@ -17,6 +17,7 @@ namespace MyNameSpace
         [Header("Data")]
         [SerializeField] private PassageParser passageParser;
         [SerializeField] private Crew crew;
+        [SerializeField] private SO_Dialogue dialogueData;
         [Header("Dialogue UI")]
         [SerializeField] private Canvas dialogueCanvas;
         [SerializeField] private Image locationBackground;
@@ -57,6 +58,15 @@ namespace MyNameSpace
         public PassageParser PassageParser { get => passageParser; }
         #endregion
 
+        #region Unity Life Cycle
+        void Start()
+        {
+            SetupButton();
+            DialogueManager.Instance.dialogueViewer = this;
+            DialogueManager.Instance.OnDialogueSceneLoaded();
+        }
+        #endregion
+
         #region Setup
         public void SetupButton()
         {
@@ -69,7 +79,7 @@ namespace MyNameSpace
             //Change Canvas
             dialogueCanvas.gameObject.SetActive(true);
 
-            SetLocationBackground(currentPassage.location);
+            SetLocationBackground(DialogueManager.Instance.currentScene);
 
             //Update Buttons
             int buttonId = 0;
@@ -192,26 +202,17 @@ namespace MyNameSpace
             PassageParser.sailorsInStory.Clear();
 
         }
-        private void SetLocationBackground(string _locationName)
+        private void SetLocationBackground(DialogueScene currentScene)
         {
-            if (_locationName == null)
-            {
-                return;
-            }
-            if (_locationName.Equals("default"))
+            if (currentScene.sceneBackground == null)
             {
                 locationBackground.gameObject.SetActive(false);
                 return;
             }
-
-            foreach(KeyValuePair<string,Location> location in locations)
+            else
             {
-                if (location.Key.Equals(_locationName))
-                {
-                    locationBackground.gameObject.SetActive(true);
-                    locationBackground.sprite = location.Value.background;
-                    return;
-                }
+                locationBackground.gameObject.SetActive(true);
+                locationBackground.sprite = currentScene.sceneBackground;
             }
         }
         public void DayPassedChanges()

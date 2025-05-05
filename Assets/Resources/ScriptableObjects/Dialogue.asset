@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 651318a5b023fc34dbc95bef9580cddb, type: 3}
   m_Name: Dialogue
   m_EditorClassIdentifier: 
+  data:
+    returnToText: 0
+    happenedEvents: []
+    unlockedScenesTitle: []
   adventures:
   - {fileID: 11400000, guid: f1bf5a90bfb173b4cbbcf8712d0d932f, type: 2}
   - {fileID: 11400000, guid: c62fae40c965c914a87ce8f62361749c, type: 2}
-  data:
-    hasSeenIntro: 0
-    returnToText: 0
-    battleStatus: 0
-    happenedEvents:
-    - SailorsRumor
-    - InnkeeperMeet
-    - InnkeeperRumors
-    - RhumConvoy
+  battleStatus: 0
+  CurrentAdventure: {fileID: 11400000, guid: f1bf5a90bfb173b4cbbcf8712d0d932f, type: 2}
+  CurrentChapter: {fileID: 11400000, guid: 5cb45c738939deb44803130944efea04, type: 2}

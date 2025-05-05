@@ -4,6 +4,7 @@ using UI;
 using System.Linq;
 using Attributes;
 using Boat;
+using Managers;
 
 namespace Tasks.Manager
 {
@@ -16,10 +17,10 @@ namespace Tasks.Manager
         [Header("Water Progression")]
         [SerializeField] private ProgressBar waterProgressBar;
         [SerializeField, Range(1, 10)] private float slowRatio = 2f;
-        [SerializeField, Range(1, 100)] private float multiplyFloodPercent = 2f;
+        [SerializeField, Range(0.1f, 10)] private float DamagePerSecond = 1f;
         private float ratio = 0;
         [SerializeField] private List<RepairHoleTask> holeTasks = new List<RepairHoleTask>();
-        private int countHoleAppeared = 0;
+        public int countHoleAppeared = 0;
 
 
         #endregion
@@ -55,7 +56,7 @@ namespace Tasks.Manager
         {
             if (countHoleAppeared > 0)
             {
-                BoatStats.BoatStatsData.WaterFlood += ratio * Time.deltaTime * multiplyFloodPercent;
+                BoatStats.BoatStatsData.WaterFlood += countHoleAppeared * Time.deltaTime * DamagePerSecond;
 
                 if (BoatStats.BoatStatsData.HasSunk)
                 {
@@ -80,11 +81,12 @@ namespace Tasks.Manager
 
         public void AddHole()
         {
-            countHoleAppeared++;
-
-            ratio = (float)countHoleAppeared / holeTasks.Count / slowRatio;
-            Debug.Log($"Ratio : {ratio}");
-
+            List<RepairHoleTask> available_holes = holeTasks.FindAll(hole => !hole.IsHoleMaxStep);
+            if (available_holes.Count > 0)
+            {
+                int random_hole_id = Random.Range(0, available_holes.Count);
+                available_holes[random_hole_id].ApplyDamage();
+            }
         }
 
 
@@ -100,7 +102,6 @@ namespace Tasks.Manager
                 countHoleAppeared++;
 
                 float ratio = (float)countHoleAppeared / holeTasks.Count / slowRatio;
-                Debug.Log($"Ratio : {ratio}");
 
                 waterProgressBar.Speed = ratio;
             }
@@ -112,7 +113,7 @@ namespace Tasks.Manager
             countHoleAppeared--;
 
             ratio = (float)countHoleAppeared / holeTasks.Count / slowRatio;
-
+            waterProgressBar.Speed = ratio;
             if (countHoleAppeared == 0)
             {
                 RepairingDone();
@@ -142,6 +143,7 @@ namespace Tasks.Manager
 
         public void BoatSinks()
         {
+            FightManager.Instance.BoatSunk(boat);
             Debug.Log("BOAT HAS SANK");
         }
 

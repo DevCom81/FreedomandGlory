@@ -25,8 +25,15 @@ namespace Quests
         }
         private void OnInventoryChanged()
         {
-            if (crew.inventory.GetItemAmount(item.itemId) >= amount)
+            if (amount == 0)
+            {
+                if (crew.inventory.GetItemAmount(item.itemId) == amount)
+                    CompleteObjective();
+            }
+            else if (crew.inventory.GetItemAmount(item.itemId) >= amount)
+            {
                 CompleteObjective();
+            }
         }
         protected override void TestObjective()
         {

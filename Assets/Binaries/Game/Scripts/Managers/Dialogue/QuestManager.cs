@@ -100,7 +100,7 @@ namespace Quests
                 }
                 foreach (DialogueScene s in completedQuest.RewardStories)
                 {
-                    s.SetUnlocked(true);
+                    DialogueManager.Instance.UnlockScene(s.data.title);
                 }
                 if (!completedQuest.RewardEvent.Equals(""))
                 {
@@ -114,7 +114,20 @@ namespace Quests
                 data.currentQuestsId.RemoveAll(i => i == _finishedQuestId);
             }
             if (!rewardEvent.Equals(""))
-                DialogueManager.Instance.Happens(rewardEvent);
+            {
+                if (rewardEvent.Contains(","))
+                {
+                    string[] events = rewardEvent.Split(',');
+                    foreach (string e in events)
+                    {
+                        DialogueManager.Instance.Happens(e);
+                    }
+                }
+                else
+                {
+                    DialogueManager.Instance.Happens(rewardEvent);
+                }
+            }
 
             if (questIds.Count > 0) 
             {
@@ -123,7 +136,7 @@ namespace Quests
                     UnlockQuest(questId);
                 }
             }
-            //SaveManager.Instance.SaveGame();
+            SaveManager.Instance.SaveGame();
         }
         public Quest GetQuestById(int id)
         {

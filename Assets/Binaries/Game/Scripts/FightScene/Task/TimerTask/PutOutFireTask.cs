@@ -15,8 +15,8 @@ namespace Tasks
 
         private FireTaskManager fireManager;
 
-        [SerializeField, Range(1f, 20f)] private float minimumCooldown = 12f;
-        [SerializeField, Range(1f, 20f)] private float maximumCooldown = 20f;
+        [SerializeField, Range(1f, 30f)] private float minimumCooldown = 15f;
+        [SerializeField, Range(1f, 30f)] private float maximumCooldown = 30f;
 
         private float currentCooldown = 0f;
         private float endCooldown = 0f;
@@ -90,6 +90,7 @@ namespace Tasks
             step = 0;
             isOnFire = false;
             gameObject.SetActive(false);
+            crewMember.UseBucket();
         }
 
         private void GrowFire()

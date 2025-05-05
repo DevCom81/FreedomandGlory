@@ -90,10 +90,6 @@ namespace Managers
 
         #endregion
 
-        public void GoBackToDialogueScene()
-        {
-            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
-        }
 
         public void SpawnBoats()
         {
@@ -165,10 +161,22 @@ namespace Managers
             endScreen.ShowEndScreen(true);
         }
 
-        private void HandleDefeat()
+        public void HandleDefeat()
         {
             //Debug.Log("Defeat! Your boat has been destroyed.");
             endScreen.ShowEndScreen(false);
+        }
+
+        public void BoatSunk(Boat.Boat _boat)
+        {
+            if (_boat == playerBoat)
+            {
+                HandleDefeat();
+            }
+            else
+            {
+                //HandleVictory(); //Todo : change endscreen message to clarifie the enemy sunk
+            }
         }
 
         public void TakeOver()
@@ -179,7 +187,6 @@ namespace Managers
         public void Continue()
         {
             Save();
-            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
         }
 
         #endregion

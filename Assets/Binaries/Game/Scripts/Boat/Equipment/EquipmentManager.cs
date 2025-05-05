@@ -93,7 +93,7 @@ namespace Boat.Equipment
             foreach (var cannon_side in cannonSides)
             {
                 if (cannon_side.Side == CannonSide.ESide.LEFT)
-                    cannon_side.FireCannonBallTask.FireCannons(FightManager.Instance.PlayerBoat.transform);
+                    cannon_side.FireCannonBallTask.FireCannons(FightManager.Instance.PlayerBoat.transform, false);
             }
         }
 

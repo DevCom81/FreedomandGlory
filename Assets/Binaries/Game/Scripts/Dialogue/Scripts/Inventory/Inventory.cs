@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using InventoryManagement;
 using Quests;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace InventoryManagement
 {
@@ -16,13 +17,17 @@ namespace InventoryManagement
     public class Inventory : ScriptableObject
     {
         #region Fields
-        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
         [SerializeField] public InventoryData data;
+        public SerializableDictionary<ItemData, int> inventoryItems = new SerializableDictionary<ItemData, int>();
         public AvailableItemList availableItemList;
         #endregion
 
         #region Events
         private void OnValidate()
+        {
+            SetData();
+        }
+        private void SetData()
         {
             data.inventoryItemsId.Clear();
             foreach(KeyValuePair<ItemData, int> itemIdPair in inventoryItems)
@@ -52,13 +57,15 @@ namespace InventoryManagement
                 {
                     inventoryItems.Add(_item,_amount);
                 }
+                SetData();
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
             public void AddItemToInventory(string _itemId, int _amount = 1) 
             { 
                 ItemData itemData = availableItemList.GetItemDataFromId(_itemId);
                 AddItemToInventory(itemData, _amount);
-
+                SetData();
+                QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
             public bool HasInventoryItem(string _itemId)
             {
@@ -79,12 +86,14 @@ namespace InventoryManagement
                     inventoryItems[itemData] -= _amount;
                 else
                     inventoryItems.Remove(itemData);
+                    SetData();
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
 
             }
             public void ClearInventory()
             {
                 inventoryItems.Clear();
+                SetData();
                 QuestObserver.Instance.OnInventoryChanged.Invoke();
             }
             public ItemData GetItemDataById(string _itemId)

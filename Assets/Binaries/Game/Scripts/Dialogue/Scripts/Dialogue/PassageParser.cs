@@ -477,10 +477,10 @@ namespace MyNameSpace
                         DialogueManager.Instance.RemoveHappened(effectValue);
                     break;
                     case "Unlock" :
-                        DialogueManager.Instance.UnlockStory(effectValue);
+                        DialogueManager.Instance.UnlockScene(effectValue);
                     break;
                     case "Lock" :
-                        DialogueManager.Instance.UnlockStory(effectValue, false);
+                        DialogueManager.Instance.UnlockScene(effectValue, false);
                     break;
                     case "AddEffect" :
                         if (affectedSailor != null)
@@ -510,6 +510,13 @@ namespace MyNameSpace
                         if (int.TryParse(effectValue, out intValue))
                         {
                             ShareRum(intValue);
+                        }
+                    break;
+                    //Help
+                    case "UnlockHelp":
+                        if (int.TryParse(effectValue, out intValue))
+                        {
+                            crew.AddHelpPage(intValue);
                         }
                     break;
                 }

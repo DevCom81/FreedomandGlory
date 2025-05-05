@@ -40,6 +40,7 @@ namespace Locations
         {
             crew.SetLocation(locationId);
             LocationManager.Instance.currentLocation = this;
+            locationCamera.gameObject.SetActive(true);
 
             // Look for stories that trigger when entering a the location
             if (attachedStory.Count > 0)

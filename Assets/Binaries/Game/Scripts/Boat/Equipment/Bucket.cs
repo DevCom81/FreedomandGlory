@@ -1,4 +1,5 @@
 using StateMachine;
+using Tasks;
 using UnityEngine;
 
 namespace Boat.Equipment
@@ -39,9 +40,9 @@ namespace Boat.Equipment
 
         public override void Take(CrewMemberComponent _crewMember)
         {
+            //Debug.Log("Bucket_TakeBucket");
             SetCrewMember(_crewMember);
             crewMember.playerLogo.SetObjectLogo(logoTool);
-            Debug.Log("Take Plank");
             isAtEmplacement = false;
             child.SetActive(false);
 
@@ -49,19 +50,18 @@ namespace Boat.Equipment
 
         public override void Drop()
         {
-            crewMember.playerLogo.DeleteObjectLogo();
+            //Debug.Log("Bucket_DropBucket");
+            if (crewMember)
+                crewMember.playerLogo.DeleteObjectLogo();
             crewMember = null;
-            Debug.Log("Drop Plank");
             isAtEmplacement = true;
             child.SetActive(true);
         }
 
         public override void Use()
         {
-            crewMember.playerLogo.DeleteObjectLogo();
-            crewMember = null;
-            Debug.Log("Use Plank");
-            //Empty(); empty the bucket (later)
+            //Debug.Log("Bucket_UseBucket");
+            Empty();
         }
 
 

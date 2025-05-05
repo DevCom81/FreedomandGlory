@@ -56,6 +56,13 @@ namespace MainMenu
         public void OpenStory()
         {
             gameObject.SetActive(true);
+            foreach (AdventureSelectionItem a in adventureSelectItems)
+            {
+                foreach(ChapterSelectionItem c in a.chapterItems)
+                {
+                    c.UpdateStateImage();
+                }
+            }
             StartCoroutine(OpenStoryAnimation());
 
         }
@@ -69,17 +76,32 @@ namespace MainMenu
         public void StoryChoosenAndStarted()
         {
             Close();
+            // Set Profile data
             ProfileManager.Instance.CurrentProfile.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
             ProfileManager.Instance.CurrentProfile.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            // Initialize Dialogue SO and Manager
+            dialogue.SetCurrent();
+            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+            DialogueManager.Instance.Initialize();
+            // Start menu's boat navigation
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }
 
-        public void StoryChoosenAndContinue()
+        public void OnContinueButton()
         {
             Close();
+            // Set Profile data
             ProfileManager.Instance.CurrentProfile.data.currentAdventureId = currentAdventureItem.adventure.adventureId;
             ProfileManager.Instance.CurrentProfile.data.currentChapterId = chapterInfo.currentChapter.chapterData.chapterId;
+            // Initialize Dialogue SO and Manager
+            dialogue.SetCurrent();
+            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+            DialogueManager.Instance.Initialize();
+            // Set Chapter state 
+            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
+            // Start menu's boat navigation
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);
         }

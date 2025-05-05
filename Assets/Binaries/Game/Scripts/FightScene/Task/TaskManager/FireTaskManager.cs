@@ -1,4 +1,5 @@
 using Attributes;
+using Boat;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,13 +10,11 @@ namespace Tasks
     public class FireTaskManager : MonoBehaviour
     {
         #region Fields
-
-        private float calculatedDamage = 0f;
-       
-        [SerializeField] private float propagationDistance = 2f;
-
+        [SerializeField] public BoatHealth boatHealth;
         [SerializeField] private List<PutOutFireTask> fireTasks = new List<PutOutFireTask>();
-
+        [SerializeField] private float damagePerSecond = 1f;
+        private float calculatedDamage = 0f;      
+        [SerializeField] private float propagationDistance = 2f;
         [SerializeField] private int maxPropagationPerFire = 1;
 
         #endregion
@@ -38,9 +37,15 @@ namespace Tasks
 
         private void Update()
         {
+            calculatedDamage = 0;
+            foreach (PutOutFireTask fire in fireTasks)
+            {
+                if (fire.IsOnFire)
+                    calculatedDamage += damagePerSecond * Time.deltaTime;
+            }
             if (calculatedDamage > 0f)
             {
-                //boatHealth.TakeDamage(calculatedDamage * Time.deltaTime); //TODO 
+                boatHealth.TakeDamage(calculatedDamage);
             }
         }
 
@@ -65,7 +70,6 @@ namespace Tasks
         public void PropagateFire(PutOutFireTask _task)
         {
             int propagation_count = 0;
-            Debug.Log("Prop fire");
             foreach (var fire_task in fireTasks)
             {
                 if (_task == fire_task || fire_task.IsOnFire) continue;

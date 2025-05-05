@@ -13,7 +13,7 @@ namespace Tasks
     {
         #region Fields
 
-        private HoleTaskManager holesManager;
+        [SerializeField] private HoleTaskManager holesManager;
         private Hole hole;
         [Header("Settings")]
         [SerializeField] private bool isHoleAppeared = false;
@@ -59,7 +59,6 @@ namespace Tasks
 
         private void RepairingDone()
         {
-            Debug.Log("REPAIRING DONE");
             crewMember.UsePlank();
             if (IsHoleMaxStep) holesManager.HoleRepaired();
             DisableHole();
@@ -69,6 +68,9 @@ namespace Tasks
         public void AppearHole()
         {
             isHoleAppeared = true;
+            if (!holesManager)
+                holesManager = GetComponentInParent<HoleTaskManager>();
+            holesManager.countHoleAppeared++;
             gameObject.SetActive(true);
         }
 
@@ -76,6 +78,9 @@ namespace Tasks
         {
             step = 0;
             isHoleAppeared = false;
+            if (!holesManager)
+                holesManager = GetComponentInParent<HoleTaskManager>();
+            holesManager.countHoleAppeared--;
             gameObject.SetActive(false);
         }
 
@@ -89,7 +94,10 @@ namespace Tasks
             if (step == 0) AppearHole();
 
             step++;
+            
             step = Mathf.Clamp(step, 0, 3);
+            if (!hole)
+                hole = GetComponent<Hole>();
             hole.SwitchSprite(step - 1);
 
 

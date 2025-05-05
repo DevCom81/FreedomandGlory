@@ -29,6 +29,15 @@ namespace Dialogue
             }
             return null;
         }
+        public DialogueChapter GetChapterById(int _chapterId)
+        {
+            foreach(DialogueChapter chapter in chapters)
+            {
+                if(chapter.chapterId == _chapterId)
+                    return chapter;
+            }
+            return null;
+        }
         #endregion
     }
 }

@@ -28,6 +28,8 @@ namespace Managers
             QUIT
         }
 
+        
+
         #region Fields
 
         [Header("Systems")]
@@ -88,7 +90,10 @@ namespace Managers
                             PlayAfterIntro();
                             break;
                         case ENavigation.RETURN_TO_MENU:
-                            PlayAfterIntro();
+                            if (GameManager.Instance.eProvenance == EMainMenuProvenance.BACK_TO_MENU)
+                                PlayAfterIntro();
+                            else
+                                ShowStoryMenu();
                             break;
                         case ENavigation.CONTINUE:
                             PlayContinue();
@@ -139,14 +144,13 @@ namespace Managers
         [Button("Play")]
         public void StartCameraTransition()
         {
-            if (SO_Dialogue.data.hasSeenIntro)
+            if (GameManager.Instance.eProvenance != EMainMenuProvenance.GAME_LAUNCH)
             {
                 SwitchNavigation(ENavigation.RETURN_TO_MENU);
             }
             else
             {
                 SwitchNavigation(ENavigation.MAIN_MENU);
-                SO_Dialogue.data.hasSeenIntro = true;
             }
         }
 
@@ -247,8 +251,15 @@ namespace Managers
         public void PlayNewGame()
         {
             SaveManager.Instance.LoadNewGame();
+            // Initialize Dialogue SO and Manager
+            dialogue.SetCurrent();
             dialogue.data.returnToText = true;
-            SceneTransitionManager.Instance.StartScene(level);
+            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
+            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+            DialogueManager.Instance.Initialize();
+
+            SceneTransitionManager.Instance.StartScene(level);  
         }
 
         public void PlayContinue()

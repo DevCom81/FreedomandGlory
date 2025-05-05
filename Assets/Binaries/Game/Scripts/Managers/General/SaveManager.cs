@@ -29,6 +29,7 @@ namespace Managers
         //[SerializeField] private StoryData stories;
         [SerializeField] private BoatStats shipStat; // Reference to the ShipStat ScriptableObject
         [SerializeField] private Crew crew; // Reference to the Crew ScriptableObject
+        [SerializeField] private SO_Dialogue dialogue; // Reference to the Dialogue ScriptableObject
         [SerializeField] private MarketInventory marketInventory;
         [SerializeField] private bool useEncrypting = true;
 
@@ -82,6 +83,7 @@ namespace Managers
         [Button("Save")]
         public void SaveGame()
         {
+            Debug.Log("Saving Game");
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
             gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
             marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
@@ -93,7 +95,8 @@ namespace Managers
                 crewData = crew.data,
                 questData = QuestManager.Instance.data,
                 marketData = marketInventory.data,  
-                locationManagerData = LocationManager.Instance.data,              
+                locationManagerData = LocationManager.Instance.data,
+                dialogueManagerData = dialogue.data,              
             };
             Save<SaveData>(saveData, GameFilePath);
             SaveProfiles();
@@ -102,7 +105,7 @@ namespace Managers
         [Button("Save Profiles")]
         public void SaveProfiles()
         {
-            ProfileManager.Instance.UpdateProfile();
+            ProfileManager.Instance.UpdateCurrentProfile();
 
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
             profilesFilePath = Path.Combine(folderPath, ProfilesFileName);
@@ -228,6 +231,8 @@ namespace Managers
             marketInventory.data = saveData.marketData;
             marketInventory.OnLoad();
             LocationManager.Instance.data = saveData.locationManagerData;
+            dialogue.data = saveData.dialogueManagerData;
+            dialogue.OnLoad();
         }
         private void LoadSaveData(ProfileManagerData saveData)
         {
@@ -299,5 +304,6 @@ namespace Managers
         public MarketInventoryData marketData;
         public QuestManagerData questData;
         public LocationManagerData locationManagerData;
+        public DialogueManagerData dialogueManagerData;
     }
 }

@@ -17,6 +17,7 @@ namespace Dialogue
         #region Champs
         //INSPECTOR
         [SerializeField] public DialogueSceneData data;
+        [SerializeField] public Sprite sceneBackground = null;
         [SerializeField] private TextAsset sourceText;
         [SerializeField] private List<string> conditions;
         [SerializeField] private bool isUnlocked = false;

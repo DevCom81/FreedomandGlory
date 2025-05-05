@@ -72,14 +72,14 @@ namespace Tasks
             if (UnitSelectionManager.Instance.UnitsSelected.Count == 0)
             {
                 rtsController = null;
-                Debug.LogWarning("RTSPlayerController non trouvé sur ");
+                Debug.LogWarning("RTSPlayerController non trouvï¿½ sur ");
             }
         }
 
         private void OnTriggerEnter(Collider _collider)
         {
             isInCollider = true;
-            Debug.Log("ENTER");
+            //Debug.Log("ENTER TASK "+taskName);
             rtsController = _collider.gameObject.GetComponentInChildren<RTSPlayerController>();
             collisonObject = _collider.gameObject;
 
