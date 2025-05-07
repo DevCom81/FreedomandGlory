@@ -80,11 +80,11 @@ namespace Quests
             }
             if (objCompleted >= objectives.Count)
             {
-                Debug.Log("Quest done");
+                //Debug.Log("Quest done");
                 isDone = true;
                 foreach(Objective obj in objectives)
                 {
-                    Debug.Log("Remove listener from "+obj.Description);
+                    //Debug.Log("Remove listener from "+obj.Description);
                     obj.OnObjectiveFinished.RemoveAllListeners();
                 }
                 questFinishedEvent.Invoke(id);

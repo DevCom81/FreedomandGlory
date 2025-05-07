@@ -59,7 +59,7 @@ namespace Managers
 
         public void SwitchLanguage(string _language)
         {
-            Debug.Log("Language : " + _language);
+            //Debug.Log("Language : " + _language);
 
                 LocalizationManager.Language = _language;
             

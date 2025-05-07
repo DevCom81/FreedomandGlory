@@ -84,7 +84,7 @@ namespace Managers
             }
             else
             {
-                dialogueViewer.locations["MainIsland"].OpenLocation();
+                //dialogueViewer.locations["MainIsland"].OpenLocation();
             }
         }
         #endregion

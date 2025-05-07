@@ -53,7 +53,7 @@ namespace Tasks
         private void RepairingDone()
         {
             crewMember.UsePlank();
-            Debug.Log("REPAIRING DONE");
+            //Debug.Log("REPAIRING DONE");
             isMastBroken = false;
         }
 

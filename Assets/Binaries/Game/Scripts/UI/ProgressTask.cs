@@ -43,7 +43,7 @@ namespace UI
 
         public void StartProgressTask(float _timer)
         {
-            Debug.Log("Start Progress");
+            //Debug.Log("Start Progress");
             timerTask = _timer;
             progressBar.StartProgress(1f, _timer);
         }

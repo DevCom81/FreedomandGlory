@@ -43,7 +43,7 @@ namespace RTS_Cam
             scrollAction.Enable();
             scrollAction.performed += ctx => CameraZoom(ctx.ReadValue<Vector2>().y * _speed);
 
-            Debug.Log(_touch0.bindings[0].path);
+            //Debug.Log(_touch0.bindings[0].path);
         }
 
         // Update is called once per frame

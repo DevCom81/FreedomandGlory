@@ -111,14 +111,14 @@ namespace Utils
         {
             currentSpline = splineContainer.Splines[(int)navigation];
 
-            Debug.Log("Length : " + currentSpline.Count);
+            //Debug.Log("Length : " + currentSpline.Count);
             StartCoroutine(FollowPathAnimation());
         }
 
         private IEnumerator FollowPathAnimation()
         {
             Vector3 current_position = currentSpline[0].Position;
-            Debug.Log("Position : " + current_position);
+            //Debug.Log("Position : " + current_position);
             transform.position = current_position;
             Quaternion quaternion = Quaternion.Inverse(Quaternion.LookRotation(forwardVector, upVector));
             while (distancePercentage != 1)

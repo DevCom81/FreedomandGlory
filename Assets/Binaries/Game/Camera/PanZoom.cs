@@ -35,7 +35,7 @@ namespace RTS_Cam
                 Vector3 move = new Vector3(-direction.x * panLimit.x, -direction.y * panLimit.y, 0);
 
                 // Log pour vérifier la direction
-                Debug.Log($"Moving camera by {move}");
+                //Debug.Log($"Moving camera by {move}");
 
                 // Appliquer les limites de déplacement
                 Vector3 newPos = Camera.main.transform.position + move;

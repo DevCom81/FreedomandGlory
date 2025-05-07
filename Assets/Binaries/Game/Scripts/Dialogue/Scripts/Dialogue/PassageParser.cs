@@ -269,7 +269,7 @@ namespace MyNameSpace
                     if (affectedSailorId == 0)
                     {
                         affectedSailor = crew.captain;
-                        Debug.Log("Affected Captain");
+                        //Debug.Log("Affected Captain");
                     }
                     else
                     {
@@ -518,7 +518,15 @@ namespace MyNameSpace
                     break;
                     //Save
                     case "Save":
-                        SaveManager.Instance.SaveGame(true);
+                        if (int.TryParse(effectValue, out intValue))
+                        {
+                            if (intValue == 0)
+                                SaveManager.Instance.SaveGame(true);
+                            else
+                            {
+                                SaveManager.Instance.SaveGame(false);
+                            }
+                        }
                     break;
                     case "Load" :
                         SaveManager.Instance.LoadGame();

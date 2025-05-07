@@ -12,6 +12,7 @@ namespace Quests
     public class ObjectiveEvent : Objective
     {
         [SerializeField] string @event;
+        [SerializeField] SO_Dialogue dialogue;
         public override void UnlockObjective(Crew _crew)
         {
             base.UnlockObjective(_crew);
@@ -25,7 +26,8 @@ namespace Quests
         }
         protected override void TestObjective()
         {
-            //TODO
+            if (dialogue.data.happenedEvents.Contains(@event))
+                CompleteObjective();
         }
     }
 }

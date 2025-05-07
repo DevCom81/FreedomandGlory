@@ -11,13 +11,13 @@ namespace Boat.Equipment
         public override void Drop()
         {
             crewMember.playerLogo.DeleteObjectLogo();
-            Debug.Log("Drop Plank");
+            //Debug.Log("Drop Plank");
         }
 
         public override void Take(CrewMemberComponent _crewMember)
         {
             SetCrewMember(_crewMember);
-            Debug.Log("Take Plank");
+            //Debug.Log("Take Plank");
             crewMember.playerLogo.SetObjectLogo(logoTool);
         }
 

@@ -68,7 +68,7 @@ namespace Tasks
         private void OnChangeDeployment(float _value)
         {
             ropes.Mast.MastData.SetSailsDeployment(_value);
-            Debug.Log("New Ropes Value : " + _value);
+            //Debug.Log("New Ropes Value : " + _value);
         }
 
         #endregion

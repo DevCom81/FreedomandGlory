@@ -62,7 +62,7 @@ namespace Tasks
         private void OnChangeDeployment(float _value)
         {
             deployment = _value;
-            Debug.Log("New Ropes Value : " + deployment);
+            //Debug.Log("New Ropes Value : " + deployment);
         }
 
         #endregion

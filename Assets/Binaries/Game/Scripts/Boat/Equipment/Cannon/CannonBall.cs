@@ -140,20 +140,20 @@ namespace Boat.Equipment
         public override void Take(CrewMemberComponent _crewMember)
         {
             SetCrewMember(_crewMember);
-            Debug.Log("Take Cannon Ball");
+            //Debug.Log("Take Cannon Ball");
             crewMember.playerLogo.SetObjectLogo(logoTool);
         }
 
         public override void Drop()
         {
             crewMember.playerLogo.DeleteObjectLogo();
-            Debug.Log("Drop Cannon Ball");
+            //Debug.Log("Drop Cannon Ball");
         }
 
         public override void Use()
         {
             crewMember.playerLogo.DeleteObjectLogo();
-            Debug.Log("Use Cannon Ball");
+            //Debug.Log("Use Cannon Ball");
         }
 
         public void Fire()

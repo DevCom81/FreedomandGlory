@@ -87,7 +87,7 @@ namespace Managers
             {
                 dialogue.data.returnToText = true;
             }
-            Debug.Log("Saving Game");
+            //Debug.Log("Saving Game");
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
             gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
             marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
@@ -134,7 +134,7 @@ namespace Managers
                 {
                     File.Delete(gameFilePath);
                 }
-                Debug.Log("Create File");
+                //Debug.Log("Create File");
 
                 File.WriteAllText(GameFilePath, useEncrypting ? Encrypt(startSave.text) : startSave.text);
 
@@ -178,7 +178,7 @@ namespace Managers
             gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
             if (!HasSaveData(gameFilePath))
             {
-                Debug.Log("No file at path "+gameFilePath);
+                Debug.LogError("No file at path "+gameFilePath);
                 return;
             }
             SaveData saveData = Load<SaveData>(gameFilePath);

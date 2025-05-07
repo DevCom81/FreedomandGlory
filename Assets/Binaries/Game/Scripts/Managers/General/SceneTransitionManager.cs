@@ -143,7 +143,7 @@ namespace Managers
         public void StartScene(SceneKeyTag _tag, LoadSceneMode _loadSceneMode = LoadSceneMode.Single)
         {
             string scene_name = GetSceneNameByTag(_tag);
-            Debug.Log(scene_name);
+            //Debug.Log(scene_name);
             if (scene_name != null)
             {
                 currentSceneKeyTag = _tag;

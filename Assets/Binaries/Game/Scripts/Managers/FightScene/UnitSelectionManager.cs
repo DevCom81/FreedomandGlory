@@ -86,6 +86,8 @@ namespace Managers
             if (Input.GetMouseButtonDown(0))
             {
                 RaycastHit hit;
+                if (!_camera)
+                    _camera = Camera.main;
                 Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
 
                 // If we hit a clickable object

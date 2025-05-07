@@ -58,7 +58,7 @@ namespace Managers
         private void HandleCannonReloading()
         {
             // Your logic for Cannon Reloading to 
-            Debug.Log("Set Cannon raloadind: " + 0);
+            //Debug.Log("Set Cannon raloadind: " + 0);
         }
 
         private void HandleShipSpeed(float xp)

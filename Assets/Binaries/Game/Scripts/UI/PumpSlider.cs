@@ -22,7 +22,7 @@ namespace UI
             this.interactable = false;
             isReloading = true;
 
-            Debug.Log("Value : " + value);
+            //Debug.Log("Value : " + value);
             OnPump?.Invoke(value);
         }
 

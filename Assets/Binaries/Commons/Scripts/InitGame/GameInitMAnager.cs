@@ -104,7 +104,7 @@ namespace Managers
             }
 
             // Loading is complete, you can perform additional actions here if necessary
-            Debug.Log("Menu scene loaded");
+            //Debug.Log("Menu scene loaded");
             SceneManager.LoadScene(_menuSceneName);
         }
         #endregion

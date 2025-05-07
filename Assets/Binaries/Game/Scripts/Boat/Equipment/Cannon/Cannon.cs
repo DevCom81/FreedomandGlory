@@ -7,7 +7,7 @@ namespace Boat.Equipment
     {
         #region Fields
 
-        [SerializeField] private CannonBall prefabCannonBall; // TODO : faire en sorte que le boulet que le joueur porte entre dans le canon (si on a différent boulet, la prefab n'aura aucun sens)
+        [SerializeField] private CannonBall prefabCannonBall; // TODO : faire en sorte que le boulet que le joueur porte entre dans le canon (si on a diffï¿½rent boulet, la prefab n'aura aucun sens)
         [SerializeField] private CannonBall ball;
         [SerializeField] private Transform cannonHole;
         [SerializeField] private bool isLoaded = false;
@@ -62,7 +62,7 @@ namespace Boat.Equipment
             }
             else
             {
-                Debug.Log("Already loaded");
+                //Debug.Log("Already loaded");
             }
         }
 
@@ -74,7 +74,7 @@ namespace Boat.Equipment
             }
             else
             {
-                Debug.Log("Already loaded");
+                //Debug.Log("Already loaded");
             }
         }
 

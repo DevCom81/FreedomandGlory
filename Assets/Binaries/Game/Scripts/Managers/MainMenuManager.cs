@@ -287,7 +287,7 @@ namespace Managers
 
         private void QuitGame()
         {
-            Debug.Log("Quit");
+            //Debug.Log("Quit");
         }
 
         #endregion

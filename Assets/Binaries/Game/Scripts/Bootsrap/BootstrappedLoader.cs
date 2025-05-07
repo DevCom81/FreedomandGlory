@@ -54,7 +54,7 @@ namespace Bootstrap
             // Waiting for scene to finish loading
             while (elapsedTime < loadDuration)
             {
-                    // Faire disparaître la première image et apparaître la seconde
+                    // Faire disparaï¿½tre la premiï¿½re image et apparaï¿½tre la seconde
                     float transitionElapsedTime = elapsedTime - loadDuration / 2;
                     float alpha1 = Mathf.Lerp(1f, 0f, transitionElapsedTime / transitionDuration);
                     SetImageAlpha(firstImage, alpha1);
@@ -68,7 +68,7 @@ namespace Bootstrap
 
                         if (alpha2 >= 1f)
                         {
-                            // Assurez-vous que la première image est complètement transparente
+                            // Assurez-vous que la premiï¿½re image est complï¿½tement transparente
                             SetImageAlpha(firstImage, 0f);
                             firstImage.gameObject.SetActive(false);
                             secondImage.gameObject.SetActive(true);
@@ -80,7 +80,7 @@ namespace Bootstrap
             }
 
             // Loading is complete, you can perform additional actions here if necessary
-            Debug.Log("Menu scene loaded");
+            //Debug.Log("Menu scene loaded");
             SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
         }
 
