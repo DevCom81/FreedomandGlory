@@ -11,7 +11,6 @@ namespace Tasks
 
         [SerializeField] private EquipmentManager equipmentManager;
          private BoatStats boatStats;
-        [SerializeField, Range(0f, 100f)] private float floodPercent = 0f;
         [SerializeField, Range(0f, 100f)] private float maxPump = 25f;
         [SerializeField] private PumpSlider pumpSlider;
 

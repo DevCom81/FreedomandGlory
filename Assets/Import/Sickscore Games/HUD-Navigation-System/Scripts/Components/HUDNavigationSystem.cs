@@ -17,7 +17,7 @@ namespace SickscoreGames.HUDNavigationSystem
 		public static HUDNavigationSystem Instance {
 			get {
 				if (_Instance == null) {
-					_Instance = FindObjectOfType<HUDNavigationSystem> ();
+					_Instance = FindAnyObjectByType<HUDNavigationSystem> ();
 				}
 				return _Instance;
 			}
@@ -218,7 +218,7 @@ namespace SickscoreGames.HUDNavigationSystem
 
 			// try to automatically assign the player camera and transform if possible
 			if (PlayerCamera == null) {
-				HNSPlayerCamera hnsCamera = GameObject.FindObjectOfType<HNSPlayerCamera> ();
+				HNSPlayerCamera hnsCamera = FindAnyObjectByType<HNSPlayerCamera> ();
 				if (hnsCamera != null)
 					PlayerCamera = hnsCamera.GetComponent<Camera> ();
 				else
@@ -227,7 +227,7 @@ namespace SickscoreGames.HUDNavigationSystem
 					Debug.LogError("[HUDNavigationSystem] Player camera unassigned. Assign camera to resume system!");
 			}
 			if (PlayerController == null) {
-				HNSPlayerController hnsTransform = GameObject.FindObjectOfType<HNSPlayerController> ();
+				HNSPlayerController hnsTransform = FindAnyObjectByType<HNSPlayerController> ();
 				if (hnsTransform != null)
 					PlayerController = hnsTransform.gameObject.transform;
 				if (PlayerController == null)

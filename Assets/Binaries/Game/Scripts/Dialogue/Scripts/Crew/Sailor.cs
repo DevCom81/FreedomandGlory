@@ -24,7 +24,7 @@ namespace CrewManagement
         public Sprite sailorSprite;
         public Role role = null;
 
-        [SerializeField, Range(1, 10)] private int maxNumberObjectsCanHold = 1;
+        //[SerializeField, Range(1, 10)] private int maxNumberObjectsCanHold = 1; Not used atm
         private int currentObjectHeld = 0;
         private Bucket bucket = null;
         private Plank plank = null;

@@ -14,7 +14,7 @@ namespace SickscoreGames.HUDNavigationSystem
 		public static HUDNavigationCanvas Instance {
 			get {
 				if (_Instance == null) {
-					_Instance = FindObjectOfType<HUDNavigationCanvas> ();
+					_Instance = FindAnyObjectByType<HUDNavigationCanvas>();
 				}
 				return _Instance;
 			}

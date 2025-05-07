@@ -21,7 +21,7 @@ public class HUDNavigationElementBaseEditor : HUDNavigationBaseEditor
 	#region Main Methods
 	protected virtual void OnEnable ()
 	{
-		hudNavigationSystem = FindObjectOfType<HUDNavigationSystem> ();
+		hudNavigationSystem = FindAnyObjectByType<HUDNavigationSystem> ();
 	}
 
 

@@ -139,7 +139,7 @@ namespace Quests
         {
             if (crewStat == ECrewStat.NUMBER_OF_CREWMATES)
             {
-                UnityEngine.Debug.Log("nb crewmate " + crew.CrewmateManager.GetCrewmateTotal());
+                //UnityEngine.Debug.Log("nb crewmate " + crew.CrewmateManager.GetCrewmateTotal());
             }
             if (crewStat == _stat)
             {

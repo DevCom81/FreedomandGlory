@@ -11,8 +11,8 @@ namespace StateMachine
         //INSPECTOR
         [SerializeField] GameObject _parent;
         [SerializeField] Animator _animator;
-        [SerializeField] float _minMovementInterval; // Minimum time interval between each move
-        [SerializeField] float _maxMovementInterval; // Maximum time interval between each move
+        //[SerializeField] float _minMovementInterval; // Minimum time interval between each move Not used atm
+        //[SerializeField] float _maxMovementInterval; // Maximum time interval between each move Not used atm
         [SerializeField] float _minRadius; // Minimal movement ray
         [SerializeField] float _maxRadius; // Maximal movement ray
         //PRIVATES
@@ -30,8 +30,9 @@ namespace StateMachine
         #region Default Informations
         void Reset()
         {
-            _minMovementInterval = 1f;
-            _maxMovementInterval = 5f;
+            // These variables aren't used anywhere, uncomment when needed
+            //_minMovementInterval = 1f;
+            //_maxMovementInterval = 5f;
             _minRadius = 2f;
             _maxRadius = 10f;
             _inTask = false;

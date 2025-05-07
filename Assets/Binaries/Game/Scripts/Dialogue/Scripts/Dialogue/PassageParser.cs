@@ -495,9 +495,6 @@ namespace MyNameSpace
                         string[] itemParams = effectValue.Split(',');
                         crew.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
                     break;
-                    case "Save" :
-                        // SaveManager.Instance.SaveGame(true);
-                    break;
                     //Quest
                     case "UnlockQuest":
                         if (int.TryParse(effectValue, out intValue))
@@ -518,6 +515,13 @@ namespace MyNameSpace
                         {
                             crew.AddHelpPage(intValue);
                         }
+                    break;
+                    //Save
+                    case "Save":
+                        SaveManager.Instance.SaveGame(true);
+                    break;
+                    case "Load" :
+                        SaveManager.Instance.LoadGame();
                     break;
                 }
         }

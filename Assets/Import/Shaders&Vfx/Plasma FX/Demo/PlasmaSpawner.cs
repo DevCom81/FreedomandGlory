@@ -63,7 +63,7 @@ public class PlasmaSpawner : MonoBehaviour {
 	}
 
 	public void DestroyAll() {
-		ParticleSystem[] objects = (ParticleSystem[])GameObject.FindObjectsOfType(typeof(ParticleSystem));
+		ParticleSystem[] objects = (ParticleSystem[])UnityEngine.Object.FindObjectsByType(typeof(ParticleSystem), FindObjectsSortMode.None);
 		for (int i = 0; i < objects.Length; i++) {
 			Destroy(objects[i].gameObject);
 		}

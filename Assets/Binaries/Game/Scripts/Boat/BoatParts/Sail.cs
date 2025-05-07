@@ -8,7 +8,7 @@ namespace Boat.Parts
     {
         #region Fields
 
-        [SerializeField, Range(0f, 1f)] private float deployment = 1f; // 1 => deployed 
+        //[SerializeField, Range(0f, 1f)] private float deployment = 1f; // 1 => deployed Not used atm
 
         [SerializeField] private Mast mast;
 

@@ -90,14 +90,14 @@ namespace SickscoreGames.HUDNavigationSystem
 				return;
 
 			// add hud navigation system to scene
-			HUDNavigationSystem hudSystem = GameObject.FindObjectOfType<HUDNavigationSystem> ();
+			HUDNavigationSystem hudSystem = FindAnyObjectByType<HUDNavigationSystem> ();
 			if (hudSystem == null) {
 				GameObject hnsGO = new GameObject("[HUD Navigation System]");
 				hudSystem = hnsGO.AddComponent<HUDNavigationSystem> ();
 			}
 
 			// add scene manager to scene
-			HUDNavigationSceneManager sceneManager = GameObject.FindObjectOfType<HUDNavigationSceneManager> ();
+			HUDNavigationSceneManager sceneManager = FindAnyObjectByType<HUDNavigationSceneManager> ();
 			if (sceneManager == null)
 				hudSystem.gameObject.AddComponent<HUDNavigationSceneManager> ();
 
@@ -106,7 +106,7 @@ namespace SickscoreGames.HUDNavigationSystem
 			hudSystem.PlayerCamera = goCamera;
 
 			// add hud navigation canvas to scene
-			HUDNavigationCanvas hudCanvas = GameObject.FindObjectOfType<HUDNavigationCanvas> ();
+			HUDNavigationCanvas hudCanvas = FindAnyObjectByType<HUDNavigationCanvas> ();
 			if (hudCanvas == null) {
 				// add canvas prefab from assets to scene
 				GameObject hudPrefab = Resources.Load ("Prefabs/HUD Navigation Canvas") as GameObject;

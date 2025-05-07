@@ -35,8 +35,8 @@ namespace Managers
 
         [Header("Touch Input")]
 
-        [SerializeField] private float _lastTapTime;
-        [SerializeField] private float _doubleTapThreshold;
+        //[SerializeField] private float _lastTapTime;Not used atm
+        //[SerializeField] private float _doubleTapThreshold;Not used atm
 
         //PRIVATES
         Camera _camera;
@@ -61,8 +61,9 @@ namespace Managers
 
         void Reset()
         {
-            _lastTapTime = 0f;
-            _doubleTapThreshold = 0.3f;
+            // These variables aren't used anywhere, uncomment when needed
+            //_lastTapTime = 0f;
+            //_doubleTapThreshold = 0.3f;
         }
 
         #endregion

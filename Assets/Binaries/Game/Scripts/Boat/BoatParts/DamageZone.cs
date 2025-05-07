@@ -58,7 +58,7 @@ namespace Boat.Parts
                     if (Random.Range(0, 100) < damageMastChances)
                         DamageMast();
                 }
-                float bullet = cannon_ball.Damage;
+                float bullet = cannon_ball.damage;
                 boatHealthScript.TakeDamage(bullet);
             }
             else
@@ -115,7 +115,7 @@ namespace Boat.Parts
             Vector3 center = boxCollider.bounds.center;
             Vector3 size = boxCollider.bounds.extents;
 
-            // Récupérer tous les colliders dans la box
+            // Rï¿½cupï¿½rer tous les colliders dans la box
             Collider[] colliders = Physics.OverlapBox(center, size, Quaternion.identity);
             foreach (var col in colliders)
             {

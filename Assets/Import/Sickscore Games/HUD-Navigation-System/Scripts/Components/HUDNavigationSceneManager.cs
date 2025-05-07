@@ -18,7 +18,7 @@ namespace SickscoreGames.HUDNavigationSystem
 		public static HUDNavigationSceneManager Instance {
 			get {
 				if (_Instance == null) {
-					_Instance = FindObjectOfType<HUDNavigationSceneManager> ();
+					_Instance = Object.FindAnyObjectByType<HUDNavigationSceneManager> ();
 				}
 				return _Instance;
 			}

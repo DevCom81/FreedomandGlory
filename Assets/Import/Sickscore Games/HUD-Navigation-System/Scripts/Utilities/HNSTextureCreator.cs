@@ -45,7 +45,7 @@ namespace SickscoreGames.HUDNavigationSystem
 		public static void InitTextureCreator ()
 		{
 			// find / instantiate TextureCreator
-			HNSTextureCreator textureCreator = FindObjectOfType<HNSTextureCreator> ();
+			HNSTextureCreator textureCreator = FindAnyObjectByType<HNSTextureCreator> ();
 			if (textureCreator == null)
 				textureCreator = new GameObject ("HNS MapTextureCreator").AddComponent<HNSTextureCreator> ();
 

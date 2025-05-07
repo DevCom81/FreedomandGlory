@@ -15,7 +15,7 @@ namespace StateMachine
         [SerializeField, Range(1f, 5f)] float _attackRange;
         [SerializeField] float _attackRepeatTime;
         [Header("Dammages")]
-        [SerializeField] int _damage;
+        //[SerializeField] int _damage;
         [Header("Coroutines")]
         [SerializeField] Coroutine _gameCoroutines;
         //[SerializeField] DissolveController _Dissolver;
@@ -29,7 +29,6 @@ namespace StateMachine
         private Coroutine _dieCoroutine;
         private float _distance; // distance between Player - Enemy
         private float _attackTime;
-        private bool _isDead = false;
         bool _pong;
         //PUBLICS
         public EnemyState CurrentState { get => _currentState; set => _currentState = value; }
@@ -49,7 +48,8 @@ namespace StateMachine
             _chaseRange = 10;
             _attackRange = 2.2f;
             _attackRepeatTime = 1f;
-            _damage = 1;
+            // These variables aren't used anywhere, uncomment when needed
+            //_damage = 1;
         }
         #endregion
         #region Unity LifeCycle

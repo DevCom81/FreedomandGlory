@@ -6,7 +6,7 @@ namespace Tasks
 {
     public class SailTaskManager : MonoBehaviour
     {
-        [SerializeField] private float accuracyPercent = 25f;
+        //[SerializeField] private float accuracyPercent = 25f; Not used atm
 
     }
 }

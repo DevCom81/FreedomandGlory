@@ -31,6 +31,7 @@ A chaque fin de journée en mer, vous verrez un résumer des vivres consommé et
 [=>UnlockHelp:1]
 [=>UnlockHelp:2]
 [=>UnlockHelp:3]
+[=>Save:0]
 [Cap], j'espère que tu es bien reposé. On devrais avoir le convoi en vue d'ici peu.
 Quel sont les ordres ?
 
@@ -44,11 +45,11 @@ Allez à la fin de votre journal pour trouver des pages explicatives sur le dér
 
 :: Battle1 [e:Battle] {"position":"825,1200","size":"100,100"}
 [[Victory|Victory]]
-[[Defeat|Defeat]]
+[[Defeat|Defeat1]]
 
 :: Battle2 [e:Battle] {"position":"975,1200","size":"100,100"}
 [[Victory|Victory]]
-[[Defeat|Defeat]]
+[[Defeat|Defeat2]]
 
 :: Victory [c:narrator] {"position":"900,1325","size":"100,100"}
 [=>Happens:RhumConvoyWin]
@@ -63,5 +64,14 @@ Fier de votre victoire, vous reprenez la mer en direction de l'île. Il ne vous 
 :: MainIsland [e:End] {"position":"900,1575","size":"100,100"}
 [=>Lock:ConvoyPursuit]
 
-:: Defeat [c:narrator] {"position":"1050,1425","size":"100,100"}
-[[Suite|MainIsland]]
+:: Defeat1 [c:narrator] {"position":"1050,1425","size":"100,100"}
+[=>Load:0]
+Il serait bien triste que votre histoire s'arrête avant d'avoir commencée, réessayez donc.
+Regardez à la fin de votre journal pour des explications détaillées sur le fonctionnement des batailles.
+[[Suite|Battle1]]
+
+:: Defeat2 [c:narrator] {"position":"1050,1425","size":"100,100"}
+[=>Load:0]
+Il serait bien triste que votre histoire s'arrête avant d'avoir commencée, réessayez donc.
+Regardez à la fin de votre journal pour des explications détaillées sur le fonctionnement des batailles.
+[[Suite|Battle2]]

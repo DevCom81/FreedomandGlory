@@ -81,8 +81,12 @@ namespace Managers
 
         #region Save
         [Button("Save")]
-        public void SaveGame()
+        public void SaveGame(bool _returnToText = false)
         {
+            if (_returnToText)
+            {
+                dialogue.data.returnToText = true;
+            }
             Debug.Log("Saving Game");
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
             gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);

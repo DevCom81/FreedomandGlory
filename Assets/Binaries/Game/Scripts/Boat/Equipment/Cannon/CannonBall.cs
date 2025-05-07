@@ -17,15 +17,13 @@ namespace Boat.Equipment
         [SerializeField] private float lifeDuration = 5f;
 
         [SerializeField] private float speed = 100f;
-        [SerializeField] private float damage = 10f;
+        [SerializeField] public float damage = 10f;
 
         [SerializeField] private LayerMask layerMask;
 
         private bool askToFire = false;
         public Vector3 target;
         public Vector3 targetVelocity;
-
-        public float Damage = 10f;
         #endregion
 
         #region Properties
