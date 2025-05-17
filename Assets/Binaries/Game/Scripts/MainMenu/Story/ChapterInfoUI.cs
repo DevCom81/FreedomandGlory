@@ -67,15 +67,15 @@ namespace MainMenu
                     canvasSwitcher.gameObject.SetActive(false);
                     break;
             }
-            if(currentChapter.IsUnlocked)
+            /*if(currentChapter.IsUnlocked)
             {
                 //canvasSwitcher.SwitchCanva(currentChapter.IsAlreadyStart ? 0 : 1);
-                canvasSwitcher.SwitchCanva(SaveManager.Instance.HasSaveData() ? 0 : 1);
+                //canvasSwitcher.SwitchCanva(SaveManager.Instance.HasSaveData() ? 0 : 1);
             }
             else
             {
                 canvasSwitcher.SwitchCanva(2);
-            }
+            }*/
         }
 
         public void SetCurrentAdventure(AdventureSelectionItem adventureItem)

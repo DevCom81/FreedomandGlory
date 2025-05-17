@@ -274,7 +274,10 @@ namespace Managers
                 {
                     s.SetUnlocked(isUnlocked);
                     if (isUnlocked)
+                    {
+                        if (!dialogueScriptableObject.data.unlockedScenesTitle.Contains(s.data.title))
                         dialogueScriptableObject.data.unlockedScenesTitle.Add(s.data.title);
+                    }
                     else
                         dialogueScriptableObject.data.unlockedScenesTitle.Remove(s.data.title);
                     return;

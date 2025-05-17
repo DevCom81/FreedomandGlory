@@ -79,11 +79,14 @@ namespace Dialogue
                 
                 foreach(Adventure a in adventures)
                 {
+                    string adventureId = a.adventureId.ToString();
                     foreach(DialogueChapter c in a.chapters)
                     {
-                        if (profil.data.chapterStates.ContainsKey(c.chapterId))
+                        string chapterId = adventureId + c.chapterId.ToString();
+                        if (profil.data.chapterStates.ContainsKey(int.Parse(chapterId)))
                         {
-                            c.state = profil.data.chapterStates[c.chapterId];
+
+                            c.state = profil.data.chapterStates[int.Parse(chapterId)];
                         }
                         else if (c.state != EDialogueChapterState.IN_WRITTING && c.state != EDialogueChapterState.AVAILABLE)
                         {
@@ -98,9 +101,11 @@ namespace Dialogue
             profil.data.chapterStates.Clear();
             foreach(Adventure a in adventures)
             {
+                string adventureId = a.adventureId.ToString();
                 foreach(DialogueChapter c in a.chapters)
                 {
-                    profil.data.chapterStates.Add(c.chapterId, c.state);
+                    string chapterId = adventureId + c.chapterId.ToString();
+                    profil.data.chapterStates.Add(int.Parse(chapterId), c.state);
                 }
             }
         }

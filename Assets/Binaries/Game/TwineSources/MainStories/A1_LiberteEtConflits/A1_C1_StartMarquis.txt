@@ -1,0 +1,71 @@
+:: Passage sans titre [e:Start c:narrator] {"position":"800,400","size":"100,100"}
+Vous faites votre chemin dans l'atmosphère chargée de la taverne. En direction de l'homme qui se détache par sa veste bleu et sa péruque du reste de la foule.
+
+Il se lève d'un geste souple pour vous saluer.
+[[Suite|HasntHappened:RefusedDeal|Marquis1]]
+[[Suite|HasHappened:RefusedDeal|MarquisOffer]]
+
+:: Marquis1 [c:marquis] {"position":"800,525","size":"100,100"}
+Mes salutations l'ami, j'ai ouïe dire que tu était arrivé depuis peu sur notre île.
+Puis-je t'offrir une pinte et la bienvenue ?
+[[Pourquoi pas ! A qui ai-je l'honneur|HasntHappened:SpokeToInnkeeper|MarquisPresentation1]]
+[[Pourquoi pas !|HasHappened:SpokeToInnkeeper|MarquisPresentation3]]
+
+:: MarquisPresentation1 [c:marquis] {"position":"925,625","size":"100,100"}
+On m'appelle marquis de Berrurier, je suis l'homme avec qui il fait bon être associés.
+
+N'est-ce pas ?
+
+[[Suite|MarquisPresentation2]]
+
+:: MarquisPresentation2 [c:narrator] {"position":"925,750","size":"100,100"}
+La quinzaine de personnes autour de lui répondent en bradissant à l'unisson leur chope. Approuvant bruyament les paroles du marquis.
+
+[[Suite|MarquisPresentation3]] 
+
+:: MarquisPresentation3 [c:marquis] {"position":"800,850","size":"100,100"}
+On m'a appris que tu avais trouvé une belle cargaison de rhum hier. Je tenais à être le premier à te féliciter, ce n'est pas tous les jours qu'un gallion s'aventure proche de nos îles.
+
+[[Suite|MarquisPresentation4]] 
+
+:: MarquisPresentation4 [c:marquis] {"position":"800,975","size":"100,100"}
+Par les temps qui court, je sais qu'il n'est pas facile de d'acquérir de bonnes informations pour savoir ou trouver des calles bien rempli à intercepter.
+
+Et disons que j'ai un certains réseau et qu'il est certains que je puisse te rendre riche, très riche.
+[[Suite|MarquisPresentation5]] 
+
+:: MarquisPresentation5 [c:marquis] {"position":"800,1100","size":"100,100"}
+Je conçois que l'offre peux paraître suspect. Ainsi j'aimerai, pour te prouver ma bienveillance te proposer une informations à un prix que tu ne trouveras nul part ailleurs.
+
+Je t'indique ou trouver de quoi remplir ta calle et en échange je ne demande que vingt cinq pour-cent.
+
+[[Difficile de passer à côté d'une telle offre|AcceptOffer]]
+[[Merci mais je ne travaille pour personne|RefuseDeal]]
+
+:: AcceptOffer [c:marquis] {"position":"725,1225","size":"100,100"}
+[=>AddReputation:Marquis,1]
+Excellent ! Tu fait la le bon choix l'ami. Voila pour toi, un de mes informateur ma récement récupérer cette carte. C'est le trajet prévu d'un navire marchand espagnole en route pour Cuba.
+J'espère pouvoir compter sur toi pour qu'il atteigne sa destination plus leger.
+[[Suite|AcceptOffer2]] 
+
+:: RefuseDeal [c:marquis] {"position":"875,1225","size":"100,100"}
+[=>Happens:RefusedDeal]
+[=>AddReputation:Marquis,-1]
+Tu m'en voit décu. Si toute fois tu change d'avis, sache que l'offre restera disponible d'ici demain. Il te reste du temps pour y reflechir et faire ton choix.
+[[Suite|Tavern]]
+
+:: AcceptOffer2 [c:marquis] {"position":"725,1350","size":"100,100"}
+[=>RemoveHappened:RefusedDeal]
+[=>Lock:A1_C1_StartMarquis]
+Une petite précision, l'ami, n'essaye pas de me doubler. Sinon, mes amis Français et moi te retrouverons, et ce ne sera pas pour partager une pinte.
+[[Suite|Tavern]]
+
+
+:: Tavern [e:End] {"position":"800,1475","size":"100,100"}
+
+
+:: MarquisOffer [c:marquis] {"position":"675,525","size":"100,100"}
+Ah ! Te revoila l'ami, je suppose que tu t'es rendu compte de ton erreur et que tu revient pour accepter mon offre ?
+
+[[J'accepte votre offre|AcceptOffer]]
+[[Je ne faisais que passer|Tavern]]

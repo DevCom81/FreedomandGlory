@@ -24,8 +24,8 @@ namespace Locations
         [SerializeField] public Sprite background;
         [Header("Navigation")]
         [SerializeField] public List<DialogueScene> attachedStory = new List<DialogueScene>();
-        [SerializeField] public SerializableDictionary<Button, DialogueScene> accessibleStories = new SerializableDictionary<Button, DialogueScene>();
-        [SerializeField] public SerializableDictionary<Button, Location> accessibleLocation = new SerializableDictionary<Button, Location>();
+        [SerializeField] public SerializableDictionary<DialogueScene, Button> accessibleStories = new SerializableDictionary<DialogueScene, Button>();
+        [SerializeField] public SerializableDictionary<Location, Button> accessibleLocation = new SerializableDictionary<Location, Button>();
         private System.Random random = new System.Random();
         // PUBLIC
         #endregion
@@ -34,29 +34,29 @@ namespace Locations
         public void MoveToLocation()
         {
             gameObject.SetActive(true);
+            locationCamera.gameObject.SetActive(true);
             StartCoroutine("MovingToLocationAnim");
         }
-        public virtual void OpenLocation()
+        public virtual void OpenLocation(bool stay = false)
         {
             crew.SetLocation(locationId);
             LocationManager.Instance.currentLocation = this;
-            locationCamera.gameObject.SetActive(true);
 
             // Look for stories that trigger when entering a the location
             if (attachedStory.Count > 0)
             {
                 List<DialogueScene> possibleStories = new List<DialogueScene>();
-                foreach (DialogueScene story in attachedStory)
+                foreach (DialogueScene scene in attachedStory)
                 {
-                    if (story.IsUnlocked())
+                    if (scene.IsUnlocked())
                     {
-                        if (story.IsMainStory)
+                        if (scene.IsMainStory)
                         {
                             possibleStories.Clear();
-                            possibleStories.Add(story);
+                            possibleStories.Add(scene);
                             break;
                         }
-                        possibleStories.Add(story);
+                        possibleStories.Add(scene);
                     }
                 }
                 if (possibleStories.Count > 0)
@@ -66,46 +66,58 @@ namespace Locations
                 }
             }
     
-            GetComponent<CanvasGroup>().alpha = 1;
             gameObject.SetActive(true);
+            if (!stay)
+            {
+                StartCoroutine("FadeIn");
+            }
+            else
+            {
+                CanvasGroup canvas_group = GetComponent<CanvasGroup>();
+                canvas_group.gameObject.SetActive(true);
+                canvas_group.alpha = 1;
+            }
             SetupButtons();
         }
         protected void SetupButtons()
         {
             // Button for accessible stories and location appear if this story/location is unlocked
-            foreach(KeyValuePair<Button, DialogueScene> buttonStory in accessibleStories)
+            foreach (KeyValuePair<DialogueScene, Button> buttonStory in accessibleStories)
             {
-                if (!buttonStory.Value.IsUnlocked())
-                {
-                    buttonStory.Key.gameObject.SetActive(false);
-                }
-                else
-                {
-                    buttonStory.Key.gameObject.SetActive(true);
-                    buttonStory.Key.onClick.RemoveAllListeners();
-                    buttonStory.Key.onClick.AddListener(() => {GoToStory(buttonStory.Value.GetTitle());});
-                }
+                buttonStory.Value.gameObject.SetActive(false);
             }
-            foreach(KeyValuePair<Button, Location> buttonLocation in accessibleLocation)
-            {
-                if (LocationManager.Instance.IsLocationLocked(buttonLocation.Value.locationId))
+            foreach (KeyValuePair<DialogueScene, Button> buttonStory in accessibleStories)
                 {
-                    buttonLocation.Key.gameObject.SetActive(true);
-                    buttonLocation.Key.onClick.RemoveAllListeners();
-                    buttonLocation.Key.onClick.AddListener(() => {ChangeLocation(buttonLocation.Value);});
+                    if (buttonStory.Key.IsUnlocked())
+                    {
+                        buttonStory.Value.gameObject.SetActive(true);
+                        buttonStory.Value.onClick.RemoveAllListeners();
+                        buttonStory.Value.onClick.AddListener(() => { GoToStory(buttonStory.Key.GetTitle()); });
+                    }
+                }
+            foreach(KeyValuePair<Location, Button> buttonLocation in accessibleLocation)
+            {
+                if (LocationManager.Instance.IsLocationLocked(buttonLocation.Key.locationId)||GameManager.Instance.DEBUG_MODE)
+                {
+                    buttonLocation.Value.gameObject.SetActive(true);
+                    buttonLocation.Value.onClick.RemoveAllListeners();
+                    buttonLocation.Value.onClick.AddListener(() => {ChangeLocation(buttonLocation.Key);});
                 }
                 else
                 {
-                    buttonLocation.Key.gameObject.SetActive(false);
+                    buttonLocation.Value.gameObject.SetActive(false);
                 }
             }
         }
         public void CloseLocation()
         {
-            GetComponent<CanvasGroup>().alpha = 0;
+            CanvasGroup canvas_group = GetComponent<CanvasGroup>();
+            canvas_group.alpha = 0;
+            canvas_group.gameObject.SetActive(false);
             gameObject.SetActive(false);
             locationCamera.SetActive(false);
-            //TODO Save the game
+            //GetComponent<CanvasGroup>().alpha = 0;
+            
         }
         protected void ChangeLocation(Location newLocation)
         {
@@ -128,5 +140,23 @@ namespace Locations
             OpenLocation();
         }
         #endregion
+
+        private IEnumerator FadeIn()
+        {
+            CanvasGroup canvas_group = GetComponent<CanvasGroup>();
+            float fade_duration = LocationManager.Instance.fadeDuration;
+            canvas_group.gameObject.SetActive(true);
+
+            float t = 0;
+
+            while (t < fade_duration)
+            {
+                t += Time.deltaTime;
+                canvas_group.alpha = Mathf.Lerp(0, 1, t / fade_duration);
+                yield return null;
+            }
+
+            canvas_group.alpha = 1;
+        }
     }
 }

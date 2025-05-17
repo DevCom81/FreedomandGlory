@@ -69,6 +69,10 @@ namespace MainMenu
         public void Close()
         {
             StartCoroutine(CloseStoryAnimation());
+            if (GameManager.Instance.eProvenance == EMainMenuProvenance.BACK_TO_CHAPTER_SELECTION)
+            {
+                MainMenuManager.Instance.PlayAfterIntro();
+            }
 
         }
 
@@ -98,9 +102,6 @@ namespace MainMenu
             dialogue.SetCurrent();
             DialogueManager.Instance.Parse(dialogue.CurrentChapter);
             DialogueManager.Instance.Initialize();
-            // Set Chapter state 
-            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
-            dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
             // Start menu's boat navigation
             MainMenuManager.Instance.TransitionMenuToBoatCamera();
             MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.CONTINUE);

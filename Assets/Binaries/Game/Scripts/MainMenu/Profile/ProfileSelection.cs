@@ -37,8 +37,15 @@ namespace MainMenu
         {
             Close();
             ProfileManager.Instance.CreateNewProfile(profile);
-            MainMenuManager.Instance.TransitionMenuToBoatCamera();
-            MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
+            if (GameManager.Instance.DEBUG_MODE)
+            {
+                MainMenuManager.Instance.ShowStoryMenu();
+            }
+            else
+            {
+                MainMenuManager.Instance.SwitchNavigation(MainMenuManager.ENavigation.NEW_GAME);
+                MainMenuManager.Instance.TransitionMenuToBoatCamera();
+            }
         }
         public void OnSelectProfil(SO_ProfileData profile)
         {

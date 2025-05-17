@@ -21,7 +21,7 @@ namespace TwineParser
             public string[] tags;
             public string body = null;
             public string character = null;
-            public string location = null;
+            public string locationName = null;
             public List<PassageLink> links;
             public EPassageType ePassageType;
             public List<string> actions = new List<string>();
@@ -125,7 +125,7 @@ namespace TwineParser
                             }
                             else if(s.Contains("l:"))
                             {
-                                currentPassage.location = s.Substring(2);
+                                currentPassage.locationName = s.Substring(2);
                             }
                             else if (s.Contains("e:End"))
                             {

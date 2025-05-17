@@ -44,7 +44,7 @@ namespace Locations
         #endregion
 
         #region Methods
-        public override void OpenLocation()
+        public override void OpenLocation(bool stay = false)
         {
             base.OpenLocation();
             UpdateUI();

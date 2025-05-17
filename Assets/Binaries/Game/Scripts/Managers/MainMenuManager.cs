@@ -237,7 +237,7 @@ namespace Managers
 
         #region End Navigation
 
-        private void PlayAfterIntro()
+        public void PlayAfterIntro()
         {
             boatToMenuAnimation.Play();
             mainMenu.AppearMainMenu();
@@ -264,9 +264,26 @@ namespace Managers
 
         public void PlayContinue()
         {
-            SaveManager.Instance.LoadGame();
+            if (dialogue.CurrentChapter.state != EDialogueChapterState.CURRENT)
+            {
+                PlayStartChapter();
+            }
+            else
+            {
+                SaveManager.Instance.LoadGame();
+            }
             SceneTransitionManager.Instance.StartScene(level);
-        }        
+        }
+
+        public void PlayStartChapter()
+        {
+            // si 1er chapitre load 'aventure'StartSave, sinon load 'currentAdventure'Save
+            dialogue.data.returnToText = true;
+            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
+            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+            DialogueManager.Instance.Initialize();
+        }
 
         private void ShowOptions()
         {

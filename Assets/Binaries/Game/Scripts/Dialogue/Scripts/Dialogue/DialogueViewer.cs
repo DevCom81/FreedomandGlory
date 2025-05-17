@@ -197,7 +197,10 @@ namespace MyNameSpace
             if (locations.ContainsKey(currentPassage.title))
             {
                 dialogueCanvas.gameObject.SetActive(false);
-                locations[currentPassage.title].OpenLocation();
+                if (currentPassage.locationName == currentPassage.title)
+                    locations[currentPassage.title].OpenLocation(true);
+                else
+                    locations[currentPassage.title].OpenLocation();
             }            
             PassageParser.sailorsInStory.Clear();
 

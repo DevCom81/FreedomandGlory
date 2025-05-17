@@ -28,6 +28,7 @@ namespace Managers
     {
         #region Fields
         [SerializeField] public LocationManagerData data;
+        [SerializeField] public float fadeDuration = 1f;
         public Location currentLocation = null;
         #endregion
 

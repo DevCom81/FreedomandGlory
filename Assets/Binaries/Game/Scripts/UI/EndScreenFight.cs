@@ -55,6 +55,12 @@ namespace UI
                 continueButton.onClick.RemoveAllListeners();
                 continueButton.onClick.AddListener(dialogueSO.Defeat);
             }
+            continueButton.onClick.AddListener(CloseEndScreen);
+        }
+
+        public void CloseEndScreen()
+        {
+            gameObject.SetActive(true);
         }
 
         #endregion

@@ -1,0 +1,68 @@
+:: InnkeeperStart [e:Start c:innkeeper] {"position":"900,450","size":"100,100"}
+[!HasntHappened:SpokeToInnkeeper]
+[Cap] !
+Tu es revenu en un seul morceau. As-tu trouvé le convoi 
+[/!]
+[!HasHappened:SpokeToInnkeeper]
+Que puis-je pour toi [Cap] ?
+[/!]
+
+[[J'ai récuperer leur cargaison, merci pour le tuyau|HasntHappened:SpokeToInnkeeper,HasHappened:InnkeeperRumors|ThankInnkeeper]]
+[[Oui... Hey comment sait tu que je cherchais ce convoi ?|HasntHappened:SpokeToInnkeeper,HasntHappened:InnkeeperRumors|InnkeeperHowDoYouKnow]]
+[[Tous c'est passé comme prévu|HasntHappened:SpokeToInnkeeper|InnkeeperWentWell]]
+
+[[Mon équipage à mérité une recompense, envoi nous un tournée de ton meilleurs rhum|HasHappened:SpokeToInnkeeper,HasHappened:DrinksPromess|DrinksForTheCrew]]
+
+[[Retour|Tavern]]
+
+:: ThankInnkeeper [c:innkeeper] {"position":"825,625","size":"100,100"}
+[=>AddReputation:Innkeeper,1]
+[=>Happens:SpokeToInnkeeper]
+Je suis content d'entendre que mes conseil ont été utile. N'hésites pas à revenir me voir si tu cherche de nouvelle informations. Et si tu as de quoi les payer !
+
+[[Suite|MarquisLookingForYou]]
+
+:: InnkeeperHowDoYouKnow [c:innkeeper] {"position":"1075,625","size":"100,100"}
+[=>Happens:SpokeToInnkeeper]
+Oh, tu apprendra rapidement que les nouvelles vont vite par ici. Et je t'ai vu écouter les deux ivrogne assis au comptoir la dernière fois.
+
+Aucuns reproches cependant, tu est revenu avec une belle cargaison je ne peux qu'approuver !
+[[Suite|MarquisLookingForYou]]
+
+:: InnkeeperWentWell [c:innkeeper] {"position":"950,625","size":"100,100"}
+[=>Happens:SpokeToInnkeeper]
+C'est une bonne chose, continue comme ça et tu te fera vite un nom sur cette île !
+[[Suite|MarquisLookingForYou]]
+
+:: DrinksForTheCrew [c:innkeeper] {"position":"700,525","size":"100,100"}
+[=>RemoveHappened:DrinksPromess]
+[=>AddMoney:-10]
+[Trésor - 15]
+
+Pas de problème, je vous apporte ça !
+
+[[Suite|Tavern]]
+
+:: Tavern [e:End l:Tavern] {"position":"500,500","size":"100,100"}
+
+
+:: MarquisLookingForYou [c:innkeeper] {"position":"950,750","size":"100,100"}
+Par ailleurs, ton succès à attiré de l'attention. Tu vois l'homme en bleu là-bas ?
+C'est le marquis de Berrurier, une des personnes les plus important sur ce rocher. Et il à une proposition à te faire parait-il.
+
+[[Dit m'en plus sur lui, a qui ai-je à faire ?|InnkeepMarquisInfos]]
+[[Très bien, je vais aller voir ce qu'il à a me dire|HasntHappened:SpokeToMarquis|Tavern]]
+[[J'ai déjà discuté avec lui. Sa proposition était intéressante|HasHappened:SpokeToMarquis|Tavern]]
+[[Autre chose...|InnkeeperStart]]
+
+:: InnkeepMarquisInfos [c:innkeeper] {"position":"950,875","size":"100,100"}
+Il est arrivé il y a quelque années, un français, noble parait-il. Il est à la tête d'un équipage d'une centaine d'homme et de trois navire.
+Il est honnête dans ses marchés mais c'est pas le genre d'homme à avoir contre soit. Il à des informateurs partout et déteste la déloyauté.
+[[Suite|InnkeeperMarquisInfos2]]
+
+:: InnkeeperMarquisInfos2 [c:innkeeper] {"position":"950,1000","size":"100,100"}
+Les gens pour qui il à de l'estime ont tendance à devenir très riche, les autres à finir en sang dans un ruelle.
+Je vous souhaites de faire partie des premier [Cap].
+
+[[Je vois, merci pour ces informations|Tavern]]
+[[Autre chose...|InnkeeperStart]]
