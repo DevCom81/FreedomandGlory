@@ -1,8 +1,6 @@
-using System;
 using NaughtyAttributes;
 using UnityEngine;
 using BattleShip;
-using System.Collections.Generic;
 
 public class CrewsManager : SystemManager
 {
