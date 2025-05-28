@@ -1,13 +1,24 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using BattleShip;
 using UnityEngine;
+
+[Serializable]
+public class MovementCrew
+{
+    public Crew Crew;
+    public Vector3 StartPosition;
+    public Vector3 Direction;
+    public float Progress;
+}
 
 public class BoatPlateform : MonoBehaviour, IInputMouseRightClick
 {
     [field: SerializeField] public CrewsManager CrewsManager { get; private set; }
 
-    public List<(Crew, Vector3)> CrewsToMove = new List<(Crew, Vector3)>();
-
+    public List<MovementCrew> CrewsToMove = new ();
+    public Vector3 Direction;
 
     void Start()
     {
@@ -16,17 +27,30 @@ public class BoatPlateform : MonoBehaviour, IInputMouseRightClick
 
     public void OnRightClick(Vector3 position)
     {
-        CrewsToMove.Add((CrewsManager.CurrentCrewSelect, position));
-    }
+        CrewsToMove.Add(new MovementCrew()
+        {
+            Crew = CrewsManager.CurrentCrewSelect,
+            StartPosition = CrewsManager.CurrentCrewSelect.transform.position,
+            Direction = position - CrewsManager.CurrentCrewSelect.transform.position,
+            Progress = 0f
+        });
 
+    }
 
     void Update()
     {
         foreach (var entry in CrewsToMove)
         {
-            Vector3 direction = (entry.Item2 - entry.Item1.transform.position).normalized;
+            entry.Progress = Mathf.Clamp(entry.Progress + Time.deltaTime, 0f, 1f);
+            entry.Crew.transform.position = entry.StartPosition + entry.Direction * entry.Progress;
+        }
 
-            entry.Item1.transform.position += direction * Time.deltaTime;
+        foreach (var entry in CrewsToMove.ToList())
+        {
+            if (entry.Progress >= 1)
+            {
+                CrewsToMove.Remove(entry);
+            }
         }
     }
 }
