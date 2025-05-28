@@ -5,24 +5,32 @@ public class Selected : MonoBehaviour
     [field: SerializeField] public MeshRenderer MeshRenderer { get; private set; }
     [field: SerializeField] public Material MaterialOver { get; private set; }
     [field: SerializeField] public Material MaterialSelected { get; private set; }
+    public bool IsOver { get; private set; }
+    public bool IsSelected { get; private set; }
 
     void Awake()
     {
-        SetEnable(false);
+        MeshRenderer.enabled = false;
     }
 
-    public void SetEnable(bool enabled)
+    public void SetOver(bool isOver)
     {
-        MeshRenderer.enabled = enabled;
+        IsOver = isOver;
+        if (IsOver)
+            MeshRenderer.material = MaterialOver;
+        RefreshMaterial();
     }
 
-    public void SetOver()
+    public void SetSelected(bool isSelected)
     {
-        MeshRenderer.material = MaterialOver;
+        IsSelected = isSelected;
+        RefreshMaterial();
     }
 
-    public void SetSelected()
+    public void RefreshMaterial()
     {
-        MeshRenderer.material = MaterialSelected;
+        if (IsSelected)
+            MeshRenderer.material = MaterialSelected;
+        MeshRenderer.enabled = IsOver || IsSelected;
     }
 }

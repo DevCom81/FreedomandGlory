@@ -6,27 +6,26 @@ public class InputManager : SystemManager
 
     void Update()
     {
-        if (Input.GetMouseButton(0) || Input.GetMouseButton(1))
-        {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
-            if (Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            if (Input.GetMouseButtonDown(0))
             {
-                if (hit.collider.TryGetComponent<IInputInterraction>(out var interraction))
+                if (hit.collider.TryGetComponent<IInputMouseLeftClick>(out var inputMouse))
+                {
+                    inputMouse.OnLeftClick(hit.point);
+                }
+                else if (hit.collider.TryGetComponent<IInputInterraction>(out var interraction))
                 {
                     interraction.InterractionPressed();
                 }
-                else if (hit.collider.TryGetComponent<IInputMouseLeftClick>(out var inputMouse))
+            }
+            else if (Input.GetMouseButtonDown(1))
+            {
+                if (hit.collider.TryGetComponent<IInputMouseRightClick>(out var inputMouse))
                 {
-                    if (Input.GetMouseButton(0))
-                    {
-                        inputMouse.OnLeftClick(hit.point);
-                    }
-
-                    if (Input.GetMouseButton(1))
-                    {
-                        
-                    }
+                    inputMouse.OnRightClick(hit.point);
                 }
             }
         }
