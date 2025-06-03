@@ -24,7 +24,6 @@ namespace Fight
             }
 
             DataTask = dataTask;
-
             Progress = 0f;
         }
 
@@ -56,7 +55,7 @@ namespace Fight
         {
             if (!CanPerformTask(Second))
             {
-                throw new InvalidOperationException("Cannot perform task: Requirement not met or Second is null.");
+                throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
             }
 
             Progress = Mathf.Clamp(Progress + deltaTime, 0, Duration);
