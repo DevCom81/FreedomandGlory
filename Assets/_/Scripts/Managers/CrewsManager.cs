@@ -4,9 +4,9 @@ using BattleShip;
 
 public class CrewsManager : SystemManager
 {
-    [field: SerializeField] public Crew[] Crews { get; private set; }
-    [field: SerializeField, ReadOnly] public Crew CurrentCrewSelect { get; private set; }
-    [field: SerializeField, ReadOnly] public Crew CurrentCrewOver { get; private set; }
+    [field: SerializeField] public CrewComponent[] Crews { get; private set; }
+    [field: SerializeField, ReadOnly] public CrewComponent CurrentCrewSelect { get; private set; }
+    [field: SerializeField, ReadOnly] public CrewComponent CurrentCrewOver { get; private set; }
 
     public override void Initialize(SystemGameManager gameManager)
     {
@@ -21,14 +21,14 @@ public class CrewsManager : SystemManager
         }
     }
 
-    private void CrewOvered(Crew crew, bool over)
+    private void CrewOvered(CrewComponent crew, bool over)
     {
         if (CurrentCrewOver) CurrentCrewOver.Selected.SetOver(false);
         CurrentCrewOver = over ? crew : null;
         crew.Selected.SetOver(over);
     }
 
-    private void CrewSelected(Crew crew, bool select)
+    private void CrewSelected(CrewComponent crew, bool select)
     {
         if (CurrentCrewSelect) CurrentCrewSelect.Selected.SetSelected(false);
 
