@@ -18,7 +18,7 @@ public class FireIncidentComponent : MonoBehaviour
     {
         if (incident != null)
         {
-            incident.OnIntensityChanged -= OnIntensityChanged;
+            incident.IntensityChanged -= OnIntensityChanged;
         }
 
         if (incident == null)
@@ -28,7 +28,7 @@ public class FireIncidentComponent : MonoBehaviour
         
         Incident = incident;
 
-        Incident.OnIntensityChanged += OnIntensityChanged;
+        Incident.IntensityChanged += OnIntensityChanged;
     }
 
     private void OnIntensityChanged(Incident incident)
