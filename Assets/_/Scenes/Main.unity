@@ -537,18 +537,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea8b42acfbfe58846b510daef0842f65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1304052907 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1670086209061655297, guid: cfb5fd63112913d438bdc36806d31e2a,
-    type: 3}
-  m_PrefabInstance: {fileID: 5437582343480510118}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdefad1a63ffca84fabeb731c4fc9178, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &1460256129 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8069570927831060152, guid: cfb5fd63112913d438bdc36806d31e2a,
@@ -959,6 +947,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1602632197810728455, guid: cfb5fd63112913d438bdc36806d31e2a,
+        type: 3}
+      propertyPath: <GameUI>k__BackingField
+      value: 
+      objectReference: {fileID: 3838323817266543264}
     - target: {fileID: 1670086209061655297, guid: cfb5fd63112913d438bdc36806d31e2a,
         type: 3}
       propertyPath: <GameUI>k__BackingField
@@ -971,58 +964,13 @@ PrefabInstance:
       objectReference: {fileID: 798859911}
     - target: {fileID: 2634115639198038879, guid: cfb5fd63112913d438bdc36806d31e2a,
         type: 3}
-      propertyPath: <TaskComponent>k__BackingField.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2634115639198038879, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: '<TaskComponent>k__BackingField.Array.data[0]'
-      value: 
-      objectReference: {fileID: 1304052907}
-    - target: {fileID: 2821759836917102325, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: m_Name
-      value: Zone A
+      propertyPath: <Zone>k__BackingField.<Tasks>k__BackingField.Array.size
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2886265836673314589, guid: cfb5fd63112913d438bdc36806d31e2a,
         type: 3}
       propertyPath: m_Name
       value: Boat Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: OnInterractTask
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: Fight.TaskComponent, PI
-      objectReference: {fileID: 0}
-    - target: {fileID: 3821117241897792937, guid: cfb5fd63112913d438bdc36806d31e2a,
-        type: 3}
-      propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 8659480410516237464, guid: cfb5fd63112913d438bdc36806d31e2a,
         type: 3}
