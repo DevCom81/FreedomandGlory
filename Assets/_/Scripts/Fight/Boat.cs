@@ -14,7 +14,7 @@ namespace Fight
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
 
-        public Boat(float maxHitPoints, float maxFloodPoints, int quantityZones, string[] seconds, DataZone[] dataZone)
+        public Boat(float maxHitPoints, float maxFloodPoints, string[] seconds, DataZone[] dataZone)
         {
             MaxHitPoints = maxHitPoints;
             MaxFloodPoints = maxFloodPoints;
