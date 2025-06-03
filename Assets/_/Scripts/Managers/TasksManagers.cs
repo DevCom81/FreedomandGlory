@@ -19,7 +19,7 @@ namespace Fight
             {
                 foreach (var task in zone.Tasks)
                 {
-                    if (task.Started)
+                    if (task.Started && !task.TaskPerformed())
                     {
                         task.PerformTask(deltaTime);
                         GameManager.GetManager<GameUI>().SetProgressSliderTask(task.Progress);
