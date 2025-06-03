@@ -13,9 +13,10 @@ namespace Fight
     [Serializable]
     public class Incident : Task
     {
-        public event Action<Incident> OnStepIncidentCompleted;
-        public event Action<Incident> OnIncidentCompleted;
-        [field: SerializeField] public int Intensentity { get; protected set; }
+        public event Action<Incident> StepIncidentCompleted;
+        public event Action<Incident> IncidentCompleted;
+        public event Action<Incident> IntensityChanged;
+        [field: SerializeField] public int Intensity { get; protected set; }
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         [field: SerializeField] public float ProgressIncident { get; protected set; }
         public float TimeoutIncident => DataIncident.TimeoutEffect;
@@ -55,15 +56,16 @@ namespace Fight
 
             if (TaskPerformed())
             {
-                Intensentity = Mathf.Clamp(Intensentity - DataIncident.StepIntensity, 0, DataIncident.MaxIntensity);
+                Intensity = Mathf.Clamp(Intensity - DataIncident.StepIntensity, 0, DataIncident.MaxIntensity);
+                IntensityChanged?.Invoke(this);
 
-                if (Intensentity > 0)
+                if (Intensity > 0)
                 {
-                    OnStepIncidentCompleted?.Invoke(this);
+                    StepIncidentCompleted?.Invoke(this);
                 }
                 else
                 {
-                    OnIncidentCompleted?.Invoke(this);
+                    IncidentCompleted?.Invoke(this);
                 }
             }
         }
