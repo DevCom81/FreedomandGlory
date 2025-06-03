@@ -9,6 +9,12 @@ namespace Fight
         [field: SerializeField] public string Name { get; private set; }
         [field: SerializeField] public Resource Resource { get; private set; }
 
+        public Second(string name)
+        {
+            Name = name;
+            Resource = null;
+        }
+
         public void SetResource(Resource resource)
         {
             Resource = resource ?? throw new ArgumentNullException(nameof(resource));

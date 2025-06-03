@@ -14,13 +14,13 @@ namespace Fight
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
 
-        public Boat(float maxHitPoints, float maxFloodPoints, int quantityZones, int quantitySeconds, DataZone[] dataZone)
+        public Boat(float maxHitPoints, float maxFloodPoints, int quantityZones, string[] seconds, DataZone[] dataZone)
         {
             MaxHitPoints = maxHitPoints;
             MaxFloodPoints = maxFloodPoints;
 
             Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
-            Seconds = new Second[quantitySeconds].Select(_ => new Second()).ToArray();
+            Seconds = seconds.Select(name => new Second(name)).ToArray();
         }
 
         public void DecreaseHitPoints(float amount)

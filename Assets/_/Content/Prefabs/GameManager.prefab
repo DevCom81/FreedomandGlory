@@ -80,6 +80,7 @@ Transform:
   - {fileID: 2865456871186851067}
   - {fileID: 3364291641508245022}
   - {fileID: 5360020909645354594}
+  - {fileID: 2195810821152950917}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4741657594837548001
@@ -94,12 +95,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 541fcc226fa08b34f88204e89a2c7446, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <GameData>k__BackingField: {fileID: 11400000, guid: 639d26daf5141e941a10910f4c7247a2, type: 2}
+  <GameData>k__BackingField: {fileID: 11400000, guid: 639d26daf5141e941a10910f4c7247a2,
+    type: 2}
+  <GameState>k__BackingField:
+    <BoatPlayer>k__BackingField:
+      <HitPoints>k__BackingField: 0
+      <MaxHitPoints>k__BackingField: 0
+      <FloodPoints>k__BackingField: 0
+      <MaxFloodPoints>k__BackingField: 0
+      <Zones>k__BackingField: []
+      <Seconds>k__BackingField: []
+    <BoatEnnemy>k__BackingField:
+      <HitPoints>k__BackingField: 0
+      <MaxHitPoints>k__BackingField: 0
+      <FloodPoints>k__BackingField: 0
+      <MaxFloodPoints>k__BackingField: 0
+      <Zones>k__BackingField: []
+      <Seconds>k__BackingField: []
   <Managers>k__BackingField:
   - {fileID: 3893544577161685767}
   - {fileID: 5042204539639312398}
   - {fileID: 7016987467454180438}
   - {fileID: 4765471375726091907}
+  - {fileID: 563989272276585661}
 --- !u!1 &1060036003340195114
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,7 +206,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e8b20d0ee347b94eb877d311ac3b98e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _collider: {fileID: 0}
+  <Crews>k__BackingField: []
+  <CurrentCrewSelect>k__BackingField: {fileID: 0}
+  <CurrentCrewOver>k__BackingField: {fileID: 0}
+--- !u!1 &5796263538215643973
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2195810821152950917}
+  - component: {fileID: 563989272276585661}
+  m_Layer: 0
+  m_Name: BoatsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2195810821152950917
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5796263538215643973}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7671260298934644386}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &563989272276585661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5796263538215643973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f9e4c621adc8743a55a62cc2cde74e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <ZonesPlayer>k__BackingField: []
 --- !u!1 &5964544382270611433
 GameObject:
   m_ObjectHideFlags: 0

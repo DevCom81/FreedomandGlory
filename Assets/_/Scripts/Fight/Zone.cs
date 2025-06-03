@@ -17,14 +17,16 @@ namespace Fight
             DataZone = dataZone ?? throw new ArgumentNullException(nameof(dataZone), "DataZone cannot be null");
         }
 
-        public void AddTask(DataTask dataTask)
+        public Task AddTask(DataTask dataTask)
         {
             if (dataTask == null)
             {
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
             }
 
-            Tasks.Add(new Task(dataTask));
+            Task task = new Task(dataTask);
+            Tasks.Add(task);
+            return task;
         }
 
         public void Impact(DataIncident[] incidents)

@@ -5,16 +5,16 @@ using UnityEngine;
 public class ZoneComponent : MonoBehaviour
 {
     [field: SerializeField, ReadOnly] public Zone Zone { get; private set; }
+    [field: SerializeField] public TaskComponent[] TaskComponent { get; private set; }
 
-    [field: SerializeField] public DataTask[] DataTask { get; private set; }
 
-    public void Initialize(Zone zone)
+    public void Initialize(Zone zone, Second second)
     {
         Zone = zone;
 
-        foreach (var task in DataTask)
+        foreach (var taskComponent in TaskComponent)
         {
-            zone.AddTask(task);
+            taskComponent.Initialize(Zone.AddTask(taskComponent.DataTask), second);
         }
     }
 }

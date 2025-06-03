@@ -11,7 +11,7 @@ public class GameState
     {
         GameData gameData = _gameManager.GameData;
 
-        BoatPlayer = new Boat(gameData.MaxHitPoints, gameData.MaxFloodPoints, gameData.QuantityZones, gameData.QuantitySeconds, gameData.DataZones);
-        BoatEnnemy = new Boat(gameData.MaxHitPoints, gameData.MaxFloodPoints, gameData.QuantityZones, gameData.QuantitySeconds, gameData.DataZones);
+        BoatPlayer = new Boat(gameData.MaxHitPoints, gameData.MaxFloodPoints, gameData.QuantityZones, gameData.SecondsName, gameData.DataZones);
+        BoatEnnemy = new Boat(gameData.MaxHitPoints, gameData.MaxFloodPoints, gameData.QuantityZones, gameData.SecondsName, gameData.DataZones);
     }
 }
