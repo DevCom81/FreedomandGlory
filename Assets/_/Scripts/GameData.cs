@@ -1,7 +1,14 @@
+using Fight;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "GameData", menuName = "Pillow/GameData", order = 0)]
 public class GameData : ScriptableObject
 {
-    
+    [field: SerializeField] public int MaxHitPoints { get; private set; } = 100;
+    [field: SerializeField] public int MaxFloodPoints { get; private set; } = 100;
+    [field: SerializeField] public int QuantityZones { get; private set; } = 100;
+    [field: SerializeField] public int QuantitySeconds { get; private set; } = 100;
+    [field: SerializeField] public DataTask[] DataTasks { get; private set; }
+    [field: SerializeField] public DataIncident[] DataIncidents { get; private set; }
+    [field: SerializeField] public DataZone[] DataZones { get; private set; }
 }
