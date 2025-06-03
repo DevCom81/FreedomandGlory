@@ -11,6 +11,7 @@ namespace Fight
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public float Progress { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
+        [field: SerializeField, ReadOnly] public bool Started { get; private set; } = false;
         public string Name => DataTask.Name;
         public Resource Requirement => DataTask.Requirement;
         public float Duration => DataTask.Duration;
@@ -33,6 +34,7 @@ namespace Fight
             {
                 Second = second;
                 Progress = 0f;
+                Started = true;
             }
             else
             {
