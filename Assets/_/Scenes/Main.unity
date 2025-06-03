@@ -200,12 +200,32 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameManager
       objectReference: {fileID: 0}
+    - target: {fileID: 563989272276585661, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: <ZonesPlayer>k__BackingField.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 563989272276585661, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: '<ZonesPlayer>k__BackingField.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1255574705}
     - target: {fileID: 4741657594837548001, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
         type: 3}
       propertyPath: <GameData>k__BackingField
       value: 
       objectReference: {fileID: 11400000, guid: 2fd92dc616ed0af45ad8bba8905d5833,
         type: 2}
+    - target: {fileID: 5042204539639312398, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: <Crews>k__BackingField.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5042204539639312398, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: '<Crews>k__BackingField.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1460256129}
     - target: {fileID: 7671260298934644386, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -398,6 +418,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 39.6, y: 90, z: 0}
+--- !u!114 &1255574705 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2634115639198038879, guid: cfb5fd63112913d438bdc36806d31e2a,
+    type: 3}
+  m_PrefabInstance: {fileID: 5437582343480510118}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea8b42acfbfe58846b510daef0842f65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1304052907 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1670086209061655297, guid: cfb5fd63112913d438bdc36806d31e2a,
+    type: 3}
+  m_PrefabInstance: {fileID: 5437582343480510118}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdefad1a63ffca84fabeb731c4fc9178, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1460256129 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8069570927831060152, guid: cfb5fd63112913d438bdc36806d31e2a,
+    type: 3}
+  m_PrefabInstance: {fileID: 5437582343480510118}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1bdce42a275f414ea02772915e6a6d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1870557377
 GameObject:
   m_ObjectHideFlags: 0
@@ -640,7 +696,7 @@ PrefabInstance:
         type: 3}
       propertyPath: '<TaskComponent>k__BackingField.Array.data[0]'
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1304052907}
     - target: {fileID: 2821759836917102325, guid: cfb5fd63112913d438bdc36806d31e2a,
         type: 3}
       propertyPath: m_Name
