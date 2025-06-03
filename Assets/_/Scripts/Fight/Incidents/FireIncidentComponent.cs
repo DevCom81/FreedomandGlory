@@ -8,12 +8,7 @@ public class FireIncidentComponent : MonoBehaviour
     public Incident Incident { get; private set; }
     
     [SerializeField] private List<GameObject> _fires = new();
-
-    private void Awake()
-    {
-        SetupFires();
-    }
-
+    
     public void SetupFires()
     {
         _fires.ForEach(f => f.SetActive(false));
