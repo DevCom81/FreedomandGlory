@@ -28,11 +28,6 @@ public class SystemGameManager : BaseManager<GameData>
         }
     }
 
-    void Awake()
-    {
-        Initialize(null);
-    }
-
     protected Dictionary<Type, SystemManager> GetInstanceManagers()
     {
         Dictionary<Type, SystemManager> instances = new();
