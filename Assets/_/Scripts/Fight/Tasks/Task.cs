@@ -44,7 +44,7 @@ namespace Fight
 
         public bool CanPerformTask(Second second)
         {
-            return second != null && Requirement == second.Resource;
+            return second != null && (!Requirement || Requirement == second.Resource);
         }
 
         public bool TaskPerformed()
