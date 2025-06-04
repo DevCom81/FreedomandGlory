@@ -13,7 +13,7 @@ public class BoatsManager : SystemManager
 
         for (int i = 0; i < boat.Zones.Length; i++)
         {
-            ZonesPlayer[i].Initialize(boat.Zones[i], boat.Seconds[0], gameManager.GetManager<GameUI>(), gameManager, GameManager.GameState.BoatEnnemy);
+            ZonesPlayer[i].Initialize(boat.Zones[i], boat.Seconds[0], gameManager, GameManager.GameState.BoatEnnemy);
         }
         GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
     }
@@ -32,7 +32,7 @@ public class BoatsManager : SystemManager
                 if (task.Started && !task.TaskPerformed())
                 {
                     task.PerformTask(deltaTime);
-                    GameManager.GetManager<GameUI>().SetProgressSliderTask(task.Progress);
+                    // GameManager.GetManager<GameUI>().SetProgressSliderTask(task.Progress);
                 }
             }
         }

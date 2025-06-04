@@ -8,6 +8,7 @@ namespace Fight
     [Serializable]
     public class Zone
     {
+        public event Action<Task> TaskAdded;
         public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         public List<Incident> Incidents => Tasks.Select(t => t as Incident).ToList();
@@ -26,6 +27,7 @@ namespace Fight
 
             Task task = new Task(dataTask);
             Tasks.Add(task);
+            TaskAdded?.Invoke(task);
             return task;
         }
 
@@ -34,7 +36,9 @@ namespace Fight
             if (UnityEngine.Random.Range(0, 1.0f) < 0.5f)
             {
                 DataIncident dataIncident = incidents[UnityEngine.Random.Range(0, 1)];
-                Tasks.Add(new Incident(dataIncident.DataTask, dataIncident));
+                Incident incident = new Incident(dataIncident.DataTask, dataIncident);
+                Tasks.Add(incident);
+                TaskAdded?.Invoke(incident);
             }
         }
     }
