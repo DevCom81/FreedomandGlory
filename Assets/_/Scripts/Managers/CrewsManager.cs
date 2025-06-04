@@ -23,18 +23,18 @@ public class CrewsManager : SystemManager
 
     private void CrewOvered(CrewComponent crew, bool over)
     {
-        if (CurrentCrewOver) CurrentCrewOver.Selected.SetOver(false);
+        //if (CurrentCrewOver) CurrentCrewOver.Selected.SetOver(false);
         CurrentCrewOver = over ? crew : null;
-        crew.Selected.SetOver(over);
+        //crew.Selected.SetOver(over);
     }
 
     private void CrewSelected(CrewComponent crew, bool select)
     {
-        if (CurrentCrewSelect) CurrentCrewSelect.Selected.SetSelected(false);
+        //if (CurrentCrewSelect) CurrentCrewSelect.Selected.SetSelected(false);
 
         if (CurrentCrewSelect == crew) return;
 
         CurrentCrewSelect = crew;
-        CurrentCrewSelect.Selected.SetSelected(select);
+        //CurrentCrewSelect.Selected.SetSelected(select);
     }
 }
