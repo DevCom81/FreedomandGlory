@@ -13,7 +13,7 @@ public class BoatsManager : SystemManager
 
         for (int i = 0; i < boat.Zones.Length; i++)
         {
-            ZonesPlayer[i].Initialize(boat.Zones[i], boat.Seconds[0]);
+            ZonesPlayer[i].Initialize(boat.Zones[i], boat.Seconds[0], gameManager.GetManager<GameUI>(), gameManager, GameManager.GameState.BoatEnnemy);
         }
         GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
     }

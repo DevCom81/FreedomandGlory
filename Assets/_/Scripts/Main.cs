@@ -6,6 +6,7 @@ public class Main : MonoBehaviour
     
     void Awake()
     {
+        Random.InitState(0);
         GameManager.Initialize(null);
     }
 }

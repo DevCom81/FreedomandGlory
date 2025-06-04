@@ -7,12 +7,17 @@ namespace Fight
         public Task Task { get; private set; }
         public Second Second { get; private set; }
         [field: SerializeField] public DataTask DataTask { get; private set; }
-        [field: SerializeField] public GameUI GameUI { get; private set; }
+        public GameUI GameUI { get; private set; }
+        public SystemGameManager SystemGameManager { get; private set; }
+        public Boat BoatOponent { get; private set; }
 
-        public void Initialize(Task task, Second second)
+        public virtual void Initialize(Task task, Second second, GameUI gameUI, SystemGameManager gameManager, Boat boat)
         {
             Task = task;
             Second = second;
+            GameUI = gameUI;
+            SystemGameManager = gameManager;
+            BoatOponent = boat;
         }
 
         public void OnInterractTask()

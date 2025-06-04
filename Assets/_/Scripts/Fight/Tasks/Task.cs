@@ -64,6 +64,7 @@ namespace Fight
             {
                 if (DataTask.Loot) Second.SetResource(DataTask.Loot);
                 if (DataTask.Requirement) Second.UseResource();
+                
                 OnTaskCompleted?.Invoke(this);
             }
         }
