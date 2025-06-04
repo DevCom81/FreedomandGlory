@@ -6,6 +6,7 @@ public class GameData : ScriptableObject
 {
     [field: SerializeField] public int MaxHitPoints { get; private set; } = 100;
     [field: SerializeField] public int MaxFloodPoints { get; private set; } = 100;
+    [field: SerializeField] public int DammageCanonTask { get; private set; } = 10;
     [field: SerializeField] public string[] SecondsName { get; private set; }
     [field: SerializeField] public DataTask[] DataTasks { get; private set; }
     [field: SerializeField] public DataIncident[] DataIncidents { get; private set; }

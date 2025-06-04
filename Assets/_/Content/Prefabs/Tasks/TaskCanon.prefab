@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8889999580251188666}
-  - component: {fileID: 475387652443563747}
+  - component: {fileID: 1182041923127910282}
   m_Layer: 0
   m_Name: TaskCanon
   m_TagString: Untagged
@@ -35,7 +35,7 @@ Transform:
   - {fileID: 5080478663292654012}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &475387652443563747
+--- !u!114 &1182041923127910282
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -44,11 +44,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 1065741255512434996}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdefad1a63ffca84fabeb731c4fc9178, type: 3}
+  m_Script: {fileID: 11500000, guid: 551c5d45d5ef6f9438a8ca85167590c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   <DataTask>k__BackingField: {fileID: 11400000, guid: b816b7b94abbe7245abff7dbc4e28224,
     type: 2}
+  <GameUI>k__BackingField: {fileID: 0}
+  <SystemGameManager>k__BackingField: {fileID: 0}
 --- !u!1 &2136247224158356539
 GameObject:
   m_ObjectHideFlags: 0
@@ -350,7 +352,7 @@ PrefabInstance:
         type: 3}
       propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 475387652443563747}
+      objectReference: {fileID: 1182041923127910282}
     - target: {fileID: 3135440713146633867, guid: 9fd344d397704f242b685e586b062838,
         type: 3}
       propertyPath: <EventInterracted>k__BackingField.m_PersistentCalls.m_Calls.Array.data[0].m_CallState

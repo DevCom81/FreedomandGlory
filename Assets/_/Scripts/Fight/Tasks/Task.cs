@@ -8,6 +8,7 @@ namespace Fight
     public class Task
     {
         public event Action<Task> OnTaskCompleted;
+        public event Action<Task> OnTaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
@@ -59,6 +60,7 @@ namespace Fight
             }
 
             TimerTask.Progress(deltaTime);
+            OnTaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {

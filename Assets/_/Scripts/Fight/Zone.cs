@@ -7,6 +7,7 @@ namespace Fight
     [Serializable]
     public class Zone
     {
+        public event Action<Task> TaskAdded;
         public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
@@ -25,6 +26,7 @@ namespace Fight
 
             var task = new Task(dataTask);
             Tasks.Add(task);
+            TaskAdded?.Invoke(task);
             return task;
         }
 
@@ -39,6 +41,7 @@ namespace Fight
 
                 Incidents.Add(incident);
                 Tasks.Add(task);
+                TaskAdded?.Invoke(task);
                 return task;
             }
 

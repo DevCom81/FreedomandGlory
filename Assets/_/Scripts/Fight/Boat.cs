@@ -7,6 +7,8 @@ namespace Fight
     [Serializable]
     public class Boat
     {
+        public event Action<float> HitPointsChanged;
+        public event Action<float> FloodPointsChanged;
         [field: SerializeField] public float HitPoints { get; private set; }
         [field: SerializeField] public float MaxHitPoints { get; private set; }
         [field: SerializeField] public float FloodPoints { get; private set; }
@@ -18,6 +20,8 @@ namespace Fight
         {
             MaxHitPoints = maxHitPoints;
             MaxFloodPoints = maxFloodPoints;
+            HitPoints = maxHitPoints;
+            FloodPoints = 0;
 
             Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
             Seconds = seconds.Select(name => new Second(name)).ToArray();
@@ -26,11 +30,13 @@ namespace Fight
         public void DecreaseHitPoints(float amount)
         {
             HitPoints = Mathf.Clamp(HitPoints - amount, 0, MaxHitPoints);
+            HitPointsChanged?.Invoke(amount);
         }
 
         public void IncreaseFoolPoints(float amount)
         {
             FloodPoints = Mathf.Clamp(FloodPoints + amount, 0, MaxFloodPoints);
+            FloodPointsChanged?.Invoke(amount);
         }
     }
 }
