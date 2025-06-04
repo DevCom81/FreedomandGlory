@@ -1,30 +1,26 @@
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
-
 namespace Fight
 {
     public class GameUI : SystemManager
     {
-        [field: SerializeField] public Canvas canvas { get; private set; }
-        [field: SerializeField] public TextMeshProUGUI TaskName { get; private set; }
-        [field: SerializeField] public Slider SliderProgressTask { get; private set; }
-        public bool IsActive { get; private set; }
+        public BoatHUD BoatPlayerHUD { get; private set; }
+        public BoatHUD BoatEnemiHUD { get; private set; }
 
-        public void SetActive(bool isActive)
+        public override void Initialize(SystemGameManager gameManager)
         {
-            IsActive = isActive;
-            canvas.enabled = isActive;
+            base.Initialize(gameManager);
+            // Connect events with the UI
         }
 
-        public void SetTaskName(string taskName)
-        {
-            TaskName.text = taskName;
-        }
+        // public void SetActive(bool isActive)
+        // {
+        // }
 
-        public void SetProgressSliderTask(float value)
-        {
-            SliderProgressTask.value = value;
-        }
+        // public void SetTaskName(string taskName)
+        // {
+        // }
+
+        // public void SetProgressSliderTask(float value)
+        // {
+        // }
     }
 }
