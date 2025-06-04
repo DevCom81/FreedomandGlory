@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Fight
@@ -10,7 +9,7 @@ namespace Fight
     {
         public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
-        public List<Incident> Incidents => Tasks.Select(t => t as Incident).ToList();
+        [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
 
         public Zone(DataZone dataZone)
         {
@@ -24,18 +23,26 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
             }
 
-            Task task = new Task(dataTask);
+            var task = new Task(dataTask);
             Tasks.Add(task);
             return task;
         }
 
-        public void Impact(DataIncident[] incidents)
+        public Task Impact(DataIncident[] incidents)
         {
             if (UnityEngine.Random.Range(0, 1.0f) < 0.5f)
             {
                 DataIncident dataIncident = incidents[UnityEngine.Random.Range(0, 1)];
-                Tasks.Add(new Incident(dataIncident.DataTask, dataIncident));
+
+                var incident = new Incident(dataIncident);
+                var task = new Task(dataIncident.DataTask, incident);
+
+                Incidents.Add(incident);
+                Tasks.Add(task);
+                return task;
             }
+
+            return null;
         }
     }
 }
