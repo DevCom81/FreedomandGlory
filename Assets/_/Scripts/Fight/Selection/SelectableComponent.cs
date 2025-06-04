@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOver
 {
-    public bool CanBeSelected { get; private set; } = true;
+    [field: SerializeField] public bool CanBeSelected { get; private set; } = true;
     public bool IsSelected { get; private set; }
     
     public Action<SelectableComponent> MouseEntered;
