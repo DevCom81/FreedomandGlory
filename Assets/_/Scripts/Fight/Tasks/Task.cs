@@ -8,6 +8,7 @@ namespace Fight
     public class Task
     {
         public event Action<Task> OnTaskCompleted;
+        public event Action<Task> OnTaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public float Progress { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
@@ -59,12 +60,13 @@ namespace Fight
             }
 
             Progress = Mathf.Clamp(Progress + deltaTime, 0, Duration);
+            OnTaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {
                 if (DataTask.Loot) Second.SetResource(DataTask.Loot);
                 if (DataTask.Requirement) Second.UseResource();
-                
+
                 OnTaskCompleted?.Invoke(this);
             }
         }
