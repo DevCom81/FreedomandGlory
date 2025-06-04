@@ -11,11 +11,10 @@ namespace Fight
         public SystemGameManager SystemGameManager { get; private set; }
         public Boat BoatOponent { get; private set; }
 
-        public virtual void Initialize(Task task, Second second, GameUI gameUI, SystemGameManager gameManager, Boat boat)
+        public virtual void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
         {
             Task = task;
             Second = second;
-            // GameUI = gameUI;
             SystemGameManager = gameManager;
             BoatOponent = boat;
         }
