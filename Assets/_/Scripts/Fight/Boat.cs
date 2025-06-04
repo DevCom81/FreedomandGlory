@@ -20,6 +20,8 @@ namespace Fight
         {
             MaxHitPoints = maxHitPoints;
             MaxFloodPoints = maxFloodPoints;
+            HitPoints = maxHitPoints;
+            FloodPoints = 0;
 
             Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
             Seconds = seconds.Select(name => new Second(name)).ToArray();

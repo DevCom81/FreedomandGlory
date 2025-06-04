@@ -116,6 +116,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70a515163cdbf734a8c9d91aac996000, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  <BoatPlayerHUD>k__BackingField: {fileID: 7775705433148390430}
+  <BoatEnemiHUD>k__BackingField: {fileID: 4952814483934959989}
 --- !u!1001 &1506407005046507517
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -347,7 +349,7 @@ PrefabInstance:
     - target: {fileID: 2867007915409294791, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
         type: 3}
       propertyPath: m_Name
-      value: BoatHUD (1)
+      value: BoatHUD Enemy
       objectReference: {fileID: 0}
     - target: {fileID: 3150230572231097881, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
         type: 3}
@@ -814,6 +816,18 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 36b91a5ca62790e46b9fa6c3d20e29e6, type: 3}
+--- !u!114 &4952814483934959989 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5790568885164924552, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
+    type: 3}
+  m_PrefabInstance: {fileID: 1506407005046507517}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d64139d56c3304294f878e12229fb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &7121130716080172705 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8517577487308417372, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
@@ -1048,10 +1062,15 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2485191655566296293, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
+        type: 3}
+      propertyPath: m_Value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2867007915409294791, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
         type: 3}
       propertyPath: m_Name
-      value: BoatHUD
+      value: BoatHUD Player
       objectReference: {fileID: 0}
     - target: {fileID: 3150230572231097881, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
         type: 3}
@@ -1524,3 +1543,15 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 4302311331367559830}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7775705433148390430 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5790568885164924552, guid: 36b91a5ca62790e46b9fa6c3d20e29e6,
+    type: 3}
+  m_PrefabInstance: {fileID: 4302311331367559830}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d64139d56c3304294f878e12229fb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

@@ -11,6 +11,7 @@ public class TaskCanonComponent : TaskComponent
 
     public void Fire(Task task)
     {
+        BoatOponent.DecreaseHitPoints(SystemGameManager.GameData.DammageCanonTask);
         Zone[] zones = BoatOponent.Zones;
         Zone zone = zones[Random.Range(0, zones.Length)];
         zone.Impact(SystemGameManager.GameData.DataIncidents);
