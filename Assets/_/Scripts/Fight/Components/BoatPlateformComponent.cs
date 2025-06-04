@@ -25,7 +25,6 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
         if (!currentCrewSelected)
         {
-            
             return;
         }
         

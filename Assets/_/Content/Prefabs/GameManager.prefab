@@ -83,6 +83,7 @@ Transform:
   - {fileID: 1426108317010382592}
   - {fileID: 2865456871186851067}
   - {fileID: 2195810821152950917}
+  - {fileID: 1442909797286102945}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4741657594837548001
@@ -97,7 +98,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 541fcc226fa08b34f88204e89a2c7446, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <GameData>k__BackingField: {fileID: 11400000, guid: 639d26daf5141e941a10910f4c7247a2,
+  <GameData>k__BackingField: {fileID: 11400000, guid: 2fd92dc616ed0af45ad8bba8905d5833,
     type: 2}
   <GameState>k__BackingField:
     <BoatPlayer>k__BackingField:
@@ -121,6 +122,8 @@ MonoBehaviour:
   - {fileID: 4765471375726091907}
   - {fileID: 563989272276585661}
   - {fileID: 5019572870989096961}
+  - {fileID: 6123069834834817469}
+  - {fileID: 0}
 --- !u!114 &9199299071082848393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133,7 +136,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69b416e17b3d3f24fbd763a353003f1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <GameManager>k__BackingField: {fileID: 0}
+  <GameManager>k__BackingField: {fileID: 4741657594837548001}
 --- !u!1 &1060036003340195114
 GameObject:
   m_ObjectHideFlags: 0
@@ -222,9 +225,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e8b20d0ee347b94eb877d311ac3b98e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <Crews>k__BackingField: []
-  <CurrentCrewSelect>k__BackingField: {fileID: 0}
-  <CurrentCrewOver>k__BackingField: {fileID: 0}
+  <Crews>k__BackingField:
+  - {fileID: 0}
 --- !u!1 &2370985725880507145
 GameObject:
   m_ObjectHideFlags: 0
@@ -313,7 +315,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3f9e4c621adc8743a55a62cc2cde74e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <ZonesPlayer>k__BackingField: []
+  <ZonesPlayer>k__BackingField:
+  - {fileID: 0}
 --- !u!1 &5964544382270611433
 GameObject:
   m_ObjectHideFlags: 0
@@ -358,3 +361,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 861c20f24513135428231c2ca209157c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &8849405368584713418
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1442909797286102945}
+  - component: {fileID: 6123069834834817469}
+  m_Layer: 0
+  m_Name: SelectionManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1442909797286102945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8849405368584713418}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7671260298934644386}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6123069834834817469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8849405368584713418}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef78e1b0f44f4b5eb8fa6b97bbc15e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Selectables: []

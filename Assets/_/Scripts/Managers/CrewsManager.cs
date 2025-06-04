@@ -8,7 +8,8 @@ public class CrewsManager : SystemManager
 
     public CrewComponent GetCurrentCrewSelected()
     {
-        return GameManager.GetManager<SelectionManager>().CurrentlySelected.GetComponentInParent<CrewComponent>();;
+        GameManager.GetManager<SelectionManager>().CurrentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
+        return crew;
     }
 
     public override void Initialize(SystemGameManager gameManager)
