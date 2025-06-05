@@ -1,72 +1,59 @@
 using System;
-using NUnit.Framework.Constraints;
 using UnityEngine;
 
 namespace Fight
 {
-    public enum EIncidentType
-    {
-        Fire,
-        Hole
-    }
-
     [Serializable]
-    public class Incident : Task
+    public class Incident
     {
-        public event Action<Incident> StepIncidentCompleted;
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
         [field: SerializeField] public int Intensity { get; protected set; }
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
-        [field: SerializeField] public float ProgressIncident { get; protected set; }
-        public float TimeoutIncident => DataIncident.TimeoutEffect;
+        public Timer TimerIntensity { get; private set; } = new Timer();
+        public Timer TimerEffect { get; private set; } = new Timer();
 
-        public Incident(DataTask dataTask, DataIncident dataIncident) : base(dataTask)
+        public Incident(DataIncident dataIncident)
         {
-            if (dataTask == null)
-            {
-                throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
-            }
-
             if (dataIncident == null)
             {
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
 
             DataIncident = dataIncident;
-            ProgressIncident = 0f;
         }
-        
+
         public void PerformIncident(float deltaTime, Boat boat)
         {
-            ProgressIncident = Mathf.Clamp(ProgressIncident + deltaTime, 0, TimeoutIncident);
+            TimerIntensity.Progress(deltaTime);
+            TimerEffect.Progress(deltaTime);
 
-            if (ProgressIncident >= TimeoutIncident)
+            if (TimerEffect.Finished)
             {
-                ProgressIncident = 0f;
-
                 boat.DecreaseHitPoints(DataIncident.ValueDamageHitPoint);
                 boat.IncreaseFoolPoints(DataIncident.ValueFlood);
             }
+
+            if(TimerIntensity.Finished)
+            {
+                SetIntensity(Intensity + DataIncident.StepIntensity);
+            }
         }
 
-        public override void PerformTask(float deltaTime)
+        public void DecreaseIntensity()
         {
-            base.PerformTask(deltaTime);
+            SetIntensity(Intensity - DataIncident.StepIntensity);
+        }
 
-            if (TaskPerformed())
+        private void SetIntensity(int intensity)
+        {
+            var amount = DataIncident.StepIntensity;
+            Intensity = Mathf.Clamp(intensity, 0, DataIncident.MaxIntensity);
+            IntensityChanged?.Invoke(this);
+
+            if (Intensity <= 0)
             {
-                Intensity = Mathf.Clamp(Intensity - DataIncident.StepIntensity, 0, DataIncident.MaxIntensity);
-                IntensityChanged?.Invoke(this);
-
-                if (Intensity > 0)
-                {
-                    StepIncidentCompleted?.Invoke(this);
-                }
-                else
-                {
-                    IncidentCompleted?.Invoke(this);
-                }
+                IncidentCompleted?.Invoke(this);
             }
         }
     }

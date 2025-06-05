@@ -10,14 +10,15 @@ namespace Fight
         public event Action<Task> OnTaskCompleted;
         public event Action<Task> OnTaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
-        [field: SerializeField, ReadOnly] public float Progress { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
-        [field: SerializeField, ReadOnly] public bool Started { get; private set; } = false;
+        public Timer TimerTask { get; private set; } = new Timer();
+        public Incident Incident { get; private set; }
+        public float Progress => TimerTask.TimeLeft;
+        public bool Started => TimerTask.Started;
         public string Name => DataTask.Name;
         public Resource Requirement => DataTask.Requirement;
-        public float Duration => DataTask.Duration;
 
-        public Task(DataTask dataTask)
+        public Task(DataTask dataTask, Incident incident = null)
         {
             if (dataTask == null)
             {
@@ -25,7 +26,7 @@ namespace Fight
             }
 
             DataTask = dataTask;
-            Progress = 0f;
+            Incident = incident;
         }
 
         public void StartTask(Second second)
@@ -33,8 +34,7 @@ namespace Fight
             if (CanPerformTask(second))
             {
                 Second = second;
-                Progress = 0f;
-                Started = true;
+                TimerTask.StartTimer(DataTask.Duration);
             }
             else
             {
@@ -49,7 +49,7 @@ namespace Fight
 
         public bool TaskPerformed()
         {
-            return Progress >= Duration;
+            return TimerTask.Completed;
         }
 
         public virtual void PerformTask(float deltaTime)
@@ -59,14 +59,14 @@ namespace Fight
                 throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
             }
 
-            Progress = Mathf.Clamp(Progress + deltaTime, 0, Duration);
+            TimerTask.Progress(deltaTime);
             OnTaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {
                 if (DataTask.Loot) Second.SetResource(DataTask.Loot);
                 if (DataTask.Requirement) Second.UseResource();
-
+                if(Incident != null) Incident.DecreaseIntensity();
                 OnTaskCompleted?.Invoke(this);
             }
         }
