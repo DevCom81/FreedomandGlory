@@ -6,7 +6,7 @@ namespace BattleShip
 {
     public class CrewComponent : MonoBehaviour
     {
-        [HideInInspector] public Second Second;
+        public Second Second;
         [field: SerializeField] public Collider Collider { get; private set; }
     }
 }
