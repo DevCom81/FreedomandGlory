@@ -7,6 +7,7 @@ namespace Fight
     public class Second
     {
         [field: SerializeField] public string Name { get; private set; }
+        [field: SerializeField] public DataSecond Data { get; private set; }
         [field: SerializeField] public Resource Resource { get; private set; }
 
         public Second(string name)
