@@ -1,46 +1,23 @@
-using System;
 using System.Collections.Generic;
-using Fight;
 using UnityEngine;
 
-public class FireIncidentComponent : MonoBehaviour
+namespace Fight
 {
-    public Incident Incident { get; private set; }
-    
-    [SerializeField] private List<GameObject> _fires = new();
-    
-    public void SetupFires()
+    public class FireIncidentComponent : IncidentComponent
     {
-        _fires.ForEach(f => f.SetActive(false));
-    }
+        [SerializeField] private List<GameObject> _fires = new();
 
-    public void SetIncident(Incident incident)
-    {
-        if (incident != null)
+        public override void Setup()
         {
-            incident.IntensityChanged -= OnIntensityChanged;
-        }
-
-        if (incident == null)
-        {
-            return;
+            _fires.ForEach(f => f.SetActive(false));
         }
         
-        Incident = incident;
-
-        Incident.IntensityChanged += OnIntensityChanged;
-    }
-
-    private void OnIntensityChanged(Incident incident)
-    {
-        SetIncidentIntensityStep(incident.Intensity);
-    }
-
-    public void SetIncidentIntensityStep(int intensity)
-    {
-        for (int i = 0; i < _fires.Count; i++)
+        protected override void SetIncidentIntensityStep(int intensity)
         {
-            _fires[i].SetActive(i < intensity);
+            for (int i = 0; i < _fires.Count; i++)
+            {
+                _fires[i].SetActive(i < intensity);
+            }
         }
     }
 }
