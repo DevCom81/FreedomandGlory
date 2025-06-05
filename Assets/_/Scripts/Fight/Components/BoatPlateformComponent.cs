@@ -23,18 +23,16 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
     public void OnRightClick(Vector3 position)
     {
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
-        if (!currentCrewSelected)
+        if (currentCrewSelected)
         {
-            return;
+            CrewsToMove.Add(new MovementCrew()
+            {
+                Crew = currentCrewSelected,
+                StartPosition = currentCrewSelected.transform.position,
+                Direction = position - currentCrewSelected.transform.position,
+                Progress = 0f
+            });
         }
-        
-        CrewsToMove.Add(new MovementCrew()
-        {
-            Crew = currentCrewSelected,
-            StartPosition = currentCrewSelected.transform.position,
-            Direction = position - currentCrewSelected.transform.position,
-            Progress = 0f
-        });
     }
 
     void Update()

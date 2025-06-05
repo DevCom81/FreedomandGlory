@@ -4,10 +4,11 @@ using UnityEngine;
 
 public class SelectionManager : SystemManager
 {
+    public event Action<SelectableComponent> Selected;
+    public event Action<SelectableComponent> Unselected;
+    
     public SelectableComponent[] Selectables;
     public SelectableComponent CurrentlySelected { get; private set; }
-    public Action<SelectableComponent> Selected;
-    public Action<SelectableComponent> Unselected;
     
     public override void Initialize(SystemGameManager gameManager)
     {

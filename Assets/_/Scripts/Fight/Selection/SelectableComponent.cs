@@ -3,14 +3,15 @@ using UnityEngine;
 
 public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOver
 {
+    public event Action<SelectableComponent> MouseEntered;
+    public event Action<SelectableComponent> MouseExited;
+    public event Action<SelectableComponent> MouseClicked;
+    public event Action Selected;
+    public event Action Unselected;
+    
     [field: SerializeField] public bool CanBeSelected { get; private set; } = true;
     public bool IsSelected { get; private set; }
     
-    public Action<SelectableComponent> MouseEntered;
-    public Action<SelectableComponent> MouseExited;
-    public Action<SelectableComponent> MouseClicked;
-    public Action Selected;
-    public Action Unselected;
 
     [SerializeField] private GameObject _overGameObjectFeedback;
     [SerializeField] private GameObject _selectedGameObjectFeedback;
