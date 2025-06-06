@@ -58,8 +58,8 @@ namespace Fight
             {
                 throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
             }
-
-            TimerTask.Progress(deltaTime);
+            
+            TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
             OnTaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
