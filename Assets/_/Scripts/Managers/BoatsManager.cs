@@ -4,17 +4,25 @@ using UnityEngine;
 public class BoatsManager : SystemManager
 {
     [field: SerializeField] public ZoneComponent[] ZonesPlayer { get; private set; }
+    [field: SerializeField] public ZoneComponent[] ZonesEnemy { get; private set; }
 
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
 
-        Boat boat = gameManager.GameState.BoatPlayer;
-
-        for (int i = 0; i < boat.Zones.Length; i++)
+        Boat playerBoat = gameManager.GameState.BoatPlayer;
+        Boat enemyBoat = gameManager.GameState.BoatEnnemy;
+        
+        for (int i = 0; i < playerBoat.Zones.Length; i++)
         {
-            ZonesPlayer[i].Initialize(boat.Zones[i], boat.Seconds[0], gameManager, GameManager.GameState.BoatEnnemy);
+            ZonesPlayer[i].Initialize(playerBoat.Zones[i], playerBoat.Seconds[0], gameManager, GameManager.GameState.BoatEnnemy);
         }
+        
+        for (int i = 0; i < enemyBoat.Zones.Length; i++)
+        {
+            ZonesEnemy[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
+        }
+        
         GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
     }
 

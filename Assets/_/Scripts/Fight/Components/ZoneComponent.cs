@@ -23,13 +23,19 @@ public class ZoneComponent : MonoBehaviour
 
     private void OnIncidentAdded(Incident incident)
     {
-        Debug.Log("Incident added: " + incident.DataIncident.Name + " in zone: " + gameObject.name);
         List<IncidentSpawnPoint> freePoints = GetFreeIncidentSpawnPoints();
+        
+        if (freePoints.Count == 0)
+        {
+            Debug.LogWarning("No free incident spawn points available.");
+            return;
+        }
+        
         IncidentSpawnPoint spawnPoint = freePoints[Random.Range(0, freePoints.Count)];
         IncidentComponent spawnedIncidentComponent = Instantiate(incident.DataIncident.IncidentPrefab, spawnPoint.Point.position, Quaternion.identity);
                 
-        spawnedIncidentComponent.SetIncident(incident);
         spawnedIncidentComponent.Setup();
+        spawnedIncidentComponent.SetIncident(incident);
         spawnPoint.CurrentIncidentComponent = spawnedIncidentComponent;
     }
 
