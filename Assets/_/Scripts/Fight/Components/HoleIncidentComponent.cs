@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Fight
 {
@@ -7,7 +8,7 @@ namespace Fight
     {
         public GameObject HoleGameObject;
         
-        [SerializeField] private Vector3 _holeSizeMultiplierByStep = new(1.1f, 1f, 1.1f);
+        [SerializeField] private Vector3 _holeSizeAddedByStep = new(0.2f, 0, 0.2f);
         
         public override void Setup()
         {
@@ -17,7 +18,7 @@ namespace Fight
         protected override void SetIncidentIntensityStep(int _incidentIntensity)
         {
             HoleGameObject.SetActive(_incidentIntensity > 0);
-            Vector3 newScale = _incidentIntensity * _holeSizeMultiplierByStep;
+            Vector3 newScale = Vector3.one + _holeSizeAddedByStep * _incidentIntensity;
             HoleGameObject.transform.localScale = newScale;
         }
     }
