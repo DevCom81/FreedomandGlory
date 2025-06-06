@@ -8,10 +8,11 @@ namespace Fight
     public class Zone
     {
         public event Action<Task> TaskAdded;
+        public event Action<Incident> IncidentAdded;
         public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
-        [field: SerializeField] public List<IncidentSpawnPoint> IncidentSpawnPoints { get; private set; } = new();
+        
 
         public Zone(DataZone dataZone)
         {
@@ -33,38 +34,21 @@ namespace Fight
 
         public Task Impact(DataIncident[] incidents)
         {
-            var freePoints = GetFreeIncidentSpawnPoints();
-            if (UnityEngine.Random.Range(0, 1.0f) < 0.5f && freePoints.Count > 0)
+            if (UnityEngine.Random.Range(0, 1.0f) < 0.5f)
             {
                 DataIncident dataIncident = incidents[UnityEngine.Random.Range(0, 1)];
 
                 var incident = new Incident(dataIncident);
                 var task = new Task(dataIncident.DataTask, incident);
-                var spawnPoint = freePoints[UnityEngine.Random.Range(0, freePoints.Count)];
-                var spawnedIncidentComponent = UnityEngine.Object.Instantiate(dataIncident.IncidentPrefab, spawnPoint.Point.position, Quaternion.identity);
                 
-                spawnedIncidentComponent.SetIncident(incident);
-                spawnedIncidentComponent.Setup();
                 Incidents.Add(incident);
                 Tasks.Add(task);
                 TaskAdded?.Invoke(task);
+                IncidentAdded?.Invoke(incident);
                 return task;
             }
 
             return null;
-        }
-        
-        private List<IncidentSpawnPoint> GetFreeIncidentSpawnPoints()
-        {
-            List<IncidentSpawnPoint> freePoints = new List<IncidentSpawnPoint>();
-            foreach (var spawnPoint in IncidentSpawnPoints)
-            {
-                if (!spawnPoint.IsOccupied)
-                {
-                    freePoints.Add(spawnPoint);
-                }
-            }
-            return freePoints;
         }
     }
 }
