@@ -12,5 +12,6 @@ namespace Fight
         [field: SerializeField] public int ValueDamageHitPoint { get; private set; }
         [field: SerializeField] public int ValueFlood { get; private set; }
         [field: SerializeField] public DataTask DataTask { get; private set; }
+        [field: SerializeField] public IncidentComponent IncidentPrefab { get; private set; }
     }
 }
