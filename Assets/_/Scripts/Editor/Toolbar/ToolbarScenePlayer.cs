@@ -13,7 +13,7 @@ public static class ToolbarScenePlayer
     
     private const string ORIGINAL_SCENE_PREF_KEY = "OriginalScenePathEditor";
     private const string SELECTED_SCENE_PREF_KEY = "SelectedSceneIndexEditor";
-    private const string PLAY_ICON_PATH = "Assets/_/Content/Arts/Editor/PillowInteractiveBlackAndWhite.png";
+    private const string PLAY_ICON_PATH = "Assets/_/Scripts/Editor/Toolbar/PillowInteractiveBlackAndWhite.png";
     
     private static Texture2D _playIcon;
 
