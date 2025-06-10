@@ -29,10 +29,6 @@ public static class ToolbarScenePlayer
                 path => System.IO.Path.GetFileNameWithoutExtension(path),
                 path => path
             );
-        // Ajoute l'option "None (current scene)" en haut de la liste
-        _sceneNameToPath = (new[] { new KeyValuePair<string, string>("None (current scene)", null) })
-            .Concat(_sceneNameToPath)
-            .ToDictionary(kv => kv.Key, kv => kv.Value);
     }
     
     private static void RefreshSceneListBuildIndexOnly()
@@ -50,35 +46,36 @@ public static class ToolbarScenePlayer
     {
         GUILayout.FlexibleSpace();
         var sceneNames = _sceneNameToPath.Keys.ToArray();
-        EditorGUI.BeginChangeCheck();
         _selectedSceneIndex = EditorGUILayout.Popup(_selectedSceneIndex, sceneNames, GUILayout.Width(150));
-        if (EditorGUI.EndChangeCheck())
+        if (GUILayout.Button("Play Selected Scene", GUILayout.Width(160)))
         {
-            
+            PlaySelectedScene();
+        }
+    }
+
+    private static void PlaySelectedScene()
+    {
+        var sceneNames = _sceneNameToPath.Keys.ToArray();
+        if (_selectedSceneIndex >= 0 && _selectedSceneIndex < sceneNames.Length)
+        {
+            var selectedSceneName = sceneNames[_selectedSceneIndex];
+            if (_sceneNameToPath.TryGetValue(selectedSceneName, out var selectedScenePath) && !string.IsNullOrEmpty(selectedScenePath))
+            {
+                EditorPrefs.SetString(ORIGINAL_SCENE_PREF_KEY, EditorSceneManager.GetActiveScene().path);
+                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+                EditorSceneManager.OpenScene(selectedScenePath);
+                EditorApplication.isPlaying = true;
+            }
         }
     }
 
     private static void OnPlayModeChanged(PlayModeStateChange state)
     {
-        var sceneNames = _sceneNameToPath.Keys.ToArray();
-        if (state == PlayModeStateChange.ExitingEditMode && sceneNames.Length > 0)
-        {
-            EditorPrefs.SetString(ORIGINAL_SCENE_PREF_KEY, EditorSceneManager.GetActiveScene().path);
-
-            if (_selectedSceneIndex == 0)
-                return;
-
-            var selectedSceneName = sceneNames[_selectedSceneIndex];
-            if (_sceneNameToPath.TryGetValue(selectedSceneName, out var selectedScenePath) && !string.IsNullOrEmpty(selectedScenePath))
-            {
-                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
-                EditorSceneManager.OpenScene(selectedScenePath);
-            }
-        }
-        else if (state == PlayModeStateChange.EnteredEditMode)
+        if (state == PlayModeStateChange.EnteredEditMode)
         {
             var originalScenePath = EditorPrefs.GetString(ORIGINAL_SCENE_PREF_KEY);
-            EditorSceneManager.OpenScene(originalScenePath);
+            if (!string.IsNullOrEmpty(originalScenePath))
+                EditorSceneManager.OpenScene(originalScenePath);
         }
     }
 }
