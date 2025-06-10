@@ -10,13 +10,14 @@ public static class ToolbarScenePlayer
 {
     private static int _selectedSceneIndex = 0;
     private static Dictionary<string, string> _sceneNameToPath;
-    
     private const string ORIGINAL_SCENE_PREF_KEY = "OriginalScenePathEditor";
+    private static Texture2D _playIcon;
 
     static ToolbarScenePlayer()
     {
         ToolbarExtender.LeftToolbarGUI.Add(OnToolbarGUI);
         RefreshSceneList();
+        _playIcon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_/Content/Arts/Editor/PillowInteractiveBlackAndWhite.png");
         EditorApplication.playModeStateChanged += OnPlayModeChanged;
     }
 
@@ -47,7 +48,8 @@ public static class ToolbarScenePlayer
         GUILayout.FlexibleSpace();
         var sceneNames = _sceneNameToPath.Keys.ToArray();
         _selectedSceneIndex = EditorGUILayout.Popup(_selectedSceneIndex, sceneNames, GUILayout.Width(150));
-        if (GUILayout.Button("Play Selected Scene", GUILayout.Width(160)))
+        GUIContent playContent = _playIcon != null ? new GUIContent("Play", _playIcon) : new GUIContent("Play");
+        if (GUILayout.Button(playContent, GUILayout.Width(64), GUILayout.Height(24)))
         {
             PlaySelectedScene();
         }
