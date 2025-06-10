@@ -40,7 +40,6 @@ public class BoatsManager : SystemManager
                 if (task.Started && !task.TaskPerformed())
                 {
                     task.PerformTask(deltaTime);
-                    // GameManager.GetManager<GameUI>().SetProgressSliderTask(task.Progress);
                 }
             }
         }

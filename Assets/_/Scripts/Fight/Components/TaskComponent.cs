@@ -22,9 +22,6 @@ namespace Fight
         public void OnInterractTask()
         {
             Task.StartTask(Second);
-            // GameUI.SetActive(true);
-            // GameUI.SetTaskName(Task.Name);
-            // GameUI.SetProgressSliderTask(Task.Progress);
         }
     }
 }
