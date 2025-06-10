@@ -46,6 +46,11 @@ public static class HierarchyIconDisplay
 
         Component component = components.Length > 1 ? components[1] : components[0];
 
+        if (component == null)
+        {
+            Debug.LogWarning($"Component is null for GameObject: {obj.name} (Instance ID: {instanceID})");
+            return;
+        }
         Type type = component.GetType();
 
         GUIContent content = EditorGUIUtility.ObjectContent(null, type);
