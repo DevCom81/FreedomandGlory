@@ -36,17 +36,6 @@ public static class ToolbarScenePlayer
             );
     }
     
-    private static void RefreshSceneListBuildIndexOnly()
-    {
-        var scenes = EditorBuildSettings.scenes
-            .Where(s => s.enabled)
-            .Select(s => System.IO.Path.GetFileNameWithoutExtension(s.path))
-            .ToArray();
-        _sceneNameToPath = scenes.Length > 0
-            ? scenes.ToDictionary(name => name, name => (string)null)
-            : new Dictionary<string, string> { { "No Scenes", null } };
-    }
-
     private static void OnToolbarGUI()
     {
         GUILayout.FlexibleSpace();
@@ -83,7 +72,9 @@ public static class ToolbarScenePlayer
         {
             var originalScenePath = EditorPrefs.GetString(ORIGINAL_SCENE_PREF_KEY);
             if (!string.IsNullOrEmpty(originalScenePath))
+            {
                 EditorSceneManager.OpenScene(originalScenePath);
+            }
         }
     }
 }
