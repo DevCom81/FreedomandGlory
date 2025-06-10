@@ -23,15 +23,14 @@ public class ZoneComponent : MonoBehaviour
 
     private void OnIncidentAdded(Incident incident)
     {
-        List<IncidentSpawnPoint> freePoints = GetFreeIncidentSpawnPoints();
+        var spawnPoint = GetRandomAvailableIncidentSpawnPoint();
         
-        if (freePoints.Count == 0)
+        if (spawnPoint == null)
         {
             Debug.LogWarning("No free incident spawn points available.");
             return;
         }
         
-        IncidentSpawnPoint spawnPoint = freePoints[Random.Range(0, freePoints.Count)];
         IncidentComponent spawnedIncidentComponent = Instantiate(incident.DataIncident.IncidentPrefab, spawnPoint.Point.position, Quaternion.identity);
                 
         spawnedIncidentComponent.Setup();
@@ -39,7 +38,17 @@ public class ZoneComponent : MonoBehaviour
         spawnPoint.CurrentIncidentComponent = spawnedIncidentComponent;
     }
 
-    private List<IncidentSpawnPoint> GetFreeIncidentSpawnPoints()
+    private IncidentSpawnPoint GetRandomAvailableIncidentSpawnPoint()
+    {
+        List<IncidentSpawnPoint> freePoints = GetAvailableIncidentSpawnPoints();
+        if (freePoints.Count == 0)
+        {
+            return null;
+        }
+        return freePoints[Random.Range(0, freePoints.Count)];
+    }
+    
+    private List<IncidentSpawnPoint> GetAvailableIncidentSpawnPoints()
     {
         List<IncidentSpawnPoint> freePoints = new List<IncidentSpawnPoint>();
         foreach (var spawnPoint in IncidentSpawnPoints)
