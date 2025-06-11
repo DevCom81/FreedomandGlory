@@ -7,14 +7,16 @@ namespace Fight
     [Serializable]
     public class BoundedValue
     {
-        [field: SerializeField, ReadOnly] public float Value { get; private set; }
-        [field: SerializeField, ReadOnly] public float Min { get; private set; }
-        [field: SerializeField, ReadOnly] public float Max { get; private set; }
+        [field: SerializeField, DynamicMinMaxSlider(nameof(_min), nameof(_max)), ReadOnly, AllowNesting] public float Value { get; private set; }
+        [SerializeField, ReadOnly, AllowNesting] private float _min;
+        [SerializeField, ReadOnly, AllowNesting] private float _max;
+        public float Min => _min;
+        public float Max => _max;
 
         public BoundedValue(float min, float max, float defaultValue = 0)
         {
-            Min = min;
-            Max = max;
+            _min = min;
+            _max = max;
             Value = defaultValue;
         }
 
@@ -37,7 +39,7 @@ namespace Fight
         {
             if (max < Min)
                 throw new System.ArgumentException($"Max value {max} cannot be less than Min value {Min}.");
-            Max = max;
+            _max = max;
             SetValue(Value);
         }
     }
