@@ -16,7 +16,7 @@ namespace Fight
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
 
-        public Boat(float maxHitPoints, float maxFloodPoints, string[] seconds, DataZone[] dataZone)
+        public Boat(float maxHitPoints, float maxFloodPoints, DataSecond[] dataSeconds, DataZone[] dataZone)
         {
             MaxHitPoints = maxHitPoints;
             MaxFloodPoints = maxFloodPoints;
@@ -24,7 +24,7 @@ namespace Fight
             FloodPoints = 0;
 
             Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
-            Seconds = seconds.Select(name => new Second(name)).ToArray();
+            Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
         }
 
         public void DecreaseHitPoints(float amount)

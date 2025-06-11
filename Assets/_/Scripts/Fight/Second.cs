@@ -6,12 +6,12 @@ namespace Fight
     [Serializable]
     public class Second
     {
-        [field: SerializeField] public string Name { get; private set; }
+        [field: SerializeField] public DataSecond Data { get; private set; }
         [field: SerializeField] public Resource Resource { get; private set; }
 
-        public Second(string name)
+        public Second(DataSecond data)
         {
-            Name = name;
+            Data = data;
             Resource = null;
         }
 

@@ -1,27 +1,12 @@
 using System;
+using Fight;
 using UnityEngine;
 
 namespace BattleShip
 {
-    public class CrewComponent : MonoBehaviour, IInputMouseLeftClick
+    public class CrewComponent : MonoBehaviour
     {
-        public event Action<CrewComponent, bool> CrewSelected;
-        public event Action<CrewComponent, bool> CrewOvered;
+        public Second Second;
         [field: SerializeField] public Collider Collider { get; private set; }
-
-        public void OnLeftClick(Vector3 position)
-        {
-            CrewSelected?.Invoke(this, true);
-        }
-
-        void OnMouseEnter()
-        {
-            CrewOvered?.Invoke(this, true);
-        }
-
-        void OnMouseExit()
-        {
-            CrewOvered?.Invoke(this, false);
-        }
     }
 }
