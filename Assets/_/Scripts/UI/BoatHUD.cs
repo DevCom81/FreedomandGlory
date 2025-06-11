@@ -18,11 +18,11 @@ public class BoatHUD : MonoBehaviour
     {
         Boat = boat;
 
-        HitPointsSlider.maxValue = boat.MaxHitPoints;
-        FloodPointsSlider.maxValue = boat.MaxFloodPoints;
+        HitPointsSlider.maxValue = boat.HitPoints.Max;
+        FloodPointsSlider.maxValue = boat.FloodPoints.Max;
 
-        HitPointsSlider.value = boat.HitPoints;
-        FloodPointsSlider.value = boat.FloodPoints;
+        HitPointsSlider.value = boat.HitPoints.Value;
+        FloodPointsSlider.value = boat.FloodPoints.Value;
 
         Incidents.text = string.Empty;
         Tasks.text = string.Empty;
@@ -64,12 +64,12 @@ public class BoatHUD : MonoBehaviour
 
     public void SetHitPoints(float _)
     {
-        HitPointsSlider.value = Boat.HitPoints;
+        HitPointsSlider.value = Boat.HitPoints.Value;
     }
 
     public void SetFloodPoints(float _)
     {
-        FloodPointsSlider.value = Boat.FloodPoints;
+        FloodPointsSlider.value = Boat.FloodPoints.Value;
     }
 
     public void SetIncidents(string incidents)
