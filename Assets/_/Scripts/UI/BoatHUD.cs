@@ -24,16 +24,18 @@ public class BoatHUD : MonoBehaviour
         HitPointsSlider.value = boat.HitPoints;
         FloodPointsSlider.value = boat.FloodPoints;
 
-        Incidents.text = string.Empty;
-        Tasks.text = string.Empty;
+        Incidents.text = boat.Incidents.Length.ToString();
+        Tasks.text = boat.Tasks.Length.ToString();
 
         foreach (var zone in boat.Zones)
         {
-            zone.TaskAdded += AddTask;
+            zone.TaskAdded += OnTaskAdded;
             foreach (var task in zone.Tasks)
             {
-                AddTask(task);
+                OnTaskAdded(task);
             }
+
+            zone.IncidentAdded += OnIncidentAdded;
         }
 
         boat.HitPointsChanged += SetHitPoints;
@@ -43,7 +45,12 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    public void AddTask(Task task)
+    private void OnIncidentAdded(Incident incident)
+    {
+        Incidents.text = Boat.Incidents.Length.ToString();
+    }
+
+    public void OnTaskAdded(Task task)
     {
         GameObject instance = Instantiate(TaskPrefab, TaskList.transform);
         task.OnTaskProgressed += task =>
