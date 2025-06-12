@@ -9,10 +9,8 @@ namespace Fight
     {
         public event Action<float> HitPointsChanged;
         public event Action<float> FloodPointsChanged;
-        [field: SerializeField] public float HitPoints { get; private set; }
-        [field: SerializeField] public float MaxHitPoints { get; private set; }
-        [field: SerializeField] public float FloodPoints { get; private set; }
-        [field: SerializeField] public float MaxFloodPoints { get; private set; }
+        [field: SerializeField] public BoundedValue HitPoints { get; private set; }
+        [field: SerializeField] public BoundedValue FloodPoints { get; private set; }
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
 
@@ -21,10 +19,9 @@ namespace Fight
 
         public Boat(float maxHitPoints, float maxFloodPoints, DataSecond[] dataSeconds, DataZone[] dataZone)
         {
-            MaxHitPoints = maxHitPoints;
-            MaxFloodPoints = maxFloodPoints;
-            HitPoints = maxHitPoints;
-            FloodPoints = 0;
+
+            HitPoints = new BoundedValue(0, maxHitPoints, maxHitPoints);
+            FloodPoints = new BoundedValue(0, maxFloodPoints);
 
             Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
@@ -32,13 +29,13 @@ namespace Fight
 
         public void DecreaseHitPoints(float amount)
         {
-            HitPoints = Mathf.Clamp(HitPoints - amount, 0, MaxHitPoints);
+            HitPoints.DecreaseValue(amount);
             HitPointsChanged?.Invoke(amount);
         }
 
         public void IncreaseFoolPoints(float amount)
         {
-            FloodPoints = Mathf.Clamp(FloodPoints + amount, 0, MaxFloodPoints);
+            FloodPoints.IncreaseValue(amount);
             FloodPointsChanged?.Invoke(amount);
         }
     }
