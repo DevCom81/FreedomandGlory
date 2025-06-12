@@ -11,4 +11,5 @@ public class GameData : ScriptableObject
     [field: SerializeField] public DataTask[] DataTasks { get; private set; }
     [field: SerializeField] public DataIncident[] DataIncidents { get; private set; }
     [field: SerializeField] public DataZone[] DataZones { get; private set; }
+    [field: SerializeField] public DataZone[] DataZonesPlayer { get; private set; }
 }
