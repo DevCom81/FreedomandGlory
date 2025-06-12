@@ -8,6 +8,7 @@ namespace Fight
     public class Zone
     {
         public event Action<Task> TaskAdded;
+        public event Action<Incident> IncidentAdded;
         public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
@@ -30,19 +31,38 @@ namespace Fight
             return task;
         }
 
-        public Task Impact(DataIncident[] incidents)
+        public Incident AddIncident(DataIncident dataIncident)
         {
-            if (UnityEngine.Random.Range(0, 1.0f) < 0.5f)
+            if (dataIncident == null)
             {
-                DataIncident dataIncident = incidents[UnityEngine.Random.Range(0, 1)];
+                throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
+            }
 
-                var incident = new Incident(dataIncident);
-                var task = new Task(dataIncident.DataTask, incident);
+            var incident = new Incident(dataIncident);
+            Incidents.Add(incident);
+            IncidentAdded?.Invoke(incident);
+            return incident;
+        }
 
-                Incidents.Add(incident);
-                Tasks.Add(task);
-                TaskAdded?.Invoke(task);
-                return task;
+        public Task Impact(DataIncident[] _incidents)
+        {
+            if (UnityEngine.Random.Range(0, 1.0f) < 0.5f && Incidents.Count > 0)
+            {
+                Incident incident = Incidents[UnityEngine.Random.Range(0, Incidents.Count)];
+
+                if (incident.Enable == false)
+                {
+                    incident.SetEnable(true);
+                    var task = new Task(incident.DataIncident.DataTask, incident);
+                    Tasks.Add(task);
+                    TaskAdded?.Invoke(task);
+                    IncidentAdded?.Invoke(incident);
+                    return task;
+                }
+                else
+                {
+                    incident.IncreaseIntensity();
+                }
             }
 
             return null;
