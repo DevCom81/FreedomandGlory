@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Fight
 {
@@ -12,6 +13,11 @@ namespace Fight
         public override void Setup()
         {
             _fires.ForEach(f => f.FireObject.SetActive(false));
+            
+            foreach (var fire in _fires)
+            {
+                fire.FireObject.transform.localPosition = fire.LocalPosition + GetRandomPointInRadius(fire.SpawnRadius);
+            }
         }
         
         protected override void SetIncidentIntensityStep(int intensity)
@@ -46,6 +52,15 @@ namespace Fight
                 Gizmos.DrawLine(prevPoint, nextPoint);
                 prevPoint = nextPoint;
             }
+        }
+
+        private Vector3 GetRandomPointInRadius(float radius)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float distance = Mathf.Sqrt(Random.Range(0f, 1f)) * radius;
+            float x = Mathf.Cos(angle) * distance;
+            float z = Mathf.Sin(angle) * distance;
+            return new Vector3(x, 0f, z);
         }
 
         [Serializable]
