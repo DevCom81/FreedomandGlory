@@ -7,9 +7,9 @@ namespace Fight
     [Serializable]
     public class BoundedValue
     {
-        [field: SerializeField, DynamicMinMaxSlider(nameof(_min), nameof(_max)), ReadOnly, AllowNesting] public float Value { get; private set; }
-        [SerializeField, ReadOnly, AllowNesting] private float _min;
-        [SerializeField, ReadOnly, AllowNesting] private float _max;
+        [field: SerializeField, ProgressBar(nameof(_max), EColor.Indigo), AllowNesting] public float Value { get; private set; }
+        private float _min;
+        private float _max;
         public float Min => _min;
         public float Max => _max;
 
