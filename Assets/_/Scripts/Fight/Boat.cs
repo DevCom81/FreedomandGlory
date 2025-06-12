@@ -16,6 +16,9 @@ namespace Fight
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
 
+        public Task[] Tasks => Zones.SelectMany(z => z.Tasks).ToArray();
+        public Incident[] Incidents => Zones.SelectMany(z => z.Incidents).Where(t => t.Enable).ToArray();
+
         public Boat(float maxHitPoints, float maxFloodPoints, DataSecond[] dataSeconds, DataZone[] dataZone)
         {
             MaxHitPoints = maxHitPoints;
