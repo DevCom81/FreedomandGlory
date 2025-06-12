@@ -7,7 +7,7 @@ namespace Fight
     [Serializable]
     public class BoundedValue
     {
-        [field: SerializeField, ProgressBar(nameof(_max), EColor.Indigo), AllowNesting] public float Value { get; private set; }
+        [field: SerializeField, ProgressBar(nameof(_max), EColor.Gray), AllowNesting] public float Value { get; private set; }
         private float _min;
         private float _max;
         public float Min => _min;
