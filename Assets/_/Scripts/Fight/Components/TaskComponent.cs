@@ -7,7 +7,6 @@ namespace Fight
         public Task Task { get; private set; }
         public Second Second { get; private set; }
         [field: SerializeField] public DataTask DataTask { get; private set; }
-        // public GameUI GameUI { get; private set; }
         public SystemGameManager SystemGameManager { get; private set; }
         public Boat BoatOponent { get; private set; }
 
