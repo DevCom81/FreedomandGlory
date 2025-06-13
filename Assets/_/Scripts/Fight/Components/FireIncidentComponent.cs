@@ -7,7 +7,7 @@ namespace Fight
 {
     public class FireIncidentComponent : IncidentComponent
     {
-        [SerializeField] private List<FireSpawnData> _fires = new();
+        [SerializeField] private List<FireSpawnArea> _fires = new();
         
         public override void Setup()
         {
@@ -15,7 +15,7 @@ namespace Fight
             
             foreach (var fire in _fires)
             {
-                fire.FireObject.transform.localPosition = fire.LocalPosition + GetRandomPointInRadius(fire.SpawnRadius);
+                fire.FireObject.transform.localPosition = fire.LocalPosition + Utils.GetRandomPointInRadius(fire.SpawnRadius);
             }
         }
         
@@ -53,17 +53,10 @@ namespace Fight
             }
         }
 
-        private Vector3 GetRandomPointInRadius(float radius)
-        {
-            float angle = Random.Range(0f, Mathf.PI * 2f);
-            float distance = Mathf.Sqrt(Random.Range(0f, 1f)) * radius;
-            float x = Mathf.Cos(angle) * distance;
-            float z = Mathf.Sin(angle) * distance;
-            return new Vector3(x, 0f, z);
-        }
+        
 
         [Serializable]
-        private struct FireSpawnData
+        private struct FireSpawnArea
         {
             public GameObject FireObject;
             public Vector3 LocalPosition;
