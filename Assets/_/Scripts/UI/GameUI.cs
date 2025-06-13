@@ -5,6 +5,7 @@ namespace Fight
     {
         [field: SerializeField] public BoatHUD BoatPlayerHUD { get; private set; }
         [field: SerializeField] public BoatHUD BoatEnemiHUD { get; private set; }
+        [field: SerializeField] public EndGameUI EndGameUI { get; private set; }
 
         public override void Initialize(SystemGameManager gameManager)
         {
@@ -12,6 +13,7 @@ namespace Fight
 
             BoatPlayerHUD.Initialize(gameManager.GameState.BoatPlayer);
             BoatEnemiHUD.Initialize(gameManager.GameState.BoatEnnemy);
+            EndGameUI.Initialize(gameManager);
         }
     }
 }
