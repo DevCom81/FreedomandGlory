@@ -3,14 +3,17 @@ using UnityEngine;
 public class InputManager : SystemManager
 {
     [field: SerializeField] public MonoBehaviour[] InputInterractions { get; private set; }
-    
-    private IMouseOver _currentMouseOver;
+    [SerializeField] private LayerMask _leftClickIgnoreMask = (1 << 2);
+    [SerializeField] private LayerMask _rightClickIgnoreMask = (1 << 2) | (1 << 24);
+
+private IMouseOver _currentMouseOver;
 
     void Update()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
 
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, ~_leftClickIgnoreMask))
         {
             if (hit.collider.TryGetComponent<IMouseOver>(out var mouseOver))
             {
@@ -38,7 +41,11 @@ public class InputManager : SystemManager
                     interraction.InterractionPressed();
                 }
             }
-            else if (Input.GetMouseButtonDown(1))
+        }
+
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, ~_rightClickIgnoreMask))
+        {
+            if (Input.GetMouseButtonDown(1))
             {
                 if (hit.collider.TryGetComponent<IInputMouseRightClick>(out var inputMouse))
                 {

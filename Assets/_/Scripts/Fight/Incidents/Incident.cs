@@ -8,10 +8,11 @@ namespace Fight
     {
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
-        [field: SerializeField] public int Intensity { get; protected set; }
+        [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
         public Timer TimerEffect { get; private set; } = new Timer();
+        public bool Enable { get; private set; } = false;
 
         public Incident(DataIncident dataIncident)
         {
@@ -21,6 +22,17 @@ namespace Fight
             }
 
             DataIncident = dataIncident;
+        }
+
+        public void SetEnable(bool enable)
+        {
+            if (enable == true)
+            {
+                Enable = enable;
+                TimerIntensity = new Timer();
+                TimerEffect = new Timer();
+                Intensity = 1;
+            }
         }
 
         public void PerformIncident(float deltaTime, Boat boat)
@@ -34,7 +46,7 @@ namespace Fight
                 boat.IncreaseFoolPoints(DataIncident.ValueFlood);
             }
 
-            if(TimerIntensity.Finished)
+            if (TimerIntensity.Finished)
             {
                 SetIntensity(Intensity + DataIncident.StepIntensity);
             }
@@ -44,6 +56,11 @@ namespace Fight
         {
             SetIntensity(Intensity - DataIncident.StepIntensity);
         }
+
+        public void IncreaseIntensity()
+        {
+            SetIntensity(Intensity + DataIncident.StepIntensity);
+        }   
 
         private void SetIntensity(int intensity)
         {
