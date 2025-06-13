@@ -1,21 +1,21 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Random = UnityEngine.Random;
+using UnityEngine.Serialization;
 
 namespace Fight
 {
     public class FireIncidentComponent : IncidentComponent
     {
-        [SerializeField] private List<FireSpawnArea> _fires = new();
+        [SerializeField] private List<FlameArea> _fires = new();
         
         public override void Setup()
         {
-            _fires.ForEach(f => f.FireObject.SetActive(false));
+            _fires.ForEach(f => f.Flame.SetActive(false));
             
             foreach (var fire in _fires)
             {
-                fire.FireObject.transform.localPosition = fire.LocalPosition + Utils.GetRandomPointInRadius(fire.SpawnRadius);
+                fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
             }
         }
         
@@ -23,7 +23,7 @@ namespace Fight
         {
             for (int i = 0; i < _fires.Count; i++)
             {
-                _fires[i].FireObject.SetActive(i < intensity);
+                _fires[i].Flame.SetActive(i < intensity);
             }
         }
 
@@ -31,11 +31,11 @@ namespace Fight
         {
             foreach (var fire in _fires)
             {
-                if (fire.FireObject != null)
+                if (fire.Flame != null)
                 {
                     Gizmos.color = Color.red;
-                    var pos = transform.TransformPoint(fire.LocalPosition);
-                    DrawWireCircle(pos, fire.SpawnRadius);
+                    var pos = transform.TransformPoint(fire.Position);
+                    DrawWireCircle(pos, fire.Radius);
                 }
             }
         }
@@ -56,11 +56,11 @@ namespace Fight
         
 
         [Serializable]
-        private struct FireSpawnArea
+        private struct FlameArea
         {
-            public GameObject FireObject;
-            public Vector3 LocalPosition;
-            public float SpawnRadius;
+            public GameObject Flame;
+            public Vector3 Position;
+            public float Radius;
         }
     }
 }
