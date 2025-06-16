@@ -13,6 +13,8 @@ namespace Fight
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
 
+        [HideInInspector] public List<Zone> AdjacentZones;
+
         public Zone(DataZone dataZone)
         {
             DataZone = dataZone ?? throw new ArgumentNullException(nameof(dataZone), "DataZone cannot be null");
