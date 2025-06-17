@@ -61,6 +61,7 @@ public class BoatHUD : MonoBehaviour
         }
         
         GameObject instance = Instantiate(TaskPrefab, TaskList.transform);
+        instance.GetComponentInChildren<TextMeshProUGUI>().text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
             instance.GetComponentInChildren<Slider>().value = task.Progress;
@@ -71,31 +72,32 @@ public class BoatHUD : MonoBehaviour
     {
         Incident incident = task.Incident;
         
-        GameObject taskInstance = Instantiate(TaskPrefab, IncidentTaskList.transform);
+        GameObject taskTextInstance = Instantiate(TaskPrefab, IncidentTaskList.transform);
+        taskTextInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
-            taskInstance.GetComponentInChildren<Slider>().value = task.Progress;
+            taskTextInstance.GetComponentInChildren<Slider>().value = task.Progress;
         };
         
-        GameObject incidentInstance = Instantiate(TaskPrefab, IncidentList.transform);
-        SetIncidentText(incidentInstance, incident);
+        GameObject incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
+        SetIncidentText(incidentTextInstance, incident);
         incident.IncidentPerformed += incident =>
         {
-            incidentInstance.GetComponentInChildren<Slider>().value = incident.TimerEffect.GetProgress();
+            incidentTextInstance.GetComponentInChildren<Slider>().value = incident.TimerEffect.GetProgress();
         };
-        incident.IntensityChanged += incident => SetIncidentText(incidentInstance, incident);
+        incident.IntensityChanged += incident => SetIncidentText(incidentTextInstance, incident);
         
         incident.IncidentCompleted += incident =>
         {
-            Destroy(incidentInstance);
-            Destroy(taskInstance);
+            Destroy(incidentTextInstance);
+            Destroy(taskTextInstance);
             Incidents.text = Boat.Incidents.Length.ToString();
         };
     }
 
-    public void SetIncidentText(GameObject incidentInstance, Incident incident)
+    public void SetIncidentText(GameObject incidentTextInstance, Incident incident)
     {
-        incidentInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{incident.DataIncident.Name} level {incident.Intensity}";
+        incidentTextInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{incident.DataIncident.Name} level {incident.Intensity}";
     }
 
     public void SetMaxHitPoints(float value)
