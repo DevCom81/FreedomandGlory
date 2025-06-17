@@ -1,3 +1,4 @@
+using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
@@ -7,6 +8,8 @@ public class BoatHUD : MonoBehaviour
 {
     [field: SerializeField] public Slider HitPointsSlider { get; private set; }
     [field: SerializeField] public Slider FloodPointsSlider { get; private set; }
+    
+    [field: SerializeField] public TextMeshProUGUI TaskIncidentsQuantity { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Incidents { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Tasks { get; private set; }
     [field: SerializeField] public GameObject TaskList { get; private set; }
@@ -26,8 +29,7 @@ public class BoatHUD : MonoBehaviour
         HitPointsSlider.value = boat.HitPoints.Value;
         FloodPointsSlider.value = boat.FloodPoints.Value;
 
-        Incidents.text = boat.Incidents.Length.ToString();
-        Tasks.text = boat.Tasks.Length.ToString();
+        UpdateTaskCounts();
 
         foreach (var zone in boat.Zones)
         {
@@ -36,8 +38,6 @@ public class BoatHUD : MonoBehaviour
             {
                 OnTaskAdded(task);
             }
-
-            zone.IncidentAdded += OnIncidentAdded;
         }
 
         boat.HitPointsChanged += SetHitPoints;
@@ -45,11 +45,6 @@ public class BoatHUD : MonoBehaviour
 
         boat.FloodPointsChanged += SetFloodPoints;
         boat.FloodPointsChanged += SetFloodPoints;
-    }
-
-    private void OnIncidentAdded(Incident incident)
-    {
-        Incidents.text = Boat.Incidents.Length.ToString();
     }
 
     public void OnTaskAdded(Task task)
@@ -91,14 +86,23 @@ public class BoatHUD : MonoBehaviour
         {
             Destroy(incidentTextInstance);
             Destroy(taskTextInstance);
-            Incidents.text = Boat.Incidents.Length.ToString();
+            UpdateTaskCounts();
         };
+
+        UpdateTaskCounts();
     }
 
-    public void SetIncidentText(GameObject incidentTextInstance, Incident incident)
+    private void SetIncidentText(GameObject incidentTextInstance, Incident incident)
     {
         incidentTextInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{incident.DataIncident.Name} level {incident.Intensity}";
     }
+
+    private void UpdateTaskCounts()
+    {
+        TaskIncidentsQuantity.text = Boat.Tasks.Count(t => t.Incident != null).ToString();
+        Incidents.text = Boat.Incidents.Length.ToString();
+        Tasks.text = Boat.Tasks.Count(t => t.Incident == null).ToString();
+    } 
 
     public void SetMaxHitPoints(float value)
     {
