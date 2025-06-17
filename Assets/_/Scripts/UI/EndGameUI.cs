@@ -10,18 +10,18 @@ namespace Fight
         private Boat _boatPlayer;
         private Boat _boatEnnemy;
         
-        public void Initialize(SystemGameManager gameManager)
+        public void Initialize(Boat boatPlayer, Boat boatEnnemy)
         {
             WinGamePanel.SetActive(false);
             LoseGamePanel.SetActive(false);
             
-            _boatPlayer = gameManager.GameState.BoatPlayer;
-            _boatEnnemy = gameManager.GameState.BoatEnnemy;
+            _boatPlayer = boatPlayer;
+            _boatEnnemy = boatEnnemy;
             
-            _boatPlayer.HitPointsChanged += (_) => { OnBoatDamaged(_boatPlayer); };
-            _boatEnnemy.HitPointsChanged += (_) => { OnBoatDamaged(_boatEnnemy); };
-            _boatPlayer.FloodPointsChanged += (_) => { OnBoatFlooded(_boatPlayer); };
-            _boatEnnemy.FloodPointsChanged += (_) => { OnBoatFlooded(_boatEnnemy); };
+            _boatPlayer.HitPointsChanged += _ => { OnBoatDamaged(_boatPlayer); };
+            _boatEnnemy.HitPointsChanged += _ => { OnBoatDamaged(_boatEnnemy); };
+            _boatPlayer.FloodPointsChanged += _ => { OnBoatFlooded(_boatPlayer); };
+            _boatEnnemy.FloodPointsChanged += _ => { OnBoatFlooded(_boatEnnemy); };
         }
         
         private void OnBoatDamaged(Boat boat)

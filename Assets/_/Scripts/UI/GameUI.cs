@@ -13,7 +13,7 @@ namespace Fight
 
             BoatPlayerHUD.Initialize(gameManager.GameState.BoatPlayer);
             BoatEnemiHUD.Initialize(gameManager.GameState.BoatEnnemy);
-            EndGameUI.Initialize(gameManager);
+            EndGameUI.Initialize(gameManager.GameState.BoatPlayer, gameManager.GameState.BoatEnnemy);
         }
     }
 }
