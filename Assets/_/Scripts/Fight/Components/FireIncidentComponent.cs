@@ -59,7 +59,7 @@ namespace Fight
         private struct FlameArea
         {
             public GameObject Flame;
-            public Vector3 Position;
+            public Vector3 Position => Flame.transform.localPosition;
             public float Radius;
         }
     }
