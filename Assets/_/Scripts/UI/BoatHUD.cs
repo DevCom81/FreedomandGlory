@@ -38,6 +38,8 @@ public class BoatHUD : MonoBehaviour
             {
                 OnTaskAdded(task);
             }
+            
+            zone.IncidentAdded += OnIncidentAdded;
         }
 
         boat.HitPointsChanged += SetHitPoints;
@@ -49,31 +51,40 @@ public class BoatHUD : MonoBehaviour
 
     public void OnTaskAdded(Task task)
     {
+        Transform instanceParent = TaskList.transform;
         if (task.Incident != null)
         {
-            OnIncidentTaskAdded(task);
-            return;
+            instanceParent = IncidentTaskList.transform;
         }
         
-        GameObject instance = Instantiate(TaskPrefab, TaskList.transform);
+        GameObject instance = Instantiate(TaskPrefab, instanceParent);
         instance.GetComponentInChildren<TextMeshProUGUI>().text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
             instance.GetComponentInChildren<Slider>().value = task.Progress;
         };
+        
+        if (task.Incident != null)
+        {
+            OnIncidentTaskAdded(task, instance);
+        }
+        
+        UpdateTaskCounts();
     }
-
-    private void OnIncidentTaskAdded(Task task)
+    
+    private void OnIncidentTaskAdded(Task task, GameObject taskTextInstance)
     {
         Incident incident = task.Incident;
         
-        GameObject taskTextInstance = Instantiate(TaskPrefab, IncidentTaskList.transform);
-        taskTextInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{task.DataTask.Name}";
-        task.OnTaskProgressed += task =>
+        incident.IncidentCompleted += incident =>
         {
-            taskTextInstance.GetComponentInChildren<Slider>().value = task.Progress;
+            Destroy(taskTextInstance);
+            UpdateTaskCounts();
         };
-        
+    }
+    
+    private void OnIncidentAdded(Incident incident)
+    {
         GameObject incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
         SetIncidentText(incidentTextInstance, incident);
         incident.IncidentPerformed += incident =>
@@ -85,11 +96,8 @@ public class BoatHUD : MonoBehaviour
         incident.IncidentCompleted += incident =>
         {
             Destroy(incidentTextInstance);
-            Destroy(taskTextInstance);
             UpdateTaskCounts();
         };
-
-        UpdateTaskCounts();
     }
 
     private void SetIncidentText(GameObject incidentTextInstance, Incident incident)
