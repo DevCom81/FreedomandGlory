@@ -5,8 +5,7 @@ public abstract class IncidentComponent : MonoBehaviour
 {
     public Incident Incident { get; private set; }
     [field: SerializeField] public DataIncident DataIncident { get; private set; }
-
-    public abstract void Setup();
+    public abstract void Activate();
 
     public virtual void Initialize(Incident incident)
     {

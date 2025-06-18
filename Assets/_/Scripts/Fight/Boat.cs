@@ -13,18 +13,30 @@ namespace Fight
         [field: SerializeField] public BoundedValue FloodPoints { get; private set; }
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
+        public DataBoat DataBoat { get; private set; }
 
         public Task[] Tasks => Zones.SelectMany(z => z.Tasks).ToArray();
         public Incident[] Incidents => Zones.SelectMany(z => z.Incidents).Where(t => t.Enable).ToArray();
 
-        public Boat(float maxHitPoints, float maxFloodPoints, DataSecond[] dataSeconds, DataZone[] dataZone)
+        public Boat(DataSecond[] dataSeconds, DataBoat dataBoat)
         {
 
-            HitPoints = new BoundedValue(0, maxHitPoints, maxHitPoints);
-            FloodPoints = new BoundedValue(0, maxFloodPoints);
+            HitPoints = new BoundedValue(0, dataBoat.MaxHitPoints, dataBoat.MaxHitPoints);
+            FloodPoints = new BoundedValue(0, dataBoat.MaxFloodPoints);
 
-            Zones = dataZone.Select(dz => new Zone(dz)).ToArray();
+            DataBoat = dataBoat;
+            Zones = DataBoat.DataZones.Select(dz => new Zone(dz)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
+
+            foreach (var zone in Zones)
+            {
+                foreach (var adjacentZoneData in zone.DataZone.AdjacentZoneDatas)
+                {
+                    var adjacentZone = Zones.FirstOrDefault(z => z.DataZone == adjacentZoneData);
+                    if (adjacentZone != null)
+                        zone.AddAdjacentZone(adjacentZone);
+                }
+            }
         }
 
         public void DecreaseHitPoints(float amount)
