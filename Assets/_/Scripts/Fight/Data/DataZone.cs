@@ -9,6 +9,6 @@ namespace Fight
     {
         [field: SerializeField] public string Name { get; private set; } = "Default Name Zone";
         
-        [field: SerializeField] public List<DataZone> AdjacentZoneDatas { get; private set; } = new();
+        [field: SerializeField] public DataZone[] AdjacentZoneDatas { get; private set; }
     }
 }
