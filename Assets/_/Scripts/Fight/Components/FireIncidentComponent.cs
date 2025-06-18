@@ -11,8 +11,14 @@ namespace Fight
         
         public override void Setup()
         {
-            _fires.ForEach(f => f.Flame.SetActive(false));
-            
+            for (int i = 0; i < _fires.Count; i++)
+            {
+                var area = _fires[i];
+                area.Flame.SetActive(false);
+                area.Position = area.Flame.transform.localPosition;
+                _fires[i] = area;
+            }
+
             foreach (var fire in _fires)
             {
                 fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
@@ -23,7 +29,15 @@ namespace Fight
         {
             for (int i = 0; i < _fires.Count; i++)
             {
-                _fires[i].Flame.SetActive(i < intensity);
+                var flameArea = _fires[i];
+                bool newActive = i < intensity;
+
+                if (!flameArea.Flame.activeSelf && newActive)
+                {
+                    flameArea.Flame.transform.localPosition = flameArea.Position + Utils.GetRandomPointInRadius(flameArea.Radius);
+                }
+                
+                flameArea.Flame.SetActive(newActive);
             }
         }
 
@@ -34,7 +48,7 @@ namespace Fight
                 if (fire.Flame != null)
                 {
                     Gizmos.color = Color.red;
-                    var pos = transform.TransformPoint(fire.Position);
+                    var pos = transform.TransformPoint(fire.Flame.transform.localPosition);
                     DrawWireCircle(pos, fire.Radius);
                 }
             }
@@ -59,7 +73,7 @@ namespace Fight
         private struct FlameArea
         {
             public GameObject Flame;
-            public Vector3 Position => Flame.transform.localPosition;
+            [HideInInspector] public Vector3 Position;
             public float Radius;
         }
     }
