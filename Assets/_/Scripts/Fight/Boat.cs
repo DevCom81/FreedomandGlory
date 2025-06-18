@@ -27,6 +27,16 @@ namespace Fight
             DataBoat = dataBoat;
             Zones = DataBoat.DataZones.Select(dz => new Zone(dz)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
+
+            foreach (var zone in Zones)
+            {
+                foreach (var adjacentZoneData in zone.DataZone.AdjacentZoneDatas)
+                {
+                    var adjacentZone = Zones.FirstOrDefault(z => z.DataZone == adjacentZoneData);
+                    if (adjacentZone != null)
+                        zone.AddAdjacentZone(adjacentZone);
+                }
+            }
         }
 
         public void DecreaseHitPoints(float amount)

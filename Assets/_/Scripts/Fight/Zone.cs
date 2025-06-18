@@ -9,9 +9,10 @@ namespace Fight
     {
         public event Action<Task> TaskAdded;
         public event Action<Incident> IncidentAdded;
-        public DataZone DataZone { get; private set; }
+        [field: SerializeField] public DataZone DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
+        [field: SerializeField] public List<Zone> AdjacentZones { get; private set; } = new();
 
         public Zone(DataZone dataZone)
         {
@@ -42,6 +43,19 @@ namespace Fight
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
             return incident;
+        }
+
+        public void AddAdjacentZone(Zone zone)
+        {
+            if (zone == null)
+            {
+                throw new ArgumentNullException(nameof(zone), "Adjacent Zone cannot be null");
+            }
+
+            if (!AdjacentZones.Contains(zone))
+            {
+                AdjacentZones.Add(zone);
+            }
         }
 
         public Task Impact(DataIncident[] _incidents)
