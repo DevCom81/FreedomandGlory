@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Fight
@@ -7,5 +8,7 @@ namespace Fight
     public class DataZone : ScriptableObject
     {
         [field: SerializeField] public string Name { get; private set; } = "Default Name Zone";
+        
+        [field: SerializeField] public DataZone[] AdjacentZoneDatas { get; private set; }
     }
 }

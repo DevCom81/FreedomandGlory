@@ -25,11 +25,11 @@ public class ZoneComponent : MonoBehaviour
                 if (incident == incidentComponent.Incident)
                 {
                     incidentComponent.Initialize(incident);
-                    incidentComponent.Setup();
+                    incidentComponent.Activate();
                 }
             };
             incidentComponent.Initialize(Zone.AddIncident(incidentComponent.DataIncident));
-            incidentComponent.Setup();
+            incidentComponent.Activate();
         }
     }
 }
