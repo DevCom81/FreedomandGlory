@@ -45,6 +45,19 @@ namespace Fight
             return incident;
         }
 
+        public void AddAdjacentZone(Zone zone)
+        {
+            if (zone == null)
+            {
+                throw new ArgumentNullException(nameof(zone), "Adjacent Zone cannot be null");
+            }
+
+            if (!AdjacentZones.Contains(zone))
+            {
+                AdjacentZones.Add(zone);
+            }
+        }
+
         public Task Impact(DataIncident[] _incidents)
         {
             if (UnityEngine.Random.Range(0, 1.0f) < 0.5f && Incidents.Count > 0)
