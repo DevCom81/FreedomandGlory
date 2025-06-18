@@ -7,6 +7,7 @@ public class TriggerInterraction : MonoBehaviour, IInputInterraction
 {
     public event Action Interracted;
     [field: SerializeField] public UnityEvent EventInterracted { get; private set; }
+    [field: SerializeField] public UnityEvent EventCancelInterract { get; private set; }
     [field: SerializeField] public TriggerCollision TriggerCollision { get; private set; }
     [field: SerializeField, ReadOnly] public bool CanInterract { get; private set; }
     private event Action<TriggerInterraction> _callbackEnterInterract;
@@ -39,7 +40,7 @@ public class TriggerInterraction : MonoBehaviour, IInputInterraction
     {
         CanInterract = false;
         _callbackExitInterract(this);
-
+        EventCancelInterract?.Invoke();
     }
 
     public void ConnectTriggerInterract(Action<TriggerInterraction> enterInterract, Action<TriggerInterraction> exiteInterract)

@@ -41,6 +41,15 @@ namespace Fight
                 throw new InvalidOperationException("Cannot start task: Requirement not met or Second is null.");
             }
         }
+        
+        public void CancelTask()
+        {
+            if (TimerTask.Started)
+            {
+                TimerTask.CancelTimer();
+                OnTaskProgressed?.Invoke(this);
+            }
+        }
 
         public bool CanPerformTask(Second second)
         {
