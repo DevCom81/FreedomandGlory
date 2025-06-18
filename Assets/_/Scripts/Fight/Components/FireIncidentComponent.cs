@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Fight
 {
@@ -9,16 +8,19 @@ namespace Fight
     {
         [SerializeField] private List<FlameArea> _fires = new();
         
-        public override void Setup()
+        public override void Initialize()
         {
             for (int i = 0; i < _fires.Count; i++)
             {
                 var area = _fires[i];
                 area.Flame.SetActive(false);
+                area.Position = Vector3.one;
                 area.Position = area.Flame.transform.localPosition;
-                _fires[i] = area;
             }
+        }
 
+        public override void Activate()
+        {
             foreach (var fire in _fires)
             {
                 fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
@@ -66,8 +68,6 @@ namespace Fight
                 prevPoint = nextPoint;
             }
         }
-
-        
 
         [Serializable]
         private struct FlameArea

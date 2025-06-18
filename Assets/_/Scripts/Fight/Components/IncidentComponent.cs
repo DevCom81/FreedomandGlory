@@ -5,7 +5,8 @@ public abstract class IncidentComponent : MonoBehaviour
 {
     public Incident Incident { get; private set; }
 
-    public abstract void Setup();
+    public abstract void Initialize();
+    public abstract void Activate();
 
     public void SetIncident(Incident incident)
     {
