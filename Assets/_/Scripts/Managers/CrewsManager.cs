@@ -8,7 +8,13 @@ public class CrewsManager : SystemManager
 
     public CrewComponent GetCurrentCrewSelected()
     {
-        GameManager.GetManager<SelectionManager>().CurrentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
+        var currentlySelected = GameManager.GetManager<SelectionManager>().CurrentlySelected;
+        if (!currentlySelected)
+        {
+            return null;
+        }
+        
+        currentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
         return crew;
     }
 
