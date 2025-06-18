@@ -4,9 +4,16 @@ using UnityEngine;
 public abstract class IncidentComponent : MonoBehaviour
 {
     public Incident Incident { get; private set; }
+    [field: SerializeField] public DataIncident DataIncident { get; private set; }
 
     public abstract void Initialize();
     public abstract void Activate();
+
+    public virtual void Initialize(Incident incident)
+    {
+        Incident = incident;
+        Incident.IntensityChanged += OnIntensityChanged;
+    }
 
     public void SetIncident(Incident incident)
     {
@@ -30,5 +37,5 @@ public abstract class IncidentComponent : MonoBehaviour
         SetIncidentIntensityStep(incident.Intensity);
     }
 
-    protected abstract void SetIncidentIntensityStep(int _incidentIntensity);
+    public abstract void SetIncidentIntensityStep(int _incidentIntensity);
 }
