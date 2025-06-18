@@ -15,7 +15,7 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public GameObject TaskList { get; private set; }
     [field: SerializeField] public GameObject IncidentTaskList { get; private set; }
     [field: SerializeField] public GameObject IncidentList { get; private set; }
-    [field: SerializeField] public GameObject TaskPrefab { get; private set; }
+    [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
 
     public Boat Boat { get; private set; }
 
@@ -57,16 +57,16 @@ public class BoatHUD : MonoBehaviour
             instanceParent = IncidentTaskList.transform;
         }
         
-        GameObject instance = Instantiate(TaskPrefab, instanceParent);
-        instance.GetComponentInChildren<TextMeshProUGUI>().text = $"{task.DataTask.Name}";
+        TaskProgressUI instance = Instantiate(TaskPrefab, instanceParent);
+        instance.TaskNameText.text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
-            instance.GetComponentInChildren<Slider>().value = task.Progress;
+            instance.TaskProgressSlider.value = task.Progress;
         };
         
         if (task.Incident != null)
         {
-            OnIncidentTaskAdded(task, instance);
+            OnIncidentTaskAdded(task, instance.gameObject);
         }
         
         UpdateTaskCounts();
@@ -85,11 +85,11 @@ public class BoatHUD : MonoBehaviour
     
     private void OnIncidentAdded(Incident incident)
     {
-        GameObject incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
+        TaskProgressUI incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
         SetIncidentText(incidentTextInstance, incident);
         incident.IncidentPerformed += incident =>
         {
-            incidentTextInstance.GetComponentInChildren<Slider>().value = incident.TimerEffect.GetProgress();
+            incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.GetProgress();
         };
         incident.IntensityChanged += incident => SetIncidentText(incidentTextInstance, incident);
         
@@ -100,9 +100,9 @@ public class BoatHUD : MonoBehaviour
         };
     }
 
-    private void SetIncidentText(GameObject incidentTextInstance, Incident incident)
+    private void SetIncidentText(TaskProgressUI incidentTextInstance, Incident incident)
     {
-        incidentTextInstance.GetComponentInChildren<TextMeshProUGUI>().text = $"{incident.DataIncident.Name} level {incident.Intensity}";
+        incidentTextInstance.TaskNameText.text = $"{incident.DataIncident.Name} level {incident.Intensity}";
     }
 
     private void UpdateTaskCounts()
