@@ -8,8 +8,9 @@ namespace Fight
         
         [SerializeField] private Vector3 _holeSizeAddedByStep = new(0.2f, 0, 0.2f);
 
-        public override void Initialize()
+        public override void Initialize(Incident incident)
         {
+            base.Initialize(incident);
             HoleGameObject.SetActive(false);
         }
 
@@ -18,7 +19,7 @@ namespace Fight
             throw new System.NotImplementedException();
         }
 
-        protected override void SetIncidentIntensityStep(int _incidentIntensity)
+        public override void SetIncidentIntensityStep(int _incidentIntensity)
         {
             HoleGameObject.SetActive(_incidentIntensity > 0);
             Vector3 newScale = Vector3.one + _holeSizeAddedByStep * _incidentIntensity;

@@ -8,8 +8,9 @@ namespace Fight
     {
         [SerializeField] private List<FlameArea> _fires = new();
         
-        public override void Initialize()
+        public override void Initialize(Incident incident)
         {
+            base.Initialize(incident);
             for (int i = 0; i < _fires.Count; i++)
             {
                 var area = _fires[i];
