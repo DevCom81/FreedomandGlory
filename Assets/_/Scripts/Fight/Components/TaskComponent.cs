@@ -23,9 +23,9 @@ namespace Fight
             Task.StartTask(Second);
         }
 
-        public void OnCancelInterractTask()
+        public void OnAbortInterractTask()
         {
-            Task.CancelTask();
+            Task.AbortTask();
         }
     }
 }

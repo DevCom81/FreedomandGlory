@@ -42,7 +42,7 @@ namespace Fight
             }
         }
         
-        public void CancelTask()
+        public void AbortTask()
         {
             if (TimerTask.Started)
             {
