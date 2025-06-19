@@ -8,6 +8,7 @@ namespace Fight
     public class Task
     {
         public event Action<Task> OnTaskCompleted;
+        public event Action<Task> OnTaskAborted;
         public event Action<Task> OnTaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
@@ -47,7 +48,7 @@ namespace Fight
             if (TimerTask.Started)
             {
                 TimerTask.CancelTimer();
-                OnTaskProgressed?.Invoke(this);
+                OnTaskAborted?.Invoke(this);
             }
         }
 
