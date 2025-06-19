@@ -33,13 +33,22 @@ public class BoatsManager : SystemManager
 
     private void OnTimeUpdated(float deltaTime)
     {
-        foreach (var zone in GameManager.GameState.BoatPlayer.Zones)
+        var playerBoat = GameManager.GameState.BoatPlayer;
+        foreach (var zone in playerBoat.Zones)
         {
             foreach (var task in zone.Tasks)
             {
                 if (task.Started && !task.TaskPerformed())
                 {
                     task.PerformTask(deltaTime);
+                }
+            }
+
+            foreach (var incident in zone.Incidents)
+            {
+                if (incident.Enable)
+                {
+                    incident.PerformIncident(deltaTime, playerBoat);
                 }
             }
         }
