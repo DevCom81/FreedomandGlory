@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace Fight
@@ -10,18 +11,24 @@ namespace Fight
         public event Action<Incident> IntensityChanged;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
+        public Zone Zone { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
         public Timer TimerEffect { get; private set; } = new Timer();
         public bool Enable { get; private set; } = false;
 
-        public Incident(DataIncident dataIncident)
+        public Incident(DataIncident dataIncident, Zone zone)
         {
             if (dataIncident == null)
             {
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
+            if (zone == null)
+            {
+                throw new ArgumentNullException(nameof(zone), "Zone cannot be null");
+            }
 
             DataIncident = dataIncident;
+            Zone = zone;
         }
 
         public void SetEnable(bool enable)
@@ -33,6 +40,12 @@ namespace Fight
                 TimerEffect = new Timer();
                 Intensity = 1;
             }
+        }
+
+        public Task EnableIncident()
+        {
+            SetEnable(true);
+            return Zone.OnIncidentEnabled(this);
         }
 
         public void PerformIncident(float deltaTime, Boat boat)
@@ -48,7 +61,7 @@ namespace Fight
 
             if (TimerIntensity.Finished)
             {
-                SetIntensity(Intensity + DataIncident.StepIntensity);
+                IncreaseIntensity();
             }
         }
 
@@ -60,7 +73,12 @@ namespace Fight
         public void IncreaseIntensity()
         {
             SetIntensity(Intensity + DataIncident.StepIntensity);
-        }   
+            
+            if (DataIncident.IsSpreading)
+            {
+                TrySpreadIncident();
+            }
+        }
 
         private void SetIntensity(int intensity)
         {
@@ -72,6 +90,29 @@ namespace Fight
             {
                 IncidentCompleted?.Invoke(this);
             }
+        }
+        
+        private void TrySpreadIncident()
+        {
+            foreach (var adjacentZone in Zone.AdjacentZones)
+            {
+                var newIncident = adjacentZone.Incidents
+                    .Where(i => i.IsTheSameIncidentType(this))
+                    .OrderBy(i => UnityEngine.Random.value)
+                    .FirstOrDefault();
+                if (newIncident == null)
+                {
+                    continue;
+                }
+                
+                newIncident.SetEnable(true);
+                
+            }
+        }
+
+        public bool IsTheSameIncidentType(Incident otherIncident)
+        {
+            return DataIncident == otherIncident.DataIncident;
         }
     }
 }

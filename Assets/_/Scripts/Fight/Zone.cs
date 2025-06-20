@@ -39,10 +39,19 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
 
-            var incident = new Incident(dataIncident);
+            var incident = new Incident(dataIncident, this);
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
             return incident;
+        }
+
+        public Task OnIncidentEnabled(Incident incident)
+        {
+            var task = new Task(incident.DataIncident.DataTask, incident);
+            Tasks.Add(task);
+            TaskAdded?.Invoke(task);
+            IncidentAdded?.Invoke(incident);
+            return task;
         }
 
         public void AddAdjacentZone(Zone zone)
@@ -66,12 +75,7 @@ namespace Fight
 
                 if (incident.Enable == false)
                 {
-                    incident.SetEnable(true);
-                    var task = new Task(incident.DataIncident.DataTask, incident);
-                    Tasks.Add(task);
-                    TaskAdded?.Invoke(task);
-                    IncidentAdded?.Invoke(incident);
-                    return task;
+                    return incident.EnableIncident();
                 }
                 else
                 {
