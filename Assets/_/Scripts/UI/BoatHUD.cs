@@ -86,12 +86,12 @@ public class BoatHUD : MonoBehaviour
     private void OnIncidentAdded(Incident incident)
     {
         TaskProgressUI incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
-        SetIncidentText(incidentTextInstance, incident);
+        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
         incident.IncidentPerformed += incident =>
         {
             incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
         };
-        incident.IntensityChanged += incident => SetIncidentText(incidentTextInstance, incident);
+        incident.IntensityChanged += incident => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
         
         incident.IncidentCompleted += incident =>
         {
@@ -100,10 +100,7 @@ public class BoatHUD : MonoBehaviour
         };
     }
 
-    private void SetIncidentText(TaskProgressUI incidentTextInstance, Incident incident)
-    {
-        incidentTextInstance.TaskNameText.text = $"{incident.DataIncident.Name} level {incident.Intensity}";
-    }
+    
 
     private void UpdateTaskCounts()
     {
