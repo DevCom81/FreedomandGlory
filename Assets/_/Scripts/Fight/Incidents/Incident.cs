@@ -78,7 +78,7 @@ namespace Fight
         {
             SetIntensity(Intensity + DataIncident.StepIntensity);
             
-            if (DataIncident.IsSpreading)
+            if (DataIncident.IsSpreading && UnityEngine.Random.value < DataIncident.SpreadingChance)
             {
                 TrySpreadIncident();
             }
