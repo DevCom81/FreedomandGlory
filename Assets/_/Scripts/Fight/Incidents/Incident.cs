@@ -38,6 +38,8 @@ namespace Fight
                 Enable = enable;
                 TimerIntensity = new Timer();
                 TimerEffect = new Timer();
+                TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
+                TimerEffect.StartTimer(DataIncident.TimeoutEffect);
                 Intensity = 1;
             }
         }
@@ -57,11 +59,13 @@ namespace Fight
             {
                 boat.DecreaseHitPoints(DataIncident.ValueDamageHitPoint);
                 boat.IncreaseFoolPoints(DataIncident.ValueFlood);
+                TimerEffect.StartTimer(DataIncident.TimeoutEffect);
             }
 
             if (TimerIntensity.Finished)
             {
                 IncreaseIntensity();
+                TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
             }
         }
 
@@ -97,16 +101,17 @@ namespace Fight
             foreach (var adjacentZone in Zone.AdjacentZones)
             {
                 var newIncident = adjacentZone.Incidents
-                    .Where(i => i.IsTheSameIncidentType(this))
+                    .Where(i => i.IsTheSameIncidentType(this) && !i.Enable)
                     .OrderBy(i => UnityEngine.Random.value)
                     .FirstOrDefault();
+                
                 if (newIncident == null)
                 {
                     continue;
                 }
-                
-                newIncident.SetEnable(true);
-                
+
+                newIncident.EnableIncident();
+                return;
             }
         }
 
