@@ -8,6 +8,7 @@ namespace Fight
     public class Task
     {
         public event Action<Task> OnTaskCompleted;
+        public event Action<Task> OnTaskAborted;
         public event Action<Task> OnTaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
@@ -39,6 +40,15 @@ namespace Fight
             else
             {
                 throw new InvalidOperationException("Cannot start task: Requirement not met or Second is null.");
+            }
+        }
+        
+        public void AbortTask()
+        {
+            if (TimerTask.Started)
+            {
+                TimerTask.CancelTimer();
+                OnTaskAborted?.Invoke(this);
             }
         }
 

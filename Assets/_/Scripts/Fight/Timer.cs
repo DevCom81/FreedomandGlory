@@ -23,6 +23,13 @@ namespace Fight
         {
             Finished = true;
         }
+        
+        public void CancelTimer()
+        {
+            TimeLeft = 0;
+            Started = false;
+            Finished = false;
+        }
 
         public void Progress(float deltaTime)
         {
@@ -36,6 +43,12 @@ namespace Fight
                 Finished = true;
                 Started = false;
             }
+        }
+        
+        public float NormalizedProgress()
+        {
+            if (WaitTime <= 0f) return 0f;
+            return 1f - (TimeLeft / WaitTime);
         }
     }
 }
