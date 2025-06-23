@@ -2,6 +2,7 @@ using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Pool;
 using UnityEngine.UI;
 
 public class BoatHUD : MonoBehaviour
@@ -17,11 +18,22 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public GameObject IncidentList { get; private set; }
     [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
 
+    private ObjectPool<TaskProgressUI> _taskProgressPool;
+    [SerializeField] private int _poolSize = 10;
+
     public Boat Boat { get; private set; }
 
     public void Initialize(Boat boat)
     {
         Boat = boat;
+
+        _taskProgressPool = new ObjectPool<TaskProgressUI>(
+            createFunc: () => Instantiate(TaskPrefab),
+            actionOnGet: (ui) => ui.gameObject.SetActive(true),
+            actionOnRelease: (ui) => ui.gameObject.SetActive(false),
+            collectionCheck: false,
+            defaultCapacity: _poolSize
+        );
 
         HitPointsSlider.maxValue = boat.HitPoints.Max;
         FloodPointsSlider.maxValue = boat.FloodPoints.Max;
@@ -49,6 +61,13 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
+    private TaskProgressUI GetPooledTaskProgressUI(Transform parent)
+    {
+        var instance = _taskProgressPool.Get();
+        instance.transform.SetParent(parent, false);
+        return instance;
+    }
+
     public void OnTaskAdded(Task task)
     {
         Transform instanceParent = TaskList.transform;
@@ -57,7 +76,7 @@ public class BoatHUD : MonoBehaviour
             instanceParent = IncidentTaskList.transform;
         }
         
-        TaskProgressUI instance = Instantiate(TaskPrefab, instanceParent);
+        TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
@@ -66,26 +85,26 @@ public class BoatHUD : MonoBehaviour
         
         if (task.Incident != null)
         {
-            OnIncidentTaskAdded(task, instance.gameObject);
+            OnIncidentTaskAdded(task, instance);
         }
         
         UpdateTaskCounts();
     }
     
-    private void OnIncidentTaskAdded(Task task, GameObject taskTextInstance)
+    private void OnIncidentTaskAdded(Task task, TaskProgressUI taskUI)
     {
         Incident incident = task.Incident;
         
         incident.IncidentCompleted += incident =>
         {
-            Destroy(taskTextInstance);
+            _taskProgressPool.Release(taskUI);
             UpdateTaskCounts();
         };
     }
     
     private void OnIncidentAdded(Incident incident)
     {
-        TaskProgressUI incidentTextInstance = Instantiate(TaskPrefab, IncidentList.transform);
+        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
         incident.IncidentPerformed += incident =>
         {
@@ -95,7 +114,7 @@ public class BoatHUD : MonoBehaviour
         
         incident.IncidentCompleted += incident =>
         {
-            Destroy(incidentTextInstance);
+            _taskProgressPool.Release(incidentTextInstance);
             UpdateTaskCounts();
         };
     }
