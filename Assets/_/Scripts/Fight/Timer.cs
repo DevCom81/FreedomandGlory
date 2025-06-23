@@ -37,5 +37,11 @@ namespace Fight
                 Started = false;
             }
         }
+        
+        public float NormalizedProgress()
+        {
+            if (WaitTime <= 0f) return 0f;
+            return 1f - (TimeLeft / WaitTime);
+        }
     }
 }
