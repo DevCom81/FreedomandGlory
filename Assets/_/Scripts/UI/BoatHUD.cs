@@ -1,16 +1,25 @@
+using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Pool;
 using UnityEngine.UI;
 
 public class BoatHUD : MonoBehaviour
 {
     [field: SerializeField] public Slider HitPointsSlider { get; private set; }
     [field: SerializeField] public Slider FloodPointsSlider { get; private set; }
+    
+    [field: SerializeField] public TextMeshProUGUI TaskIncidentsQuantity { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Incidents { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Tasks { get; private set; }
     [field: SerializeField] public GameObject TaskList { get; private set; }
-    [field: SerializeField] public GameObject TaskPrefab { get; private set; }
+    [field: SerializeField] public GameObject IncidentTaskList { get; private set; }
+    [field: SerializeField] public GameObject IncidentList { get; private set; }
+    [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
+
+    private ObjectPool<TaskProgressUI> _taskProgressPool;
+    [SerializeField] private int _poolSize = 10;
 
     public Boat Boat { get; private set; }
 
@@ -18,14 +27,21 @@ public class BoatHUD : MonoBehaviour
     {
         Boat = boat;
 
+        _taskProgressPool = new ObjectPool<TaskProgressUI>(
+            createFunc: () => Instantiate(TaskPrefab),
+            actionOnGet: (ui) => ui.gameObject.SetActive(true),
+            actionOnRelease: (ui) => ui.gameObject.SetActive(false),
+            collectionCheck: false,
+            defaultCapacity: _poolSize
+        );
+
         HitPointsSlider.maxValue = boat.HitPoints.Max;
         FloodPointsSlider.maxValue = boat.FloodPoints.Max;
 
         HitPointsSlider.value = boat.HitPoints.Value;
         FloodPointsSlider.value = boat.FloodPoints.Value;
 
-        Incidents.text = boat.Incidents.Length.ToString();
-        Tasks.text = boat.Tasks.Length.ToString();
+        UpdateTaskCounts();
 
         foreach (var zone in boat.Zones)
         {
@@ -34,7 +50,7 @@ public class BoatHUD : MonoBehaviour
             {
                 OnTaskAdded(task);
             }
-
+            
             zone.IncidentAdded += OnIncidentAdded;
         }
 
@@ -45,19 +61,72 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    private void OnIncidentAdded(Incident incident)
+    private TaskProgressUI GetPooledTaskProgressUI(Transform parent)
     {
-        Incidents.text = Boat.Incidents.Length.ToString();
+        var instance = _taskProgressPool.Get();
+        instance.transform.SetParent(parent, false);
+        return instance;
     }
 
     public void OnTaskAdded(Task task)
     {
-        GameObject instance = Instantiate(TaskPrefab, TaskList.transform);
+        Transform instanceParent = TaskList.transform;
+        if (task.Incident != null)
+        {
+            instanceParent = IncidentTaskList.transform;
+        }
+        
+        TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
+        instance.TaskNameText.text = $"{task.DataTask.Name}";
         task.OnTaskProgressed += task =>
         {
-            instance.GetComponentInChildren<Slider>().value = task.Progress;
+            instance.TaskProgressSlider.value = task.Progress;
+        };
+        
+        if (task.Incident != null)
+        {
+            OnIncidentTaskAdded(task, instance);
+        }
+        
+        UpdateTaskCounts();
+    }
+    
+    private void OnIncidentTaskAdded(Task task, TaskProgressUI taskUI)
+    {
+        Incident incident = task.Incident;
+        
+        incident.IncidentCompleted += incident =>
+        {
+            _taskProgressPool.Release(taskUI);
+            UpdateTaskCounts();
         };
     }
+    
+    private void OnIncidentAdded(Incident incident)
+    {
+        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
+        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        incident.IncidentPerformed += incident =>
+        {
+            incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
+        };
+        incident.IntensityChanged += incident => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        
+        incident.IncidentCompleted += incident =>
+        {
+            _taskProgressPool.Release(incidentTextInstance);
+            UpdateTaskCounts();
+        };
+    }
+
+    
+
+    private void UpdateTaskCounts()
+    {
+        TaskIncidentsQuantity.text = Boat.Tasks.Count(t => t.Incident != null).ToString();
+        Incidents.text = Boat.Incidents.Length.ToString();
+        Tasks.text = Boat.Tasks.Count(t => t.Incident == null).ToString();
+    } 
 
     public void SetMaxHitPoints(float value)
     {
