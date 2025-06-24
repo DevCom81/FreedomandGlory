@@ -23,12 +23,12 @@ public class BoatsManager : SystemManager
             ZonesEnemy[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
         }
 
-        GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
+        GameManager.GetManager<TimeManager>().TimeUpdated += TimeUpdated;
     }
 
     void OnDisable()
     {
-        GameManager.GetManager<TimeManager>().OnTimeUpdated -= OnTimeUpdated;
+        GameManager.GetManager<TimeManager>().TimeUpdated -= TimeUpdated;
     }
 
     private void OnTimeUpdated(float deltaTime)
