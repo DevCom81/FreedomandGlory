@@ -23,6 +23,10 @@ public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOv
 
     public void OnSelect()
     {
+        if (!CanBeSelected)
+        {
+            return;
+        }
         Selected?.Invoke();
         IsSelected = true;
         
@@ -40,11 +44,21 @@ public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOv
 
     public void OnLeftClick(Vector3 position)
     {
+        if (!CanBeSelected)
+        {
+            return;
+        }
+        
         MouseClicked?.Invoke(this);
     }
 
     public void OnMouseEnter()
     {
+        if (!CanBeSelected)
+        {
+            return;
+        }
+        
         MouseEntered?.Invoke(this);
         if (!IsSelected)
         {
