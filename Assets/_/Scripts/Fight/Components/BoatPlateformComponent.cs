@@ -5,6 +5,9 @@ using BattleShip;
 using UnityEngine;
 
 [Serializable]
+/*
+ Should be moved to CrewComponent
+*/
 public class MovementCrew
 {
     public CrewComponent Crew;
