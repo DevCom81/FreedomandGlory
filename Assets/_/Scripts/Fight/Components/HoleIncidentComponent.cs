@@ -16,7 +16,6 @@ namespace Fight
 
         public override void Activate()
         {
-            throw new System.NotImplementedException();
         }
 
         public override void SetIncidentIntensityStep(int _incidentIntensity)
