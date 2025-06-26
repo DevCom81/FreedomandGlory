@@ -40,7 +40,7 @@ namespace Fight
                 TimerEffect = new Timer();
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
                 TimerEffect.StartTimer(DataIncident.TimeoutEffect);
-                Intensity = 1;
+                SetIntensity(1);
             }
         }
 
