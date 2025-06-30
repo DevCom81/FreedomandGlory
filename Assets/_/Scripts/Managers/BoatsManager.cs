@@ -12,17 +12,17 @@ public class BoatsManager : SystemManager
 
         Boat playerBoat = gameManager.GameState.BoatPlayer;
         Boat enemyBoat = gameManager.GameState.BoatEnnemy;
-        
+
         for (int i = 0; i < playerBoat.Zones.Length; i++)
         {
             ZonesPlayer[i].Initialize(playerBoat.Zones[i], playerBoat.Seconds[0], gameManager, GameManager.GameState.BoatEnnemy);
         }
-        
+
         for (int i = 0; i < enemyBoat.Zones.Length; i++)
         {
             ZonesEnemy[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
         }
-        
+
         GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
     }
 
@@ -33,13 +33,24 @@ public class BoatsManager : SystemManager
 
     private void OnTimeUpdated(float deltaTime)
     {
-        foreach (var zone in GameManager.GameState.BoatPlayer.Zones)
+        foreach (var boat in new[] { GameManager.GameState.BoatPlayer, GameManager.GameState.BoatEnnemy })
         {
-            foreach (var task in zone.Tasks)
+            foreach (var zone in boat.Zones)
             {
-                if (task.Started && !task.TaskPerformed())
+                foreach (var task in zone.Tasks)
                 {
-                    task.PerformTask(deltaTime);
+                    if (task.Started && !task.TaskPerformed())
+                    {
+                        task.PerformTask(deltaTime);
+                    }
+                }
+
+                foreach (var incident in zone.Incidents)
+                {
+                    if (incident.Enable)
+                    {
+                        incident.PerformIncident(deltaTime, boat);
+                    }
                 }
             }
         }

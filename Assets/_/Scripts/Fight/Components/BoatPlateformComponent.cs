@@ -5,12 +5,15 @@ using BattleShip;
 using UnityEngine;
 
 [Serializable]
+/*
+ Should be moved to CrewComponent
+*/
 public class MovementCrew
 {
     public CrewComponent Crew;
     public Vector3 StartPosition;
+    public Vector3 EndPosition;
     public Vector3 Direction;
-    public float Progress;
 }
 
 public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
@@ -25,12 +28,17 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
         if (currentCrewSelected)
         {
+            var oldMovement = CrewsToMove.FirstOrDefault(x => x.Crew == currentCrewSelected);
+            if (oldMovement != null)
+            {
+                CrewsToMove.Remove(oldMovement);
+            }
             CrewsToMove.Add(new MovementCrew()
             {
                 Crew = currentCrewSelected,
                 StartPosition = currentCrewSelected.transform.position,
+                EndPosition = position,
                 Direction = position - currentCrewSelected.transform.position,
-                Progress = 0f
             });
         }
     }
@@ -39,13 +47,16 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
     {
         foreach (var entry in CrewsToMove)
         {
-            entry.Progress = Mathf.Clamp(entry.Progress + Time.deltaTime, 0f, 1f);
-            entry.Crew.transform.position = entry.StartPosition + entry.Direction * entry.Progress;
+            entry.Crew.transform.position = Vector3.MoveTowards(
+                entry.Crew.transform.position,
+                entry.EndPosition,
+                Time.deltaTime * entry.Crew.Second.Data.MovementSpeed
+            );
         }
 
         foreach (var entry in CrewsToMove.ToList())
         {
-            if (entry.Progress >= 1)
+            if (Vector3.Distance(entry.Crew.transform.position, entry.EndPosition) < Mathf.Epsilon)
             {
                 CrewsToMove.Remove(entry);
             }

@@ -9,6 +9,7 @@ namespace Fight
     {
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
+        public event Action<Incident> IncidentPerformed;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         public Zone Zone { get; private set; }
@@ -67,6 +68,8 @@ namespace Fight
                 IncreaseIntensity();
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
             }
+            
+            IncidentPerformed?.Invoke(this);
         }
 
         public void DecreaseIntensity()

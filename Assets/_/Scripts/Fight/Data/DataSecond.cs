@@ -6,6 +6,7 @@ public class DataSecond : ScriptableObject
 {
     [field: SerializeField] public string Name { get; private set; }
     [field: SerializeField] public Role Role { get; private set; }
+    [field: SerializeField] public float MovementSpeed { get; private set; } = 1;
 
     public float GetTaskEfficiency(DataTask task)
     {

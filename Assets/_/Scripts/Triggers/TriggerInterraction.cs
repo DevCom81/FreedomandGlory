@@ -39,7 +39,6 @@ public class TriggerInterraction : MonoBehaviour, IInputInterraction
     {
         CanInterract = false;
         _callbackExitInterract(this);
-
     }
 
     public void ConnectTriggerInterract(Action<TriggerInterraction> enterInterract, Action<TriggerInterraction> exiteInterract)
