@@ -16,6 +16,5 @@ namespace Fight
 
         [field: SerializeField] public float SpreadingChance { get; private set; }
         [field: SerializeField] public DataTask DataTask { get; private set; }
-        [field: SerializeField] public IncidentComponent IncidentPrefab { get; private set; }
     }
 }
