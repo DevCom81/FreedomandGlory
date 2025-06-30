@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEngine;
 
 namespace Fight
@@ -10,6 +9,8 @@ namespace Fight
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
         public event Action<Incident> IncidentPerformed;
+        public event Action<Incident> IncidentEnabled;
+        public event Action<Incident> IncidentTrySpread;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         public Zone Zone { get; private set; }
@@ -45,10 +46,10 @@ namespace Fight
             }
         }
 
-        public Task EnableIncident()
+        public void EnableIncident()
         {
             SetEnable(true);
-            return Zone.OnIncidentEnabled(this);
+            IncidentEnabled?.Invoke(this);
         }
 
         public void PerformIncident(float deltaTime, Boat boat)
@@ -83,7 +84,7 @@ namespace Fight
             
             if (DataIncident.IsSpreading && UnityEngine.Random.value < DataIncident.SpreadingChance)
             {
-                TrySpreadIncident();
+                IncidentTrySpread?.Invoke(this);
             }
         }
 
@@ -96,25 +97,6 @@ namespace Fight
             if (Intensity <= 0)
             {
                 IncidentCompleted?.Invoke(this);
-            }
-        }
-        
-        private void TrySpreadIncident()
-        {
-            foreach (var adjacentZone in Zone.AdjacentZones)
-            {
-                var newIncident = adjacentZone.Incidents
-                    .Where(i => i.IsTheSameIncidentType(this) && !i.Enable)
-                    .OrderBy(i => UnityEngine.Random.value)
-                    .FirstOrDefault();
-                
-                if (newIncident == null)
-                {
-                    continue;
-                }
-
-                newIncident.EnableIncident();
-                return;
             }
         }
 

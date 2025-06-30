@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Fight
 {
@@ -42,16 +44,41 @@ namespace Fight
             var incident = new Incident(dataIncident, this);
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
+            incident.IncidentTrySpread += TrySpreadIncident;
+            incident.IncidentEnabled += OnIncidentEnabled;
             return incident;
         }
 
-        public Task OnIncidentEnabled(Incident incident)
+        private void TrySpreadIncident(Incident incident)
+        {
+            var adjacentZone = AdjacentZones[Random.Range(0, AdjacentZones.Count)];
+                
+            var newIncident = adjacentZone.Incidents
+                .Where(i => i.IsTheSameIncidentType(incident))
+                .OrderBy(i => Random.value)
+                .FirstOrDefault();
+            
+            if (newIncident == null)
+            {
+                return;
+            }
+            
+            if (newIncident.Enable)
+            {
+                newIncident.IncreaseIntensity();
+            }
+            else
+            {
+                newIncident.EnableIncident();
+            }
+        }
+
+        public void OnIncidentEnabled(Incident incident)
         {
             var task = new Task(incident.DataIncident.DataTask, incident);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             IncidentAdded?.Invoke(incident);
-            return task;
         }
 
         public void AddAdjacentZone(Zone zone)
@@ -67,7 +94,7 @@ namespace Fight
             }
         }
 
-        public Task Impact(DataIncident[] _incidents)
+        public void Impact(DataIncident[] _incidents)
         {
             if (UnityEngine.Random.Range(0, 1.0f) < 0.5f && Incidents.Count > 0)
             {
@@ -75,15 +102,13 @@ namespace Fight
 
                 if (incident.Enable == false)
                 {
-                    return incident.EnableIncident();
+                    incident.EnableIncident();
                 }
                 else
                 {
                     incident.IncreaseIntensity();
-                }
+                };
             }
-
-            return null;
         }
     }
 }
