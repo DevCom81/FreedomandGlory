@@ -41,7 +41,7 @@ public class BoatsManager : SystemManager
                 {
                     if (task.Started && !task.TaskPerformed())
                     {
-                        task.PerformTask(deltaTime);
+                        task.ProgressTask(deltaTime);
                     }
                 }
 
@@ -49,7 +49,7 @@ public class BoatsManager : SystemManager
                 {
                     if (incident.Enable)
                     {
-                        incident.PerformIncident(deltaTime, boat);
+                        incident.ProgressIncident(deltaTime, boat);
                     }
                 }
             }

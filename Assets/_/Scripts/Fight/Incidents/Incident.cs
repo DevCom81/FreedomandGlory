@@ -8,7 +8,7 @@ namespace Fight
     {
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
-        public event Action<Incident> IncidentPerformed;
+        public event Action<Incident> IncidentProgressed;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
@@ -36,7 +36,7 @@ namespace Fight
             }
         }
 
-        public void PerformIncident(float deltaTime, Boat boat)
+        public void ProgressIncident(float deltaTime, Boat boat)
         {
             TimerIntensity.Progress(deltaTime);
             TimerEffect.Progress(deltaTime);
@@ -52,7 +52,7 @@ namespace Fight
                 SetIntensity(Intensity + DataIncident.StepIntensity);
             }
             
-            IncidentPerformed?.Invoke(this);
+            IncidentProgressed?.Invoke(this);
         }
 
         public void DecreaseIntensity()
