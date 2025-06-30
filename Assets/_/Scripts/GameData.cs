@@ -4,6 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "GameData", menuName = "Pillow/GameData", order = 0)]
 public class GameData : ScriptableObject
 {
+    [field: SerializeField] public int Seed { get; private set; } = 100;
     [field: SerializeField] public int MaxHitPoints { get; private set; } = 100;
     [field: SerializeField] public int MaxFloodPoints { get; private set; } = 100;
     [field: SerializeField] public int DammageCanonTask { get; private set; } = 10;
