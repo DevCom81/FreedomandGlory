@@ -38,8 +38,6 @@ namespace Fight
             if (enable == true)
             {
                 Enable = enable;
-                TimerIntensity = new Timer();
-                TimerEffect = new Timer();
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
                 TimerEffect.StartTimer(DataIncident.TimeoutEffect);
                 SetIntensity(1);
