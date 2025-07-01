@@ -1,7 +1,8 @@
+using System.Collections.Generic;
+using System.Linq;
 using Fight;
 using UnityEngine;
 using UnityEngine.UI;
-using Random = UnityEngine.Random;
 
 public class TaskCanonComponent : TaskComponent
 {
@@ -15,6 +16,8 @@ public class TaskCanonComponent : TaskComponent
     
     [SerializeField] private Slider _verticalSlider;
     [SerializeField] private Slider _horizontalSlider;
+
+    private HashSet<ZoneComponent> _enemyZones = new();
     
     
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
@@ -25,14 +28,35 @@ public class TaskCanonComponent : TaskComponent
         _initialRotation.x = _xPivot.localEulerAngles.x;
         _verticalSlider.onValueChanged.AddListener(OnShootDirectionXChanged);
         _horizontalSlider.onValueChanged.AddListener(OnShootDirectionYChanged);
+        
+        foreach (var enemyZoneComponent in gameManager.GetManager<BoatsManager>().ZonesEnemy)
+        {
+            _enemyZones.Add(enemyZoneComponent);
+        }
     }
 
     public void Fire(Task task)
     {
+        Vector3 boxHalfExtents = new Vector3(0.05f, 10f, 0.5f);
+        Vector3 boxCenter = _yPivot.position;
+        Vector3 direction = _yPivot.forward;
+
+        RaycastHit hit;
+        ZoneComponent shootingZone = null;
+
+        if (Physics.BoxCast(boxCenter, boxHalfExtents, direction, out hit, _yPivot.rotation, 100f))
+        {
+            shootingZone = _enemyZones.FirstOrDefault(e => e.ZoneCollider == hit.collider);
+        }
+        
+        if (!shootingZone)
+        {
+            return;
+        }
+        
         BoatOponent.DecreaseHitPoints(SystemGameManager.GameData.DammageCanonTask);
-        Zone[] zones = BoatOponent.Zones;
-        Zone zone = zones[Random.Range(0, zones.Length)];
-        zone.Impact(SystemGameManager.GameData.DataIncidents);
+        
+        shootingZone.Zone.Impact(SystemGameManager.GameData.DataIncidents);
     }
     
     public void OnShootDirectionYChanged(float value)
