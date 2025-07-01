@@ -20,15 +20,13 @@ public class ZoneComponent : MonoBehaviour
 
         foreach (var incidentComponent in IncidentComponent)
         {
-            zone.IncidentAdded += incident =>
+            var newIncident = Zone.AddIncident(incidentComponent.DataIncident);
+            newIncident.IncidentEnabled += incident =>
             {
-                if (incident == incidentComponent.Incident)
-                {
-                    incidentComponent.Initialize(incident);
-                    incidentComponent.Activate();
-                }
+                incidentComponent.Initialize(incident);
+                incidentComponent.Activate();
             };
-            incidentComponent.Initialize(Zone.AddIncident(incidentComponent.DataIncident));
+            incidentComponent.Initialize(newIncident);
             incidentComponent.Activate();
         }
     }
