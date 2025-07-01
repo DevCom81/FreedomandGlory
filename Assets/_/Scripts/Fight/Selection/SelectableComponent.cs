@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOver
 {
     public event Action<SelectableComponent> MouseEntered;
     public event Action<SelectableComponent> MouseExited;
     public event Action<SelectableComponent> MouseClicked;
-    public event Action Selected;
-    public event Action Unselected;
+    public UnityEvent Selected;
+    public UnityEvent Unselected;
     
     [field: SerializeField] public bool CanBeSelected { get; private set; } = true;
     public bool IsSelected { get; private set; }
