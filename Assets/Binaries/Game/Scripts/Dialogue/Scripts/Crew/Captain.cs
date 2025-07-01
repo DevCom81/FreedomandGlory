@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Quests;
-using Unity.Android.Gradle.Manifest;
 using UnityEngine;
 
 namespace CrewManagement

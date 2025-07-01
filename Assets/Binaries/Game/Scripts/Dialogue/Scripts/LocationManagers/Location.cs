@@ -21,7 +21,6 @@ namespace Locations
         [SerializeField] public GameObject locationCamera;
         [SerializeField] public string locationName;
         [SerializeField] public ELocationId locationId;
-        [SerializeField] public Sprite background;
         [Header("Navigation")]
         [SerializeField] public List<DialogueScene> attachedStory = new List<DialogueScene>();
         [SerializeField] public SerializableDictionary<DialogueScene, Button> accessibleStories = new SerializableDictionary<DialogueScene, Button>();
@@ -34,8 +33,15 @@ namespace Locations
         public void MoveToLocation()
         {
             gameObject.SetActive(true);
-            locationCamera.gameObject.SetActive(true);
-            StartCoroutine("MovingToLocationAnim");
+            if (locationCamera != null)
+            {
+                locationCamera.gameObject.SetActive(true);
+                StartCoroutine("MovingToLocationAnim");
+            }
+            else
+            {
+                OpenLocation();
+            }
         }
         public virtual void OpenLocation(bool stay = false)
         {
@@ -115,14 +121,16 @@ namespace Locations
             canvas_group.alpha = 0;
             canvas_group.gameObject.SetActive(false);
             gameObject.SetActive(false);
-            locationCamera.SetActive(false);
+            if (locationCamera != null)
+                locationCamera.SetActive(false);
             //GetComponent<CanvasGroup>().alpha = 0;
             
         }
         protected void ChangeLocation(Location newLocation)
         {
             CloseLocation();
-            newLocation.locationCamera.SetActive(true);
+            if (newLocation.locationCamera != null)
+                newLocation.locationCamera.SetActive(true);
             newLocation.MoveToLocation();
         }
 

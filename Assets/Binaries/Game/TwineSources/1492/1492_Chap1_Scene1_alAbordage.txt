@@ -1,0 +1,257 @@
+:: Start [e:Start c:narrator s:l l:atSea] {"position":"800,400","size":"100,100"}
+[=>RemoveHappened:victory]
+[=>RemoveHappened:defeat]
+[=>RemoveHappened:mutiny]
+Navire marchand en vue ! à l'abordage !
+
+[[Suite|StartingBattle]]
+
+:: StartingBattle [c:narrator] {"position":"800,525","size":"100,100"}
+[[Victory|Victory]]
+[[Flee|LostHealth]]
+[[LostHealth|LostHealth]]
+
+:: Victory [c:javier s:l] {"position":"600,625","size":"100,100"}
+[=>Happens:victory]
+Javier nous apprends qu'il y à une femme dans la cale
+
+"Elle pourrait être utile sur le navire, Je sais que les femmes portent malheurs mais ça serait dommage de passer à côté de bras comme les siens."
+
+[[Suite|ValkaTalk]]
+
+:: Sunk [c:narrator] {"position":"1100,1400","size":"100,100"}
+[=>RemoveHappened:defeat]
+Le bateau coule, game over
+[[Suite|Start]]
+
+:: LostHealth [c:narrator] {"position":"875,675","size":"100,100"}
+[=>Happens:defeat]
+=>BoatAddHealth,250
+=>SetCrewMoral,40
+Le bateau à réussi a fuir, le soleil se couche alors que l'équipage s'affère à faire les réparations nécessaire.
+
+[[Suite|LowFood]]
+
+:: LowFood [c2:matelot s:r c:narrator] {"position":"875,800","size":"100,100"}
+La nuit tombe.
+Les rations risque de ne pas suffirent pour le trajet, comment procéder ?
+
+[[Rationer la nouriture|Rationing]]
+[[Laisser les matelots manger à leur faim|NoRationing]]
+
+:: Rationing [c2:none s:l c:narrator] {"position":"800,925","size":"100,100"}
+=>AddCrewMorale,15
+Le morale de l'équipage augmente mais la fin du voyage risque d'être compliqué
+[[Suite|Wounded]]
+
+:: NoRationing [c:narrator c2:none s:l] {"position":"950,925","size":"100,100"}
+=>AddCrewMorale,-10
+L'équipage n'est pas content mais le captaine s'assure qu'il ne manquera pas de vivres d'ici l'arrivée au port.
+
+[[Suite|Wounded]]
+
+:: Wounded [c:narrator c2:matelot1 s:r] {"position":"875,1050","size":"100,100"}
+Le soleil se lève.
+Il y a bcp de blessé et nombre d'entre eux ont du mal à accomplir leur tâches ils ont besoin de repos.
+
+[[Donner du repos au blessés|Rest]]
+[[Leur demander de continuer à travailler|NoRest]]
+
+:: Rest [c:narrator c2:none s:l] {"position":"800,1175","size":"100,100"}
+=>AddCrewMorale,20
+
+Le morale augmente bcp, mais le bateau est ralenti
+
+[[Suite|Tempest]]
+
+:: NoRest [c:narrator c2:none s:l] {"position":"950,1175","size":"100,100"}
+=>AddCrewMorale,-10
+
+Le morale baisse, mais le bateau arrivera plus rapidement au port
+
+[[Suite|Tempest]]
+
+:: Tempest [c:narrator l:atSeaTempest s:l] {"position":"875,1300","size":"100,100"}
+Dans l'après-midi.
+La terre est proche mais le ciel noircie et une tempête éclate
+
+[[Suite|TempestBattle]]
+
+:: TempestBattle [c:narrator] {"position":"875,1425","size":"100,100"}
+Phase de combat sans enemi, des incidents apparaissent à intervales régulier et le bateau doit survivre pendant un certain temps (moins long si on n'a pas donné de repos au matelot blessé)
+
+[[Defeat|Sunk]]
+[[Victory|Consequences]] 
+
+:: Consequences [c:narrator l:PalosDocks] {"position":"875,1550","size":"100,100"}
+Le bateau arrive au port et le capitaine fait face au conséquence de ses choix
+Si le capitaine a donner du repos et n'a pas rationé la nourriture le moral baisse de 20 car les matelots doivent manquer un repas.
+
+[[Moral >45|HappyCrew]]
+[[Moral < 45|UnhappyCrew]]
+
+:: HappyCrew [c:narrator] {"position":"800,1675","size":"100,100"}
+L'équipage considère que le capitaine à fait ce qu'il a pu et à bien gérer la situation
+ils sont content d'être sur la terre ferme mais continuent de travailler pour le capitaine.
+
+[[Suite|ArrivalAtPalos]]
+
+:: UnhappyCrew [c:narrator] {"position":"950,1675","size":"100,100"}
+La moitié de l'équipage quitte le navire en jurant de ne plus jamais travailler pour le capitaine
+
+[[Suite|ArrivalAtPalos]]
+
+:: ArrivalAtPalos [c:narrator l:PalosDocks] {"position":"750,1950","size":"100,100"}
+La nuit tombe et plusieurs choix s'offre aux capitaine 
+(les choix sont différents en fonction du résultat de la bataille.
+
+[[Suivre les matelots à la taverne|HasHappened:victory|TavernWin]]
+[[Suivre les matelots à la taverne|HasHappened:defeat|TavernLost]]
+[[Rentrer dans ses quartier pour la nuit|SleepEarly]]
+[[Discuter avec Javier|HasHappened:defeat|ArrivalJavierTalk]]
+
+:: PalosHub [e:End] {"position":"650,2950","size":"100,100"}
+
+
+:: ValkaTalk [c:narrator s:l] {"position":"600,750","size":"100,100"}
+Description de l'équipage ennemi qui fait ce qu'il peut pour réparer les dégâts
+[[Suite|ValkaTalk2]] 
+
+:: ValkaTalk2 [c:valka c2:javier s:l] {"position":"600,875","size":"100,100"}
+Rencontre avec Valka
+elle donne quelque détails sur le contexte et la raison pour laquelle elle est ligotée dans cette cale.
+[[Suite|ValkaTalk3]]
+
+:: ValkaTalk3 [c:valka s:l c2:javier] {"position":"600,1000","size":"100,100"}
+Avide d'aventure et n'ayant pas d'autre obligation, elle propose au capitaine de rejoindre son équipage.
+
+[[Lui dire que vous allez y reflechir|Wait]]
+[[Accepter qu'elle rejoigne l'équipage|Accept]]
+
+:: Wait [c:narrator s:l c2:none] {"position":"600,1125","size":"100,100"}
+Peu après la bataille, une mutinerie éclate et deux matelots prennent en otage Javier pendant que le capitaine discutent avec Valka.
+[[Suite|Mutiny1]]
+
+:: Accept [c:valka c2:javier s:r] {"position":"475,1125","size":"100,100"}
+Le capitaine, Valka et Javier discute et introduisent Valka au fonctionnement du navire
+(On en profite pour l'apprendre aussi au joueur ou à la joueuse)
+Javier est plus bavard que d'habitude et semble ravi que Valka est rejoint le navire
+[[Suite|Accept2]]
+
+:: Accept2 [c:narrator s:l c2:none] {"position":"475,1250","size":"100,100"}
+Plus tard le capitaine voit Valka sur le pont et un marin la défie
+Il a fait le parie avec un autre matelot qu'il serait le premier à la mettre à terre.
+[[Suite|Accept3]]
+
+
+
+:: Accept3 [c:narrator c2:valka s:r] {"position":"475,1375","size":"100,100"}
+Le capitaine peux intervenir mais Valka lui fait comprendre qu'elle a les chose en mains
+Dans tous les cas elle humilie le marin et repart à son poste.
+[[Suite|EndTrip]]
+
+:: EndTrip [c:narrator c2:none s:l l:atSeaTempest] {"position":"525,1875","size":"100,100"}
+Voyage tranquille malgré une pluie battante à la fin du trajet
+[[Suite|ArrivalAtPalos]]
+
+:: Mutiny1 [c:matelot1 c2:matelot s:r] {"position":"600,1250","size":"100,100"}
+[=>Happens:mutiny]
+Le capitaine engage les négociations :
+Les matelots sont confusant dans leur demande l'un semble vouloir devenir le capitaine, l'autre à l'air de plutot vouloir une plus grosse part du butin.
+
+[[Suite|Mutiny2]]
+
+:: Mutiny2 [c:valka c2:matelot1 s:l] {"position":"600,1375","size":"100,100"}
+Peut importe les choix du capitaine Valka intervient et sort de la cabine à la surprise des mutins.
+[[Suite|Mutiny3]]
+
+:: Mutiny3 [c:valka c2:matelot1 s:l] {"position":"600,1500","size":"100,100"}
+Elle discutent avec les mutins d'abords en faisant mine de prendre leur partie et les déclare capitaine.
+L'un des deux marins souris et commence à se vanter
+Valka le coupe se déclare mutine en prétextant les trouver trop faible.
+[[Suite|Mutiny4]]
+
+
+:: Mutiny4 [c:valka c2:matelot1 s:r] {"position":"600,1625","size":"100,100"}
+Les deux matelots prennent peur, et lache Javier pour commencer a reculer prêt a se défendre trop couare pour attaquer
+L'un deux finit par se cogner au mat et ça déclanche l'hilarité chez les autre marins qui se moque des mutins et décrédiblise instantanement l'idée
+[[Suite|Mutiny5]]
+
+:: Mutiny5 [c:valka s:l c2:javier] {"position":"600,1750","size":"100,100"}
+Valka lance un regard au capitaine et Javier remet sur la table la proposition de Valka de rejoindre l'équipage, le capitaine accepte
+[[Suite|EndTrip]] 
+
+:: TavernWin [c2:narrator s:r c:javier l:PalosTavern] {"position":"725,2075","size":"100,100"}
+[!HasHappened:mutiny]
+Les matelots parlent de la mutinerie, se moquant des deux mutins et montrant leur sympatie pour Javier [/!]
+[!HasntHappened:mutiny]
+Les matelots parlent de l'arrivée dans l'équipage de Valka et de l'aide qu'elle a apporté en peu de temps [/!]
+
+[[Suite|TavernWin2]] 
+
+:: TavernLost [c:narrator s:l l:PalosTavern] {"position":"975,2075","size":"100,100"}
+Le capitaine passe un peu de temps avec son équipage se qui remonte leur morale.
+En fonction des choix du capitaine après la bataille l'humeur est à l'optimisme ou au reproches
+
+[[Suite|NothingToBuy]]
+
+:: SleepEarly [l:atSea c:narrator c2:none s:l] {"position":"600,2075","size":"100,100"}
+Le capitaine décide de se reposer après ce trajet éprouvant
+Il se reveille tôt et prend tout de suite la direction des magasins pour refaire les stocks du bateau.
+
+[[Suite|EarlyStocks]]
+
+:: ArrivalJavierTalk [c:javier c2:none l:PalosDocks s:l] {"position":"850,2075","size":"100,100"}
+On discute avec Javier qui garde de l'optimisme, le capitaine remarque que c'est l'un de ses qualité avec la loyauté qui font de lui un second valuable.
+Javier réponds au compliment en rappelant le contexte de leur rencontre
+
+[[Suite|NothingToBuy]]
+
+:: TavernWin2 [s:l c2:valka] {"position":"725,2200","size":"100,100"}
+Javier raconte une anecdote sur sa rencontre avec le capitaine
+Valka reste peu bavarde mais intervient dans la discussion avec des remarque brève et des annecdote dont elle s'epargne les détails.
+
+[[Suite|NothingToBuy]]
+
+:: NothingToBuy [c:narrator c2:none s:l l:PalosHub] {"position":"875,2325","size":"100,100"}
+Le lendemain, on se met a la recherche de ressources pour réparer et restocker le navire.
+Après avoir écumer tous les magasins de la ville, on a a peine réussi à obtenir de quoi réparer le navire à 50%.
+
+[[Suite|LastShop2]] 
+
+:: EarlyStocks [c:narrator l:PalosHub] {"position":"600,2200","size":"100,100"}
+On découvre rapidement que les boutiques de Palos reserve la majeur partie de leur ressources pour le voyage imminent de Christoph Colomb.
+Heuresement en arrivant tôt on réussi à acheter de quoi réparer 75% du navire.
+
+[[Suite|LastShop]]
+
+:: LastShop [c:narrator] {"position":"600,2325","size":"100,100"}
+Le capitaine continue d'arpenter la ville a la recherche d'un marchand qui acceptera de lui vendre de quoi reprendre la mer.
+
+[[Suite|LastShop2]] 
+
+:: LastShop2 [c:shopkeeper l:PalosShop s:l] {"position":"725,2450","size":"100,100"}
+Après une longue matinée on arrive dans la dernière boutique de la ville.
+Le marchand explique comme les autres qu'il reserve ses stocks pour Christophe Colomb et ces trois navire.
+
+[[On trouvera ces ressources d'un autre manière|PirateCommingBackBattle]]
+
+:: PirateCommingBackBattle [c:narrator l:atSea s:l] {"position":"725,2575","size":"100,100"}
+Plutôt qu'un navire marchand, on tombe sur un autre navire pirate encore endommager par une recente bataille et donc une cible facile et potentiellement pleines de richesse.
+
+[[Victory|SecondBattleVictory]]
+[[Defeat|SecondBattleDefeat]]
+
+:: SecondBattleVictory [c:narrator l:PalosDocks s:l] {"position":"650,2700","size":"100,100"}
+On rentre au port avec assez de resources pour réparer entièrement le navire et refaire les stocks de vivres pour quelques jours.
+
+[[Suite|SceneEnd]]
+
+:: SecondBattleDefeat [c:narrator l:atSea s:l] {"position":"800,2700","size":"100,100"}
+(Je ne suis pas sur de comment gérer ce cas)
+[[Revenir à la bataille|PirateCommingBackBattle]]
+
+:: SceneEnd [c:narrator] {"position":"650,2825","size":"100,100"}
+Fin de la scene 1
+[[Reprendre du début|Start]]
+[[Continuer|PalosHub]]

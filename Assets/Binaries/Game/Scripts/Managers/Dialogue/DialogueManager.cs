@@ -97,17 +97,6 @@ namespace Managers
                 throw new Exception("No scene to parse");
             }
             ParseScenes();
-            // if (currentScene == null)
-            // {
-            //     currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
-            // }
-
-            // ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
-
-            // if (currentPassage.title.Equals(""))
-            // {
-            //     currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
-            // }
         }
         private void ParseScenes()
         {

@@ -13,7 +13,12 @@ namespace Managers
         MAIN_ISLAND,
         TAVERN,
         PORT,
-        MARKET
+        MARKET,
+        PALOS_HUB,
+        PALOS_DOCKS,
+        PALOS_TAVERN,
+        PALOS_SHOP,
+        PALOS_BACKSTREET
     }
     [Serializable]
     public class LocationManagerData
