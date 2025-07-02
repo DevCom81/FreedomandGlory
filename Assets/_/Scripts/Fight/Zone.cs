@@ -51,6 +51,11 @@ namespace Fight
 
         private void TrySpreadIncident(Incident incident)
         {
+            if (AdjacentZones.Count == 0)
+            {
+                return;
+            }
+            
             var adjacentZone = AdjacentZones[Random.Range(0, AdjacentZones.Count)];
                 
             var newIncident = adjacentZone.Incidents
