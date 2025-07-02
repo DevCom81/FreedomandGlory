@@ -62,19 +62,17 @@ namespace Fight
                 .Where(i => i.IsTheSameIncidentType(incident))
                 .OrderBy(i => Random.value)
                 .FirstOrDefault();
-            
-            if (newIncident == null)
+
+            if (newIncident != null)
             {
-                return;
-            }
-            
-            if (newIncident.Enable)
-            {
-                newIncident.IncreaseIntensity();
-            }
-            else
-            {
-                newIncident.EnableIncident();
+                if (newIncident.Enable)
+                {
+                    newIncident.IncreaseIntensity();
+                }
+                else
+                {
+                    newIncident.EnableIncident();
+                }
             }
         }
 
