@@ -41,7 +41,7 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
 
-            var incident = new Incident(dataIncident, this);
+            var incident = new Incident(dataIncident);
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
             incident.IncidentTrySpread += TrySpreadIncident;

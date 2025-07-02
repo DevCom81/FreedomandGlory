@@ -13,24 +13,18 @@ namespace Fight
         public event Action<Incident> IncidentTrySpread;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
-        public Zone Zone { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
         public Timer TimerEffect { get; private set; } = new Timer();
         public bool Enable { get; private set; } = false;
 
-        public Incident(DataIncident dataIncident, Zone zone)
+        public Incident(DataIncident dataIncident)
         {
             if (dataIncident == null)
             {
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
-            if (zone == null)
-            {
-                throw new ArgumentNullException(nameof(zone), "Zone cannot be null");
-            }
 
             DataIncident = dataIncident;
-            Zone = zone;
         }
 
         public void SetEnable(bool enable)
