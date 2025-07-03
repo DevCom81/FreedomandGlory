@@ -11,6 +11,7 @@ namespace Fight
         public event Action<float> FloodPointsChanged;
         [field: SerializeField] public BoundedValue HitPoints { get; private set; }
         [field: SerializeField] public BoundedValue FloodPoints { get; private set; }
+        [field: SerializeField] public SerializableDictionary<Resource, BoundedValue> ResourceStorage { get; private set; } = new();
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
         public DataBoat DataBoat { get; private set; }
@@ -20,13 +21,17 @@ namespace Fight
 
         public Boat(DataSecond[] dataSeconds, DataBoat dataBoat)
         {
-
             HitPoints = new BoundedValue(0, dataBoat.MaxHitPoints, dataBoat.MaxHitPoints);
             FloodPoints = new BoundedValue(0, dataBoat.MaxFloodPoints);
 
             DataBoat = dataBoat;
             Zones = DataBoat.DataZones.Select(dz => new Zone(dz)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
+            
+            foreach (var resource in DataBoat.MaxResourceStorage)
+            {
+                ResourceStorage[resource.Key] = new BoundedValue(0, resource.Value, resource.Value);
+            }
 
             foreach (var zone in Zones)
             {
