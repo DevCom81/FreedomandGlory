@@ -7,7 +7,7 @@ namespace Fight
         public override void Initialize(SystemGameManager gameManager)
         {
             base.Initialize(gameManager);
-            Random.InitState(gameManager.GameData.Seed);
+            Random.InitState(gameManager.GameData.RandomnessSeed);
         }
     }
 }
