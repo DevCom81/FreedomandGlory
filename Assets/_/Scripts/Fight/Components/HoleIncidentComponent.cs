@@ -16,6 +16,7 @@ namespace Fight
 
         public override void Activate()
         {
+            Debug.LogWarning("HoleIncidentComponent activate not implemented");
         }
 
         public override void SetIncidentIntensityStep(int _incidentIntensity)
