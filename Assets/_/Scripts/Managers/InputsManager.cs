@@ -29,7 +29,7 @@ private IMouseOver _currentMouseOver;
                 _currentMouseOver?.OnMouseExit();
                 _currentMouseOver = null;
             }
-            
+
             if (Input.GetMouseButtonDown(0))
             {
                 if (hit.collider.TryGetComponent<IInputMouseLeftClick>(out var inputMouse))
@@ -49,6 +49,7 @@ private IMouseOver _currentMouseOver;
             {
                 if (hit.collider.TryGetComponent<IInputMouseRightClick>(out var inputMouse))
                 {
+                    // TODO : Should be to FIX, errors when click on enemy boat
                     inputMouse.OnRightClick(hit.point);
                 }
             }
