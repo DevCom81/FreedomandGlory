@@ -19,6 +19,7 @@ namespace Fight
         public bool Started => TimerTask.Started;
         public string Name => DataTask.Name;
         public Resource Requirement => DataTask.Requirement;
+        public Resource Loot => DataTask.Loot;
 
         public Task(DataTask dataTask, Incident incident = null, Boat boat = null)
         {
@@ -56,7 +57,7 @@ namespace Fight
 
         public bool CanPerformTask(Second second)
         {
-            return second != null && (!Requirement || Requirement == second.Resource);
+            return second != null && (!Requirement || Requirement == second.Resource) && (!Loot || Boat.GetResourceAmount(Loot) > 0);
         }
 
         public bool TaskPerformed()
@@ -76,9 +77,9 @@ namespace Fight
 
             if (TaskPerformed())
             {
-                if (DataTask.Loot && Boat.TryConsumeResource(DataTask.Loot, 1))
+                if (Loot && Boat.TryConsumeResource(Loot, 1))
                 {
-                    Second.SetResource(DataTask.Loot);
+                    Second.SetResource(Loot);
                 }
                 if (DataTask.Requirement) Second.UseResource();
                 if(Incident != null) Incident.DecreaseIntensity();
