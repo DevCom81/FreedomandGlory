@@ -41,44 +41,48 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataIncident), "DataIncident cannot be null");
             }
 
-            var incident = new Incident(dataIncident, this);
+            var incident = new Incident(dataIncident);
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
             incident.IncidentTrySpread += TrySpreadIncident;
-            incident.IncidentEnabled += OnIncidentEnabled;
             return incident;
         }
 
         private void TrySpreadIncident(Incident incident)
         {
+            if (AdjacentZones.Count == 0)
+            {
+                return;
+            }
+            
             var adjacentZone = AdjacentZones[Random.Range(0, AdjacentZones.Count)];
                 
             var newIncident = adjacentZone.Incidents
                 .Where(i => i.IsTheSameIncidentType(incident))
                 .OrderBy(i => Random.value)
                 .FirstOrDefault();
-            
-            if (newIncident == null)
+
+            if (newIncident != null)
             {
-                return;
-            }
-            
-            if (newIncident.Enable)
-            {
-                newIncident.IncreaseIntensity();
-            }
-            else
-            {
-                newIncident.EnableIncident();
+                if (newIncident.Enable)
+                {
+                    newIncident.IncreaseIntensity();
+                }
+                else
+                {
+                    newIncident.EnableIncident();
+                    CreateIncidentTask(newIncident);
+                }
             }
         }
 
-        public void OnIncidentEnabled(Incident incident)
+        public Task CreateIncidentTask(Incident incident)
         {
             var task = new Task(incident.DataIncident.DataTask, incident);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             IncidentAdded?.Invoke(incident);
+            return task;
         }
 
         public void AddAdjacentZone(Zone zone)
@@ -94,21 +98,24 @@ namespace Fight
             }
         }
 
-        public void Impact(DataIncident[] _incidents)
+        public Task Impact(DataIncident[] _incidents)
         {
-            if (UnityEngine.Random.Range(0, 1.0f) < 0.5f && Incidents.Count > 0)
+            if (Random.Range(0, 1.0f) < 0.5f && Incidents.Any())
             {
-                Incident incident = Incidents[UnityEngine.Random.Range(0, Incidents.Count)];
+                Incident incident = Incidents[Random.Range(0, Incidents.Count)];
 
                 if (incident.Enable == false)
                 {
                     incident.EnableIncident();
+                    return CreateIncidentTask(incident);
                 }
                 else
                 {
                     incident.IncreaseIntensity();
                 };
             }
+
+            return null;
         }
     }
 }
