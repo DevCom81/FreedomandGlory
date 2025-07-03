@@ -100,7 +100,7 @@ namespace Fight
 
         public Task Impact(DataIncident[] _incidents)
         {
-            if (Random.Range(0, 1.0f) < 0.5f && !Incidents.Any())
+            if (Random.Range(0, 1.0f) < 0.5f && Incidents.Any())
             {
                 Incident incident = Incidents[Random.Range(0, Incidents.Count)];
 
