@@ -6,7 +6,7 @@ public class TaskCanonComponent : TaskComponent
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
     {
         base.Initialize(task, second, gameManager, boat);
-        task.OnTaskCompleted += Fire;
+        task.TaskCompleted += Fire;
     }
 
     public void Fire(Task task)
