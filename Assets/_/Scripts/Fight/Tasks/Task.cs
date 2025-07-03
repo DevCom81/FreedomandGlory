@@ -62,7 +62,7 @@ namespace Fight
             return TimerTask.Completed;
         }
 
-        public virtual void PerformTask(float deltaTime)
+        public virtual void ProgressTask(float deltaTime)
         {
             if (!CanPerformTask(Second))
             {
