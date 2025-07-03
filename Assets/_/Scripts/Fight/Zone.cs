@@ -102,6 +102,11 @@ namespace Fight
         {
             if (Random.Range(0, 1.0f) < 0.5f && Incidents.Count > 0)
             {
+                if (Incidents.Any())
+                {
+                    return null;
+                }
+                
                 Incident incident = Incidents[Random.Range(0, Incidents.Count)];
 
                 if (incident.Enable == false)
