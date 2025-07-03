@@ -14,12 +14,13 @@ namespace Fight
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
         public Incident Incident { get; private set; }
+        public Boat Boat { get; private set; }
         public float Progress => TimerTask.TimeLeft;
         public bool Started => TimerTask.Started;
         public string Name => DataTask.Name;
         public Resource Requirement => DataTask.Requirement;
 
-        public Task(DataTask dataTask, Incident incident = null)
+        public Task(DataTask dataTask, Incident incident = null, Boat boat = null)
         {
             if (dataTask == null)
             {
@@ -28,6 +29,7 @@ namespace Fight
 
             DataTask = dataTask;
             Incident = incident;
+            Boat = boat;
         }
 
         public void StartTask(Second second)
@@ -74,7 +76,10 @@ namespace Fight
 
             if (TaskPerformed())
             {
-                if (DataTask.Loot) Second.SetResource(DataTask.Loot);
+                if (DataTask.Loot && Boat.TryConsumeResource(DataTask.Loot, 1))
+                {
+                    Second.SetResource(DataTask.Loot);
+                }
                 if (DataTask.Requirement) Second.UseResource();
                 if(Incident != null) Incident.DecreaseIntensity();
                 OnTaskCompleted?.Invoke(this);

@@ -25,7 +25,7 @@ namespace Fight
             FloodPoints = new BoundedValue(0, dataBoat.MaxFloodPoints);
 
             DataBoat = dataBoat;
-            Zones = DataBoat.DataZones.Select(dz => new Zone(dz)).ToArray();
+            Zones = DataBoat.DataZones.Select(dz => new Zone(dz, this)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
             
             foreach (var resource in DataBoat.MaxResourceStorage)
