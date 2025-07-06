@@ -23,12 +23,12 @@ public class BoatsManager : SystemManager
             ZonesEnemy[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
         }
 
-        GameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
+        GameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;
     }
 
     void OnDisable()
     {
-        GameManager.GetManager<TimeManager>().OnTimeUpdated -= OnTimeUpdated;
+        GameManager.GetManager<TimeManager>().TimeUpdated -= OnTimeUpdated;
     }
 
     private void OnTimeUpdated(float deltaTime)
@@ -41,7 +41,7 @@ public class BoatsManager : SystemManager
                 {
                     if (task.Started && !task.TaskPerformed())
                     {
-                        task.PerformTask(deltaTime);
+                        task.ProgressTask(deltaTime);
                     }
                 }
 
@@ -49,7 +49,7 @@ public class BoatsManager : SystemManager
                 {
                     if (incident.Enable)
                     {
-                        incident.PerformIncident(deltaTime, boat);
+                        incident.ProgressIncident(deltaTime, boat);
                     }
                 }
             }

@@ -78,7 +78,7 @@ public class BoatHUD : MonoBehaviour
         
         TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
-        task.OnTaskProgressed += task =>
+        task.TaskProgressed += task =>
         {
             instance.TaskProgressSlider.value = task.Progress;
         };
@@ -106,7 +106,7 @@ public class BoatHUD : MonoBehaviour
     {
         TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        incident.IncidentPerformed += incident =>
+        incident.IncidentProgressed += incident =>
         {
             incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
         };
