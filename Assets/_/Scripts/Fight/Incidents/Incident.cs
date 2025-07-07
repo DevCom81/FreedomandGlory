@@ -8,7 +8,9 @@ namespace Fight
     {
         public event Action<Incident> IncidentCompleted;
         public event Action<Incident> IntensityChanged;
-        public event Action<Incident> IncidentPerformed;
+        public event Action<Incident> IncidentEnabled;
+        public event Action<Incident> IncidentTrySpread;
+        public event Action<Incident> IncidentProgressed;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public DataIncident DataIncident { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
@@ -30,13 +32,19 @@ namespace Fight
             if (enable == true)
             {
                 Enable = enable;
-                TimerIntensity = new Timer();
-                TimerEffect = new Timer();
-                Intensity = 1;
+                TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
+                TimerEffect.StartTimer(DataIncident.TimeoutEffect);
+                SetIntensity(1);
             }
         }
 
-        public void PerformIncident(float deltaTime, Boat boat)
+        public void EnableIncident()
+        {
+            SetEnable(true);
+            IncidentEnabled?.Invoke(this);
+        }
+
+        public void ProgressIncident(float deltaTime, Boat boat)
         {
             TimerIntensity.Progress(deltaTime);
             TimerEffect.Progress(deltaTime);
@@ -45,14 +53,16 @@ namespace Fight
             {
                 boat.DecreaseHitPoints(DataIncident.ValueDamageHitPoint);
                 boat.IncreaseFoolPoints(DataIncident.ValueFlood);
+                TimerEffect.StartTimer(DataIncident.TimeoutEffect);
             }
 
             if (TimerIntensity.Finished)
             {
-                SetIntensity(Intensity + DataIncident.StepIntensity);
+                IncreaseIntensity();
+                TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
             }
             
-            IncidentPerformed?.Invoke(this);
+            IncidentProgressed?.Invoke(this);
         }
 
         public void DecreaseIntensity()
@@ -63,7 +73,12 @@ namespace Fight
         public void IncreaseIntensity()
         {
             SetIntensity(Intensity + DataIncident.StepIntensity);
-        }   
+            
+            if (DataIncident.CanSpread && UnityEngine.Random.value < DataIncident.SpreadingChance)
+            {
+                IncidentTrySpread?.Invoke(this);
+            }
+        }
 
         private void SetIntensity(int intensity)
         {
@@ -75,6 +90,11 @@ namespace Fight
             {
                 IncidentCompleted?.Invoke(this);
             }
+        }
+
+        public bool IsTheSameIncidentType(Incident otherIncident)
+        {
+            return DataIncident == otherIncident.DataIncident;
         }
     }
 }

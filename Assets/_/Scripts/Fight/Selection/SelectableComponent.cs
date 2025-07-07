@@ -7,20 +7,16 @@ public class SelectableComponent : MonoBehaviour, IInputMouseLeftClick, IMouseOv
     public event Action<SelectableComponent> MouseEntered;
     public event Action<SelectableComponent> MouseExited;
     public event Action<SelectableComponent> MouseClicked;
-    public UnityEvent Selected;
-    public UnityEvent Unselected;
     
     [field: SerializeField] public bool CanBeSelected { get; private set; } = true;
+    
+    public event Action Selected;
+    public event Action Unselected;
     public bool IsSelected { get; private set; }
     
 
     [SerializeField] private GameObject _overGameObjectFeedback;
     [SerializeField] private GameObject _selectedGameObjectFeedback;
-    
-    public void SetCanBeSelected(bool canBeSelected)
-    {
-        CanBeSelected = canBeSelected;
-    }
 
     public void OnSelect()
     {
