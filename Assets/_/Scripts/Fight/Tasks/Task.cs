@@ -7,9 +7,9 @@ namespace Fight
     [Serializable]
     public class Task
     {
-        public event Action<Task> OnTaskCompleted;
-        public event Action<Task> OnTaskAborted;
-        public event Action<Task> OnTaskProgressed;
+        public event Action<Task> TaskCompleted;
+        public event Action<Task> TaskAborted;
+        public event Action<Task> TaskProgressed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
@@ -51,7 +51,7 @@ namespace Fight
             if (TimerTask.Started)
             {
                 TimerTask.CancelTimer();
-                OnTaskAborted?.Invoke(this);
+                TaskAborted?.Invoke(this);
             }
         }
 
@@ -65,7 +65,7 @@ namespace Fight
             return TimerTask.Completed;
         }
 
-        public virtual void PerformTask(float deltaTime)
+        public virtual void ProgressTask(float deltaTime)
         {
             if (!CanPerformTask(Second))
             {
@@ -73,7 +73,7 @@ namespace Fight
             }
             
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
-            OnTaskProgressed?.Invoke(this);
+            TaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {
@@ -83,7 +83,7 @@ namespace Fight
                 }
                 if (DataTask.Requirement) Second.UseResource();
                 if(Incident != null) Incident.DecreaseIntensity();
-                OnTaskCompleted?.Invoke(this);
+                TaskCompleted?.Invoke(this);
             }
         }
     }
