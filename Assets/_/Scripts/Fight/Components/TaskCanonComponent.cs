@@ -17,7 +17,7 @@ public class TaskCanonComponent : TaskComponent
     [SerializeField] private Slider _verticalSlider;
     [SerializeField] private Slider _horizontalSlider;
 
-    private HashSet<ZoneComponent> _enemyZones = new();
+    private ZoneComponent[] _enemyZones;
     
     
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
@@ -28,11 +28,8 @@ public class TaskCanonComponent : TaskComponent
         _initialRotation.x = _xPivot.localEulerAngles.x;
         _verticalSlider.onValueChanged.AddListener(OnShootDirectionXChanged);
         _horizontalSlider.onValueChanged.AddListener(OnShootDirectionYChanged);
-        
-        foreach (var enemyZoneComponent in gameManager.GetManager<BoatsManager>().ZonesEnemy)
-        {
-            _enemyZones.Add(enemyZoneComponent);
-        }
+
+        _enemyZones = gameManager.GetManager<BoatsManager>().ZonesEnemy;
     }
 
     public void Fire(Task task)
