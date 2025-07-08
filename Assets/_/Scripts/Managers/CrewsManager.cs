@@ -31,7 +31,7 @@ public class CrewsManager : SystemManager
             gameManager.GetManager<TriggersManager>().Register(crew.Collider);
         }
         
-        gameManager.GetManager<TimeManager>().OnTimeUpdated += OnTimeUpdated;
+        gameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;
     }
 
     void OnTimeUpdated(float deltaTime)
