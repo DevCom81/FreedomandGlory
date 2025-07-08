@@ -7,7 +7,7 @@ using BattleShip;
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
-    public List<MovementCrew> CrewsToMove = new ();
+    public List<CrewComponent> CrewsToMove = new ();
     
 
     public CrewComponent GetCurrentCrewSelected()
@@ -36,20 +36,20 @@ public class CrewsManager : SystemManager
 
     void OnTimeUpdated(float deltaTime)
     {
-        foreach (var entry in CrewsToMove)
+        foreach (var crew in CrewsToMove)
         {
-            entry.Crew.transform.position = Vector3.MoveTowards(
-                entry.Crew.transform.position,
-                entry.Crew.MovementEndPosition,
-                Time.deltaTime * entry.Crew.Second.Data.MovementSpeed
+            crew.transform.position = Vector3.MoveTowards(
+                crew.transform.position,
+                crew.MovementEndPosition,
+                Time.deltaTime * crew.Second.Data.MovementSpeed
             );
         }
 
-        foreach (var entry in CrewsToMove.ToList())
+        foreach (var crew in CrewsToMove.ToList())
         {
-            if (Vector3.Distance(entry.Crew.transform.position, entry.Crew.MovementEndPosition) < Mathf.Epsilon)
+            if (Vector3.Distance(crew.transform.position, crew.MovementEndPosition) < Mathf.Epsilon)
             {
-                CrewsToMove.Remove(entry);
+                CrewsToMove.Remove(crew);
             }
         }
     }
@@ -61,24 +61,13 @@ public class CrewsManager : SystemManager
             return;
         }
         
-        var oldMovement = CrewsToMove.FirstOrDefault(x => x.Crew == crewComponent);
-        if (oldMovement != null)
+        var oldMovement = CrewsToMove.FirstOrDefault(x => x == crewComponent);
+        if (oldMovement)
         {
             CrewsToMove.Remove(oldMovement);
         }
 
-        CrewsToMove.Add(new MovementCrew(crewComponent, position));
-    }
-}
-
-[Serializable]
-public class MovementCrew
-{
-    public CrewComponent Crew;
-
-    public MovementCrew(CrewComponent crew, Vector3 endPosition)
-    {
-        Crew = crew;
-        Crew.SetMovementEndPosition(endPosition);
+        crewComponent.SetMovementEndPosition(position);
+        CrewsToMove.Add(crewComponent);
     }
 }

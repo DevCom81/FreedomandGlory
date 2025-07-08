@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using UnityEngine.Assertions;
 
 
 public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
@@ -8,10 +8,7 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
 
     public void OnRightClick(Vector3 position)
     {
-        if (!CrewsManager)
-        {
-            return;
-        }
+        Assert.IsNotNull(CrewsManager, "CrewsManager is not assigned in BoatPlateformComponent.");
         
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
         CrewsManager.MoveCrewToPosition(position, currentCrewSelected);
