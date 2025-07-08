@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class TimeManager : SystemManager
 {
-    public event Action<float> OnTimeUpdated;
+    public event Action<float> TimeUpdated;
     public float CurrentTime { get; private set; }
     public bool Progressing { get; private set; }
 
@@ -34,7 +34,7 @@ public class TimeManager : SystemManager
         if (Progressing)
         {
             CurrentTime += Time.deltaTime;
-            OnTimeUpdated?.Invoke(Time.deltaTime);
+            TimeUpdated?.Invoke(Time.deltaTime);
         }
     }
 }

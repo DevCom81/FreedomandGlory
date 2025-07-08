@@ -11,6 +11,7 @@ public abstract class IncidentComponent : MonoBehaviour
     {
         Incident = incident;
         Incident.IntensityChanged += OnIntensityChanged;
+        Incident.IncidentEnabled += incident => Activate();
     }
 
     public void SetIncident(Incident incident)

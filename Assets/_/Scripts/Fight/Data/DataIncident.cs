@@ -1,3 +1,4 @@
+using NaughtyAttributes;
 using UnityEngine;
 
 namespace Fight
@@ -9,9 +10,12 @@ namespace Fight
         [field: SerializeField] public int StepIntensity { get; private set; }
         [field: SerializeField] public int MaxIntensity { get; private set; }
         [field: SerializeField] public float TimeoutEffect { get; private set; }
+        [field: SerializeField] public float TimeoutIntensity { get; private set; }
         [field: SerializeField] public int ValueDamageHitPoint { get; private set; }
         [field: SerializeField] public int ValueFlood { get; private set; }
+        [field: SerializeField] public bool CanSpread { get; private set; }
+
+        [field: SerializeField, EnableIf("CanSpread")] public float SpreadingChance { get; private set; }
         [field: SerializeField] public DataTask DataTask { get; private set; }
-        [field: SerializeField] public IncidentComponent IncidentPrefab { get; private set; }
     }
 }
