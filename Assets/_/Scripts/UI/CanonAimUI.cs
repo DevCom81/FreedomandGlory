@@ -5,6 +5,7 @@ public class CanonAimUI : MonoBehaviour
 {
     [field : SerializeField] public Slider VerticalSlider { get; private set; }
     [field : SerializeField] public Slider HorizontalSlider { get; private set; }
+    private TaskCanonComponent _selectedCanonComponent;
     
     public void Initialize(SelectionManager selectionManager, BoatsManager boatsManager)
     {
@@ -15,11 +16,11 @@ public class CanonAimUI : MonoBehaviour
 
     public void OnVerticalSliderValueChanged(float value)
     {
-        Debug.Log($"Vertical Slider Value Changed: {value}");
+        _selectedCanonComponent?.OnShootDirectionVerticalChanged(value);
     }
     
     private void OnHorizontalSliderValueChanged(float value)
     {
-        Debug.Log($"Horizontal Slider Value Changed: {value}");
+        _selectedCanonComponent?.OnShootDirectionHorizontalChanged(value);
     }
 }
