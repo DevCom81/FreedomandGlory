@@ -10,6 +10,7 @@ public class CanonAimUI : MonoBehaviour
     {
         VerticalSlider.onValueChanged.AddListener(OnVerticalSliderValueChanged);
         HorizontalSlider.onValueChanged.AddListener(OnHorizontalSliderValueChanged);
+        gameObject.SetActive(false);
     }
 
     public void OnVerticalSliderValueChanged(float value)
