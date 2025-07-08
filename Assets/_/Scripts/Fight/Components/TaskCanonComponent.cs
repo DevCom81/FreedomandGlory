@@ -1,21 +1,17 @@
-using System.Collections.Generic;
 using System.Linq;
 using Fight;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class TaskCanonComponent : TaskComponent
 {
     public Vector2 ShootDirection { get; private set; } = Vector2.zero; //-1 to 1 on both axes
     
-    [field: SerializeField] public Vector2 RotationAmount { get; private set; } = new(30f, 10f);
+    [field: SerializeField] public Vector2 MinRotation { get; private set; }
+    [field: SerializeField] public Vector2 MaxRotation { get; private set; }
     private Vector2 _initialRotation;
     
-    [SerializeField] private Transform _yPivot;
-    [SerializeField] private Transform _xPivot;
-    
-    [SerializeField] private Slider _verticalSlider;
-    [SerializeField] private Slider _horizontalSlider;
+    [SerializeField] private Transform _horizontalPivot;
+    [SerializeField] private Transform _verticalPivot;
 
     private ZoneComponent[] _enemyZones;
     
@@ -24,10 +20,8 @@ public class TaskCanonComponent : TaskComponent
     {
         base.Initialize(task, second, gameManager, boat);
         task.TaskCompleted += Fire;
-        _initialRotation.y = _yPivot.localEulerAngles.y;
-        _initialRotation.x = _xPivot.localEulerAngles.x;
-        _verticalSlider.onValueChanged.AddListener(OnShootDirectionXChanged);
-        _horizontalSlider.onValueChanged.AddListener(OnShootDirectionYChanged);
+        _initialRotation.y = _horizontalPivot.localEulerAngles.y;
+        _initialRotation.x = _verticalPivot.localEulerAngles.x;
 
         _enemyZones = gameManager.GetManager<BoatsManager>().ZonesEnemy;
     }
@@ -35,13 +29,13 @@ public class TaskCanonComponent : TaskComponent
     public void Fire(Task task)
     {
         Vector3 boxHalfExtents = new Vector3(0.05f, 10f, 0.5f);
-        Vector3 boxCenter = _yPivot.position;
-        Vector3 direction = _yPivot.forward;
+        Vector3 boxCenter = _horizontalPivot.position;
+        Vector3 direction = _horizontalPivot.forward;
 
         RaycastHit hit;
         ZoneComponent shootingZone = null;
 
-        if (Physics.BoxCast(boxCenter, boxHalfExtents, direction, out hit, _yPivot.rotation, 100f))
+        if (Physics.BoxCast(boxCenter, boxHalfExtents, direction, out hit, _horizontalPivot.rotation, 100f))
         {
             shootingZone = _enemyZones.FirstOrDefault(e => e.ZoneCollider == hit.collider);
         }
@@ -56,13 +50,13 @@ public class TaskCanonComponent : TaskComponent
         shootingZone.Zone.Impact(SystemGameManager.GameData.DataIncidents);
     }
     
-    public void OnShootDirectionYChanged(float value)
+    public void OnShootDirectionHorizontalChanged(float value)
     {
         ShootDirection = new Vector2(ShootDirection.x, value);
         UpdateModelRotation();
     }
     
-    public void OnShootDirectionXChanged(float value)
+    public void OnShootDirectionVerticalChanged(float value)
     {
         ShootDirection = new Vector2(value, ShootDirection.y);
         UpdateModelRotation();
@@ -70,7 +64,12 @@ public class TaskCanonComponent : TaskComponent
 
     private void UpdateModelRotation()
     {
-        _yPivot.localEulerAngles = Vector3.up * (_initialRotation.y + ShootDirection.y * RotationAmount.y);
-        _xPivot.localEulerAngles = Vector3.right * (_initialRotation.x + ShootDirection.x * RotationAmount.x);
+        float targetY = _initialRotation.y + ShootDirection.y * (MaxRotation.y - MinRotation.y);
+        targetY = Mathf.Clamp(targetY, _initialRotation.y + MinRotation.y, _initialRotation.y + MaxRotation.y);
+        _horizontalPivot.localEulerAngles = Vector3.up * targetY;
+
+        float targetX = _initialRotation.x + ShootDirection.x * (MaxRotation.x - MinRotation.x);
+        targetX = Mathf.Clamp(targetX, _initialRotation.x + MinRotation.x, _initialRotation.x + MaxRotation.x);
+        _verticalPivot.localEulerAngles = Vector3.right * targetX;
     }
 }

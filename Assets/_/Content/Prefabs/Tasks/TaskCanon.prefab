@@ -99,14 +99,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 271914142317203179}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.2160002, z: -0.2570001}
+  m_LocalRotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+  m_LocalPosition: {x: 0, y: 0.326, z: -0.2570001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8775385222689917622}
   m_Father: {fileID: 2846601619331767108}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -10, y: 0, z: 0}
 --- !u!1 &453955123826448640
 GameObject:
   m_ObjectHideFlags: 0
@@ -268,11 +268,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <DataTask>k__BackingField: {fileID: 11400000, guid: b816b7b94abbe7245abff7dbc4e28224,
     type: 2}
-  <RotationAmount>k__BackingField: {x: 10, y: 30}
-  _yPivot: {fileID: 2846601619331767108}
-  _xPivot: {fileID: 2821863127148477884}
-  _verticalSlider: {fileID: 7735306441906752963}
-  _horizontalSlider: {fileID: 7298048030832323368}
+  <MinRotation>k__BackingField: {x: -10, y: -45}
+  <MaxRotation>k__BackingField: {x: 30, y: 45}
+  _horizontalPivot: {fileID: 2846601619331767108}
+  _verticalPivot: {fileID: 2821863127148477884}
 --- !u!1 &1161024047090545557
 GameObject:
   m_ObjectHideFlags: 0
@@ -1012,13 +1011,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5920639937985412741}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.64825284, y: -0, z: -0.000000029802319, w: 0.76142514}
-  m_LocalPosition: {x: 0, y: 0.09400034, z: 0.8020001}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.042, z: 0.8020001}
   m_LocalScale: {x: 0.52, y: 1.0400001, z: 0.52000004}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2821863127148477884}
-  m_LocalEulerAnglesHint: {x: 80.82, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!33 &3835639492218963391
 MeshFilter:
   m_ObjectHideFlags: 0
