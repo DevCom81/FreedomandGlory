@@ -22,6 +22,10 @@ public class TaskCanonComponent : TaskComponent
         task.TaskCompleted += Fire;
         _initialRotation.y = _horizontalPivot.localEulerAngles.y;
         _initialRotation.x = _verticalPivot.localEulerAngles.x;
+        float shootDirY = 2f * (_initialRotation.y - (_initialRotation.y + MinRotation.y)) / (MaxRotation.y - MinRotation.y) - 1f;
+        float shootDirX = 2f * (_initialRotation.x - (_initialRotation.x + MinRotation.x)) / (MaxRotation.x - MinRotation.x) - 1f;
+        ShootDirection = new Vector2(shootDirX, shootDirY);
+        UpdateModelRotation();
 
         _enemyZones = gameManager.GetManager<BoatsManager>().ZonesEnemy;
     }
@@ -64,25 +68,8 @@ public class TaskCanonComponent : TaskComponent
 
     private void UpdateModelRotation()
     {
-        float targetY = 0;
-        float targetX = 0;
-        if (ShootDirection.y >= 0)
-        {
-            targetY = Mathf.Lerp(_initialRotation.y, _initialRotation.y + MaxRotation.y, Mathf.Abs(ShootDirection.y) / 1);
-        }
-        else
-        {
-            targetY = Mathf.Lerp(_initialRotation.y, _initialRotation.y + MinRotation.y, Mathf.Abs(ShootDirection.y) / 1);
-        }
-        
-        if (ShootDirection.x >= 0)
-        {
-            targetX = Mathf.Lerp(_initialRotation.x, _initialRotation.x + MaxRotation.x, Mathf.Abs(ShootDirection.x) / 1);
-        }
-        else
-        {
-            targetX = Mathf.Lerp(_initialRotation.x, _initialRotation.x + MinRotation.x, Mathf.Abs(ShootDirection.x) / 1);
-        }
+        float targetY = Mathf.LerpUnclamped(_initialRotation.y + MinRotation.y, _initialRotation.y + MaxRotation.y, (ShootDirection.y + 1f) / 2f);
+        float targetX = Mathf.LerpUnclamped(_initialRotation.x + MinRotation.x, _initialRotation.x + MaxRotation.x, (ShootDirection.x + 1f) / 2f);
         
         _horizontalPivot.localEulerAngles = Vector3.up * targetY;
         _verticalPivot.localEulerAngles = Vector3.right * targetX;

@@ -15,10 +15,18 @@ public class CanonAimUI : MonoBehaviour
         selectionManager.Selected += TestOnSelected;
     }
 
-    private void TestOnSelected(SelectableComponent _obj)
+    private void TestOnSelected(SelectableComponent _obj) //TODO : REPLACE
     {
         _selectedCanonComponent = _obj.transform.parent.GetComponent<TaskCanonComponent>();
         gameObject.SetActive(_selectedCanonComponent);
+        
+        if (!_selectedCanonComponent)
+        {
+            return;
+        }
+        
+        VerticalSlider.value = _selectedCanonComponent.ShootDirection.x;
+        HorizontalSlider.value = _selectedCanonComponent.ShootDirection.y;
     }
 
     public void OnVerticalSliderValueChanged(float value)
