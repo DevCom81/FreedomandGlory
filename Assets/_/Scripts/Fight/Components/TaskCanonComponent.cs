@@ -64,12 +64,27 @@ public class TaskCanonComponent : TaskComponent
 
     private void UpdateModelRotation()
     {
-        float targetY = _initialRotation.y + ShootDirection.y * (MaxRotation.y - MinRotation.y);
-        targetY = Mathf.Clamp(targetY, _initialRotation.y + MinRotation.y, _initialRotation.y + MaxRotation.y);
+        float targetY = 0;
+        float targetX = 0;
+        if (ShootDirection.y >= 0)
+        {
+            targetY = Mathf.Lerp(_initialRotation.y, _initialRotation.y + MaxRotation.y, Mathf.Abs(ShootDirection.y) / 1);
+        }
+        else
+        {
+            targetY = Mathf.Lerp(_initialRotation.y, _initialRotation.y + MinRotation.y, Mathf.Abs(ShootDirection.y) / 1);
+        }
+        
+        if (ShootDirection.x >= 0)
+        {
+            targetX = Mathf.Lerp(_initialRotation.x, _initialRotation.x + MaxRotation.x, Mathf.Abs(ShootDirection.x) / 1);
+        }
+        else
+        {
+            targetX = Mathf.Lerp(_initialRotation.x, _initialRotation.x + MinRotation.x, Mathf.Abs(ShootDirection.x) / 1);
+        }
+        
         _horizontalPivot.localEulerAngles = Vector3.up * targetY;
-
-        float targetX = _initialRotation.x + ShootDirection.x * (MaxRotation.x - MinRotation.x);
-        targetX = Mathf.Clamp(targetX, _initialRotation.x + MinRotation.x, _initialRotation.x + MaxRotation.x);
         _verticalPivot.localEulerAngles = Vector3.right * targetX;
     }
 }

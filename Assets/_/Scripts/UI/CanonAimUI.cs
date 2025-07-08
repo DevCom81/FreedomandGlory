@@ -12,6 +12,13 @@ public class CanonAimUI : MonoBehaviour
         VerticalSlider.onValueChanged.AddListener(OnVerticalSliderValueChanged);
         HorizontalSlider.onValueChanged.AddListener(OnHorizontalSliderValueChanged);
         gameObject.SetActive(false);
+        selectionManager.Selected += TestOnSelected;
+    }
+
+    private void TestOnSelected(SelectableComponent _obj)
+    {
+        _selectedCanonComponent = _obj.transform.parent.GetComponent<TaskCanonComponent>();
+        gameObject.SetActive(_selectedCanonComponent);
     }
 
     public void OnVerticalSliderValueChanged(float value)
