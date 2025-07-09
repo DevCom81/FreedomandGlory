@@ -10,6 +10,10 @@ public class BoatsManager : SystemManager
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
+        foreach (var boatComponent in BoatComponents)
+        {
+            boatComponent.Initialize();
+        }
 
         Boat playerBoat = gameManager.GameState.BoatPlayer;
         Boat enemyBoat = gameManager.GameState.BoatEnnemy;
