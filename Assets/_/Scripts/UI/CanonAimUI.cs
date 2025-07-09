@@ -24,7 +24,7 @@ public class CanonAimUI : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    private void OnSelected(SelectableComponent selectableComponent) //TODO : REPLACE
+    private void OnSelected(SelectableComponent selectableComponent)
     {
         if (!_boatsManager.BoatComponentPlayer.TaskComponents.TryGetValue(selectableComponent, out TaskComponent taskComponent))
         {
