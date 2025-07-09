@@ -14,20 +14,21 @@ namespace Fight
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
         public Incident Incident { get; private set; }
+        public Boat Boat { get; private set; }
         public float Progress => TimerTask.TimeLeft;
         public bool Started => TimerTask.Started;
         public string Name => DataTask.Name;
         public Resource Requirement => DataTask.Requirement;
+        public Resource Loot => DataTask.Loot;
 
-        public Task(DataTask dataTask, Incident incident = null)
+        public Task(DataTask dataTask, Boat boat, Incident incident = null)
         {
             if (dataTask == null)
-            {
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
-            }
 
             DataTask = dataTask;
             Incident = incident;
+            Boat = boat;
         }
 
         public void StartTask(Second second)
@@ -42,7 +43,7 @@ namespace Fight
                 throw new InvalidOperationException("Cannot start task: Requirement not met or Second is null.");
             }
         }
-        
+
         public void AbortTask()
         {
             if (TimerTask.Started)
@@ -54,7 +55,7 @@ namespace Fight
 
         public bool CanPerformTask(Second second)
         {
-            return second != null && (!Requirement || Requirement == second.Resource);
+            return second != null && (!Requirement || Requirement == second.Resource) && (!Loot || Boat.GetResourceAmount(Loot) > 0);
         }
 
         public bool TaskPerformed()
@@ -65,18 +66,17 @@ namespace Fight
         public virtual void ProgressTask(float deltaTime)
         {
             if (!CanPerformTask(Second))
-            {
                 throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
-            }
-            
+
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
             TaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {
-                if (DataTask.Loot) Second.SetResource(DataTask.Loot);
+                if (Loot && Boat.TryConsumeResource(Loot, 1)) Second.SetResource(Loot);
                 if (DataTask.Requirement) Second.UseResource();
-                if(Incident != null) Incident.DecreaseIntensity();
+                if (Incident != null) Incident.DecreaseIntensity();
+
                 TaskCompleted?.Invoke(this);
             }
         }

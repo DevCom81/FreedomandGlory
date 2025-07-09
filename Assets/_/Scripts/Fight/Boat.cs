@@ -11,6 +11,7 @@ namespace Fight
         public event Action<float> FloodPointsChanged;
         [field: SerializeField] public BoundedValue HitPoints { get; private set; }
         [field: SerializeField] public BoundedValue FloodPoints { get; private set; }
+        [SerializeField] private SerializableDictionary<Resource, BoundedValue> _resourceStorage = new();
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
         public DataBoat DataBoat { get; private set; }
@@ -20,13 +21,17 @@ namespace Fight
 
         public Boat(DataSecond[] dataSeconds, DataBoat dataBoat)
         {
-
             HitPoints = new BoundedValue(0, dataBoat.MaxHitPoints, dataBoat.MaxHitPoints);
             FloodPoints = new BoundedValue(0, dataBoat.MaxFloodPoints);
 
             DataBoat = dataBoat;
-            Zones = DataBoat.DataZones.Select(dz => new Zone(dz)).ToArray();
+            Zones = DataBoat.DataZones.Select(dz => new Zone(dz, this)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
+            
+            foreach (var resource in DataBoat.DefaultResourceStorage)
+            {
+                _resourceStorage[resource.Key] = new BoundedValue(0, resource.Value, resource.Value);
+            }
 
             foreach (var zone in Zones)
             {
@@ -37,6 +42,42 @@ namespace Fight
                         zone.AddAdjacentZone(adjacentZone);
                 }
             }
+        }
+        
+        public int GetResourceAmount(Resource resource)
+        {
+            if (_resourceStorage.TryGetValue(resource, out var boundedValue))
+            {
+                return (int)boundedValue.Value;
+            }
+
+            return 0;
+        }
+        
+        public bool TryConsumeResource(Resource resource, int amount)
+        {
+            if (!_resourceStorage.TryGetValue(resource, out var boundedValue))
+            {
+                return false;
+            }
+
+            if (boundedValue.Value < amount)
+            {
+                return false;
+            }
+            
+            boundedValue.DecreaseValue(amount);
+            return true;
+        }
+        
+        public void AddResource(Resource resource, int amount)
+        {
+            if (!_resourceStorage.TryGetValue(resource, out var boundedValue))
+            {
+                return;
+            }
+            
+            boundedValue.IncreaseValue(amount);
         }
 
         public void DecreaseHitPoints(float amount)

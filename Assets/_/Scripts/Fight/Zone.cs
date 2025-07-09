@@ -15,10 +15,12 @@ namespace Fight
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
         [field: SerializeField] public List<Zone> AdjacentZones { get; private set; } = new();
+        public Boat Boat { get; private set; }
 
-        public Zone(DataZone dataZone)
+        public Zone(DataZone dataZone, Boat boat = null)
         {
             DataZone = dataZone ?? throw new ArgumentNullException(nameof(dataZone), "DataZone cannot be null");
+            Boat = boat;
         }
 
         public Task AddTask(DataTask dataTask)
@@ -28,7 +30,7 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
             }
 
-            var task = new Task(dataTask);
+            var task = new Task(dataTask, Boat, null);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             return task;
@@ -78,7 +80,7 @@ namespace Fight
 
         public Task CreateIncidentTask(Incident incident)
         {
-            var task = new Task(incident.DataIncident.DataTask, incident);
+            var task = new Task(incident.DataIncident.DataTask, Boat, incident);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             IncidentAdded?.Invoke(incident);
