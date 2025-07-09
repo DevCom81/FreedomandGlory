@@ -24,9 +24,7 @@ namespace Fight
         public Task(DataTask dataTask, Boat boat, Incident incident = null)
         {
             if (dataTask == null)
-            {
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
-            }
 
             DataTask = dataTask;
             Incident = incident;
@@ -45,7 +43,7 @@ namespace Fight
                 throw new InvalidOperationException("Cannot start task: Requirement not met or Second is null.");
             }
         }
-        
+
         public void AbortTask()
         {
             if (TimerTask.Started)
@@ -68,21 +66,17 @@ namespace Fight
         public virtual void ProgressTask(float deltaTime)
         {
             if (!CanPerformTask(Second))
-            {
                 throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
-            }
-            
+
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
             TaskProgressed?.Invoke(this);
 
             if (TaskPerformed())
             {
-                if (Loot && Boat.TryConsumeResource(Loot, 1))
-                {
-                    Second.SetResource(Loot);
-                }
+                if (Loot && Boat.TryConsumeResource(Loot, 1)) Second.SetResource(Loot);
                 if (DataTask.Requirement) Second.UseResource();
-                if(Incident != null) Incident.DecreaseIntensity();
+                if (Incident != null) Incident.DecreaseIntensity();
+
                 TaskCompleted?.Invoke(this);
             }
         }
