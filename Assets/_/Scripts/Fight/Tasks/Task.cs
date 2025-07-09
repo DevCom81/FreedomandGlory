@@ -21,7 +21,7 @@ namespace Fight
         public Resource Requirement => DataTask.Requirement;
         public Resource Loot => DataTask.Loot;
 
-        public Task(DataTask dataTask, Incident incident = null, Boat boat = null)
+        public Task(DataTask dataTask, Boat boat, Incident incident = null)
         {
             if (dataTask == null)
             {

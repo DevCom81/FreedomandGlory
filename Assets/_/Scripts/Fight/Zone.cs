@@ -30,7 +30,7 @@ namespace Fight
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");
             }
 
-            var task = new Task(dataTask, null, Boat);
+            var task = new Task(dataTask, Boat, null);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             return task;
@@ -80,7 +80,7 @@ namespace Fight
 
         public Task CreateIncidentTask(Incident incident)
         {
-            var task = new Task(incident.DataIncident.DataTask, incident);
+            var task = new Task(incident.DataIncident.DataTask, Boat, incident);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             IncidentAdded?.Invoke(incident);
