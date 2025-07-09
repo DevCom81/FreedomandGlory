@@ -34,14 +34,12 @@ public class CanonAimUI : MonoBehaviour
         
         _selectedCanonComponent = taskComponent as TaskCanonComponent;
         gameObject.SetActive(_selectedCanonComponent);
-        
-        if (!_selectedCanonComponent)
+
+        if (_selectedCanonComponent)
         {
-            return;
+            VerticalSlider.value = _selectedCanonComponent.ShootDirection.x;
+            HorizontalSlider.value = _selectedCanonComponent.ShootDirection.y;
         }
-        
-        VerticalSlider.value = _selectedCanonComponent.ShootDirection.x;
-        HorizontalSlider.value = _selectedCanonComponent.ShootDirection.y;
     }
 
     public void OnVerticalSliderValueChanged(float value)
