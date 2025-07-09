@@ -27,7 +27,7 @@ public class TaskCanonComponent : TaskComponent
         ShootDirection = new Vector2(shootDirX, shootDirY);
         UpdateModelRotation();
 
-        _enemyZones = gameManager.GetManager<BoatsManager>().ZonesEnemy;
+        _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentEnemy.ZoneComponents;
     }
 
     public void Fire(Task task)
