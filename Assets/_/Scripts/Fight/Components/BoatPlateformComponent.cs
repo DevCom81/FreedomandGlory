@@ -8,7 +8,10 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
 
     public void OnRightClick(Vector3 position)
     {
-        Assert.IsNotNull(CrewsManager, "CrewsManager is not assigned in BoatPlateformComponent.");
+        if (!CrewsManager)
+        {
+            throw new System.NullReferenceException("CrewsManager is not assigned in BoatPlateformComponent.");
+        }
         
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
         CrewsManager.MoveCrewToPosition(position, currentCrewSelected);

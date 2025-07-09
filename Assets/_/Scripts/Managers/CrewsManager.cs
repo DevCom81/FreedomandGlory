@@ -6,7 +6,7 @@ using BattleShip;
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
-    public List<CrewComponent> CrewsToMove = new ();
+    [field: SerializeField] public List<CrewComponent> CrewsToMove { get; private set; } = new ();
     
 
     public CrewComponent GetCurrentCrewSelected()
