@@ -1,6 +1,4 @@
 using UnityEngine;
-using UnityEngine.Assertions;
-
 
 public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
 {
