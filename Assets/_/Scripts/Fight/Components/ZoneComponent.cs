@@ -8,6 +8,7 @@ public class ZoneComponent : MonoBehaviour
     [field: SerializeField, ReadOnly] public Zone Zone { get; private set; }
     [field: SerializeField] public TaskComponent[] TaskComponent { get; private set; }
     [field: SerializeField] public IncidentComponent[] IncidentComponent { get; private set; }
+    [field: SerializeField] public Collider ZoneCollider { get; private set; }
 
     public void Initialize(Zone zone, Second second, SystemGameManager _gameManager, Boat _boat)
     {

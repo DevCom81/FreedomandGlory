@@ -127,8 +127,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &4781665269235282100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,6 +150,7 @@ MonoBehaviour:
   <IncidentComponent>k__BackingField:
   - {fileID: 8459416676959027319}
   - {fileID: 3720668367151608898}
+  <ZoneCollider>k__BackingField: {fileID: 1723159637764678175}
 --- !u!1 &3192879425602500177
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,8 +495,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &6275008570602789991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -521,6 +518,7 @@ MonoBehaviour:
   <IncidentComponent>k__BackingField:
   - {fileID: 2538219165595349686}
   - {fileID: 5752828080241627312}
+  <ZoneCollider>k__BackingField: {fileID: 5890496338041055648}
 --- !u!1 &5134522992582879994
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,8 +646,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &7539370941164123727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -673,6 +669,7 @@ MonoBehaviour:
   <IncidentComponent>k__BackingField:
   - {fileID: 8939102726145260357}
   - {fileID: 5685214224841762327}
+  <ZoneCollider>k__BackingField: {fileID: 577239466711736232}
 --- !u!1 &5513674418258507939
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,6 +786,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1944897068589541482}
+  - component: {fileID: 3025444322056573455}
   m_Layer: 0
   m_Name: BoatEnemyC
   m_TagString: Untagged
@@ -815,6 +813,23 @@ Transform:
   - {fileID: 7586616158452807288}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3025444322056573455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5645839179245750330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5960adad39e5d43be3125116fdb4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <ZoneComponents>k__BackingField:
+  - {fileID: 774054831499263406}
+  - {fileID: 6275008570602789991}
+  - {fileID: 7539370941164123727}
+  - {fileID: 4781665269235282100}
 --- !u!1 &5753561946092584706
 GameObject:
   m_ObjectHideFlags: 0
@@ -939,8 +954,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &774054831499263406
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -962,6 +975,7 @@ MonoBehaviour:
   <IncidentComponent>k__BackingField:
   - {fileID: 6686092696520265449}
   - {fileID: 5480307881011023397}
+  <ZoneCollider>k__BackingField: {fileID: 1103957564886421836}
 --- !u!1 &5909035196655306500
 GameObject:
   m_ObjectHideFlags: 0
