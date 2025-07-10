@@ -14,12 +14,12 @@ namespace Fight
         [SerializeField] private SerializableDictionary<Resource, BoundedValue> _resourceStorage = new();
         [field: SerializeField] public Zone[] Zones { get; private set; }
         [field: SerializeField] public Second[] Seconds { get; private set; }
-        public DataBoat DataBoat { get; private set; }
+        public BoatData DataBoat { get; private set; }
 
         public Task[] Tasks => Zones.SelectMany(z => z.Tasks).ToArray();
         public Incident[] Incidents => Zones.SelectMany(z => z.Incidents).Where(t => t.Enable).ToArray();
 
-        public Boat(DataSecond[] dataSeconds, DataBoat dataBoat)
+        public Boat(SecondData[] dataSeconds, BoatData dataBoat)
         {
             HitPoints = new BoundedValue(0, dataBoat.MaxHitPoints, dataBoat.MaxHitPoints);
             FloodPoints = new BoundedValue(0, dataBoat.MaxFloodPoints);

@@ -10,7 +10,7 @@ namespace Fight
         public event Action<Task> TaskCompleted;
         public event Action<Task> TaskAborted;
         public event Action<Task> TaskProgressed;
-        [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
+        [field: SerializeField, ReadOnly] public TaskData DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
         public Incident Incident { get; private set; }
@@ -21,7 +21,7 @@ namespace Fight
         public Resource Requirement => DataTask.Requirement;
         public Resource Loot => DataTask.Loot;
 
-        public Task(DataTask dataTask, Boat boat, Incident incident = null)
+        public Task(TaskData dataTask, Boat boat, Incident incident = null)
         {
             if (dataTask == null)
                 throw new ArgumentNullException(nameof(dataTask), "DataTask cannot be null");

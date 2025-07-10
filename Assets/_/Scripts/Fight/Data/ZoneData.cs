@@ -1,14 +1,13 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Fight
 {
     [CreateAssetMenu(fileName = "DataZone", menuName = "Pillow / DataZone", order = 0)]
 
-    public class DataZone : ScriptableObject
+    public class ZoneData : ScriptableObject
     {
         [field: SerializeField] public string Name { get; private set; } = "Default Name Zone";
         
-        [field: SerializeField] public DataZone[] AdjacentZoneDatas { get; private set; }
+        [field: SerializeField] public ZoneData[] AdjacentZoneDatas { get; private set; }
     }
 }
