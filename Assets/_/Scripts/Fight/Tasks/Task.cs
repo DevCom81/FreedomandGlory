@@ -10,6 +10,7 @@ namespace Fight
         public event Action<Task> TaskCompleted;
         public event Action<Task> TaskAborted;
         public event Action<Task> TaskProgressed;
+        public event Action<Task> TaskStartFailed;
         [field: SerializeField, ReadOnly] public DataTask DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Timer TimerTask { get; private set; } = new Timer();
@@ -40,7 +41,7 @@ namespace Fight
             }
             else
             {
-                throw new InvalidOperationException("Cannot start task: Requirement not met or Second is null.");
+                TaskStartFailed?.Invoke(this);
             }
         }
 
