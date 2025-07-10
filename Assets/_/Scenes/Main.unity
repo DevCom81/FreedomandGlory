@@ -255,7 +255,11 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 419503801121231202, guid: e89d024aca352b44cb8bd6db858c6446,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1978144102}
   m_SourcePrefab: {fileID: 100100000, guid: e89d024aca352b44cb8bd6db858c6446, type: 3}
 --- !u!114 &251108505 stripped
 MonoBehaviour:
@@ -655,7 +659,7 @@ PrefabInstance:
     - target: {fileID: 4878897823744362114, guid: 86131bcbfed673642b166b2dfb9fc5d8,
         type: 3}
       propertyPath: m_VersionIndex
-      value: 185
+      value: 197
       objectReference: {fileID: 0}
     - target: {fileID: 5645839179245750330, guid: 86131bcbfed673642b166b2dfb9fc5d8,
         type: 3}
@@ -670,7 +674,7 @@ PrefabInstance:
     - target: {fileID: 8998358785794903587, guid: 86131bcbfed673642b166b2dfb9fc5d8,
         type: 3}
       propertyPath: m_VersionIndex
-      value: 185
+      value: 197
       objectReference: {fileID: 0}
     - target: {fileID: 9055480136516264000, guid: 86131bcbfed673642b166b2dfb9fc5d8,
         type: 3}
@@ -908,6 +912,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameManager
       objectReference: {fileID: 0}
+    - target: {fileID: 563989272276585661, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: <BoatComponentEnemy>k__BackingField
+      value: 
+      objectReference: {fileID: 2091660178}
+    - target: {fileID: 563989272276585661, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      propertyPath: <BoatComponentPlayer>k__BackingField
+      value: 
+      objectReference: {fileID: 1474906670}
     - target: {fileID: 563989272276585661, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
         type: 3}
       propertyPath: <ZonesEnemy>k__BackingField.Array.size
@@ -1357,6 +1371,18 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!114 &1474906670 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6587062480088814993, guid: e89d024aca352b44cb8bd6db858c6446,
+    type: 3}
+  m_PrefabInstance: {fileID: 251108504}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5960adad39e5d43be3125116fdb4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1534631823 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8358344025199852947, guid: e89d024aca352b44cb8bd6db858c6446,
@@ -1534,6 +1560,38 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1978144101 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 419503801121231202, guid: e89d024aca352b44cb8bd6db858c6446,
+    type: 3}
+  m_PrefabInstance: {fileID: 251108504}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1978144102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978144101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdefad1a63ffca84fabeb731c4fc9178, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <DataTask>k__BackingField: {fileID: 0}
+  <SelectableComponent>k__BackingField: {fileID: 0}
+--- !u!114 &2091660178 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3025444322056573455, guid: 86131bcbfed673642b166b2dfb9fc5d8,
+    type: 3}
+  m_PrefabInstance: {fileID: 382139922}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5960adad39e5d43be3125116fdb4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &2829247790153587231
 PrefabInstance:
   m_ObjectHideFlags: 0
