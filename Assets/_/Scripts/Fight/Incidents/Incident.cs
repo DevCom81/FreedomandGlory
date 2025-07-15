@@ -12,12 +12,12 @@ namespace Fight
         public event Action<Incident> IncidentTrySpread;
         public event Action<Incident> IncidentProgressed;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
-        [field: SerializeField] public DataIncident DataIncident { get; private set; }
+        [field: SerializeField] public IncidentData DataIncident { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
         public Timer TimerEffect { get; private set; } = new Timer();
         public bool Enable { get; private set; } = false;
 
-        public Incident(DataIncident dataIncident)
+        public Incident(IncidentData dataIncident)
         {
             if (dataIncident == null)
             {

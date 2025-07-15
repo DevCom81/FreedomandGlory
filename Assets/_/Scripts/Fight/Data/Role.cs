@@ -6,6 +6,6 @@ namespace Fight
     public class Role : ScriptableObject
     {
         [field: SerializeField] public string Name { get; private set; } = "Default Role Name";
-        [field: SerializeField] public SerializableDictionary<DataTask, float> TaskEfficiency { get; private set; }
+        [field: SerializeField] public SerializableDictionary<TaskData, float> TaskEfficiency { get; private set; }
     }
 }
