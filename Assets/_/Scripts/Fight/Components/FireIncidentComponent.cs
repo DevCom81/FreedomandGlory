@@ -74,6 +74,7 @@ namespace Fight
         private struct FlameArea
         {
             public GameObject Flame;
+            public TaskComponent ExtinguishTaskComponent;
             [HideInInspector] public Vector3 Position;
             public float Radius;
         }
