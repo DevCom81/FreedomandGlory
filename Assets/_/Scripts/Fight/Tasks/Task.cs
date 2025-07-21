@@ -10,9 +10,12 @@ namespace Fight
         public event Action<Task> TaskCompleted;
         public event Action<Task> TaskAborted;
         public event Action<Task> TaskProgressed;
+        public event Action<Task> TaskEnabled; 
+        public event Action<Task> TaskDisabled; 
         public event Action<Task> TaskStartFailed;
         [field: SerializeField, ReadOnly] public TaskData DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
+        [field: SerializeField, ReadOnly] public bool Enabled { get; private set; } = true;
         public Timer TimerTask { get; private set; } = new Timer();
         public Incident Incident { get; private set; }
         public Boat Boat { get; private set; }
@@ -56,7 +59,7 @@ namespace Fight
 
         public bool CanPerformTask(Second second)
         {
-            return second != null && (!Requirement || Requirement == second.Resource) && (!Loot || Boat.GetResourceAmount(Loot) > 0);
+            return Enabled && second != null && (!Requirement || Requirement == second.Resource) && (!Loot || Boat.GetResourceAmount(Loot) > 0);
         }
 
         public bool TaskPerformed()
@@ -79,6 +82,28 @@ namespace Fight
                 if (Incident != null) Incident.DecreaseIntensity();
 
                 TaskCompleted?.Invoke(this);
+            }
+        }
+
+        public void SetEnable(bool enable)
+        {
+            if (enable)
+            {
+                if (Enabled)
+                {
+                    return;
+                }
+                Enabled = true;
+                TaskEnabled?.Invoke(this);
+            }
+            else
+            {
+                if (!Enabled)
+                {
+                    return;
+                }
+                Enabled = false;
+                TaskDisabled?.Invoke(this);
             }
         }
     }
