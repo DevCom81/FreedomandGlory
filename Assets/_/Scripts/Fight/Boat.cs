@@ -28,9 +28,9 @@ namespace Fight
             Zones = DataBoat.DataZones.Select(dz => new Zone(dz, this)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
             
-            foreach (var resource in DataBoat.DefaultResourceStorage)
+            foreach (var resource in DataBoat.ResourceStorage)
             {
-                _resourceStorage[resource.Key] = new BoundedValue(0, resource.Value, resource.Value);
+                _resourceStorage[resource.Key] = new BoundedValue(0, resource.Value.MaxValue, resource.Value.BaseValue);
             }
 
             foreach (var zone in Zones)
