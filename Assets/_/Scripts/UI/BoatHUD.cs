@@ -52,6 +52,10 @@ public class BoatHUD : MonoBehaviour
             }
             
             zone.IncidentAdded += OnIncidentAdded;
+            foreach (var incident in zone.Incidents)
+            {
+                OnIncidentAdded(incident);
+            }
         }
 
         boat.HitPointsChanged += SetHitPoints;
@@ -67,56 +71,86 @@ public class BoatHUD : MonoBehaviour
         instance.transform.SetParent(parent, false);
         return instance;
     }
-
-    public void OnTaskAdded(Task task)
+    
+    private void OnTaskEnabled(Task task)
     {
         Transform instanceParent = TaskList.transform;
         if (task.Incident != null)
         {
             instanceParent = IncidentTaskList.transform;
         }
-        
+
         TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
-        task.TaskProgressed += task =>
+        
+        System.Action<Task> progressHandler = t =>
         {
-            instance.TaskProgressSlider.value = task.Progress;
+            instance.TaskProgressSlider.value = t.Progress;
         };
-        
-        if (task.Incident != null)
+        task.TaskProgressed += progressHandler;
+
+        System.Action<Task> disabledHandler = null;
+        disabledHandler = t =>
         {
-            OnIncidentTaskAdded(task, instance);
-        }
-        
-        UpdateTaskCounts();
-    }
-    
-    private void OnIncidentTaskAdded(Task task, TaskProgressUI taskUI)
-    {
-        Incident incident = task.Incident;
-        
-        incident.IncidentCompleted += incident =>
-        {
-            _taskProgressPool.Release(taskUI);
+            task.TaskProgressed -= progressHandler;
+            //TODO: task.TaskDisabled -= disabledHandler;
+            _taskProgressPool.Release(instance);
             UpdateTaskCounts();
         };
+        //TODO: task.TaskDisabled += disabledHandler;
+
+        UpdateTaskCounts();
+    }
+
+    public void OnTaskAdded(Task task)
+    {
+        OnTaskEnabled(task);
+        //TODO: Remove previous line and uncomment the following lines
+        /*if (task.Enabled)
+        {
+            OnTaskEnabled(task);
+        }
+        task.TaskEnabled += OnTaskEnabled;*/
+    }
+    
+    private void OnIncidentEnabled(Incident incident)
+    {
+        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
+        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+
+        System.Action<Incident> progressedHandler = i =>
+        {
+            incidentTextInstance.TaskProgressSlider.value = i.TimerEffect.NormalizedProgress();
+        };
+        incident.IncidentProgressed += progressedHandler;
+
+         System.Action<Incident> intensityHandler = i =>
+        {
+            incidentTextInstance.SetIncidentText(incidentTextInstance, i);
+        };
+        incident.IntensityChanged += intensityHandler;
+
+        System.Action<Incident> completedHandler = null;
+        completedHandler = i =>
+        {
+            incident.IncidentProgressed -= progressedHandler;
+            incident.IntensityChanged -= intensityHandler;
+            incident.IncidentCompleted -= completedHandler;
+            _taskProgressPool.Release(incidentTextInstance);
+            UpdateTaskCounts();
+        };
+        incident.IncidentCompleted += completedHandler;
+
+        UpdateTaskCounts();
     }
     
     private void OnIncidentAdded(Incident incident)
     {
-        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
-        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        incident.IncidentProgressed += incident =>
+        if (incident.Enable)
         {
-            incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
-        };
-        incident.IntensityChanged += incident => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        
-        incident.IncidentCompleted += incident =>
-        {
-            _taskProgressPool.Release(incidentTextInstance);
-            UpdateTaskCounts();
-        };
+            OnIncidentEnabled(incident);
+        }
+        incident.IncidentEnabled += OnIncidentEnabled;
     }
 
     
