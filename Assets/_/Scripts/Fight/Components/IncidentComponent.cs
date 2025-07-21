@@ -4,14 +4,17 @@ using UnityEngine;
 public abstract class IncidentComponent : MonoBehaviour
 {
     public Incident Incident { get; private set; }
+    [field: SerializeField] public TaskComponent[] TaskFixComponents { get; private set; }
     [field: SerializeField] public IncidentData DataIncident { get; private set; }
     public abstract void Activate();
+    public abstract void Deactivate();
 
     public virtual void Initialize(Incident incident)
     {
         Incident = incident;
         Incident.IntensityChanged += OnIntensityChanged;
         Incident.IncidentEnabled += incident => Activate();
+        Incident.IncidentCompleted += incident => Deactivate();
     }
 
     public void SetIncident(Incident incident)

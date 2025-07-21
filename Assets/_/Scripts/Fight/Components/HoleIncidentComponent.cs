@@ -8,6 +8,7 @@ namespace Fight
         
         [SerializeField] private Vector3 _holeSizeAddedByStep = new(0.2f, 0, 0.2f);
 
+        
         public override void Initialize(Incident incident)
         {
             base.Initialize(incident);
@@ -18,6 +19,12 @@ namespace Fight
         {
             Debug.LogWarning("HoleIncidentComponent activate not implemented");
         }
+        
+        public override void Deactivate()
+        {
+            Debug.LogWarning("HoleIncidentComponent deactivate not implemented");
+        }
+
 
         public override void SetIncidentIntensityStep(int _incidentIntensity)
         {

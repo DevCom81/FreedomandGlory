@@ -28,6 +28,11 @@ namespace Fight
             }
         }
         
+        public override void Deactivate()
+        {
+            Debug.LogWarning("FireIncidentComponent deactivate not implemented");
+        }
+        
         public override void SetIncidentIntensityStep(int intensity)
         {
             for (int i = 0; i < _fires.Count; i++)
