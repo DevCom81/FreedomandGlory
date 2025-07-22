@@ -30,7 +30,7 @@ namespace Fight
         
         public override void Deactivate()
         {
-            Debug.LogWarning("FireIncidentComponent deactivate not implemented");
+            throw new System.NotImplementedException();
         }
         
         public override void SetIncidentIntensityStep(int intensity)

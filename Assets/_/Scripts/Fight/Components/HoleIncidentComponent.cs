@@ -17,12 +17,12 @@ namespace Fight
 
         public override void Activate()
         {
-            Debug.LogWarning("HoleIncidentComponent activate not implemented");
+            throw new System.NotImplementedException();
         }
         
         public override void Deactivate()
         {
-            Debug.LogWarning("HoleIncidentComponent deactivate not implemented");
+            throw new System.NotImplementedException();
         }
 
 
