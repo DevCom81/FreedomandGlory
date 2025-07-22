@@ -28,6 +28,11 @@ namespace Fight
             }
         }
         
+        public override void Deactivate()
+        {
+            throw new PillowException("You need to implement the deactivation of the fire incident and its fix task.");
+        }
+        
         public override void SetIncidentIntensityStep(int intensity)
         {
             for (int i = 0; i < _fires.Count; i++)
