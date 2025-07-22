@@ -70,7 +70,7 @@ namespace Fight
         public virtual void ProgressTask(float deltaTime)
         {
             if (!CanPerformTask(Second))
-                throw new InvalidOperationException("Cannot perform task: Requirement not set or Second is null.");
+                throw new InvalidOperationException("Cannot perform task: Disabled or Requirement not met or Second is null.");
 
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
             TaskProgressed?.Invoke(this);
