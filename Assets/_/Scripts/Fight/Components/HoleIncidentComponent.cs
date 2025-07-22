@@ -17,12 +17,12 @@ namespace Fight
 
         public override void Activate()
         {
-            throw new System.NotImplementedException();
+            throw new System.NotImplementedException("You need to implement the activation of the hole incident and its fix task.");
         }
         
         public override void Deactivate()
         {
-            throw new System.NotImplementedException();
+            throw new System.NotImplementedException("You need to implement the deactivation of the hole incident and its fix task.");
         }
 
 
