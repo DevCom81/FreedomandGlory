@@ -30,7 +30,7 @@ namespace Fight
         
         public override void Deactivate()
         {
-            throw new System.NotImplementedException("You need to implement the deactivation of the fire incident and its fix task.");
+            throw new PillowException("You need to implement the deactivation of the fire incident and its fix task.");
         }
         
         public override void SetIncidentIntensityStep(int intensity)
