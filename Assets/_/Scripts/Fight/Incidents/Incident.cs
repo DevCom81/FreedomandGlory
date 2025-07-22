@@ -29,9 +29,9 @@ namespace Fight
 
         public void SetEnable(bool enable)
         {
-            if (enable == true)
+            Enable = enable;
+            if (enable)
             {
-                Enable = enable;
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
                 TimerEffect.StartTimer(DataIncident.TimeoutEffect);
                 SetIntensity(1);
@@ -88,6 +88,7 @@ namespace Fight
 
             if (Intensity <= 0)
             {
+                SetEnable(false);
                 IncidentCompleted?.Invoke(this);
             }
         }
