@@ -87,24 +87,15 @@ namespace Fight
 
         public void SetEnable(bool enable)
         {
+            if (Enabled == enable)
+                return;
+            
+            Enabled = enable;
+            
             if (enable)
-            {
-                if (Enabled)
-                {
-                    return;
-                }
-                Enabled = true;
                 TaskEnabled?.Invoke(this);
-            }
             else
-            {
-                if (!Enabled)
-                {
-                    return;
-                }
-                Enabled = false;
                 TaskDisabled?.Invoke(this);
-            }
         }
     }
 }
