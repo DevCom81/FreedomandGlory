@@ -60,13 +60,13 @@ public class BoatHUD : MonoBehaviour
 
     public void OnTaskAdded(Task task)
     {
-        Transform instanceParent = TaskList.transform;
+        Transform taskListTransform = TaskList.transform;
         if (task.Incident != null)
         {
-            instanceParent = IncidentTaskList.transform;
+            taskListTransform = IncidentTaskList.transform;
         }
         
-        TaskProgressUI instance = InstantiateTaskProgressUI(instanceParent);
+        TaskProgressUI instance = InstantiateTaskProgressUI(taskListTransform);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
         task.TaskProgressed += _ => instance.TaskProgressSlider.value = task.Progress;
