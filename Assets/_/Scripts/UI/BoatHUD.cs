@@ -71,86 +71,59 @@ public class BoatHUD : MonoBehaviour
         instance.transform.SetParent(parent, false);
         return instance;
     }
-    
-    private void OnTaskEnabled(Task task)
+
+    public void OnTaskAdded(Task task)
     {
         Transform instanceParent = TaskList.transform;
         if (task.Incident != null)
         {
             instanceParent = IncidentTaskList.transform;
         }
-
+        
         TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
-        
-        System.Action<Task> progressHandler = t =>
-        {
-            instance.TaskProgressSlider.value = t.Progress;
-        };
-        task.TaskProgressed += progressHandler;
 
-        System.Action<Task> disabledHandler = null;
-        disabledHandler = t =>
-        {
-            task.TaskProgressed -= progressHandler;
-            //TODO: task.TaskDisabled -= disabledHandler;
-            _taskProgressPool.Release(instance);
-            UpdateTaskCounts();
-        };
-        //TODO: task.TaskDisabled += disabledHandler;
+        task.TaskProgressed += (_) => instance.TaskProgressSlider.value = task.Progress;
 
-        UpdateTaskCounts();
-    }
-
-    public void OnTaskAdded(Task task)
-    {
-        OnTaskEnabled(task);
+        instance.gameObject.SetActive(true);
         //TODO: Remove previous line and uncomment the following lines
-        /*if (task.Enabled)
-        {
-            OnTaskEnabled(task);
-        }
-        task.TaskEnabled += OnTaskEnabled;*/
-    }
-    
-    private void OnIncidentEnabled(Incident incident)
-    {
-        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
-        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        //instance.gameObject.SetActive(task.Enabled)
 
-        System.Action<Incident> progressedHandler = i =>
-        {
-            incidentTextInstance.TaskProgressSlider.value = i.TimerEffect.NormalizedProgress();
-        };
-        incident.IncidentProgressed += progressedHandler;
-
-         System.Action<Incident> intensityHandler = i =>
-        {
-            incidentTextInstance.SetIncidentText(incidentTextInstance, i);
-        };
-        incident.IntensityChanged += intensityHandler;
-
-        System.Action<Incident> completedHandler = null;
-        completedHandler = i =>
-        {
-            incident.IncidentProgressed -= progressedHandler;
-            incident.IntensityChanged -= intensityHandler;
-            incident.IncidentCompleted -= completedHandler;
-            _taskProgressPool.Release(incidentTextInstance);
-            UpdateTaskCounts();
-        };
-        incident.IncidentCompleted += completedHandler;
-
+        //TODO: task.TaskEnabled += (_) =>
+        //{
+        //  instance.gameObject.SetActive(true);
+        //  UpdateTaskCounts();
+        //};
+        //TODO: task.TaskDisabled += (_) =>
+        //{
+        //  instance.gameObject.SetActive(false);
+        //  UpdateTaskCounts();
+        //};
+        
         UpdateTaskCounts();
     }
     
     private void OnIncidentAdded(Incident incident)
     {
-        if (incident.Enable)
+        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
+        incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+
+        incidentTextInstance.gameObject.SetActive(incident.Enable);
+        
+        incident.IncidentProgressed += (_) => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
+        incident.IntensityChanged += (_) => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        incident.IncidentCompleted += (_) =>
         {
-            OnIncidentEnabled(incident);
-        }
-        incident.IncidentEnabled += OnIncidentEnabled;
+            incidentTextInstance.gameObject.SetActive(false);
+            UpdateTaskCounts();
+        };
+        incident.IncidentEnabled += (_) =>
+        {
+            incidentTextInstance.gameObject.SetActive(true);
+            UpdateTaskCounts();
+        };
+        
+        UpdateTaskCounts();
     }
 
     
