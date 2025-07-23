@@ -95,14 +95,14 @@ public class BoatHUD : MonoBehaviour
 
         incidentTextInstance.gameObject.SetActive(incident.Enable);
         
-        incident.IncidentProgressed += (_) => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
-        incident.IntensityChanged += (_) => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        incident.IncidentCompleted += (_) =>
+        incident.IncidentProgressed += _ => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
+        incident.IntensityChanged += _ => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        incident.IncidentCompleted += _ =>
         {
             incidentTextInstance.gameObject.SetActive(false);
             UpdateTaskCounts();
         };
-        incident.IncidentEnabled += (_) =>
+        incident.IncidentEnabled += _ =>
         {
             incidentTextInstance.gameObject.SetActive(true);
             UpdateTaskCounts();
