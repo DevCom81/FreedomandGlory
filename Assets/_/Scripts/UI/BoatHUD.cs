@@ -2,7 +2,6 @@ using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Pool;
 using UnityEngine.UI;
 
 public class BoatHUD : MonoBehaviour
@@ -18,22 +17,11 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public GameObject IncidentList { get; private set; }
     [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
 
-    private ObjectPool<TaskProgressUI> _taskProgressPool;
-    [SerializeField] private int _poolSize = 10;
-
     public Boat Boat { get; private set; }
 
     public void Initialize(Boat boat)
     {
         Boat = boat;
-
-        _taskProgressPool = new ObjectPool<TaskProgressUI>(
-            createFunc: () => Instantiate(TaskPrefab),
-            actionOnGet: (ui) => ui.gameObject.SetActive(true),
-            actionOnRelease: (ui) => ui.gameObject.SetActive(false),
-            collectionCheck: false,
-            defaultCapacity: _poolSize
-        );
 
         HitPointsSlider.maxValue = boat.HitPoints.Max;
         FloodPointsSlider.maxValue = boat.FloodPoints.Max;
@@ -52,6 +40,10 @@ public class BoatHUD : MonoBehaviour
             }
             
             zone.IncidentAdded += OnIncidentAdded;
+            foreach (var incident in zone.Incidents)
+            {
+                OnIncidentAdded(incident);
+            }
         }
 
         boat.HitPointsChanged += SetHitPoints;
@@ -61,62 +53,62 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    private TaskProgressUI GetPooledTaskProgressUI(Transform parent)
+    private TaskProgressUI InstantiateTaskProgressUI(Transform parent)
     {
-        var instance = _taskProgressPool.Get();
-        instance.transform.SetParent(parent, false);
-        return instance;
+        return Instantiate(TaskPrefab, parent, false);
     }
 
     public void OnTaskAdded(Task task)
     {
-        Transform instanceParent = TaskList.transform;
+        Transform taskListTransform = TaskList.transform;
         if (task.Incident != null)
         {
-            instanceParent = IncidentTaskList.transform;
+            taskListTransform = IncidentTaskList.transform;
         }
         
-        TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
+        TaskProgressUI instance = InstantiateTaskProgressUI(taskListTransform);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
-        task.TaskProgressed += task =>
-        {
-            instance.TaskProgressSlider.value = task.Progress;
-        };
-        
-        if (task.Incident != null)
-        {
-            OnIncidentTaskAdded(task, instance);
-        }
+
+        task.TaskProgressed += _ => instance.TaskProgressSlider.value = task.Progress;
+
+        //TODO: Remove previous line and uncomment the following lines
+        //instance.gameObject.SetActive(task.Enabled)
+
+        //TODO: task.TaskEnabled += (_) =>
+        //{
+        //  instance.gameObject.SetActive(true);
+        //  UpdateTaskCounts();
+        //};
+        //TODO: task.TaskDisabled += (_) =>
+        //{
+        //  instance.gameObject.SetActive(false);
+        //  UpdateTaskCounts();
+        //};
         
         UpdateTaskCounts();
     }
     
-    private void OnIncidentTaskAdded(Task task, TaskProgressUI taskUI)
-    {
-        Incident incident = task.Incident;
-        
-        incident.IncidentCompleted += incident =>
-        {
-            _taskProgressPool.Release(taskUI);
-            UpdateTaskCounts();
-        };
-    }
-    
     private void OnIncidentAdded(Incident incident)
     {
-        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
+        TaskProgressUI incidentTextInstance = InstantiateTaskProgressUI(IncidentList.transform);
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        incident.IncidentProgressed += incident =>
-        {
-            incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
-        };
-        incident.IntensityChanged += incident => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+
+        incidentTextInstance.gameObject.SetActive(incident.Enable);
         
-        incident.IncidentCompleted += incident =>
+        incident.IncidentProgressed += _ => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
+        incident.IntensityChanged += _ => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        incident.IncidentCompleted += _ =>
         {
-            _taskProgressPool.Release(incidentTextInstance);
+            incidentTextInstance.gameObject.SetActive(false);
             UpdateTaskCounts();
         };
+        incident.IncidentEnabled += _ =>
+        {
+            incidentTextInstance.gameObject.SetActive(true);
+            UpdateTaskCounts();
+        };
+        
+        UpdateTaskCounts();
     }
 
     
