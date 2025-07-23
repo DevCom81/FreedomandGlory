@@ -55,8 +55,7 @@ public class BoatHUD : MonoBehaviour
 
     private TaskProgressUI InstantiateTaskProgressUI(Transform parent)
     {
-        var instance = Instantiate(TaskPrefab, parent, false);
-        return instance;
+        return Instantiate(TaskPrefab, parent, false);
     }
 
     public void OnTaskAdded(Task task)
