@@ -71,7 +71,6 @@ public class BoatHUD : MonoBehaviour
 
         task.TaskProgressed += _ => instance.TaskProgressSlider.value = task.Progress;
 
-        instance.gameObject.SetActive(true);
         //TODO: Remove previous line and uncomment the following lines
         //instance.gameObject.SetActive(task.Enabled)
 
