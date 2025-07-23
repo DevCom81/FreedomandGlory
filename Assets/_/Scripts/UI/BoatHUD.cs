@@ -21,7 +21,7 @@ public class BoatHUD : MonoBehaviour
 
     public Boat Boat { get; private set; }
 
-    public void Initialize(Boat boat, Resource[] resources)
+    public void Initialize(Boat boat)
     {
         Boat = boat;
 
@@ -31,7 +31,7 @@ public class BoatHUD : MonoBehaviour
         HitPointsSlider.value = boat.HitPoints.Value;
         FloodPointsSlider.value = boat.FloodPoints.Value;
 
-        InitializeResourceUI(resources);
+        InitializeResourceUI();
 
         UpdateTaskCounts();
 
@@ -57,9 +57,9 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    public void InitializeResourceUI(Resource[] resources)
+    public void InitializeResourceUI()
     {
-        foreach (var resource in resources)
+        foreach (var resource in Boat.DataBoat.Resources)
         {
             TextMeshProUGUI instance = new GameObject().AddComponent<TextMeshProUGUI>();
             instance.transform.SetParent(ResourceLayout.transform);

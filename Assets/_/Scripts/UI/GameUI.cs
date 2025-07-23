@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 namespace Fight
 {
@@ -17,8 +16,8 @@ namespace Fight
             var gameState = gameManager.GameState;
             var gameData = gameManager.GameData;
 
-            BoatPlayerHUD.Initialize(gameState.BoatPlayer, gameData.DataBoatPlayer.Resources);
-            BoatEnemiHUD.Initialize(gameState.BoatEnnemy, gameData.DataBoatEnnemy.Resources);
+            BoatPlayerHUD.Initialize(gameState.BoatPlayer);
+            BoatEnemiHUD.Initialize(gameState.BoatEnnemy);
 
             EndGameUI.Initialize(gameState.BoatPlayer, gameState.BoatEnnemy);
             CanonAimUI.Initialize(gameManager.GetManager<SelectionManager>(), gameManager.GetManager<BoatsManager>());
