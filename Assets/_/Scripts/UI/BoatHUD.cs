@@ -53,7 +53,7 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    private TaskProgressUI GetTaskProgressUI(Transform parent)
+    private TaskProgressUI InstantiateTaskProgressUI(Transform parent)
     {
         var instance = Instantiate(TaskPrefab, parent, false);
         return instance;
@@ -67,7 +67,7 @@ public class BoatHUD : MonoBehaviour
             instanceParent = IncidentTaskList.transform;
         }
         
-        TaskProgressUI instance = GetTaskProgressUI(instanceParent);
+        TaskProgressUI instance = InstantiateTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
         task.TaskProgressed += (_) => instance.TaskProgressSlider.value = task.Progress;
@@ -92,7 +92,7 @@ public class BoatHUD : MonoBehaviour
     
     private void OnIncidentAdded(Incident incident)
     {
-        TaskProgressUI incidentTextInstance = GetTaskProgressUI(IncidentList.transform);
+        TaskProgressUI incidentTextInstance = InstantiateTaskProgressUI(IncidentList.transform);
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
 
         incidentTextInstance.gameObject.SetActive(incident.Enable);
