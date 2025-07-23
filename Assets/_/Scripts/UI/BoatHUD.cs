@@ -2,7 +2,6 @@ using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Pool;
 using UnityEngine.UI;
 
 public class BoatHUD : MonoBehaviour
