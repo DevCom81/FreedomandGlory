@@ -14,7 +14,6 @@ namespace Fight
             base.Initialize(gameManager);
 
             var gameState = gameManager.GameState;
-            var gameData = gameManager.GameData;
 
             BoatPlayerHUD.Initialize(gameState.BoatPlayer);
             BoatEnemiHUD.Initialize(gameState.BoatEnnemy);
