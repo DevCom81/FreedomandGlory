@@ -18,22 +18,11 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public GameObject IncidentList { get; private set; }
     [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
 
-    private ObjectPool<TaskProgressUI> _taskProgressPool;
-    [SerializeField] private int _poolSize = 10;
-
     public Boat Boat { get; private set; }
 
     public void Initialize(Boat boat)
     {
         Boat = boat;
-
-        _taskProgressPool = new ObjectPool<TaskProgressUI>(
-            createFunc: () => Instantiate(TaskPrefab),
-            actionOnGet: (ui) => ui.gameObject.SetActive(true),
-            actionOnRelease: (ui) => ui.gameObject.SetActive(false),
-            collectionCheck: false,
-            defaultCapacity: _poolSize
-        );
 
         HitPointsSlider.maxValue = boat.HitPoints.Max;
         FloodPointsSlider.maxValue = boat.FloodPoints.Max;
@@ -65,10 +54,9 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
-    private TaskProgressUI GetPooledTaskProgressUI(Transform parent)
+    private TaskProgressUI GetTaskProgressUI(Transform parent)
     {
-        var instance = _taskProgressPool.Get();
-        instance.transform.SetParent(parent, false);
+        var instance = Instantiate(TaskPrefab, parent, false);
         return instance;
     }
 
@@ -80,7 +68,7 @@ public class BoatHUD : MonoBehaviour
             instanceParent = IncidentTaskList.transform;
         }
         
-        TaskProgressUI instance = GetPooledTaskProgressUI(instanceParent);
+        TaskProgressUI instance = GetTaskProgressUI(instanceParent);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
         task.TaskProgressed += (_) => instance.TaskProgressSlider.value = task.Progress;
@@ -105,7 +93,7 @@ public class BoatHUD : MonoBehaviour
     
     private void OnIncidentAdded(Incident incident)
     {
-        TaskProgressUI incidentTextInstance = GetPooledTaskProgressUI(IncidentList.transform);
+        TaskProgressUI incidentTextInstance = GetTaskProgressUI(IncidentList.transform);
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
 
         incidentTextInstance.gameObject.SetActive(incident.Enable);
