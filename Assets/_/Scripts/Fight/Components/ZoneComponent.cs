@@ -21,7 +21,10 @@ public class ZoneComponent : MonoBehaviour
 
         foreach (var incidentComponent in IncidentComponent)
         {
-            incidentComponent.Initialize(Zone.AddIncident(incidentComponent.DataIncident));
+            var newIncident = Zone.AddIncident(incidentComponent.DataIncident);
+            var incidentTask = Zone.AddIncidentTask(newIncident);
+            incidentComponent.Initialize(newIncident);
+            incidentComponent.TaskFixComponent.Initialize(incidentTask, second, _gameManager, _boat);
         }
     }
 }
