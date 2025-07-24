@@ -26,11 +26,12 @@ namespace Fight
             {
                 fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
             }
+            TaskFixComponent.Task.SetEnable(true);
         }
         
         public override void Deactivate()
         {
-            throw new PillowException("You need to implement the deactivation of the fire incident and its fix task.");
+            TaskFixComponent.Task.SetEnable(false);
         }
         
         public override void SetIncidentIntensityStep(int intensity)
