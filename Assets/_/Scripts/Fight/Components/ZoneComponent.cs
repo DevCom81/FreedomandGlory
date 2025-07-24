@@ -23,8 +23,8 @@ public class ZoneComponent : MonoBehaviour
         {
             var newIncident = Zone.AddIncident(incidentComponent.DataIncident);
             var incidentTask = Zone.AddIncidentTask(newIncident);
-            incidentComponent.Initialize(newIncident);
             incidentComponent.TaskFixComponent.Initialize(incidentTask, second, _gameManager, _boat);
+            incidentComponent.Initialize(newIncident);
         }
     }
 }
