@@ -1,4 +1,3 @@
-using System;
 using Fight;
 using NaughtyAttributes;
 using UnityEngine;

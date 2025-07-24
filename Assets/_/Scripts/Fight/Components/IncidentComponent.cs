@@ -1,6 +1,5 @@
 using Fight;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public abstract class IncidentComponent : MonoBehaviour
 {
