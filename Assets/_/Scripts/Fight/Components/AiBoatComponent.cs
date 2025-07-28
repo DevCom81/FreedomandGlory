@@ -10,6 +10,8 @@ namespace Fight
         public float ShootTimer { get; private set; }
         private TaskCanonComponent[] _taskCanons;
         
+        public float GetRandomShootInterval() => Random.Range(ShootMinInterval, ShootMaxInterval);
+        
         public void Initialize(TimeManager timeManager, BoatComponent boatComponent)
         {
             timeManager.TimeUpdated += OnTimeUpdated;
@@ -37,11 +39,6 @@ namespace Fight
             
             TaskCanonComponent _randomCanon = _taskCanons[Random.Range(0, _taskCanons.Length)];
             _randomCanon.Fire(null);
-        }
-
-        public float GetRandomShootInterval()
-        {
-            return Random.Range(ShootMinInterval, ShootMaxInterval);
         }
     }
 }
