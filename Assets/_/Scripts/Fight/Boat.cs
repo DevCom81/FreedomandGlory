@@ -69,6 +69,7 @@ namespace Fight
             }
             
             boundedValue.DecreaseValue(amount);
+            ResourceConsumed?.Invoke(resource, amount);
             return true;
         }
         
@@ -80,6 +81,7 @@ namespace Fight
             }
             
             boundedValue.IncreaseValue(amount);
+            ResourceAdded?.Invoke(resource, amount);
         }
 
         public void DecreaseHitPoints(float amount)
