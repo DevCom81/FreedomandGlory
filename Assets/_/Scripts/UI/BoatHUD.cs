@@ -69,7 +69,7 @@ public class BoatHUD : MonoBehaviour
         TaskProgressUI instance = InstantiateTaskProgressUI(taskListTransform);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
-        task.TaskProgressed += _ => instance.TaskProgressSlider.value = task.Progress;
+        task.TaskProgressed += () => instance.TaskProgressSlider.value = task.Progress;
 
         //TODO: Remove previous line and uncomment the following lines
         //instance.gameObject.SetActive(task.Enabled)
