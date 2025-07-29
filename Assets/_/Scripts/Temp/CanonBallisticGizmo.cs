@@ -19,7 +19,7 @@ namespace Fight
             Gizmos.color = Color.magenta;
             while (t < MaxTime)
             {
-                Vector3 pos = Projectile.GetPosition(t, 
+                Vector3 pos = FightUtils.GetParablePosition(t, 
                     TaskCanon.ShootingPoint.position, 
                     TaskCanon.ShootingPoint.forward, 
                     TaskCanon.ShootingSpeed);

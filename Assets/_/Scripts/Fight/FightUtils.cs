@@ -2,9 +2,9 @@ namespace Fight
 {
     using UnityEngine;
 
-    public static class Projectile
+    public static class FightUtils
     {
-        public static Vector3 GetPosition(float time, Vector3 startPos, Vector3 direction, float initSpeed, float gravity = 9.81f)
+        public static Vector3 GetParablePosition(float time, Vector3 startPos, Vector3 direction, float initSpeed, float gravity = 9.81f)
         {
             Vector3 initialVelocity = direction * initSpeed;
 
