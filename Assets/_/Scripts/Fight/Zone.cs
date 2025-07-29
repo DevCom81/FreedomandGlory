@@ -23,7 +23,7 @@ namespace Fight
             Boat = boat;
         }
 
-        public Task AddTask(TaskData dataTask)
+        public Task AddTask(TaskData dataTask, bool enabled = true)
         {
             if (dataTask == null)
             {
@@ -31,6 +31,7 @@ namespace Fight
             }
 
             var task = new Task(dataTask, Boat, null);
+            task.SetEnable(enabled);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             return task;
@@ -73,17 +74,16 @@ namespace Fight
                 else
                 {
                     newIncident.EnableIncident();
-                    CreateIncidentTask(newIncident);
                 }
             }
         }
 
-        public Task CreateIncidentTask(Incident incident)
+        public Task AddIncidentTask(Incident incident, bool enabled = false)
         {
             var task = new Task(incident.DataIncident.DataTask, Boat, incident);
+            task.SetEnable(enabled);
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
-            IncidentAdded?.Invoke(incident);
             return task;
         }
 
@@ -109,7 +109,6 @@ namespace Fight
                 if (incident.Enable == false)
                 {
                     incident.EnableIncident();
-                    return CreateIncidentTask(incident);
                 }
                 else
                 {

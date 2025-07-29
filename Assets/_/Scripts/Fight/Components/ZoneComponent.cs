@@ -1,4 +1,3 @@
-using System;
 using Fight;
 using NaughtyAttributes;
 using UnityEngine;
@@ -21,7 +20,10 @@ public class ZoneComponent : MonoBehaviour
 
         foreach (var incidentComponent in IncidentComponent)
         {
-            incidentComponent.Initialize(Zone.AddIncident(incidentComponent.DataIncident));
+            var newIncident = Zone.AddIncident(incidentComponent.DataIncident);
+            var incidentTask = Zone.AddIncidentTask(newIncident);
+            incidentComponent.TaskFixComponent.Initialize(incidentTask, second, _gameManager, _boat);
+            incidentComponent.Initialize(newIncident);
         }
     }
 }

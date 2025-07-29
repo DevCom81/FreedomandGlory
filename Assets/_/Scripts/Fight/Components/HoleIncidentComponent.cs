@@ -15,17 +15,6 @@ namespace Fight
             HoleGameObject.SetActive(false);
         }
 
-        public override void Activate()
-        {
-            throw new PillowException("You need to implement the activation of the hole incident and its fix task.");
-        }
-        
-        public override void Deactivate()
-        {
-            throw new PillowException("You need to implement the deactivation of the hole incident and its fix task.");
-        }
-
-
         public override void SetIncidentIntensityStep(int _incidentIntensity)
         {
             HoleGameObject.SetActive(_incidentIntensity > 0);

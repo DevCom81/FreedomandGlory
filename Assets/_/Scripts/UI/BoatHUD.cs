@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Fight;
 using TMPro;
@@ -8,7 +9,6 @@ public class BoatHUD : MonoBehaviour
 {
     [field: SerializeField] public Slider HitPointsSlider { get; private set; }
     [field: SerializeField] public Slider FloodPointsSlider { get; private set; }
-    
     [field: SerializeField] public TextMeshProUGUI TaskIncidentsQuantity { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Incidents { get; private set; }
     [field: SerializeField] public TextMeshProUGUI Tasks { get; private set; }
@@ -16,6 +16,8 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public GameObject IncidentTaskList { get; private set; }
     [field: SerializeField] public GameObject IncidentList { get; private set; }
     [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
+    [field: SerializeField] public LayoutGroup ResourceLayout { get; private set; }
+    private readonly List<(TextMeshProUGUI, Resource)> _resourceValues = new();
 
     public Boat Boat { get; private set; }
 
@@ -29,6 +31,8 @@ public class BoatHUD : MonoBehaviour
         HitPointsSlider.value = boat.HitPoints.Value;
         FloodPointsSlider.value = boat.FloodPoints.Value;
 
+        InitializeResourceUI();
+
         UpdateTaskCounts();
 
         foreach (var zone in boat.Zones)
@@ -38,7 +42,7 @@ public class BoatHUD : MonoBehaviour
             {
                 OnTaskAdded(task);
             }
-            
+
             zone.IncidentAdded += OnIncidentAdded;
             foreach (var incident in zone.Incidents)
             {
@@ -53,6 +57,19 @@ public class BoatHUD : MonoBehaviour
         boat.FloodPointsChanged += SetFloodPoints;
     }
 
+    public void InitializeResourceUI()
+    {
+        foreach (var resource in Boat.DataBoat.Resources)
+        {
+            TextMeshProUGUI instance = new GameObject().AddComponent<TextMeshProUGUI>();
+            instance.transform.SetParent(ResourceLayout.transform);
+            instance.transform.localScale = Vector3.one;
+            instance.text = $"{resource.Name}: {Boat.GetResourceAmount(resource)}";
+            instance.fontSize = 14;
+            _resourceValues.Add((instance, resource));
+        }
+    }
+
     private TaskProgressUI InstantiateTaskProgressUI(Transform parent)
     {
         return Instantiate(TaskPrefab, parent, false);
@@ -65,29 +82,30 @@ public class BoatHUD : MonoBehaviour
         {
             taskListTransform = IncidentTaskList.transform;
         }
-        
+
         TaskProgressUI instance = InstantiateTaskProgressUI(taskListTransform);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
-        task.TaskProgressed += () => instance.TaskProgressSlider.value = task.Progress;
+        task.TaskProgressed += () => instance.TaskProgressSlider.value = 1 - task.TimerTask.NormalizedProgress();
+        task.TaskCompleted += UpdateResourceCounts;
 
-        //TODO: Remove previous line and uncomment the following lines
-        //instance.gameObject.SetActive(task.Enabled)
+        instance.gameObject.SetActive(task.Enabled);
 
-        //TODO: task.TaskEnabled += (_) =>
-        //{
-        //  instance.gameObject.SetActive(true);
-        //  UpdateTaskCounts();
-        //};
-        //TODO: task.TaskDisabled += (_) =>
-        //{
-        //  instance.gameObject.SetActive(false);
-        //  UpdateTaskCounts();
-        //};
+        task.TaskEnabled += () =>
+        {
+          instance.gameObject.SetActive(true);
+          UpdateTaskCounts();
+        };
+        task.TaskDisabled += () =>
+        {
+          instance.gameObject.SetActive(false);
+          UpdateTaskCounts();
+        };
+        
         
         UpdateTaskCounts();
     }
-    
+
     private void OnIncidentAdded(Incident incident)
     {
         TaskProgressUI incidentTextInstance = InstantiateTaskProgressUI(IncidentList.transform);
@@ -107,18 +125,24 @@ public class BoatHUD : MonoBehaviour
             incidentTextInstance.gameObject.SetActive(true);
             UpdateTaskCounts();
         };
-        
+
         UpdateTaskCounts();
     }
-
-    
 
     private void UpdateTaskCounts()
     {
         TaskIncidentsQuantity.text = Boat.Tasks.Count(t => t.Incident != null).ToString();
         Incidents.text = Boat.Incidents.Length.ToString();
         Tasks.text = Boat.Tasks.Count(t => t.Incident == null).ToString();
-    } 
+    }
+
+    private void UpdateResourceCounts()
+    {
+        foreach (var entry in _resourceValues)
+        {
+            entry.Item1.text = $"{entry.Item2.Name}: {Boat.GetResourceAmount(entry.Item2)}";
+        }
+    }
 
     public void SetMaxHitPoints(float value)
     {
