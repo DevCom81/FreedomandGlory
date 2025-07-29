@@ -91,12 +91,12 @@ public class BoatHUD : MonoBehaviour
 
         instance.gameObject.SetActive(task.Enabled);
 
-        task.TaskEnabled += (_) =>
+        task.TaskEnabled += _ =>
         {
           instance.gameObject.SetActive(true);
           UpdateTaskCounts();
         };
-        task.TaskDisabled += (_) =>
+        task.TaskDisabled += _ =>
         {
           instance.gameObject.SetActive(false);
           UpdateTaskCounts();
