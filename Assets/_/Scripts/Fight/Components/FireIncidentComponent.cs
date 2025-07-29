@@ -22,15 +22,11 @@ namespace Fight
 
         public override void Activate()
         {
+            base.Activate();
             foreach (var fire in _fires)
             {
                 fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
             }
-        }
-        
-        public override void Deactivate()
-        {
-            throw new PillowException("You need to implement the deactivation of the fire incident and its fix task.");
         }
         
         public override void SetIncidentIntensityStep(int intensity)
