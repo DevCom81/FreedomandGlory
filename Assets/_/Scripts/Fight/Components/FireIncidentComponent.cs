@@ -22,18 +22,11 @@ namespace Fight
 
         public override void Activate()
         {
+            base.Activate();
             foreach (var fire in _fires)
             {
                 fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
             }
-            TaskFixComponent.Task.SetEnable(true);
-            TaskFixComponent.gameObject.SetActive(true);
-        }
-        
-        public override void Deactivate()
-        {
-            TaskFixComponent.Task.SetEnable(false);
-            TaskFixComponent.gameObject.SetActive(false);
         }
         
         public override void SetIncidentIntensityStep(int intensity)

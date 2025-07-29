@@ -6,8 +6,18 @@ public abstract class IncidentComponent : MonoBehaviour
     public Incident Incident { get; private set; }
     [field: SerializeField] public TaskComponent TaskFixComponent { get; private set; }
     [field: SerializeField] public IncidentData DataIncident { get; private set; }
-    public abstract void Activate();
-    public abstract void Deactivate();
+
+    public virtual void Activate()
+    {
+        TaskFixComponent.Task.SetEnable(true);
+        TaskFixComponent.gameObject.SetActive(true);
+    }
+
+    public virtual void Deactivate()
+    {
+        TaskFixComponent.Task.SetEnable(false);
+        TaskFixComponent.gameObject.SetActive(false);
+    }
 
     public virtual void Initialize(Incident incident)
     {

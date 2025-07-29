@@ -15,19 +15,6 @@ namespace Fight
             HoleGameObject.SetActive(false);
         }
 
-        public override void Activate()
-        {
-            TaskFixComponent.Task.SetEnable(true);
-            TaskFixComponent.gameObject.SetActive(true);
-        }
-        
-        public override void Deactivate()
-        {
-            TaskFixComponent.Task.SetEnable(false);
-            TaskFixComponent.gameObject.SetActive(false);
-        }
-
-
         public override void SetIncidentIntensityStep(int _incidentIntensity)
         {
             HoleGameObject.SetActive(_incidentIntensity > 0);
