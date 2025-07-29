@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 namespace Fight
 {
@@ -14,11 +13,14 @@ namespace Fight
         {
             base.Initialize(gameManager);
 
-            BoatPlayerHUD.Initialize(gameManager.GameState.BoatPlayer);
-            BoatEnemiHUD.Initialize(gameManager.GameState.BoatEnnemy);
-            EndGameUI.Initialize(gameManager.GameState.BoatPlayer, gameManager.GameState.BoatEnnemy);
+            var gameState = gameManager.GameState;
+
+            BoatPlayerHUD.Initialize(gameState.BoatPlayer);
+            BoatEnemiHUD.Initialize(gameState.BoatEnnemy);
+
+            EndGameUI.Initialize(gameState.BoatPlayer, gameState.BoatEnnemy);
             CanonAimUI.Initialize(gameManager.GetManager<SelectionManager>(), gameManager.GetManager<BoatsManager>());
-            ResourceMissingUI.Initialize(gameManager.GameState.BoatPlayer.Zones, gameManager.GetManager<TimeManager>());
+            ResourceMissingUI.Initialize(gameState.BoatPlayer.Zones, gameManager.GetManager<TimeManager>());
         }
     }
 }
