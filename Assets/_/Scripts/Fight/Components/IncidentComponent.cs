@@ -12,14 +12,18 @@ public abstract class IncidentComponent : MonoBehaviour
 
     public virtual void Initialize(Incident incident)
     {
-        Incident = incident;
-        Incident.IntensityChanged += () => OnIntensityChanged(Incident);
-        Incident.IncidentEnabled += Activate;
-        Incident.IncidentCompleted += Deactivate;
+        SetIncident(incident);
     }
 
     public void SetIncident(Incident incident)
     {
+        if (Incident != null)
+        {
+            Incident.IntensityChanged -= OnIntensityChanged;
+            Incident.IncidentEnabled -= Activate;
+            Incident.IncidentCompleted -= Deactivate;
+        }
+        
         if (incident == null)
         {
             return;
@@ -27,12 +31,14 @@ public abstract class IncidentComponent : MonoBehaviour
 
         Incident = incident;
 
-        Incident.IntensityChanged += () => OnIntensityChanged(Incident);
+        Incident.IntensityChanged += OnIntensityChanged;
+        Incident.IncidentEnabled += Activate;
+        Incident.IncidentCompleted += Deactivate;
     }
 
-    protected virtual void OnIntensityChanged(Incident incident)
+    protected virtual void OnIntensityChanged()
     {
-        SetIncidentIntensityStep(incident.Intensity);
+        SetIncidentIntensityStep(Incident.Intensity);
     }
 
     public abstract void SetIncidentIntensityStep(int _incidentIntensity);
