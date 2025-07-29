@@ -26,9 +26,9 @@ public abstract class IncidentComponent : MonoBehaviour
         Incident.IncidentEnabled += incident => Activate();
         Incident.IncidentCompleted += incident => Deactivate();
         if (Incident.Enable)
-            Activate();
-        else
-            Deactivate();
+            throw new PillowException("Incident should not be enabled at initialization");
+        
+        Deactivate();
     }
 
     public void SetIncident(Incident incident)
