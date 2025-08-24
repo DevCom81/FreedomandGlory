@@ -6,6 +6,7 @@ public class BoatComponent : MonoBehaviour
 {
     [field: SerializeField] public ZoneComponent[] ZoneComponents { get; private set; }
     public Dictionary<SelectableComponent, TaskComponent> TaskComponents { get; private set; } = new();
+    [field: SerializeField] public AiBoatComponent AiBoatComponent { get; private set; }
     
     public void Initialize()
     {
