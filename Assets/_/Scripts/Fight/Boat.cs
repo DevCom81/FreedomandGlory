@@ -9,6 +9,8 @@ namespace Fight
     {
         public event Action<float> HitPointsChanged;
         public event Action<float> FloodPointsChanged;
+        public event Action<Resource, int> ResourceAdded;
+        public event Action<Resource, int> ResourceConsumed;
         [field: SerializeField] public BoundedValue HitPoints { get; private set; }
         [field: SerializeField] public BoundedValue FloodPoints { get; private set; }
         [SerializeField] private SerializableDictionary<Resource, BoundedValue> _resourceStorage = new();
@@ -67,6 +69,7 @@ namespace Fight
             }
             
             boundedValue.DecreaseValue(amount);
+            ResourceConsumed?.Invoke(resource, amount);
             return true;
         }
         
@@ -78,6 +81,7 @@ namespace Fight
             }
             
             boundedValue.IncreaseValue(amount);
+            ResourceAdded?.Invoke(resource, amount);
         }
 
         public void DecreaseHitPoints(float amount)

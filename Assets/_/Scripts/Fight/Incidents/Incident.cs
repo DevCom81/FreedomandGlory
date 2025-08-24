@@ -6,11 +6,11 @@ namespace Fight
     [Serializable]
     public class Incident
     {
-        public event Action<Incident> IncidentCompleted;
-        public event Action<Incident> IntensityChanged;
-        public event Action<Incident> IncidentEnabled;
-        public event Action<Incident> IncidentTrySpread;
-        public event Action<Incident> IncidentProgressed;
+        public event Action IncidentCompleted;
+        public event Action IntensityChanged;
+        public event Action IncidentEnabled;
+        public event Action IncidentTrySpread;
+        public event Action IncidentProgressed;
         [field: SerializeField] public int Intensity { get; protected set; } = 1;
         [field: SerializeField] public IncidentData DataIncident { get; private set; }
         public Timer TimerIntensity { get; private set; } = new Timer();
@@ -41,7 +41,7 @@ namespace Fight
         public void EnableIncident()
         {
             SetEnable(true);
-            IncidentEnabled?.Invoke(this);
+            IncidentEnabled?.Invoke();
         }
 
         public void ProgressIncident(float deltaTime, Boat boat)
@@ -62,7 +62,7 @@ namespace Fight
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
             }
             
-            IncidentProgressed?.Invoke(this);
+            IncidentProgressed?.Invoke();
         }
 
         public void DecreaseIntensity()
@@ -76,7 +76,7 @@ namespace Fight
             
             if (DataIncident.CanSpread && UnityEngine.Random.value < DataIncident.SpreadingChance)
             {
-                IncidentTrySpread?.Invoke(this);
+                IncidentTrySpread?.Invoke();
             }
         }
 
@@ -84,12 +84,12 @@ namespace Fight
         {
             var amount = DataIncident.StepIntensity;
             Intensity = Mathf.Clamp(intensity, 0, DataIncident.MaxIntensity);
-            IntensityChanged?.Invoke(this);
+            IntensityChanged?.Invoke();
 
             if (Intensity <= 0)
             {
                 SetEnable(false);
-                IncidentCompleted?.Invoke(this);
+                IncidentCompleted?.Invoke();
             }
         }
 

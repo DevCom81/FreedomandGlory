@@ -13,6 +13,10 @@ public class BoatsManager : SystemManager
         foreach (var boatComponent in BoatComponents)
         {
             boatComponent.Initialize();
+            if (boatComponent.AiBoatComponent)
+            {
+                boatComponent.AiBoatComponent.Initialize(GameManager.GetManager<TimeManager>(), boatComponent);
+            }
         }
 
         Boat playerBoat = gameManager.GameState.BoatPlayer;

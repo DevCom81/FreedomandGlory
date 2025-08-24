@@ -7,12 +7,12 @@ namespace Fight
     [Serializable]
     public class Task
     {
-        public event Action<Task> TaskCompleted;
-        public event Action<Task> TaskAborted;
-        public event Action<Task> TaskProgressed;
-        public event Action<Task> TaskEnabled; 
-        public event Action<Task> TaskDisabled; 
-        public event Action<Task> TaskStartFailed;
+        public event Action TaskCompleted;
+        public event Action TaskAborted;
+        public event Action TaskProgressed;
+        public event Action TaskEnabled; 
+        public event Action TaskDisabled; 
+        public event Action TaskStartFailed;
         [field: SerializeField, ReadOnly] public TaskData DataTask { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         [field: SerializeField, ReadOnly] public bool Enabled { get; private set; } = true;
@@ -44,7 +44,7 @@ namespace Fight
             }
             else
             {
-                TaskStartFailed?.Invoke(this);
+                TaskStartFailed?.Invoke();
             }
         }
 
@@ -53,7 +53,7 @@ namespace Fight
             if (TimerTask.Started)
             {
                 TimerTask.CancelTimer();
-                TaskAborted?.Invoke(this);
+                TaskAborted?.Invoke();
             }
         }
 
@@ -73,7 +73,7 @@ namespace Fight
                 throw new InvalidOperationException("Cannot perform task: Disabled or Requirement not met or Second is null.");
 
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
-            TaskProgressed?.Invoke(this);
+            TaskProgressed?.Invoke();
 
             if (TaskPerformed())
             {
@@ -81,7 +81,7 @@ namespace Fight
                 if (DataTask.Requirement) Second.UseResource();
                 if (Incident != null) Incident.DecreaseIntensity();
 
-                TaskCompleted?.Invoke(this);
+                TaskCompleted?.Invoke();
             }
         }
 
@@ -93,9 +93,9 @@ namespace Fight
             Enabled = enable;
             
             if (enable)
-                TaskEnabled?.Invoke(this);
+                TaskEnabled?.Invoke();
             else
-                TaskDisabled?.Invoke(this);
+                TaskDisabled?.Invoke();
         }
     }
 }

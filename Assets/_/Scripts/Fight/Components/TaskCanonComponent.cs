@@ -12,9 +12,11 @@ public class TaskCanonComponent : TaskComponent
     
     [SerializeField] private Transform _horizontalPivot;
     [SerializeField] private Transform _verticalPivot;
+    [field: SerializeField] public Transform ShootingPoint { get; private set; }
 
     private ZoneComponent[] _enemyZones;
     
+    public float ShootingSpeed => SystemGameManager.GameData.CanonBallInitSpeed;
     
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
     {
@@ -27,10 +29,13 @@ public class TaskCanonComponent : TaskComponent
         ShootDirection = new Vector2(shootDirX, shootDirY);
         UpdateModelRotation();
 
-        _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentEnemy.ZoneComponents;
+        if (boat == gameManager.GameState.BoatPlayer)
+            _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentPlayer.ZoneComponents;
+        else 
+            _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentEnemy.ZoneComponents;
     }
 
-    public void Fire(Task task)
+    public void Fire()
     {
         Vector3 boxHalfExtents = new Vector3(0.05f, 10f, 0.5f);
         Vector3 boxCenter = _horizontalPivot.position;

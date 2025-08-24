@@ -86,17 +86,17 @@ public class BoatHUD : MonoBehaviour
         TaskProgressUI instance = InstantiateTaskProgressUI(taskListTransform);
         instance.TaskNameText.text = $"{task.DataTask.Name}";
 
-        task.TaskProgressed += _ => instance.TaskProgressSlider.value = 1 - task.TimerTask.NormalizedProgress();
-        task.TaskCompleted += _ => UpdateResourceCounts();
+        task.TaskProgressed += () => instance.TaskProgressSlider.value = 1 - task.TimerTask.NormalizedProgress();
+        task.TaskCompleted += UpdateResourceCounts;
 
         instance.gameObject.SetActive(task.Enabled);
 
-        task.TaskEnabled += _ =>
+        task.TaskEnabled += () =>
         {
           instance.gameObject.SetActive(true);
           UpdateTaskCounts();
         };
-        task.TaskDisabled += _ =>
+        task.TaskDisabled += () =>
         {
           instance.gameObject.SetActive(false);
           UpdateTaskCounts();
@@ -112,15 +112,15 @@ public class BoatHUD : MonoBehaviour
         incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
 
         incidentTextInstance.gameObject.SetActive(incident.Enable);
-
-        incident.IncidentProgressed += _ => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
-        incident.IntensityChanged += _ => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-        incident.IncidentCompleted += _ =>
+        
+        incident.IncidentProgressed += () => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
+        incident.IntensityChanged += () => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
+        incident.IncidentCompleted += () =>
         {
             incidentTextInstance.gameObject.SetActive(false);
             UpdateTaskCounts();
         };
-        incident.IncidentEnabled += _ =>
+        incident.IncidentEnabled += () =>
         {
             incidentTextInstance.gameObject.SetActive(true);
             UpdateTaskCounts();
