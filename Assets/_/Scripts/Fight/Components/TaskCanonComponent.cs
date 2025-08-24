@@ -35,7 +35,7 @@ public class TaskCanonComponent : TaskComponent
             _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentEnemy.ZoneComponents;
     }
 
-    public void Fire(Task task)
+    public void Fire()
     {
         Vector3 boxHalfExtents = new Vector3(0.05f, 10f, 0.5f);
         Vector3 boxCenter = _horizontalPivot.position;

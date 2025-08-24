@@ -47,7 +47,7 @@ namespace Fight
             var incident = new Incident(dataIncident);
             Incidents.Add(incident);
             IncidentAdded?.Invoke(incident);
-            incident.IncidentTrySpread += TrySpreadIncident;
+            incident.IncidentTrySpread += () => TrySpreadIncident(incident);
             return incident;
         }
 

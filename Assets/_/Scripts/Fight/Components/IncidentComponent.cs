@@ -21,10 +21,8 @@ public abstract class IncidentComponent : MonoBehaviour
 
     public virtual void Initialize(Incident incident)
     {
-        Incident = incident;
-        Incident.IntensityChanged += OnIntensityChanged;
-        Incident.IncidentEnabled += incident => Activate();
-        Incident.IncidentCompleted += incident => Deactivate();
+        SetIncident(incident);
+        
         if (Incident.Enable)
             throw new PillowException("Incident should not be enabled at initialization");
         
@@ -36,8 +34,10 @@ public abstract class IncidentComponent : MonoBehaviour
         if (Incident != null)
         {
             Incident.IntensityChanged -= OnIntensityChanged;
+            Incident.IncidentEnabled -= Activate;
+            Incident.IncidentCompleted -= Deactivate;
         }
-
+        
         if (incident == null)
         {
             return;
@@ -46,11 +46,13 @@ public abstract class IncidentComponent : MonoBehaviour
         Incident = incident;
 
         Incident.IntensityChanged += OnIntensityChanged;
+        Incident.IncidentEnabled += Activate;
+        Incident.IncidentCompleted += Deactivate;
     }
 
-    protected virtual void OnIntensityChanged(Incident incident)
+    protected virtual void OnIntensityChanged()
     {
-        SetIncidentIntensityStep(incident.Intensity);
+        SetIncidentIntensityStep(Incident.Intensity);
     }
 
     public abstract void SetIncidentIntensityStep(int _incidentIntensity);

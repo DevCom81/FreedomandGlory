@@ -16,7 +16,7 @@ public class ResourceMissingUI : MonoBehaviour
         {
             foreach (var task in zone.Tasks)
             {
-                task.TaskStartFailed += OnTaskStartFailed;
+                task.TaskStartFailed += () => OnTaskStartFailed(task);
             }
         }
 
