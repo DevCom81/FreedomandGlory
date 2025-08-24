@@ -12,9 +12,11 @@ public class TaskCanonComponent : TaskComponent
     
     [SerializeField] private Transform _horizontalPivot;
     [SerializeField] private Transform _verticalPivot;
+    [field: SerializeField] public Transform ShootingPoint { get; private set; }
 
     private ZoneComponent[] _enemyZones;
     
+    public float ShootingSpeed => SystemGameManager.GameData.CanonBallInitSpeed;
     
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
     {
