@@ -38,7 +38,7 @@ namespace Fight
                 return;
             
             TaskCanonComponent _randomCanon = _taskCanons[Random.Range(0, _taskCanons.Length)];
-            _randomCanon.Fire(null);
+            _randomCanon.Fire();
         }
     }
 }
