@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class InputManager : SystemManager
@@ -6,7 +7,7 @@ public class InputManager : SystemManager
     [SerializeField] private LayerMask _leftClickIgnoreMask = (1 << 2);
     [SerializeField] private LayerMask _rightClickIgnoreMask = (1 << 2) | (1 << 24);
 
-private IMouseOver _currentMouseOver;
+    private IMouseOver _currentMouseOver;
 
     void Update()
     {
@@ -36,23 +37,23 @@ private IMouseOver _currentMouseOver;
                 {
                     inputMouse.OnLeftClick(hit.point);
                 }
-                else if (hit.collider.TryGetComponent<IInputInterraction>(out var interraction))
-                {
-                    interraction.InterractionPressed();
-                }
             }
         }
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, ~_rightClickIgnoreMask))
+        if (Input.GetMouseButtonDown(1))
         {
-            if (Input.GetMouseButtonDown(1))
+            RaycastHit[] raycastHits = Physics.RaycastAll(ray, Mathf.Infinity, ~_rightClickIgnoreMask);
+
+            IInputInterraction interraction = null;
+            IInputMouseRightClick inputMouse = null;
+
+            foreach (var raycastHit in raycastHits)
             {
-                if (hit.collider.TryGetComponent<IInputMouseRightClick>(out var inputMouse))
-                {
-                    // TODO : Should be to FIX, errors when click on enemy boat
-                    inputMouse.OnRightClick(hit.point);
-                }
+                if (interraction == null) raycastHit.collider.TryGetComponent(out interraction);
+                if (inputMouse == null) raycastHit.collider.TryGetComponent(out inputMouse);
             }
+
+            inputMouse?.OnRightClick(hit.point, interraction);
         }
     }
 }

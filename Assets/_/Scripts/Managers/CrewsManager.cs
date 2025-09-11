@@ -6,8 +6,8 @@ using BattleShip;
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
-    [field: SerializeField] public List<CrewComponent> CrewsToMove { get; private set; } = new ();
-    
+    [field: SerializeField] public List<CrewComponent> CrewsToMove { get; private set; } = new();
+
 
     public CrewComponent GetCurrentCrewSelected()
     {
@@ -16,7 +16,7 @@ public class CrewsManager : SystemManager
         {
             return null;
         }
-        
+
         currentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
         return crew;
     }
@@ -29,7 +29,7 @@ public class CrewsManager : SystemManager
         {
             gameManager.GetManager<TriggersManager>().Register(crew.Collider);
         }
-        
+
         gameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;
     }
 
@@ -46,27 +46,28 @@ public class CrewsManager : SystemManager
 
         foreach (var crew in CrewsToMove.ToList())
         {
-            if (Vector3.Distance(crew.transform.position, crew.MovementEndPosition) < Mathf.Epsilon)
+            if (Vector3.Distance(crew.transform.position, crew.MovementEndPosition) < 0.01f)
             {
                 CrewsToMove.Remove(crew);
+                if (crew.InterractionTarget != null) crew.InterractionTarget.InterractionPressed();
             }
         }
     }
 
-    public void MoveCrewToPosition(Vector3 position, CrewComponent crewComponent)
+    public void MoveCrewToPosition(Vector3 position, CrewComponent crewComponent, IInputInterraction interraction = null)
     {
         if (!crewComponent)
         {
             return;
         }
-        
+
         var oldMovement = CrewsToMove.FirstOrDefault(x => x == crewComponent);
         if (oldMovement)
         {
             CrewsToMove.Remove(oldMovement);
         }
 
-        crewComponent.SetMovementEndPosition(position);
+        crewComponent.SetMovementEndPosition(position, interraction);
         CrewsToMove.Add(crewComponent);
     }
 }

@@ -4,7 +4,7 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
 {
     [field: SerializeField] public CrewsManager CrewsManager { get; private set; }
 
-    public void OnRightClick(Vector3 position)
+    public void OnRightClick(Vector3 position, IInputInterraction interraction = null)
     {
         if (!CrewsManager)
         {
@@ -12,6 +12,6 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
         }
         
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
-        CrewsManager.MoveCrewToPosition(position, currentCrewSelected);
+        CrewsManager.MoveCrewToPosition(position, currentCrewSelected, interraction);
     }
 }
