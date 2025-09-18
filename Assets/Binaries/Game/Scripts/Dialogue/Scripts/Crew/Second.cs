@@ -2,7 +2,6 @@ using Quests;
 using System;
 using System.Collections.Generic;
 using Tasks;
-using Unity.Android.Gradle.Manifest;
 using Unity.Mathematics;
 using UnityEngine;
 

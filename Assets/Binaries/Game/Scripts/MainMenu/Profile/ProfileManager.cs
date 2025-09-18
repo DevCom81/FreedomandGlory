@@ -47,7 +47,7 @@ namespace MainMenu
         #region Accessor
         public Adventure CurrentAdventure()
         {
-            foreach(Adventure adventure in dialogue.adventures)
+            foreach (Adventure adventure in dialogue.adventures)
             {
                 if (adventure.adventureId == CurrentProfile.data.currentAdventureId)
                 {
@@ -59,7 +59,7 @@ namespace MainMenu
         public DialogueChapter CurrentChapter()
         {
             Adventure currentAdventure = CurrentAdventure();
-            foreach(DialogueChapter chap in currentAdventure.chapters)
+            foreach (DialogueChapter chap in currentAdventure.chapters)
             {
                 if (chap.chapterId == CurrentProfile.data.currentChapterId)
                 {
@@ -96,11 +96,20 @@ namespace MainMenu
         }
         public void UpdateProfiles()
         {
-            for (int i = 0; i<data.profilesData.Count; i++)
+            for (int i = 0; i < data.profilesData.Count; i++)
             {
                 profiles[i].data = data.profilesData[i];
             }
         }
         #endregion
+
+        public void QuickPlay()
+        {
+            dialogue.data.returnToText = true;
+            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
+            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+            DialogueManager.Instance.Initialize();
+        }
     }
 }

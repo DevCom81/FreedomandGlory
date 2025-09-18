@@ -1,0 +1,93 @@
+:: EnterTheTavern [e:Start c:narrator c2:none s:l l:PalosTavern] {"position":"800,400","size":"100,100"}
+Vous entrez dans l'auberge accompagné de Javier, l'endroit est presque vide et calme en ce début d'après-midi. Une dizaine de clients discutent entre eux, mais votre attention est attirée par une femme à la stature impressionnante penchée sur une carte dans un coin de la taverne.
+[[Suite|MeetingValka]]
+
+:: MeetingValka [c:narrator s:l c2:javier] {"position":"800,525","size":"100,100"}
+Vous jetez un regard à Javier qui acquiesce et vous vous dirigez vers la table où la femme est assise.
+Elle semble d'abord ignorer votre présence mais finit par relever la tête et ranger la carte dans sa sacoche.
+[[Suite|MeetingValka1]] 
+
+:: MeetingValka1 [c:valka c2:javier s:l] {"position":"800,650","size":"100,100"}
+Vous avez une bonne raison de me déranger ?
+[[Suite|MeetingValka2]] 
+
+:: MeetingValka2 [c:valka c2:javier s:r] {"position":"800,775","size":"100,100"}
+Bonjour, je m'appelle Javier. Nous cherchons des marins intéressés pour rejoindre notre équipage pour notre prochain voyage. 
+[[Suite|MeetingValka3]] 
+
+:: MeetingValka3 [c:valka c2:javier s:l] {"position":"800,900","size":"100,100"}
+Hmm. Moi c'est ça Valka, et ça pourrait m'intéresser. A moins que vous aussi ayez peur des femmes et préfériez les enfermer dans une cale.
+[[Suite|MeetingValka4]] 
+
+:: MeetingValka4 [c:valka c2:javier s:r] {"position":"800,1025","size":"100,100"}
+Bien sûr que non ! Vous avez l'air compétente, qui aurait l'idée de se passer d'une paire de bras pareils et de vous enfermer ?
+[[Suite|MeetingValka5]] 
+
+:: MeetingValka5 [c:valka c2:javier s:l] {"position":"800,1150","size":"100,100"}
+Je n'en sais pas plus que vous. Heureusement mes geôliers se sont fait attaquer par des pirates sur le chemin. Ils ont réussi à s'en sortir mais j'en ai profité pour me libérer et les... convaincre de m'amener ici.
+[[Suite|MeetingValka6]] 
+
+:: MeetingValka6 [c:narrator c2:none s:l] {"position":"800,1275","size":"100,100"}
+Javier et vous échangez un regard, vous demandant silencieusement si le bateau pirate en question était le vôtre.
+[[Suite|MeetingValka7]] 
+
+:: MeetingValka7 [c:valka c2:javier s:l] {"position":"800,1400","size":"100,100"}
+Vous parliez d'un voyage. Où comptez-vous aller ?
+[[Suite|MeetingValka8]] 
+
+:: MeetingValka8 [c:valka c:captain s:r] {"position":"800,1525","size":"100,100"}
+Notre prochaine destination est un port qui nous permettra de refaire nos stocks, les marchands du coin réservent toute leur marchandise à un certain Christophe Colomb.
+Apparemment, il pense pouvoir rejoindre l'Inde en naviguant vers l'ouest. Et la couronne espagnole a assez d'argent à perdre pour subventionner cette expédition.
+[[Suite|MeetingValka9]] 
+
+:: MeetingValka9 [c:narrator c2:none s:l] {"position":"800,1650","size":"100,100"}
+Un éclat de curiosité et d'intérêt traverse le visage de Valka. Elle prend quelques secondes pour réfléchir, semblant peser le pour et le contre, incertaine quant à vous confier ce qu'elle sait.
+[[Suite|MeetingValka10]] 
+
+:: MeetingValka10 [c2:javier s:l c:valka1] {"position":"800,1775","size":"100,100"}
+Il va vers l'ouest ? Ce n'est pas les indes qu'il va trouver, c'est bien plus !
+[[Suite|MeetingValka11]] 
+
+:: MeetingValka11 [c:narrator c2:none s:l] {"position":"800,1900","size":"100,100"}
+C'est à votre tour d'être curieuxet vous restez silencieux, attendant qu'elle poursuive.
+Valka récupère la carte qu'elle observait plus tôt et la pose sur la table.
+[[Suite|MeetingValka12]]
+
+:: MeetingValka12 [c:valka1 c2:javier s:l] {"position":"800,2025","size":"100,100"}
+Il y a une légende là d'où je viens, passant de génération en génération. Un de mes ancêtres aurait déjà navigué vers l'ouest il y a bien longtemps. Et ce n'est pas les Indes qu'il a découvertes mais une terre inconnue, absente de toutes les cartes. Sauf celle-ci, je l'ai dessinée à partir des légendes et des écrits que j'ai pu trouver sur cette traversée.
+[[Suite|MeetingValka13]] 
+
+:: MeetingValka13 [c:valka c2:javier s:r] {"position":"800,2150","size":"100,100"}
+Une terre inconnue ! Quiconque mettra le pied dessus sera couvert de gloire !
+Capitaine, si cette légende dit vrai, nous pouvons devenir riches, très riches.
+[[Suite|MeetingValka14]]
+
+:: MeetingValka14 [c:captain c2:javier s:l] {"position":"800,2275","size":"100,100"}
+Tu as raison Javier. Que dirais-tu de te joindre à nous Valka et de couper l'herbe sous le pied à ce Christophe Colomb, découvrant cette terre avant lui ?
+[[Suite|MeetingValka15]] 
+
+:: MeetingValka15 [c2:javier s:l c:valka1] {"position":"800,2400","size":"100,100"}
+Vous pouvez compter sur moi, j'espère néanmoins que vous avez un équipage solide et prêt pour un long voyage semé d'embûches.
+[[Suite|MeetingValka16]]
+
+:: MeetingValka16 [c:valka c2:javier s:r] {"position":"800,2525","size":"100,100"}
+Elle a raison, nous devons trouver d'autres marins compétents et trouver un moyen de remplir nos cales si on veut entreprendre un tel voyage.
+[[Suite|MeetingValka17]] 
+
+:: MeetingValka17 [c:captain c2:javier s:l] {"position":"800,2650","size":"100,100"}
+Je suis d'accord. Alors c'est décidé, nous allons trouver les ressources et les personnes qu'il nous faut et nous irons à l'ouest !
+[[Suite|LeaveTheTavern]]
+
+:: LeaveTheTavern [c:narrator c2:none s:l] {"position":"800,2775","size":"100,100"}
+Vous serrez la main de Valka et sortez de l'auberge, salivant à l'idée de la gloire qui vous attendrait si vous parvenez à découvrir ces terres inexplorées avant Christophe Colomb.
+[[Suite|EndOfDemo]]
+
+:: PalosHub [e:End] {"position":"800,3025","size":"100,100"}
+[=>Lock:LossMeetValka]
+[=>UnlockLocation:PalosShop]
+[=>UnlockLocation:PalosBackstreet]
+[=>UnlockLocation:PalosDocks]
+
+:: EndOfDemo [c:narrator c2:none s:l] {"position":"800,2900","size":"100,100"}
+Vous êtes arrivée à la fin de cette démo. Merci d'y avoir joué !
+[[Suite|PalosHub]]
