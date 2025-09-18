@@ -170,8 +170,8 @@ namespace CrewManagement
                         case ESecondStat.HEALTH:
                             res += s.GetHealth();
                             break;
-                        case ESecondStat.HAPPINESS:
-                            res += s.GetHappiness();
+                        case ESecondStat.MORAL:
+                            res += s.GetMoral();
                             break;
                         case ESecondStat.TRUST:
                             res += s.GetTrust();
@@ -201,8 +201,8 @@ namespace CrewManagement
                         case ESecondStat.HEALTH:
                             s.SetHealth(_amount);
                             break;
-                        case ESecondStat.HAPPINESS:
-                            s.SetHappiness(_amount);
+                        case ESecondStat.MORAL:
+                            s.SetMoral(_amount);
                             break;
                         case ESecondStat.TRUST:
                             s.SetTrust(_amount);
@@ -229,8 +229,8 @@ namespace CrewManagement
                         case ESecondStat.HEALTH:
                             s.AddHealth(_amount);
                             break;
-                        case ESecondStat.HAPPINESS:
-                            s.AddHappiness(_amount);
+                        case ESecondStat.MORAL:
+                            s.AddMoral(_amount);
                             break;
                         case ESecondStat.TRUST:
                             s.AddTrust(_amount);
@@ -257,8 +257,8 @@ namespace CrewManagement
                         {
                             case ESecondStat.HEALTH:
                                 return s.GetHealth();
-                            case ESecondStat.HAPPINESS:
-                                return s.GetHappiness();
+                            case ESecondStat.MORAL:
+                                return s.GetMoral();
                             case ESecondStat.TRUST:
                                 return s.GetTrust();
                             case ESecondStat.PAY:
@@ -284,8 +284,8 @@ namespace CrewManagement
                             case ESecondStat.HEALTH:
                                 s.SetHealth(_amount);
                                 break;
-                            case ESecondStat.HAPPINESS:
-                                s.SetHappiness(_amount);
+                            case ESecondStat.MORAL:
+                                s.SetMoral(_amount);
                                 break;
                             case ESecondStat.TRUST:
                                 s.SetTrust(_amount);
@@ -314,8 +314,8 @@ namespace CrewManagement
                             case ESecondStat.HEALTH:
                                 s.AddHealth(_amount);
                                 break;
-                            case ESecondStat.HAPPINESS:
-                                s.AddHappiness(_amount);
+                            case ESecondStat.MORAL:
+                                s.AddMoral(_amount);
                                 break;
                             case ESecondStat.TRUST:
                                 s.AddTrust(_amount);
@@ -345,8 +345,8 @@ namespace CrewManagement
                         {
                             case ESecondStat.HEALTH:
                                 return s.GetHealth() < _amount;
-                            case ESecondStat.HAPPINESS:
-                                return s.GetHappiness() < _amount;
+                            case ESecondStat.MORAL:
+                                return s.GetMoral() < _amount;
                             case ESecondStat.TRUST:
                                 return s.GetTrust() < _amount;
                             case ESecondStat.PAY:
@@ -373,8 +373,8 @@ namespace CrewManagement
                         {
                             case ESecondStat.HEALTH:
                                 return s.GetHealth() > _amount;
-                            case ESecondStat.HAPPINESS:
-                                return s.GetHappiness() > _amount;
+                            case ESecondStat.MORAL:
+                                return s.GetMoral() > _amount;
                             case ESecondStat.TRUST:
                                 return s.GetTrust() > _amount;
                             case ESecondStat.PAY:
@@ -401,8 +401,8 @@ namespace CrewManagement
                         {
                             case ESecondStat.HEALTH:
                                 return s.GetHealth() == _amount;
-                            case ESecondStat.HAPPINESS:
-                                return s.GetHappiness() == _amount;
+                            case ESecondStat.MORAL:
+                                return s.GetMoral() == _amount;
                             case ESecondStat.TRUST:
                                 return s.GetTrust() == _amount;
                             case ESecondStat.PAY:
@@ -525,7 +525,7 @@ namespace CrewManagement
                 if (data.money < 0)
                 {
                     // Values are tbd
-                    AddAllSecondStat(ESecondStat.HAPPINESS,data.money);
+                    AddAllSecondStat(ESecondStat.MORAL,data.money);
                     AddAllSecondStat(ESecondStat.TRUST,data.money*2);
 
                     data.money = 0;
@@ -533,7 +533,7 @@ namespace CrewManagement
                 else
                 {
                     // Values are tbd
-                    AddAllSecondStat(ESecondStat.HAPPINESS,1);
+                    AddAllSecondStat(ESecondStat.MORAL,1);
                     AddAllSecondStat(ESecondStat.TRUST,2);
                 }
 
@@ -542,13 +542,13 @@ namespace CrewManagement
                 if (missingFood < 0)
                 {
                     // Values are tbd
-                    AddAllSecondStat(ESecondStat.HAPPINESS,missingFood);
+                    AddAllSecondStat(ESecondStat.MORAL,missingFood);
                     AddAllSecondStat(ESecondStat.TRUST,missingFood * 2);
                 }
                 else
                 {
                     // Values are tbd
-                    AddAllSecondStat(ESecondStat.HAPPINESS,5);
+                    AddAllSecondStat(ESecondStat.MORAL,5);
                     AddAllSecondStat(ESecondStat.TRUST,10);
                 }
                 QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.MUTINY, GetAverageStat(ESecondStat.MUTINY));

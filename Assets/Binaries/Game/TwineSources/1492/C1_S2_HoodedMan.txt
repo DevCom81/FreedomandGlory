@@ -1,0 +1,15 @@
+:: Passage sans titre [e:Start c:narrator s:l l:PalosBackstreet c2:hoodedMan] {"position":"900,450","size":"100,100"}
+Dans une ruelle de la ville, le capitaine apperçoit un homme adossé au mur.
+Il n'inspire pas la confiance mais à peu être des compétences utiles.
+
+Le capitaine lui demande donc ce qui'il sait faire.
+[[Suite|HM1]]
+
+:: HM1 [c:narrator c2:hoodedMan s:r] {"position":"900,575","size":"100,100"}
+L'homme réponds qu'il à été marin pendant un moment mais qu'il n'a plus de travail en ce moment.
+Le capitaine en profite donc pour lui proposer de rejoindre l'équipage et l'homme accepte.
+[[Suite|PalosBackstreet]]
+
+:: PalosBackstreet [e:End] {"position":"900,700","size":"100,100"}
+[=>Lock:HoodedMan]
+[=>Happens:RecrutedHoodedMan]

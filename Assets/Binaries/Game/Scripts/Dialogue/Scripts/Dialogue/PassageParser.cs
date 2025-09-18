@@ -161,18 +161,18 @@ namespace MyNameSpace
                             validValuesEnumerable = validValuesEnumerable
                                 .Where(i => crew.GetSeconds()[i].GetHealth() == value);
                             break;
-                        //Happiness
-                        case "HappinessOver" :
+                        //Moral
+                        case "MoralOver" :
                             validValuesEnumerable = validValuesEnumerable
-                                .Where(i => crew.GetSeconds()[i].GetHappiness()>=value);
+                                .Where(i => crew.GetSeconds()[i].GetMoral()>=value);
                             break;
-                        case "HappinessUnder" : 
+                        case "MoralUnder" : 
                             validValuesEnumerable = validValuesEnumerable
-                                .Where(i => crew.GetSeconds()[i].GetHappiness()<=value);
+                                .Where(i => crew.GetSeconds()[i].GetMoral()<=value);
                             break;
-                        case "HappinessEqual" : 
+                        case "MoralEqual" : 
                             validValuesEnumerable = validValuesEnumerable
-                                .Where(i => crew.GetSeconds()[i].GetHappiness() == value);
+                                .Where(i => crew.GetSeconds()[i].GetMoral() == value);
                             break;
                         //Trust
                         case "TrustOver" :
@@ -322,27 +322,27 @@ namespace MyNameSpace
                             throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
-                    //Happiness
-                    case "SetHappiness" :
+                    //Moral
+                    case "SetMoral" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.SetSecondStat(ESecondStat.HAPPINESS,affectedSailor.GetName(), intValue);
+                                crew.SetSecondStat(ESecondStat.MORAL,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetAllSecondStat(ESecondStat.HAPPINESS, intValue);
+                                crew.SetAllSecondStat(ESecondStat.MORAL, intValue);
                         }
                         else
                         {
                             throw new Exception("Effect '"+_effectArgs+"' : value is not a number");
                         }
                     break;
-                    case "AddHappiness" :
+                    case "AddMoral" :
                         if (int.TryParse(effectValue, out intValue))
                         {
                             if(affectedSailor != null)
-                                crew.AddSecondStat(ESecondStat.HAPPINESS,affectedSailor.GetName(), intValue);
+                                crew.AddSecondStat(ESecondStat.MORAL,affectedSailor.GetName(), intValue);
                             else
-                                crew.SetAllSecondStat(ESecondStat.HAPPINESS,intValue);
+                                crew.SetAllSecondStat(ESecondStat.MORAL,intValue);
                         }
                         else
                         {
@@ -482,7 +482,13 @@ namespace MyNameSpace
                     case "Lock" :
                         DialogueManager.Instance.UnlockScene(effectValue, false);
                     break;
-                    case "AddEffect" :
+                    case "UnlockLocation" :
+                        LocationManager.Instance.SetLocationLockState(effectValue, true);
+                    break;
+                    case "LockLocation" :
+                        LocationManager.Instance.SetLocationLockState(effectValue, false);
+                    break;
+                    case "AddEffect":
                         if (affectedSailor != null)
                             affectedSailor.AddEffect(effectValue);
                         else
@@ -635,8 +641,8 @@ namespace MyNameSpace
                     //Sailor Stats
                     case "SailorHealthUnder":
                         return crew.GetAverageStat(ESecondStat.HEALTH) < conditionValueInt;
-                    case "SailorHappinessUnder":
-                        return crew.GetAverageStat(ESecondStat.HAPPINESS) < conditionValueInt;
+                    case "SailorMoralUnder":
+                        return crew.GetAverageStat(ESecondStat.MORAL) < conditionValueInt;
                     case "SailorTrustUnder":
                         return crew.GetAverageStat(ESecondStat.TRUST) < conditionValueInt;
                     case "SailorDesiredPayUnder":
@@ -707,8 +713,8 @@ namespace MyNameSpace
             {
                 switch (conditionName)
                 {
-                    case "AvgHappinessOver":
-                        return crew.GetAverageStat(ESecondStat.HAPPINESS) >= intValue;
+                    case "AvgMoralOver":
+                        return crew.GetAverageStat(ESecondStat.MORAL) >= intValue;
                     case "OneMutinyOver":
                         return crew.GetAverageStat(ESecondStat.MUTINY) < intValue;
                 }

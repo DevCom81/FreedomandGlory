@@ -24,6 +24,7 @@ namespace Managers
     public class LocationManagerData
     {
         #region Fields
+        [SerializeField] public SerializableDictionary<string, ELocationId> locationsName;
         [SerializeField] public SerializableDictionary<ELocationId, bool> locationsLockState;
         [SerializeField] public bool marketFullyOpen;
 
@@ -41,6 +42,10 @@ namespace Managers
         public void SetLocationLockState(ELocationId _locationId, bool _lockState)
         {
             data.locationsLockState[_locationId] = _lockState;
+        }
+        public void SetLocationLockState(string _locationName, bool _lockState)
+        {
+            data.locationsLockState[data.locationsName[_locationName]] = _lockState;
         }
         public bool IsLocationLocked(ELocationId _locationId)
         {

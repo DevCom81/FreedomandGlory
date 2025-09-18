@@ -38,7 +38,7 @@ namespace CrewManagement
             [SerializeField] private TMP_Text leftSailorName;
             [SerializeField] private StatSlider leftSailorHealth;
             [SerializeField] private StatSlider leftSailorMutiny;
-            [SerializeField] private StatSlider leftSailorHappiness;
+            [SerializeField] private StatSlider leftSailorMoral;
             [SerializeField] private StatSlider leftSailorTrust;
             [SerializeField] private TMP_Text leftSailorSalary;
             [SerializeField] private Button leftSailorAddSalary;
@@ -53,7 +53,7 @@ namespace CrewManagement
             [SerializeField] private TMP_Text rightSailorName;
             [SerializeField] private StatSlider rightSailorHealth;
             [SerializeField] private StatSlider rightSailorMutiny;
-            [SerializeField] private StatSlider rightSailorHappiness;
+            [SerializeField] private StatSlider rightSailorMoral;
             [SerializeField] private StatSlider rightSailorTrust;
             [SerializeField] private TMP_Text rightSailorSalary;
             [SerializeField] private Button rightSailorAddSalary;
@@ -222,7 +222,7 @@ namespace CrewManagement
                     leftSailorName.text = _sailor.GetName();
                     leftSailorHealth.ChangeValue(_sailor.GetHealth());
                     leftSailorMutiny.ChangeValue(_sailor.GetMutiny());
-                    leftSailorHappiness.ChangeValue(_sailor.GetHappiness());
+                    leftSailorMoral.ChangeValue(_sailor.GetMoral());
                     leftSailorTrust.ChangeValue(_sailor.GetTrust());
                     UpdateSalary(_sailor, true, 0);
                     leftSailorAddSalary.onClick.RemoveAllListeners();
@@ -248,7 +248,7 @@ namespace CrewManagement
                     rightSailorName.text = _sailor.GetName();
                     rightSailorHealth.ChangeValue(_sailor.GetHealth());
                     rightSailorMutiny.ChangeValue(_sailor.GetMutiny());
-                    rightSailorHappiness.ChangeValue(_sailor.GetHappiness());
+                    rightSailorMoral.ChangeValue(_sailor.GetMoral());
                     rightSailorTrust.ChangeValue(_sailor.GetTrust());
                     UpdateSalary(_sailor, false, 0);
                     rightSailorAddSalary.onClick.RemoveAllListeners();

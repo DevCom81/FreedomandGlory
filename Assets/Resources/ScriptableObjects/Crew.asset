@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   data:
     captainData:
-      _reputations:
+      reputations:
         m_keys: []
         m_values: 
       sailorData:
@@ -31,22 +31,20 @@ MonoBehaviour:
     crewmateSalary: 1
     inventoryData:
       inventoryItemsId:
-        m_keys:
-        - Food
-        - Rum
-        m_values: 050000000a000000
+        m_keys: []
+        m_values: 
     employedSecondsData:
-    - id: 1
+    - id: 0
       happiness: 50
       trust: 50
-      pay: 1
+      pay: 5
       baseDesiredPay: 2
       desiredPay: 2
-      mutinyLevel: 2
+      mutinyLevel: 0
       sailorData:
-        sailorName: Marcus Jones
+        sailorName: Javier
         roleId: 1
-        health: 80
+        health: 100
         skillsLevel:
           m_keys: 
           m_values: 
@@ -55,19 +53,23 @@ MonoBehaviour:
           m_values: 
     crewmateManagerData:
       crewmateDictionary:
-        m_keys: 01000000
-        m_values: 03000000
+        m_keys: 
+        m_values: 
     money: 75
     unlockedHelpPageIds: 
   captain: {fileID: 11400000, guid: de40b4e0a5a1639428e544293d2924fc, type: 2}
   inventory: {fileID: 11400000, guid: 2981879fb3761904190ed67e0a888a9d, type: 2}
   employedSeconds:
-  - {fileID: 11400000, guid: 0605399c9fe49774c900eb87620c9ac9, type: 2}
+  - {fileID: 11400000, guid: c3129fb72f901644bab83eba16a5a90f, type: 2}
   location: Main Island
   availableItemList: {fileID: 11400000, guid: cb39e68562af59c4083319387c15aab4, type: 2}
   allSeconds:
-  - {fileID: 11400000, guid: 0605399c9fe49774c900eb87620c9ac9, type: 2}
-  - {fileID: 11400000, guid: e223cd7cb0efc8940bdc4e98ddb62cbf, type: 2}
+  - {fileID: 11400000, guid: 825eec9daec98114792ef71444731758, type: 2}
+  - {fileID: 11400000, guid: c7a59c71e5a87ed4189f17fefe6d703c, type: 2}
+  - {fileID: 11400000, guid: c3129fb72f901644bab83eba16a5a90f, type: 2}
+  - {fileID: 11400000, guid: fec4e6a63cdf711409c810d85ef52525, type: 2}
+  - {fileID: 11400000, guid: 7be6a3cf061df1146b229d900e4a4da6, type: 2}
+  - {fileID: 11400000, guid: 88f0ed792901558418f20f2c76b4648e, type: 2}
   crewRoles:
   - {fileID: 11400000, guid: d20c077db01e03c4d8bc2f3565493d2a, type: 2}
   - {fileID: 11400000, guid: 42920a8b1cfe95d498f96daf8144b592, type: 2}
