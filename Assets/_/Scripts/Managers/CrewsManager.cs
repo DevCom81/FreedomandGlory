@@ -1,7 +1,8 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using BattleShip;
+using Fight;
+using System.Linq;
 
 public class CrewsManager : SystemManager
 {
@@ -25,9 +26,13 @@ public class CrewsManager : SystemManager
     {
         base.Initialize(gameManager);
 
-        foreach (var crew in Crews)
+        for (int i = 0; i < gameManager.GameState.BoatPlayer.Seconds.Length; i++)
         {
+            Second second = gameManager.GameState.BoatPlayer.Seconds[i];
+            CrewComponent crew = Crews[i];
             gameManager.GetManager<TriggersManager>().Register(crew.Collider);
+            crew.Initialize(second);
+            
         }
 
         gameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;

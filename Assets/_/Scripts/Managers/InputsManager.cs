@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Fight;
 using UnityEngine;
 
 public class InputManager : SystemManager
@@ -49,7 +50,15 @@ public class InputManager : SystemManager
 
             foreach (var raycastHit in raycastHits)
             {
-                if (interraction == null) raycastHit.collider.TryGetComponent(out interraction);
+                if (interraction == null)
+                {
+                    if (raycastHit.collider.TryGetComponent(out interraction))
+                    {
+                        TaskComponent taskComponent = raycastHit.collider.transform.parent.GetComponent<TaskComponent>();
+                        taskComponent.Crew = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
+                    }
+                }
+
                 if (inputMouse == null) raycastHit.collider.TryGetComponent(out inputMouse);
             }
 
