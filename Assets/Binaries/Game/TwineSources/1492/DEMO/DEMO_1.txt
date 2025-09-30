@@ -5,12 +5,12 @@ A la barre, vous écoutez le bruit des vagues frappant la coque de votre navire 
 "Galère marchande en vue à tribord capitaine !"
 [[Suite|ShipSeen]]
 
-:: StartingBattle [c:narrator] {"position":"800,450","size":"100,100"}
+:: StartingBattle [e:Battle] {"position":"800,450","size":"100,100"}
 Avez-vous gagnez la bataille ?
 [[Oui|Victory]]
 [[Non|Defeat]]
 
-:: Victory [c:narrator c2:none s:l] {"position":"550,500","size":"100,100"}
+:: Victory [c:narrator c2:none s:l l:atSea] {"position":"550,500","size":"100,100"}
 [=>Happens:Victory]
 Après un intense échange de coups de feu, la galère marchand finit par céder et accepte sa défaite.
 Aussitôt, votre second, Javier et une poignée d'hommes abordent le navire pour fouiller la cale et récupérer le cargo.
@@ -386,7 +386,7 @@ Le mutin n'essaye même pas de se défendre et se laisse guider vers la cale. Le
 Plus tard, alors que les matelots ont repris leur poste, vous inviter Valka à vous rejoindre dans vos quartiers. Vous avez maintenant une meilleure idée d'avoir une personne comme elle dans votre équipage et de lui proposer un poste qu'elle accepte.
 [[Suite|TripEnd1]] 
 
-:: Defeat [c:narrator c2:none s:l] {"position":"1250,500","size":"100,100"}
+:: Defeat [c:narrator c2:none s:l l:atSea] {"position":"1250,500","size":"100,100"}
 [=>Happens:Defeat]
 La galère profite des dégâts causés à votre navire pour s'éloigner. La clameur de la bataille laisse place à un silence honteux.
 
