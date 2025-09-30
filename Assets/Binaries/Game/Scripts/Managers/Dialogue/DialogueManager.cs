@@ -154,7 +154,8 @@ namespace Managers
                     StoryEnd(currentPassage);
                     break;
                 case EPassageType.Battle:
-                    SceneManager.LoadScene("FightScene");
+                    // SceneManager.LoadScene("FightScene");
+                    SceneManager.LoadScene(2);//Feature_TestIntegrationAsset
                     break;
                 case EPassageType.Narration:
                     dialogueViewer.DisplayNarration(currentPassage);
