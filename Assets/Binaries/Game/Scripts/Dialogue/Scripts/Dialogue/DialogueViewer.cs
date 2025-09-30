@@ -8,6 +8,8 @@ using TMPro;
 using TwineParser;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Linq;
+using System;
 
 namespace MyNameSpace
 {
@@ -27,15 +29,12 @@ namespace MyNameSpace
         [SerializeField] private Button optionButton1;
         [SerializeField] private Button optionButton2;
         [SerializeField] private Button optionButton3;
-        [SerializeField] private Image characterIllu;
+        [SerializeField] private Image characterIlluLeft;
+        [SerializeField] private Image characterIlluRight;
+        [SerializeField] private GameObject mainDialogueBg;
         [SerializeField] private TMP_Text mainDialogueText;
-        [SerializeField] private TMP_Text characterName;
-        [Header("Short Canvas")]
-        [SerializeField] private Canvas textCanvasShort;
-        [SerializeField] private Button nextButton;
-        [SerializeField] private Image shortCharacterIllu;
-        [SerializeField] private TMP_Text shortDialogueText;
-        [SerializeField] private TMP_Text shortCharacterName;
+        [SerializeField] private TMP_Text characterNameLeft;
+        [SerializeField] private TMP_Text characterNameRight;
 
         [Header("Day Passed Summary")]
         [SerializeField] private Canvas summaryCanvas;
@@ -54,7 +53,8 @@ namespace MyNameSpace
         private TweePassage nextPassage;
         private int buttonNumber = 0;
         private System.Random random = new System.Random();
-
+        DialogueCharacter leftChara;
+        DialogueCharacter rightChara;
         public PassageParser PassageParser { get => passageParser; }
         #endregion
 
@@ -79,113 +79,40 @@ namespace MyNameSpace
             //Change Canvas
             dialogueCanvas.gameObject.SetActive(true);
 
-            SetLocationBackground(DialogueManager.Instance.currentScene);
+            HandleCharacterTag(currentPassage);
+            HandleLocationTag(currentPassage);
 
             //Update Buttons
             int buttonId = 0;
             buttonNumber = 0;
-            if (currentPassage.links.Count == 1 && currentPassage.links[0].linkText.Equals("Suite"))
+            textCanvasOptions.gameObject.SetActive(true);
+
+
+            //Update Main Text
+            mainDialogueText.gameObject.SetActive(true);
+            mainDialogueText.text = PassageParser.ApplyTextTags(currentPassage.body);
+            
+
+            for (int i = 0; i < currentPassage.links.Count; i++)
             {
-                textCanvasOptions.gameObject.SetActive(false);
-                textCanvasShort.gameObject.SetActive(true);
+                if (buttonId > 3)
+                    break;
 
-                // Update Character
-                DialogueCharacter character = DialogueManager.Instance.characters[currentPassage.character];
-                
-                characterIllu.gameObject.SetActive(false);
-                characterName.gameObject.SetActive(false);
-                mainDialogueText.gameObject.SetActive(false);
-                shortCharacterIllu.gameObject.SetActive(true);
-                shortCharacterName.gameObject.SetActive(true);
-                shortDialogueText.gameObject.SetActive(true);
-
-                shortCharacterName.text = character.characterName;
-                shortCharacterName.color = character.characterColor;
-                if (character.characterSprite == null)
+                string nextPassage = currentPassage.links[i].passageName;
+                if (PassageParser.TestConditions(currentPassage.links[i].conditions))
                 {
-                    shortCharacterIllu.gameObject.SetActive(false);
-                    shortDialogueText.rectTransform.offsetMin = new Vector2(-284, shortDialogueText.rectTransform.offsetMin.y);
-                    shortCharacterName.rectTransform.offsetMin = new Vector2(-284, shortCharacterName.rectTransform.offsetMin.y);
-                }
-                else
-                {
-                    shortCharacterIllu.gameObject.SetActive(true);
-                    shortCharacterName.rectTransform.offsetMin = new Vector2(0, shortCharacterName.rectTransform.offsetMin.y);
-                    shortDialogueText.rectTransform.offsetMin = new Vector2(0, shortDialogueText.rectTransform.offsetMin.y);
-                    shortCharacterIllu.sprite = character.characterSprite;
-                    shortCharacterIllu.rectTransform.anchoredPosition = character.IlluPosition;
-                }
-                //Update Main Text
-                shortDialogueText.text = PassageParser.ApplyTextTags(currentPassage.body);
-
-                string nextPassage = currentPassage.links[0].passageName;
-                nextButton.onClick.RemoveAllListeners();
-                nextButton.onClick.AddListener(() => { GoToPassage(nextPassage); });
-            }
-            else 
-            {
-                textCanvasShort.gameObject.SetActive(false);
-                textCanvasOptions.gameObject.SetActive(true);
-
-                // Update Character
-                DialogueCharacter character = DialogueManager.Instance.characters[currentPassage.character];
-               
-                shortCharacterIllu.gameObject.SetActive(false);
-                shortCharacterName.gameObject.SetActive(false);
-                shortDialogueText.gameObject.SetActive(false);
-                characterIllu.gameObject.SetActive(true);
-                characterName.gameObject.SetActive(true);
-                mainDialogueText.gameObject.SetActive(true);
-
-                characterName.text = character.characterName;
-                characterName.color = character.characterColor;
-                if (character.characterSprite == null)
-                {
-                    characterIllu.gameObject.SetActive(false);
-                    characterName.rectTransform.offsetMin = new Vector2(-284, characterName.rectTransform.offsetMin.y);
-                    mainDialogueText.rectTransform.offsetMin = new Vector2(-284, mainDialogueText.rectTransform.offsetMin.y);
-                    foreach(Button b in optionButtons)
+                    if (nextPassage.Equals("END"))
                     {
-                        b.GetComponent<RectTransform>().offsetMin = new Vector2(-284, b.GetComponent<RectTransform>().offsetMin.y);
+                        optionButtons[buttonId].onClick.AddListener(() => { StartCoroutine("CGoToEnd"); });
                     }
-                }
-                else
-                {
-                    characterName.rectTransform.offsetMin = new Vector2(0, characterName.rectTransform.offsetMin.y);
-                    mainDialogueText.rectTransform.offsetMin = new Vector2(0, mainDialogueText.rectTransform.offsetMin.y);
-                    characterIllu.gameObject.SetActive(true);
-                    characterIllu.sprite = character.characterSprite;
-                    characterIllu.rectTransform.anchoredPosition = character.IlluPosition;
-                    foreach(Button b in optionButtons)
+                    else
                     {
-                        b.GetComponent<RectTransform>().offsetMin = new Vector2(0, b.GetComponent<RectTransform>().offsetMin.y);
+                        optionButtons[buttonId].onClick.AddListener(() => { GoToPassage(nextPassage); });
                     }
-                }
-                //Update Main Text
-                mainDialogueText.text = PassageParser.ApplyTextTags(currentPassage.body);
-                
 
-                for (int i = 0; i < currentPassage.links.Count; i++)
-                {
-                    if (buttonId > 3)
-                        break;
-
-                    string nextPassage = currentPassage.links[i].passageName;
-                    if (PassageParser.TestConditions(currentPassage.links[i].conditions))
-                    {
-                        if (nextPassage.Equals("END"))
-                        {
-                            optionButtons[buttonId].onClick.AddListener(() => { StartCoroutine("CGoToEnd"); });
-                        }
-                        else
-                        {
-                            optionButtons[buttonId].onClick.AddListener(() => { GoToPassage(nextPassage); });
-                        }
-
-                        optionButtons[buttonId].GetComponentInChildren<TMP_Text>().text = currentPassage.links[i].linkText;
-                        buttonNumber++;
-                        buttonId++;
-                    }
+                    optionButtons[buttonId].GetComponentInChildren<TMP_Text>().text = currentPassage.links[i].linkText;
+                    buttonNumber++;
+                    buttonId++;
                 }
             }
             UpdateButtons();
@@ -197,22 +124,23 @@ namespace MyNameSpace
             if (locations.ContainsKey(currentPassage.title))
             {
                 dialogueCanvas.gameObject.SetActive(false);
-                locations[currentPassage.title].OpenLocation();
+                if (currentPassage.locationName == currentPassage.title)
+                    locations[currentPassage.title].OpenLocation(true);
+                else
+                    locations[currentPassage.title].OpenLocation();
             }            
             PassageParser.sailorsInStory.Clear();
 
         }
-        private void SetLocationBackground(DialogueScene currentScene)
+        private void HandleLocationTag(TweePassage currentPassage)
         {
-            if (currentScene.sceneBackground == null)
+            if (currentPassage.locationName != null)
             {
-                locationBackground.gameObject.SetActive(false);
-                return;
-            }
-            else
-            {
-                locationBackground.gameObject.SetActive(true);
-                locationBackground.sprite = currentScene.sceneBackground;
+                if (dialogueData.CurrentAdventure.locationBackgrounds.ContainsKey(currentPassage.locationName))
+                {
+                    locationBackground.gameObject.SetActive(true);
+                    locationBackground.sprite = dialogueData.CurrentAdventure.locationBackgrounds[currentPassage.locationName];
+                }
             }
         }
         public void DayPassedChanges()
@@ -246,6 +174,92 @@ namespace MyNameSpace
                 {
                     optionButtons[i].gameObject.SetActive(false);
                 }
+            }
+        }
+        private void HandleCharacterTag(TweePassage currentPassage)
+        {
+            // Update Character Illu
+            if (currentPassage.characterLeft != null)
+            {
+                if (currentPassage.characterLeft == "none")
+                {
+                    characterIlluLeft.gameObject.SetActive(false);
+                }
+                else
+                {
+                    char LeftPoseNumberChar = currentPassage.characterLeft.Last();
+                    int LeftPoseNumber = 0;
+                    if (System.Char.IsDigit(LeftPoseNumberChar))
+                    {
+                        LeftPoseNumber = int.Parse(LeftPoseNumberChar.ToString());
+                        leftChara = DialogueManager.Instance.characters[currentPassage.characterLeft.TrimEnd(currentPassage.characterLeft[currentPassage.characterLeft.Length - 1])];
+                    }
+                    else
+                    {
+                        leftChara = DialogueManager.Instance.characters[currentPassage.characterLeft];
+                    }
+
+                    if (leftChara.characterSprites.Count == 0)
+                    {
+                        characterIlluLeft.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        characterIlluLeft.gameObject.SetActive(true);
+                        characterIlluLeft.sprite = leftChara.characterSprites[LeftPoseNumber];
+                    }
+                }
+            }
+
+            if (currentPassage.characterRight != null)
+            {
+                if (currentPassage.characterRight == "none")
+                {
+                    characterIlluRight.gameObject.SetActive(false);
+                }
+                else
+                {
+                    char RigthPoseNumberChar = currentPassage.characterRight.Last();
+                    int RigthPoseNumber = 0;
+
+                    if (System.Char.IsDigit(RigthPoseNumberChar))
+                    {
+                        RigthPoseNumber = int.Parse(RigthPoseNumberChar.ToString());
+                        rightChara = DialogueManager.Instance.characters[currentPassage.characterRight.TrimEnd(currentPassage.characterRight[currentPassage.characterRight.Length - 1])];
+                    }
+                    else
+                    {
+                        rightChara = DialogueManager.Instance.characters[currentPassage.characterRight];
+                    }
+
+                    if (rightChara.characterSprites.Count == 0)
+                    {
+                        characterIlluRight.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        characterIlluRight.gameObject.SetActive(true);
+                        characterIlluRight.sprite = rightChara.characterSprites[RigthPoseNumber];
+                    }
+                }
+            }
+
+            // Switch speaking character
+            if (currentPassage.characterSpeaking == "l")
+            {
+                characterNameRight.gameObject.SetActive(false);
+                characterNameLeft.gameObject.SetActive(true);
+                characterNameLeft.text = leftChara.characterName;
+                characterNameLeft.color = leftChara.characterColor;
+                mainDialogueBg.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            }
+            else if (currentPassage.characterSpeaking == "r")
+            {
+                characterNameLeft.gameObject.SetActive(false);
+                characterNameRight.gameObject.SetActive(true);
+                characterNameRight.text = rightChara.characterName;
+                characterNameRight.color = rightChara.characterColor;
+                mainDialogueBg.transform.localRotation = Quaternion.Euler(0, 0, 0);
             }
         }
         public void GoToPassage(TweePassage _nextPassage)

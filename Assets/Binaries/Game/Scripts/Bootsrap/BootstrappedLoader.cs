@@ -1,3 +1,4 @@
+using MainMenu;
 using Managers;
 using System.Collections;
 using System.Collections.Generic;
@@ -81,7 +82,8 @@ namespace Bootstrap
 
             // Loading is complete, you can perform additional actions here if necessary
             //Debug.Log("Menu scene loaded");
-            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.MAIN_MENU);
+            ProfileManager.Instance.QuickPlay();
+            SceneTransitionManager.Instance.StartScene(SceneKey.SceneKeyTag.DIALOGUE);
         }
 
         #endregion

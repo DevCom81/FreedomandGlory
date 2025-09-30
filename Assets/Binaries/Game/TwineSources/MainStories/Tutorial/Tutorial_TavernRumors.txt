@@ -1,4 +1,4 @@
-:: Début [e:Start c:narrator l:Tavern] {"position":"800,400","size":"100,100"}
+:: Début [e:Start c:narrator] {"position":"800,400","size":"100,100"}
 Vous entrez dans la taverne en fin d'après-midi à la recherche de rumeurs. Il y a déjà une petite dizaine de personnes qui discutent alors que le tavernier fait l'inventaire de ses stocks, profitant du calme avant que l'endroit ne se remplisse.
 
 Vous voyez aussi deux hommes assis au comptoir, le tenue suggère qu'il sont marins et vous devinez à leurs geste ample et disjoint qu'ils sont déjà ivre.
@@ -53,7 +53,7 @@ Tavernier ! Deux autres verres par ici ! Pour nous donner de la force avant de p
 [[Payer le tavernier pour ses information (10 pieces)|HasHappened:InnkeeperMeet|info]]
 [[Se lever pour partir|Tavern]]
 
-:: Tavern [e:End] {"position":"800,1150","size":"100,100"}
+:: Tavern [e:End l:Tavern] {"position":"800,1150","size":"100,100"}
 [=>Save:1]
 [=>Lock:TavernRumors]
 

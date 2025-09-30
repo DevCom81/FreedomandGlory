@@ -45,15 +45,15 @@ namespace Quests
                             return "Baisser la santé de " + affectedSecond.GetName() + " en dessous de " + amount+"("+affectedSecond.GetHealth()+")";
                     }
                 break;
-                case ESecondStat.HAPPINESS:
+                case ESecondStat.MORAL:
                     switch (compare)
                     {
                         case EStatCompare.OVER: 
-                            return "Augmenter la joie de " + affectedSecond.GetName() + " au dessus de " + amount+"("+affectedSecond.GetHappiness()+")";
+                            return "Augmenter la joie de " + affectedSecond.GetName() + " au dessus de " + amount+"("+affectedSecond.GetMoral()+")";
                         case EStatCompare.EQUAL: 
-                            return "Augmenter la joie de " + affectedSecond.GetName() + " à " + amount+"("+affectedSecond.GetHappiness()+")";
+                            return "Augmenter la joie de " + affectedSecond.GetName() + " à " + amount+"("+affectedSecond.GetMoral()+")";
                         case EStatCompare.UNDER: 
-                            return "Baisser la joie de " + affectedSecond.GetName() + " en dessous de " + amount+"("+affectedSecond.GetHappiness()+")";
+                            return "Baisser la joie de " + affectedSecond.GetName() + " en dessous de " + amount+"("+affectedSecond.GetMoral()+")";
                     }
                     break;
                 case ESecondStat.TRUST:
@@ -98,7 +98,7 @@ namespace Quests
             {
                 case ESecondStat.HEALTH: OnSecondStatChanged(secondStat, affectedSecond.GetName(), affectedSecond.GetHealth());
                     break;
-                case ESecondStat.HAPPINESS: OnSecondStatChanged(secondStat, affectedSecond.GetName(), affectedSecond.GetHappiness());
+                case ESecondStat.MORAL: OnSecondStatChanged(secondStat, affectedSecond.GetName(), affectedSecond.GetMoral());
                     break;
                 case ESecondStat.TRUST: OnSecondStatChanged(secondStat, affectedSecond.GetName(), affectedSecond.GetTrust());
                     break;

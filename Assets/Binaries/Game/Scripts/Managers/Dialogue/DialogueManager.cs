@@ -97,17 +97,6 @@ namespace Managers
                 throw new Exception("No scene to parse");
             }
             ParseScenes();
-            // if (currentScene == null)
-            // {
-            //     currentScene = dialogueScriptableObject.CurrentChapter.scenes[0];
-            // }
-
-            // ProfileManager.Instance.CurrentProfile.data.currentSceneTitle = currentScene.data.title;
-
-            // if (currentPassage.title.Equals(""))
-            // {
-            //     currentPassage = currentScene.GetPassages()[currentScene.GetFirstPassage()];
-            // }
         }
         private void ParseScenes()
         {
@@ -165,7 +154,8 @@ namespace Managers
                     StoryEnd(currentPassage);
                     break;
                 case EPassageType.Battle:
-                    SceneManager.LoadScene("FightScene");
+                    // SceneManager.LoadScene("FightScene");
+                    SceneManager.LoadScene(2);//Feature_TestIntegrationAsset
                     break;
                 case EPassageType.Narration:
                     dialogueViewer.DisplayNarration(currentPassage);
@@ -274,7 +264,10 @@ namespace Managers
                 {
                     s.SetUnlocked(isUnlocked);
                     if (isUnlocked)
+                    {
+                        if (!dialogueScriptableObject.data.unlockedScenesTitle.Contains(s.data.title))
                         dialogueScriptableObject.data.unlockedScenesTitle.Add(s.data.title);
+                    }
                     else
                         dialogueScriptableObject.data.unlockedScenesTitle.Remove(s.data.title);
                     return;

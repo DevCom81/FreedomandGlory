@@ -10,7 +10,7 @@ namespace CrewManagement
     public enum ESecondStat
     {
         HEALTH,
-        HAPPINESS,
+        MORAL,
         TRUST,
         MUTINY,
         DESIRED_PAY,
@@ -21,12 +21,13 @@ namespace CrewManagement
     public class SecondData
     {
         public int id;
-        public int happiness = 50;
+        public int moral = 50;
         public int trust = 50;
         public int pay = 5;
         public int baseDesiredPay = 2;
         public int desiredPay = 2;
         public int mutinyLevel = 0;
+        public bool selected = false;
 
         public SailorData sailorData;
 
@@ -64,16 +65,16 @@ namespace CrewManagement
 
         #region Character Stats
         //Hapiness
-        public int GetHappiness() { return secondData.happiness; }
-        public void SetHappiness(int _happiness)
+        public int GetMoral() { return secondData.moral; }
+        public void SetMoral(int _moral)
         {
-            secondData.happiness = _happiness;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorData.sailorName, secondData.happiness);
+            secondData.moral = _moral;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.MORAL, sailorData.sailorName, secondData.moral);
         }
-        public void AddHappiness(int _happiness)
+        public void AddMoral(int _moral)
         {
-            secondData.happiness += _happiness;
-            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.HAPPINESS, sailorData.sailorName, secondData.happiness);
+            secondData.moral += _moral;
+            QuestObserver.Instance.OnSecondStatChanged.Invoke(ESecondStat.MORAL, sailorData.sailorName, secondData.moral);
         }
         //Trust
         public int GetTrust() { return secondData.trust; }
@@ -116,11 +117,20 @@ namespace CrewManagement
         public int GetMutiny()
         {
             secondData.mutinyLevel = 0
-                + math.max(60 - secondData.happiness, 0)
+                + math.max(60 - secondData.moral, 0)
                 + math.max(60 - secondData.trust, 0)
                 + ((secondData.desiredPay - secondData.pay) * 2);
             secondData.mutinyLevel = math.clamp(secondData.mutinyLevel, 0, 100);
             return secondData.mutinyLevel;
+        }
+        //Selected For Battle
+        public void SetSelected(bool _b)
+        {
+            secondData.selected = _b;
+        }
+        public bool IsSelected()
+        {
+            return secondData.selected;
         }
 
         #endregion

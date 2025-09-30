@@ -14,6 +14,7 @@ namespace Dialogue
         public string desc;
         public Sprite background;
         public List<DialogueChapter> chapters;
+        public SerializableDictionary<string, Sprite> locationBackgrounds;
         [SerializeField] public SerializableDictionary<string, DialogueCharacter> characters;
         #endregion
         #region Methods

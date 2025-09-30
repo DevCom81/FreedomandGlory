@@ -1,0 +1,43 @@
+:: Passage sans titre [e:Start c:narrator c2:diogo s:l l:PalosTavern] {"position":"900,450","size":"100,100"}
+Le capitaine approche de l'homme, et se présente. Il indique qu'il sont à la recherche de nouveaux matelots
+
+[[Suite|DiogoAnswer]]
+
+:: DiogoAnswer [c:narrator c2:diogo s:r] {"position":"900,575","size":"100,100"}
+L'homme se présente à son tour et dit se prénomer Diogo. C'est apparement un navigateur de renom capable de guider n'importe quel navire à bon port tant qu'il à une carte.
+Il semble intéressé par la proposition mais demande d'abord au capitaine ou il compte aller. Javier et Valka jettent un regard dubitatif au capitaine.
+
+[[Vous allez y réflechir|PalosTavern]]
+[[Parler de la carte de Valka|DiogoBadChoice]]
+[[Promettre des explications plus tard|NotInterested]]
+
+:: DiogoBadChoice [c2:diogo s:l c:valka1] {"position":"775,700","size":"100,100"}
+Le capitaine commence à parler du voyage de Christophe Colomb et du fait qu'il ne fera pas route vers les indes...
+
+Valka lui donne un coup de pied discret pour signifer de ne pas en dire plus.
+[[L'ignorer et parler de la carte|DiogoBadChoice2]]
+[[Promettre des explications plus tard|Follow]]
+
+:: PalosTavern [e:End] {"position":"1025,700","size":"100,100"}
+
+
+:: NotInterested [c:narrator c2:diogo s:r] {"position":"900,700","size":"100,100"}
+[=>Lock:Diogo]
+Il réponds que si le capitaine n'est pas près à lui faire confiance, il n'est pas intéressé et souhaites un bon voyage au capitaine avant de partir de la taverne
+[[Suite|PalosTavern]] 
+
+:: DiogoBadChoice2 [c2:diogo c:narrator] {"position":"700,825","size":"100,100"}
+[=>Unlock:DiogoAttack]
+[=>Lock:Diogo]
+
+Le capitaine parle des cartes de Valka et une étincelle se met à briller dans le regard de Diogo.
+Il demande à les voir et malgré le regard désaprobateur de Valka elle fini par accepter.
+Diogo est surpris et accepte de rejoindre l'équipage.
+[[Suite|PalosTavern]] 
+
+:: Follow [c:narrator c2:diogo s:r] {"position":"850,825","size":"100,100"}
+[=>Unlock:DiogoAttack]
+[=>Lock:Diogo]
+Diogo répond qu'il doit y réflechir et qu'il donnera sa réponse avant la tombé de la nuit.
+Il salue ensuite le trio et quitte la taverne.
+[[Suite|PalosTavern]] 

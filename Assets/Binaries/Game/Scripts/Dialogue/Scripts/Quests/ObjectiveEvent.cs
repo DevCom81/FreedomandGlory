@@ -5,6 +5,7 @@ using InventoryManagement;
 using Quests;
 using Dialogue;
 using UnityEngine;
+using Managers;
 
 namespace Quests
 {
@@ -22,7 +23,10 @@ namespace Quests
         private void OnEventHappens(string _eventName)
         {
             if (@event.Equals(_eventName))
+            {
+                DialogueManager.Instance.RemoveHappened(_eventName);
                 CompleteObjective();
+            }
         }
         protected override void TestObjective()
         {

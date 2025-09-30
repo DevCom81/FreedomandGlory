@@ -1,4 +1,5 @@
 using UnityEngine;
+
 namespace Fight
 {
     public class GameUI : SystemManager

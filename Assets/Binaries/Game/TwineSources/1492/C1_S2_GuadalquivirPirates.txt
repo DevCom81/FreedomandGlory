@@ -1,0 +1,24 @@
+:: Passage sans titre [e:Start c:narrator c2:none l:atSea s:l] {"position":"900,450","size":"100,100"}
+Courte sorti en mer et bataille contre un navire pirate ou son retenu prisonnier les hommes dont parlait le jeune mousse.
+
+[[Victoire|Alejandro1]]
+[[Défaite|BackToPalos]]
+
+:: Alejandro1 [c:narrator c2:alejandro s:r] {"position":"900,575","size":"100,100"}
+Les pirates vaincus, vous foulliez la calle et y trouver nombres de ressources ainsi que des hommes ligotté que vous libéré.
+
+L'un deux propose de rejoindre votre équipage en guise de remerciement.
+[[Accepter|Alejandro2]] 
+
+:: BackToPalos [c:narrator c2:none s:l] {"position":"1025,575","size":"100,100"}
+N'ayant pas réussi, le navire en piteuse état reprend la route vers Palos.
+[[Suite|PalosDocks]]
+
+:: PalosDocks [e:End] {"position":"1025,700","size":"100,100"}
+[=>Lock:GuadalquivirPirates]
+
+:: Alejandro2 [c:narrator c2:alejandro s:l] {"position":"900,700","size":"100,100"}
+[=>Happens:RecrutedAlejandro]
+Avec un nouveau membre dans votre équipage, vous rentrer à Palos.
+
+[[Suite|PalosDocks]] 

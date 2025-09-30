@@ -19,9 +19,9 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public LayoutGroup ResourceLayout { get; private set; }
     private readonly List<(TextMeshProUGUI, Resource)> _resourceValues = new();
 
-    public Boat Boat { get; private set; }
+    public Fight.Boat Boat { get; private set; }
 
-    public void Initialize(Boat boat)
+    public void Initialize(Fight.Boat boat)
     {
         Boat = boat;
 

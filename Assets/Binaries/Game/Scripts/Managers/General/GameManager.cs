@@ -13,6 +13,7 @@ namespace Managers
     public class GameManager : Manager<GameManager>
     {
         #region Fields
+        [SerializeField] public bool DEBUG_MODE = false;
 
         // General Managers
         SceneTransitionManager sceneTransitionManager;

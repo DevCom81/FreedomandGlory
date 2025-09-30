@@ -13,12 +13,18 @@ namespace Managers
         MAIN_ISLAND,
         TAVERN,
         PORT,
-        MARKET
+        MARKET,
+        PALOS_HUB,
+        PALOS_DOCKS,
+        PALOS_TAVERN,
+        PALOS_SHOP,
+        PALOS_BACKSTREET
     }
     [Serializable]
     public class LocationManagerData
     {
         #region Fields
+        [SerializeField] public SerializableDictionary<string, ELocationId> locationsName;
         [SerializeField] public SerializableDictionary<ELocationId, bool> locationsLockState;
         [SerializeField] public bool marketFullyOpen;
 
@@ -28,6 +34,7 @@ namespace Managers
     {
         #region Fields
         [SerializeField] public LocationManagerData data;
+        [SerializeField] public float fadeDuration = 1f;
         public Location currentLocation = null;
         #endregion
 
@@ -35,6 +42,10 @@ namespace Managers
         public void SetLocationLockState(ELocationId _locationId, bool _lockState)
         {
             data.locationsLockState[_locationId] = _lockState;
+        }
+        public void SetLocationLockState(string _locationName, bool _lockState)
+        {
+            data.locationsLockState[data.locationsName[_locationName]] = _lockState;
         }
         public bool IsLocationLocked(ELocationId _locationId)
         {

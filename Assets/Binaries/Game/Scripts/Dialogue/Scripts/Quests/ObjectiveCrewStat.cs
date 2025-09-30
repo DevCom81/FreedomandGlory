@@ -14,7 +14,7 @@ namespace Quests
     {
         MONEY,
         HEALTH,
-        HAPPINESS,
+        MORAL,
         TRUST,
         MUTINY,
         NUMBER_OF_SECONDS,
@@ -65,12 +65,12 @@ namespace Quests
                         case EStatCompare.UNDER:return "Baisser la vie moyenne de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.HEALTH)+")";
                     }
                 break;
-                case ECrewStat.HAPPINESS:
+                case ECrewStat.MORAL:
                     switch (compare)
                     {
-                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
-                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
-                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.HAPPINESS)+")";
+                        case EStatCompare.OVER: return "Augmenter la joie de votre équipage au dessus de "+amount+" ("+crew.GetAverageStat(ESecondStat.MORAL)+")";
+                        case EStatCompare.EQUAL: return "Passer la joie de votre équipage à "+amount+" ("+crew.GetAverageStat(ESecondStat.MORAL)+")";
+                        case EStatCompare.UNDER:return "Baisser la joie de votre équipage en dessous de "+amount+" ("+crew.GetAverageStat(ESecondStat.MORAL)+")";
                     }
                 break;
                 case ECrewStat.TRUST:
@@ -161,7 +161,7 @@ namespace Quests
                     break;
                 case ECrewStat.HEALTH: OnCrewStatChanged(ECrewStat.HEALTH, crew.GetAverageStat(ESecondStat.HEALTH));
                     break;
-                case ECrewStat.HAPPINESS: OnCrewStatChanged(ECrewStat.HAPPINESS, crew.GetAverageStat(ESecondStat.HAPPINESS));
+                case ECrewStat.MORAL: OnCrewStatChanged(ECrewStat.MORAL, crew.GetAverageStat(ESecondStat.MORAL));
                     break;
                 case ECrewStat.TRUST: OnCrewStatChanged(ECrewStat.TRUST, crew.GetAverageStat(ESecondStat.TRUST));
                     break;

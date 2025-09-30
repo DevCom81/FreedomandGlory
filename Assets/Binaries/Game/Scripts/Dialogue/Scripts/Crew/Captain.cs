@@ -9,7 +9,7 @@ namespace CrewManagement
     [Serializable]
     public class CaptainData
     {
-        public SerializableDictionary<string, int> _reputations = new SerializableDictionary<string, int>();
+        public SerializableDictionary<string, int> reputations = new SerializableDictionary<string, int>();
 
         public SailorData sailorData;
     }
@@ -21,7 +21,6 @@ namespace CrewManagement
 
         public CaptainData captainData;
 
-        public SerializableDictionary<string, int> _reputations = new SerializableDictionary<string, int>();
         #endregion
 
         #region Accessor
@@ -45,33 +44,33 @@ namespace CrewManagement
         //Reputation
         public int GetReputation(string reputationSubject) 
         {
-            if (!_reputations.ContainsKey(reputationSubject))
+            if (!captainData.reputations.ContainsKey(reputationSubject))
             {
-                _reputations.Add(reputationSubject, 0);
+                captainData.reputations.Add(reputationSubject, 0);
             }
-            return _reputations[reputationSubject];
+            return captainData.reputations[reputationSubject];
         }
         public void SetReputation(string reputationSubject, int reputation)
         {
-            if (!_reputations.ContainsKey(reputationSubject))
+            if (!captainData.reputations.ContainsKey(reputationSubject))
             {
-                _reputations.Add(reputationSubject,reputation);
+                captainData.reputations.Add(reputationSubject,reputation);
             }
             else
             {
-                _reputations[reputationSubject] = reputation;
+                captainData.reputations[reputationSubject] = reputation;
             }
             QuestObserver.Instance.OnReputationChanged.Invoke(ECaptainStat.REPUTATION, reputationSubject, reputation);
         }
         public void AddReputation(string reputationSubject, int reputation)
         {
-            if (!_reputations.ContainsKey(reputationSubject))
+            if (!captainData.reputations.ContainsKey(reputationSubject))
             {
-                _reputations.Add(reputationSubject,reputation);
+                captainData.reputations.Add(reputationSubject,reputation);
             }
             else
             {
-                _reputations[reputationSubject] += reputation;
+                captainData.reputations[reputationSubject] += reputation;
             }
             QuestObserver.Instance.OnReputationChanged.Invoke(ECaptainStat.REPUTATION, reputationSubject, reputation);
         }

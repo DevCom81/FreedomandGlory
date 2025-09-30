@@ -1,0 +1,503 @@
+:: Start [e:Start c:narrator l:atSea s:l c2:none] {"position":"800,200","size":"100,100"}
+Après quelques jours lucratifs en mer, au large de l'Espagne, vous avez pris la direction de la ville côtière de Palos. 
+A la barre, vous écoutez le bruit des vagues frappant la coque de votre navire lorsque qu'un cri venant de la vigie attire votre attention.
+
+"Galère marchande en vue à tribord capitaine !"
+[[Suite|ShipSeen]]
+
+:: StartingBattle [e:Battle] {"position":"800,450","size":"100,100"}
+Avez-vous gagnez la bataille ?
+[[Oui|Victory]]
+[[Non|Defeat]]
+
+:: Victory [c:narrator c2:none s:l l:atSea] {"position":"550,500","size":"100,100"}
+[=>Happens:Victory]
+Après un intense échange de coups de feu, la galère marchand finit par céder et accepte sa défaite.
+Aussitôt, votre second, Javier et une poignée d'hommes abordent le navire pour fouiller la cale et récupérer le cargo.
+
+[[Suite|WomanInShip]]
+
+:: Rest [c:captain c2:matelot1 s:l] {"position":"1175,1500","size":"100,100"}
+[=>Happens:Rest]
+Ça va nous ralentir, mais tu as raison, va dire aux blessés qu'ils peuvent se reposer. Nous atteindrons Palos plus tard, la santé de l'équipage passe avant.
+[[Suite|Rest2]]
+
+:: NoRest [c:narrator c2:none s:l] {"position":"1325,1500","size":"100,100"}
+[=>Happens:NoRest]
+Le matelot est déçu par votre réponse mais accepte d'un signe de la tête et repart à son poste.
+Quelques secondes plus tard vous sentez le regard pesant des matelots blessés continuant péniblement les réparations.
+
+[[Suite|NoRest2]]
+
+:: ArrivalAtPalos [c:narrator l:PalosDocks c2:none s:l] {"position":"875,4100","size":"100,100"}
+La terre ferme sous vos pieds, vous vous reposez quelques heures avant de tourner votre attention sur la suite de votre histoire.
+Il vous faut des vivres et des matelots pour pouvoir reprendre la mer.
+
+[[Suite|HasHappened:Victory|PalosDocks]]
+[[Suite|HasHappened:Defeat|PalosHub]]
+
+:: PalosHub [e:End] {"position":"950,4225","size":"100,100"}
+[=>Lock:alAbordage]
+[=>UnlockLocation:PalosHub]
+[=>UnlockLocation:PalosTavern]
+[=>Unlock:ValkaSecret_Loss]
+
+:: ValkaTalk2 [c:valka c2:javier s:l] {"position":"600,900","size":"100,100"}
+C'est vous le capitaine ? Pouvez-vous demander à vos hommes de me détacher ?
+[[Détachez là|ValkaTalkUntie]]
+[[Dit moi d'abord qui tu es|ValkaExplainTied]]
+
+:: ValkaTalkTied [c2:valka1 c:javier s:r] {"position":"675,1175","size":"100,100"}
+Merci. Je n'ai pas grand-chose à offrir mais je sais me rendre utile. Vous m'avez sorti de ce trou, je peux vous aider en retour.
+
+[[Je dois y refléchir|ThinkAboutIt]]
+[[C'est d'accord, bienvenue à bord|ValkaOnboard]]
+
+:: Mutiny1 [c:narrator c2:none s:l] {"position":"900,1450","size":"100,100"}
+La nuit est tranquille et vous profitez de l'accalmie pour récupérer les heures de sommeil perdues pendant le voyage.
+
+Au matin, vous êtes réveillé par des cris venant du pont. Vous sortez de votre cabine pour investiguer.
+[[Suite|Mutiny2]] 
+
+:: Mutiny2 [c:matelot c2:matelot1] {"position":"900,1575","size":"100,100"}
+Lorsque vous émergez de vos quartiers, vous faites face à deux matelots.
+Les deux hommes ont pris en otage Javier le reste des matelots se sont attroupés autour d'eux, curieux de ce qui allait se passer.
+[[Suite|Mutiny3]]
+
+:: Mutiny3 [c2:matelot1 s:l c:matelot] {"position":"900,1700","size":"100,100"}
+Cap'taine ! On as vot' gars et si vous voulez qu'il reste en un seul morceau, va falloir nous donner c'qu'on veut !
+[[Suite|Mutiny4]]
+
+
+:: Mutiny4 [c2:matelot1 s:r c:matelot] {"position":"900,1825","size":"100,100"}
+Ouais ! Les cales sont remplies et nos poches sont vides, on veut une plus grande part !
+Et moins de travail ! On se casse le dos pour garder ce rafiot à flot.
+[[Commencer à négocier|Negociation1]]
+[[Demander leur avis aux autres matelots|AskOther]]
+
+:: PalosDocks [e:End] {"position":"800,4225","size":"100,100"}
+[=>Lock:alAbordage]
+[=>UnlockLocation:PalosDocks]
+[=>Unlock:ValkaSecret_Win]
+
+:: ShipSeen [c:captain s:l c2:none] {"position":"800,325","size":"100,100"}
+Hé bien, un peu d'aventure pour terminer ce voyage ne nous fera pas de mal. Chargez les canons, hissez le drapeau et préparez-vous au combat ! 
+
+A l'abordage !
+[[Suite|StartingBattle]]
+
+:: ValkaTalk1 [c:narrator c2:captain s:l] {"position":"525,775","size":"100,100"}
+Vous traversez le pont et montez à bord de la galère marchande en suivant Javier.
+Vous vous interrogez. Il avait l'air d'être autant effrayé, impressionné que curieux à son égard.
+Vous le comprenez en descendant dans la cale, et en posant vos yeux sur l'impressionnante carrure de la femme ligotée. Vos regards se croisent et vous êtes surpris d'y voir de l'agacement plutôt que de la peur.
+[[Suite|ValkaTalk2]]
+
+:: WomanInShip [c:javier c2:captain s:l] {"position":"600,625","size":"100,100"}
+[=>Happens:victory]
+Capitaine ! On a trouvé une femme dans la cale, vous devriez y jeter un oeil.
+
+[[Je te suis|ValkaTalk1]]
+[[Les otages ne m'intéresse pas|JavierExplain]] 
+
+:: JavierExplain [c:javier c2:captain s:l] {"position":"675,750","size":"100,100"}
+Mon Capitaine, vous devriez la voir. C'est une montagne de muscles, j'ai du mal à croire qu'ils aient réussi à la ligoter.
+Vous parliez d'agrandir l'équipage et même si c'est une femme, ça serait dommage de passer à côté de bras comme les siens.
+
+[[Soit, je te suis|ValkaTalk1]]
+
+:: ValkaTalkUntie [c:narrator c2:valka1 s:l] {"position":"525,1050","size":"100,100"}
+Javier s'exécute et détache la femme qui se relève et prend le temps de s'étirer avant de se tourner vers vous.
+
+Maintenant que vous la voyez debout, vous prenez concience de sa stature. Elle vous dépasse en taille et vous n'avez pas de mal à comprendre se que Javier voyait en elle.
+
+[[Suite|HasHappened:KeptValkaTied|ValkaTalkTied]]
+[[Suite|HasntHappened:KeptValkaTied|ValkaTalkUntied]] 
+
+:: ValkaExplainTied [c:valka c2:javier s:l] {"position":"675,1025","size":"100,100"}
+[=>Happens:KeptValkaTied]
+Je m'appelle Valka, je viens du nord. J'avais prévu de voir un peu du pays, mais ces imbéciles ont pris peur et m'ont ligoté ici.
+Je serais bien plus utile sur un pont... Et sans ces liens.
+[[Je vois, détachez la|ValkaTalkUntie]]
+
+:: ValkaTalkUntied [c:captain c2:valka1 s:r] {"position":"525,1175","size":"100,100"}
+Merci. Je m'appelle Valka, je viens du nord. J'avais prévu de voir un peu du pays, mais ces imbéciles ont pris peur et m'ont ligoté ici.
+
+Je sais me rendre utile à bord si vous avez une place pour moi. Vous m'avez sorti de se trou, je peux vous aidez en retour.
+[[Je dois y refléchir|ThinkAboutIt]]
+[[C'est d'accord, bienvenue à bord|ValkaOnboard]]
+
+:: ValkaOnboard [c:narrator c2:none s:l] {"position":"475,1325","size":"100,100"}
+Vous retournez sur votre navire en compagnie de Javier et Valka. Vos hommes finissent de transporter les ressources trouvées dans la cale, une belle prise, et vous reprenez le large en direction de Palos.
+
+[[Suite|Onboarding]]
+
+:: Onboarding [c:narrator c2:none s:l] {"position":"475,1450","size":"100,100"}
+Le soleil disparaît derrière l'horizon alors que Valka et Javier vous rejoignent dans votre cabine.
+
+Vous avez laissé à ce dernier le soin de faire visiter le navire à votre nouvelle recrue pendant que vous preniez note des ressources acquises pendant votre voyage.
+
+[[Suite|Onboarding2]] 
+
+:: Onboarding2 [c:javier c2:valka s:r] {"position":"475,1575","size":"100,100"}
+C'est un beau navire que vous avez. Différent de ceux que je connais.
+[[Suite|Onboarding3]] 
+
+:: Onboarding3 [c:javier c2:valka s:l] {"position":"475,1700","size":"100,100"}
+Ça n'a pas l'air de te poser problème ! J'ai rarement vu quelqu'un hisser une voile aussi facilement.
+C'est une bonne chose de t'avoir dans l'équipage, n'en déplaise à certains matelots.
+[[Suite|Onboarding4]] 
+
+:: Onboarding4 [c:captain c2:valka1 s:l] {"position":"475,1825","size":"100,100"}
+Ces vieux marins s'y feront. Dis-moi Valka, tu as mentionné venir du nord, pourquoi s'aventurer si loin de chez toi ?
+
+[[Suite|Onboarding5]] 
+
+:: Onboarding5 [c:javier c2:valka s:r] {"position":"475,1950","size":"100,100"}
+Pour l'aventure justement. Ma vie dans l'union de Kalmar semblait destinée à être lente et inintéressante. J'ai préféré prendre le large et voir ce que le monde avait à offrir.
+[[Suite|Evening2]]
+
+:: Evening [c:narrator c2:none s:l] {"position":"475,2075","size":"100,100"}
+[Je manque d'inspiration pour continuer cette discussion mais dans l'idée je pense que ça serait bien d'avoir un ou deux dialogues en plus pour introduire les personnages]
+[[Suite|Evening2]]
+
+:: Evening2 [c:narrator c2:none s:l] {"position":"475,2200","size":"100,100"}
+Après cette discussion, Javier accompagne Valka vers sa cabine et vous écrivez quelques notes dans votre journal avant de vous coucher.
+
+[[Suite|Morning]]
+
+:: Morning [c:narrator c2:none s:l] {"position":"475,2325","size":"100,100"}
+Les rayons du soleil levant viennent vous réveiller et vous vous lever pour entamer ce qui devrait être la dernière journée de trajet selon vos calculs.
+
+Vous sortez de votre cabine et contemplez le vaste océan pendant quelques secondes avant de prêter attention au pont.
+[[Suite|Commotion]]
+
+:: Commotion [c:narrator c2:none s:l] {"position":"475,2450","size":"100,100"}
+Une bonne partie de l'équipage s'affère déjà à ajuster les voiles et vérifier l'état de la coque suite à la bataille de la veille.
+
+Votre regard est attiré par le braillement d'un matelot non loin.
+
+[[Suite|AnnoyingGuy1]]
+
+:: AnnoyingGuy1 [c:matelot c2:valka s:l] {"position":"475,2575","size":"100,100"}
+... Arrête de m'ignorer, je sais que tu m'entends ! Je me fous de ce que pense le capitaine, une femme à bord ça porte malheurs et on n'a pas besoin de toi ici, et il est temps que quelqu'un t'apprenne ta place.
+
+[[S'approcher|Approach]]
+[[Regarder de loin|StandBack]]
+
+:: Approach [c:narrator c2:none s:l] {"position":"400,2700","size":"100,100"}
+Vous approchez et les regards se tournent vers vous, le matelot ne semble pas vous avoir remarqué et continue d'invectiver Valka.
+
+Il fait une pause dans ses injures quand Valka se tourne et le toise d'un regard glacial avant de vous interpeller.
+
+[[Suite|Approach1]]
+
+:: StandBack [c:narrator c2:none s:l] {"position":"550,2700","size":"100,100"}
+Vous gardez vos distances, préférant attendre la réaction de Valka avant d'intervenir.
+
+La femme scandinave soupire, puis tourne lentement sa tête vers le matelot. Elle le toise d'un regard froid et un sourire carnassier se dessine au coin de ses lèvres.
+[[Suite|StandBack2]] 
+
+:: StandBack2 [c:matelot c2:valka s:r] {"position":"550,2825","size":"100,100"}
+Tu ferais mieux disparaître de ma vue si tu tiens à tes dents.
+[[Suite|StandBack3]] 
+
+:: StandBack3 [c:narrator c2:none s:l] {"position":"550,2950","size":"100,100"}
+Piqué à l'égo et poussé par le regard intrigué des autres matelots. L'homme se jette sur Valka.
+Vous vous apprêtez à intervenu mais vous n'avez pas le temps d'ouvrir la bouche que le marin est déjà à terre, tenant sa mâchoire en gémissant de douleur.
+
+[[Suite|StandBack4]] 
+
+:: StandBack4 [c2:valka c:narrator s:l] {"position":"550,3075","size":"100,100"}
+Valka vous aperçoit et hausse les épaules avant de reprendre son chemin sans prêter attention aux regards médusés des matelots ayant assisté à la scène.
+
+[[Suite|TripEnd1]]
+
+:: TripEnd1 [c:narrator c2:none s:l] {"position":"600,3700","size":"100,100"}
+La suite de la journée se passe sans encombre, vous avancez à bonne allure, porté par le vent qui prend de l'ampleur. Vous craignez la possibilité d'une tempête, mais vous espérez avoir atteint le port de Palos avant qu'elle n'éclate.
+
+[[Suite|TripEndTempest]] 
+
+:: Approach1 [c:matelot c2:valka s:r] {"position":"400,2825","size":"100,100"}
+Ça vous dérange si je lui casse quelques dents ?
+
+[[Fait toi plaisir|ApprouvedPunch]]
+[[Pas besoin de ça, il sera discipliné|Discipline]]
+[[Retournez tous à vos poste|NoDiscipline]]
+
+:: ApprouvedPunch [c2:valka1 c:narrator s:l] {"position":"425,2950","size":"100,100"}
+Un sourire se dessine sur le visage de Valka, face à elle le marin déglutit et fait un pas en arrière. Autour de lui, le reste des matelots se sont arrêtés et ont tourné leur attention vers la scène.
+
+Poussé par l'orgueil, le marin se reprend et tente de masquer son inquiétude. Il n'a pas le temps de monter sa garde qu'un poing percute sa mâchoire.
+[[Suite|ApprouvedPunch2]] 
+
+:: Discipline [c:narrator c2:none s:l] {"position":"300,2950","size":"100,100"}
+Valka semble déçue de ne pas pouvoir libérer sa frustration, mais elle acquiesce et vous laisse décider du sort du matelot.
+
+Il se tourne vers vous, presque appeuré, et commence à déballer des excuses et des explications bancales pour essayer d'échapper à votre punition.
+
+[[Tu peux oublier ton salaire|DisciplineSalary]]
+[[Ne t'avise pas de recommencer|DisciplineNiceGuy]]
+[[Enfermez le dans la cale ! Si il est sage il pourra manger|DisciplineHarsh]]
+
+:: NoDiscipline [c:narrator c2:valka2 s:l] {"position":"175,2950","size":"100,100"}
+Valka n'apprécie pas votre décision et peine à contenir sa rage. Elle vous dévisage et tourne les talons. Le marin en profite pour murmurer une dernière attaque avant de s'en aller à son poste.
+
+Vous repartez vous aussi, content que cette affaire soit réglée.
+
+[[Suite|TripEnd1]] 
+
+:: ApprouvedPunch2 [s:r c2:valka c:narrator] {"position":"425,3075","size":"100,100"}
+Quelqu'un d'autre ici souhaite m'apprendre "ma place" ?
+
+[[Suite|ApprouvedPunch3]] 
+
+:: ApprouvedPunch3 [c:narrator c2:none s:l] {"position":"425,3200","size":"100,100"}
+Le silence lui répond et Valka reprend son chemin, satisfaite de sa démonstration.
+
+Le marin, sonné, se relève péniblement et tente en vain de s'éclipser sans attirer les moqueries de ses pairs. Tenant sa mâchoire dans ses mains comme si elle menaçait de tomber.
+[[Suite|TripEnd1]] 
+
+:: DisciplineSalary [c:narrator c2:none s:l] {"position":"175,3075","size":"100,100"}
+Vous ignorez les supplications du matelot et ordonnez au reste de retourner à leur poste.
+Le matelot grommelle quelques jurons et finit par lui aussi suivre la marche.
+
+[[Suite|TripEnd1]] 
+
+:: DisciplineNiceGuy [c:narrator s:l c2:valka] {"position":"50,3075","size":"100,100"}
+Le matelot vous remercie et promet de se tenir, visiblement soulagé par votre décision. Valka quant à elle fulmine silencieusement, elle espérait une discipline plus concrète.
+
+Peu à peu les matelots présents se dispersent et retournent à leurs tâches.
+[[Suite|TripEnd1]] 
+
+:: DisciplineHarsh [c:narrator c2:none s:l] {"position":"300,3075","size":"100,100"}
+Un silence surpris se fait, le marin vous regarde, les yeux écarquillés. Valka elle-même ne s'attendait pas à une punition aussi sévère mais elle vous remercie d'un signe de la tête.
+
+Autour de vous, les autres matelots échangent des murmures avant de disparaître, de peur de s'attirer votre foudre. Deux d'entre eux s'approchent et emmènent le marin vers la cale sans oser croiser votre regard.
+[[Suite|TripEnd1]] 
+
+:: TripEndTempest [c:narrator c2:none s:l l:atSeaTempest] {"position":"600,3825","size":"100,100"}
+Vos craintes sont confirmées en milieu d'après-midi, le tonnerre éclate et une pluie battante s'abat. Accompagné par des vagues assez hautes pour inonder le pont et faire tanguer le navire.
+
+[[Suite|TripEndTempest2]]
+
+:: TripEndTempest2 [c:narrator c2:none s:l] {"position":"600,3950","size":"100,100"}
+Heureusement, vous savez faire face à ces éléments et votre équipage s'affère pour écoper et maintenir la trajectoire jusqu'à ce que la vigie annonce que la terre est proche.
+
+[[Suite|ArrivalAtPalos]]
+
+:: ThinkAboutIt [c:narrator c2:none s:l] {"position":"900,1325","size":"100,100"}
+Vous remontez sur votre navire et faites état des stocks de vivres et des ressources gagnées, ainsi que des dégâts occasionnés par la bataille.
+
+Javier se porte volontaire pour accompagner Valka vers ses quartiers et s'assurer qu'elle puisse manger.
+[[Suite|Mutiny1]]
+
+:: Negociation1 [c:captain s:l c2:matelot1] {"position":"800,1950","size":"100,100"}
+Voyons, voyons. Nul besoin de blesser ce brave Javier, je suis sûr que nous pouvons trouver un arrangement.
+Ce voyage a effectivement été fructueux, que dites-vous d'une augmentation de votre paie ?
+[[Suite|Negociation2]]
+
+:: AskOther [c:narrator c2:none s:l] {"position":"925,1950","size":"100,100"}
+Avant de répondre à la mutinerie, jetez un regard autour de vous aux autres matelots. La plupart d'entre eux semblent plus intéressés par le spectacle que par la demande des mutins.
+[[Negocier|Negociation1]]
+
+:: Negociation2 [c:matelot c2:matelot1 s:l] {"position":"850,2075","size":"100,100"}
+Les chiffres, ce n'est pas mon truc, moi je veux une part de rhum, la galère d'hier était remplie de barils.
+
+[[Suite|Negociation3]]
+
+:: Negociation3 [c:matelot c2:matelot1 s:r] {"position":"850,2200","size":"100,100"}
+Ouais ! On veut du rhum, vous garder tout pour vous ou pour les marchands, ce n'est pas juste.
+Donnez-nous la moitié des barils et on laisse Javier tranquille.
+[[Hors de question|NegociationTooMuch]]
+[[Chercher un compromis|NegociationMiddle]]
+[[C'est d'accord|NegociationAccept]]
+
+:: NegociationTooMuch [c:captain c2:matelot1 s:l] {"position":"725,2325","size":"100,100"}
+Vous voulez la moitié du rhum ? J'espère que c'est une mauvaise blague. Qu'est-ce que vous pouvez bien vouloir faire d'autant d'alcool ?
+
+[[Suite|ValkaInterveneTooMuch]]
+
+:: NegociationMiddle [c:captain c2:matelot1 s:l] {"position":"850,2325","size":"100,100"}
+Je ne peux pas vous donner la moitié du rhum, on a besoin de le vendre pour préparer notre prochaine sortie et s'assurer d'avoir un navire qui flotte et des canons en bon état.
+Je peux vous donner deux ou trois barils si vous le voulez, ça sera plus que suffisant pour vous saouler pendant des jours.
+[[Suite|ValkaInterveneTooMuch]]
+
+:: NegociationAccept [c:captain c2:matelot1 s:l] {"position":"975,2325","size":"100,100"}
+La moitié des barils ? Ça va compliquer notre ravitaillement mais je ne peux pas vous laisser faire de mal à mon second. J'accepte.
+
+[[Suite|ValkaInterveneTooMuch]]
+
+:: ValkaInterveneTooMuch [c:narrator c2:valka s:l] {"position":"850,2450","size":"100,100"}
+Les mutins s'apprêtent à vous répondre quand le grincement d'une porte les interrompt.
+
+Les regards se tournent vers Valka qui s'avance vers le pont, vous pouvez voir la confiance des deux matelots faiblir à la vue de l'imposante scandinave.
+[[Suite|ValkaInterveneTooMuch1]] 
+
+:: ValkaInterveneTooMuch1 [c:narrator c2:valka s:r] {"position":"850,2575","size":"100,100"}
+Un problème de nuisible capitaine ? Auriez-vous besoin d'aide pour vous en débarrasser ?
+
+[[Suite|ValkaInterveneTooMuch2]] 
+
+:: ValkaInterveneTooMuch2 [c:matelot c2:valka s:l] {"position":"850,2700","size":"100,100"}
+Reste en dehors de ça femme ! T'as rien à faire sur ce bateau de toute façon.
+[[Suite|ValkaInterveneTooMuch3]] 
+
+:: ValkaInterveneTooMuch3 [c:matelot c2:valka2 s:r] {"position":"850,2825","size":"100,100"}
+Ouvre encore ta bouche et je m'assurais que tu ne puisses plus t'en servir.
+[[Suite|ValkaInterveneTooMuch4]] 
+
+:: ValkaInterveneTooMuch4 [c:narrator c2:none s:l] {"position":"850,2950","size":"100,100"}
+Valka continue d'avancer vers les mutins, le plus petit fait quelques pas en arrière, maintenant la pointe de sa lame sur le cou de Javier.
+Le plus grand s'interpose de Valka, il craque ses doigts et se prépare à défendre son acolyte.
+[[Suite|ValkaInterveneTooMuch5]] 
+
+:: ValkaInterveneTooMuch5 [c:narrator c2:none s:l] {"position":"850,3075","size":"100,100"}
+Un sentiment de terreur prend part du petit mutin à la vue de son acolyte mis hors d'état de nuire d'un coup de poing bien placé. Il lève les yeux et son regard rencontre un glacier. Froid, intimidant, avançant inexorablement pour l'ensevelir.
+
+Il demande comment la situation a pu lui échapper aussi rapidement.
+[[Suite|ValkaInterveneTooMuch6]] 
+
+:: ValkaInterveneTooMuch6 [c:narrator c2:none s:l] {"position":"850,3200","size":"100,100"}
+Javier, sentant le moment opportun, profite de l'instant de doute du mutin pour le repousser et se libérer.
+
+Le mutin réagit trop tard et comprend qu'il est désormais à court de solution. Et commence à bégayer des excuses en reculant.
+[[Suite|ValkaInterveneTooMuch7]] 
+
+:: ValkaInterveneTooMuch7 [c:narrator s:l c2:none] {"position":"850,3325","size":"100,100"}
+Il arrive rapidement dos à la rembarde, dos à la mer. Suppliant Valka de l'épargner.
+
+La femme se tourne vers vous, attendant votre avis avant d'agir.
+[[Il à appris sa leçon|LessonLearned]]
+[[Enfermez les dans la cale|Prison]]
+
+:: LessonLearned [c:matelot c2:valka s:l] {"position":"775,3450","size":"100,100"}
+M--m-merci capt'aine ! J'sais pas ce qui m'a pris j'recommencerais pas c'est promis !
+
+[[Suite|ValkaIn]] 
+
+:: Prison [c:narrator c2:none s:l] {"position":"925,3450","size":"100,100"}
+Le mutin n'essaye même pas de se défendre et se laisse guider vers la cale. Les autres matelots discutent entre eux et finissent par repartir à leurs tâches.
+
+[[Suite|ValkaIn]]
+
+
+
+:: ValkaIn [s:l c:narrator c2:none] {"position":"850,3575","size":"100,100"}
+Plus tard, alors que les matelots ont repris leur poste, vous inviter Valka à vous rejoindre dans vos quartiers. Vous avez maintenant une meilleure idée d'avoir une personne comme elle dans votre équipage et de lui proposer un poste qu'elle accepte.
+[[Suite|TripEnd1]] 
+
+:: Defeat [c:narrator c2:none s:l l:atSea] {"position":"1250,500","size":"100,100"}
+[=>Happens:Defeat]
+La galère profite des dégâts causés à votre navire pour s'éloigner. La clameur de la bataille laisse place à un silence honteux.
+
+Vous reprenez vos esprits et entamez l'évaluation des dégâts. Javier part faire le compte des ressources disponibles pendant que vous constatez les dégâts à la coque.
+[[Suite|Defeat2]]
+
+:: Defeat2 [c:narrator c2:none s:l] {"position":"1250,625","size":"100,100"}
+Par chance, vous devriez atteindre le port de Palos demain dans l'après-midi. Si vous réparez les dégâts les plus importants rapidement, vous êtes confiant sur vos chances d'arriver sur la terre ferme en un seul morceau.
+[[Suite|Defeat3]]
+
+:: Defeat3 [c:narrator c2:none s:l] {"position":"1250,750","size":"100,100"}
+La nuit tombe et après avoir pris note de l'état du navire, vous rejoignez Javier pour discuter de la marche à suivre.
+
+Il arrive dans votre cabine et vous sourit, son optimisme à toute épreuve vous réchauffe.
+[[Suite|DamageReview]]
+
+:: DamageReview [c:captain c2:javier s:l] {"position":"1250,875","size":"100,100"}
+Le navire est mal en point, mais si on répare les principaux risques d'infiltration, on arrivera à Palos comme prévu. 
+Quand est-il des ressources ? A-t-on assez de vivres et de planches ?
+[[Suite|DamageReview2]]
+
+:: DamageReview2 [c:captain c2:javier s:r] {"position":"1250,1000","size":"100,100"}
+Les planches ne devraient pas poser de problème, le stock est suffisant je pense.
+Pour les vivres... Il ne nous en reste plus beaucoup. Certainement pas pour deux jours, il faut qu'on atteigne Palos demain, on que l'on rationne ce qu'il nous reste. Ça ne fera pas plaisir à l'équipage, mais ça nous assurera de ne pas en manquer si le voyage est plus long que prévu.
+[[Nous arriverons à Palos demain !|NoCut]]
+[[Il vaux mieux rationner les vivres|Ration]]
+
+:: NoCut [c:narrator c2:none s:l] {"position":"1325,1125","size":"100,100"}
+[=>Happens:NoRation]
+Vous décidez de laisser les matelots manger à leur faim ce soir. Leur moral, déjà éreinter par le voyage et la bataille, en a grand besoin.
+Vous savez que désormais il vous faut arriver à Palos au plus vite, mais vous êtes confiant et Javier partage votre optimisme.
+
+Épuisé, le sommeil vous emporte.
+[[Suite|DefeatMorning]] 
+
+:: Ration [c:narrator c2:none s:l] {"position":"1175,1125","size":"100,100"}
+[=>Happens:Ration]
+La décision est difficile à prendre et vous savez que le moral des matelots, déjà éreinter par le voyage et la bataille, va diminuer encore.
+Malgré tous vous donnez l'ordre à Javier qui se charge de l'annoncer à l'équipage.
+
+Épuisé, le sommeil vous emporte.
+[[Suite|DefeatMorning]]
+
+:: DefeatMorning [c:narrator c2:none s:l] {"position":"1250,1250","size":"100,100"}
+Au matin, vous vous rendez sur le pont pour superviser les réparations. L'équipage s'active autant que possible.
+Vous apercevez plusieurs d'entre eux portant des bandages et grimaçant de douleur à chaque effort.
+
+[[Suite|Wounded1]]
+
+:: Wounded1 [c:captain c2:matelot1 s:r] {"position":"1250,1375","size":"100,100"}
+Capitaine, je sais qu'il faut faire ses réparations au plus vite mais certains des gars tiennent à peine debout. Ils ont besoin de repos.
+
+[[Dites leur de se reposer|Rest]]
+[[On as besoin de tous le monde|NoRest]]
+
+:: Rest2 [c:narrator c2:none s:l] {"position":"1175,1625","size":"100,100"}
+La journée est éprouvante et avec votre équipage réduit, vous n'arrivez pas à progresser aussi rapidement que vous l'espérez. Vous n'atteindrez pas le port de Palos avant le lendemain.
+[[Suite|Tempest]]
+
+:: NoRest2 [c:narrator c2:none s:l] {"position":"1325,1625","size":"100,100"}
+La journée est éprouvante, mais si vous avancez à bonne allure, vous avez de grandes chances d'atteindre Palos avant la nuit.
+Pour l'équipage, néanmoins, le moral est bas et les hommes sont à bout de forces.
+[[Suite|Tempest]]
+
+:: Tempest [c:narrator c2:none s:l l:atSeaTempest] {"position":"1250,1750","size":"100,100"}
+Pour ajouter à vos problèmes, le ciel s'assombrit, la pluie se met à tomber sur le pont du navire et les vagues prennent de l'ampleur.
+La tempête est inévitable, vous vous préparez à l'affronter.
+[[Suite|TempestBattle]]
+
+:: TempestBattle [c:narrator c2:none s:l] {"position":"1300,1875","size":"100,100"}
+Une pluie torrentielle s'abat sur vous alors que tout votre équipage s'active à écoper le navire et garder comme ils peuvent sa direction.
+Un long moment de combat contre les éléments passe avant que l'horizon s'éclaircisse, signe de la fin de la tempête.
+
+[[Suite|TempestWin]]
+
+:: TempestWin [c:narrator c2:none s:l] {"position":"1175,2000","size":"100,100"}
+Vous laissez échapper un soupir de soulagement alors que votre équipage entame un chant, comme pour montrer à la mer qu'il en faudra plus pour venir à bout de votre navire.
+[[Suite|HasHappened:NoRest|LandInSight]]
+[[Suite|HasHappened:Rest|LastNightAtSea]]
+
+:: TempestLose [c:narrator c2:none s:l] {"position":"1325,2000","size":"100,100"}
+Le tonnerre continue de gronder, tout l'équipage s'affole sur le pont mais vous comprenez qu'il est trop tard.
+L'eau s'engouffre dans les nombreux trous dans la coque et rapidement le navire commence à sombrer.
+[[Suite|TempestLose2]] 
+
+:: TempestLose2 [c:narrator c2:none s:l] {"position":"1500,2000","size":"100,100"}
+Vous savez votre heure proche et, dans vos derniers instants, vous vous demandez si les choses auraient pu être différentes.
+[[Recommencer le chapitre|Start]]
+
+:: LandInSight [c:narrator c2:none s:l] {"position":"1125,2400","size":"100,100"}
+Alors que le soleil entame sa descente, un cri venant de la vigie vous annonce "Terre en vue !". Vous prenez votre longue-vue et confirmez la nouvelle, votre périple va enfin prendre fin.
+Le port est calme et vous amarrer le navire avant de laisser vos matelots descendre.
+[[Suite|ArrivalAtPalos]] 
+
+:: LastNightAtSea [l:atSea c:narrator c2:none s:l] {"position":"1250,2125","size":"100,100"}
+Palos n'est plus très loin, mais comme vous le craignez, il vous faudra passer une dernière nuit en mer.
+[[Suite|HasHappened:Ration|EnoughFood]]
+[[Suite|HasHappened:NoRation|NotEnoughFood]]
+
+:: EnoughFood [c:narrator c2:none s:l] {"position":"1225,2250","size":"100,100"}
+Vous vous félicitez d'avoir pris la décision de rationner les vivres. Les matelots peuvent profiter d'un repas suffisant et le moral de l'équipage remonte. Vous acceptez même d'ouvrir un des barils de rhum pour récompenser vos hommes et la nuit se passe dans une bonne humeur générale.
+[[Suite|ArrivalAtPalosDay]] 
+
+:: NotEnoughFood [c:narrator c2:none s:l] {"position":"1375,2250","size":"100,100"}
+Votre décision de ne pas rationner la nourriture revient pour punir votre excès de confiance.
+Il n'y a pas assez de vivre pour tout le monde et même s'il ne le montre pas, l'équipage est remonté contre vous et son moral chute.
+[[Suite|ArrivalAtPalosDay]]
+
+:: ArrivalAtPalosDay [c:narrator c2:none s:l] {"position":"1300,2375","size":"100,100"}
+Vous apercevez enfin la terre, Palos est en vue dans les premières lueurs du jour.
+Après cette fin de voyage mouvementée, vous amarrer enfin le port.
+
+Certains matelots débarquent aussitôt pour profiter de la terre ferme avant le prochain voyage. Le reste préfère enfin s'offrir le sommeil dont ils manquent cruellement.
+[[Suite|ArrivalAtPalos]]

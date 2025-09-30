@@ -1,4 +1,6 @@
+using Dialogue;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Fight
 {
@@ -10,14 +12,16 @@ namespace Fight
         private Boat _boatPlayer;
         private Boat _boatEnnemy;
         
+        [field: SerializeField] public SO_Dialogue SODialogues { get; private set; }
+        
         public void Initialize(Boat boatPlayer, Boat boatEnnemy)
         {
             WinGamePanel.SetActive(false);
             LoseGamePanel.SetActive(false);
-            
+
             _boatPlayer = boatPlayer;
             _boatEnnemy = boatEnnemy;
-            
+
             _boatPlayer.HitPointsChanged += _ => { OnBoatDamaged(_boatPlayer); };
             _boatEnnemy.HitPointsChanged += _ => { OnBoatDamaged(_boatEnnemy); };
             _boatPlayer.FloodPointsChanged += _ => { OnBoatFlooded(_boatPlayer); };
@@ -39,17 +43,22 @@ namespace Fight
                 OnBoatDestroyed(boat);
             }
         }
-        
-        private void OnBoatDestroyed(Boat boat)
+
+        private void OnBoatDestroyed(Boat boatDestroyed)
         {
-            if (boat == _boatPlayer)
+            SODialogues.data.returnToText = true;
+            if (boatDestroyed == _boatPlayer)
             {
                 LoseGamePanel.SetActive(true);
+                SODialogues.battleStatus = EBattleStatus.DEFEAT;
             }
-            else if (boat == _boatEnnemy)
+            else if (boatDestroyed == _boatEnnemy)
             {
                 WinGamePanel.SetActive(true);
+                SODialogues.battleStatus = EBattleStatus.VICTORY;
             }
+
+            SceneManager.LoadScene(1);//Scene Dialogue
         }
     }
 }

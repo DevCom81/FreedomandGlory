@@ -167,7 +167,7 @@ namespace Locations
             QuestObserver.Instance.OnCrewStatChanged.Invoke(ECrewStat.SHIP_LIFE, (int)shipStat.CurrentHealth);
         }
         #endregion
-        public override void OpenLocation()
+        public override void OpenLocation(bool stay = false)
         {
             base.OpenLocation();
             if (crew.CrewmateCount()>=5) // Change this !!!

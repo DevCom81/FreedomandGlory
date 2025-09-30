@@ -20,8 +20,10 @@ namespace TwineParser
             public string title = null;
             public string[] tags;
             public string body = null;
-            public string character = null;
-            public string location = null;
+            public string characterLeft = null;
+            public string characterRight = null;
+            public string characterSpeaking = null;
+            public string locationName = null;
             public List<PassageLink> links;
             public EPassageType ePassageType;
             public List<string> actions = new List<string>();
@@ -35,7 +37,7 @@ namespace TwineParser
                 title = basePassage.title;
                 tags = basePassage.tags;
                 body = basePassage.body;
-                character = basePassage.character;
+                characterLeft = basePassage.characterLeft;
                 links = basePassage.links;
                 ePassageType = basePassage.ePassageType;
                 actions = basePassage.actions;
@@ -121,11 +123,19 @@ namespace TwineParser
                             }
                             else if(s.Contains("c:"))
                             {
-                                currentPassage.character = s.Substring(2);
+                                currentPassage.characterLeft = s.Substring(2);
+                            }
+                            else if(s.Contains("c2:"))
+                            {
+                                currentPassage.characterRight = s.Substring(3);
+                            }
+                            else if(s.Contains("s:"))
+                            {
+                                currentPassage.characterSpeaking = s.Substring(2);
                             }
                             else if(s.Contains("l:"))
                             {
-                                currentPassage.location = s.Substring(2);
+                                currentPassage.locationName = s.Substring(2);
                             }
                             else if (s.Contains("e:End"))
                             {
@@ -145,7 +155,7 @@ namespace TwineParser
                             }
                         }
                         // Set the passage character as "narrator" if no "c:" was found (by default)
-                        if (currentPassage.character == null) { currentPassage.character = "narrator"; }
+                        if (currentPassage.characterLeft == null) { currentPassage.characterLeft = "narrator"; }
                     }
 
                 } else if (lines[i].StartsWith("[["))

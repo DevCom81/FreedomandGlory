@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Dialogue
@@ -13,7 +14,7 @@ namespace Dialogue
 	    //PUBLICS
         public string characterName;
         public Color characterColor;
-        public Sprite characterSprite;
+        public List<Sprite> characterSprites = new List<Sprite>();
         public bool illuIsDone = false;
         public Vector2 IlluPosition;
         #endregion
