@@ -1,4 +1,3 @@
-using Fight;
 using UnityEngine;
 
 public class BoatsManager : SystemManager
@@ -19,8 +18,8 @@ public class BoatsManager : SystemManager
             }
         }
 
-        Boat playerBoat = gameManager.GameState.BoatPlayer;
-        Boat enemyBoat = gameManager.GameState.BoatEnnemy;
+        Fight.Boat playerBoat = gameManager.GameState.BoatPlayer;
+        Fight.Boat enemyBoat = gameManager.GameState.BoatEnnemy;
 
         for (int i = 0; i < playerBoat.Zones.Length; i++)
         {
