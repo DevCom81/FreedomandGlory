@@ -18,6 +18,9 @@ public class BoatHUD : MonoBehaviour
     [field: SerializeField] public TaskProgressUI TaskPrefab { get; private set; }
     [field: SerializeField] public LayoutGroup ResourceLayout { get; private set; }
     private readonly List<(TextMeshProUGUI, Resource)> _resourceValues = new();
+    [field: SerializeField] public TaskProgressUI TaskUI { get; private set; }
+    [field: SerializeField] public TaskProgressUI TaskUI2 { get; private set; }
+    [field: SerializeField] public TaskProgressUI TaskUI3 { get; private set; }
 
     public Fight.Boat Boat { get; private set; }
 
@@ -35,26 +38,49 @@ public class BoatHUD : MonoBehaviour
 
         UpdateTaskCounts();
 
+        if(TaskUI != null)
+        {
+            TaskUI.GetComponent<Canvas>().enabled = false;
+        }   
+
         foreach (var zone in boat.Zones)
         {
             zone.TaskAdded += OnTaskAdded;
             foreach (var task in zone.Tasks)
             {
-                OnTaskAdded(task);
+                // OnTaskAdded(task);
+                OnConnectTask(task);
             }
 
             zone.IncidentAdded += OnIncidentAdded;
             foreach (var incident in zone.Incidents)
             {
-                OnIncidentAdded(incident);
+                // OnIncidentAdded(incident);
             }
         }
 
         boat.HitPointsChanged += SetHitPoints;
         boat.HitPointsChanged += SetHitPoints;
 
+        
+
         boat.FloodPointsChanged += SetFloodPoints;
         boat.FloodPointsChanged += SetFloodPoints;
+    }
+
+    public void OnConnectTask(Task task)
+    {
+        if(TaskUI == null) return;
+        task.TaskProgressed += () =>
+        {
+            // TaskUI.GetComponent<Canvas>().enabled = true;
+            TaskUI.TaskProgressSlider.value = task.TimerTask.NormalizedProgress();
+        };
+
+        task.TaskCompleted += () =>
+        {
+            TaskUI.GetComponent<Canvas>().enabled = false;
+        };
     }
 
     public void InitializeResourceUI()

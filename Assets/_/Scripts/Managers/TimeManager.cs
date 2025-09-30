@@ -6,6 +6,7 @@ public class TimeManager : SystemManager
     public event Action<float> TimeUpdated;
     public float CurrentTime { get; private set; }
     public bool Progressing { get; private set; }
+    [field: SerializeField] public float TimeScale { get; private set; } = 1f;
 
     public override void Initialize(SystemGameManager gameManager)
     {
@@ -31,6 +32,7 @@ public class TimeManager : SystemManager
 
     public void Update()
     {
+        Time.timeScale = TimeScale;
         if (Progressing)
         {
             CurrentTime += Time.deltaTime;

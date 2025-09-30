@@ -26,6 +26,7 @@ public class ResourceMissingUI : MonoBehaviour
             CurrentTime += deltaTime;
             MissingResourceText.gameObject.SetActive(CurrentTime < DurationVisible);
         };
+        MissingResourceText.text = "";
     }
 
     public void OnTaskStartFailed(Task task)
