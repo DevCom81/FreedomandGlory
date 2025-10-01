@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Fight;
 using UnityEngine;
@@ -5,9 +6,10 @@ using UnityEngine;
 public class BoatComponent : MonoBehaviour
 {
     [field: SerializeField] public ZoneComponent[] ZoneComponents { get; private set; }
-    public Dictionary<SelectableComponent, TaskComponent> TaskComponents { get; private set; } = new();
     [field: SerializeField] public AiBoatComponent AiBoatComponent { get; private set; }
     [field: SerializeField] public MeshRenderer[] MeshRenderersToHide { get; private set; }
+    public Dictionary<SelectableComponent, TaskComponent> TaskComponents { get; private set; } = new();
+    public Dictionary<Incident, IncidentComponent> IncidentsComponents { get; private set; } = new();
 
     public void Initialize()
     {
@@ -18,10 +20,34 @@ public class BoatComponent : MonoBehaviour
                 TaskComponents.Add(taskComponent.SelectableComponent, taskComponent);
             }
         }
-        
+
+        foreach (var zoneComponent in ZoneComponents)
+        {
+            foreach (var incidentComponent in zoneComponent.IncidentComponent)
+            {
+                IncidentsComponents.Add(incidentComponent.Incident, incidentComponent);
+            }
+        }
+
         foreach (var meshRenderer in MeshRenderersToHide)
         {
             meshRenderer.enabled = false;
+        }
+
+        foreach (var zone in ZoneComponents)
+        {
+            zone.Zone.Striked += incident =>
+            {
+                if (IncidentsComponents.TryGetValue(incident, out var incidentComponent))
+                {
+                    incidentComponent.VFXImpact.PlayVFX();
+                }
+                else
+                {
+                    throw new Exception($"{GetType()} - The Incident Component is missing, " +
+                    "you should reference all {nameof(ZoneComponent)} in field {nameof(ZoneComponents)} by the inspector");
+                }
+            };
         }
     }
 }

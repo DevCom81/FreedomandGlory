@@ -9,14 +9,6 @@ public class BoatsManager : SystemManager
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
-        foreach (var boatComponent in BoatComponents)
-        {
-            boatComponent.Initialize();
-            if (boatComponent.AiBoatComponent)
-            {
-                boatComponent.AiBoatComponent.Initialize(GameManager.GetManager<TimeManager>(), boatComponent);
-            }
-        }
 
         Fight.Boat playerBoat = gameManager.GameState.BoatPlayer;
         Fight.Boat enemyBoat = gameManager.GameState.BoatEnnemy;
@@ -29,6 +21,15 @@ public class BoatsManager : SystemManager
         for (int i = 0; i < enemyBoat.Zones.Length; i++)
         {
             BoatComponentEnemy.ZoneComponents[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
+        }
+
+        foreach (var boatComponent in BoatComponents)
+        {
+            boatComponent.Initialize();
+            if (boatComponent.AiBoatComponent)
+            {
+                boatComponent.AiBoatComponent.Initialize(GameManager.GetManager<TimeManager>(), boatComponent);
+            }
         }
 
         GameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;
