@@ -11,6 +11,7 @@ namespace Fight
     {
         public event Action<Task> TaskAdded;
         public event Action<Incident> IncidentAdded;
+        public event Action<Incident> Striked;
         [field: SerializeField] public ZoneData DataZone { get; private set; }
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
@@ -113,7 +114,8 @@ namespace Fight
                 else
                 {
                     incident.IncreaseIntensity();
-                };
+                }
+                Striked?.Invoke(incident);
             }
 
             return null;
