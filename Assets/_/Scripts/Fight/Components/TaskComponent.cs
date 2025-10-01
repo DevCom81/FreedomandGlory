@@ -22,10 +22,8 @@ namespace Fight
 
         public void OnInterractTask()
         {
-            if(CrewAssigned == null) return;
+            if (CrewAssigned == null) return;
             Task.StartTask(CrewAssigned.Second);
-
-            CrewAssigned.Animator.SetFloat(Animator.StringToHash("Blend"), 0);
 
             if (Task.DataTask.name.Contains("PickUp"))
             {
@@ -34,6 +32,10 @@ namespace Fight
             else if (Task.DataTask.name.Contains("ShootCanon"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
+            }
+            else
+            {
+                CrewAssigned.CrewAnimation.SwitchToIdle();
             }
         }
 

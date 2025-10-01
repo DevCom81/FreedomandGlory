@@ -3,6 +3,7 @@ using UnityEngine;
 public class CrewAnimation : MonoBehaviour
 {
     [field: SerializeField] public Animator Animator { get; private set; }
+    private int _currentAnimationHash;
     private int _animationMovementHash = Animator.StringToHash("Movement");
     private int _animationCollectHash = Animator.StringToHash("Collect");
     private int _animationCanonHash = Animator.StringToHash("ReloadingCanon");
@@ -32,28 +33,37 @@ public class CrewAnimation : MonoBehaviour
     {
         ToWalk = true;
         ToIdle = false;
-        Animator.Play(_animationMovementHash);
+        SwitchToAnimation(_animationMovementHash);
     }
 
     public void SwitchToIdle()
     {
         ToWalk = false;
         ToIdle = true;
-        Animator.Play(_animationMovementHash);
+        SwitchToAnimation(_animationMovementHash);
     }
 
     public void SwitchToTaskCollect()
     {
         ToWalk = false;
         ToIdle = false;
-        Animator.CrossFadeInFixedTime(_animationCollectHash, .1f);
+        SwitchToAnimation(_animationCollectHash);
     }
-    
+
     public void SwitchToTaskCanon()
     {
         ToWalk = false;
         ToIdle = false;
-        Animator.CrossFadeInFixedTime(_animationCollectHash, .1f);
-        Animator.Play(_animationCanonHash);
+        
+        SwitchToAnimation(_animationCanonHash);
+    }
+
+    public void SwitchToAnimation(int animationHash)
+    {
+        if (_currentAnimationHash != animationHash)
+        {
+            _currentAnimationHash = animationHash;
+            Animator.CrossFadeInFixedTime(animationHash, .5f);
+        }
     }
 }

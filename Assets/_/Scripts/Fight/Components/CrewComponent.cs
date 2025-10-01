@@ -30,7 +30,7 @@ namespace BattleShip
 
         void Update()
         {
-            if (SecondFinishMoving())
+            if (SecondFinishMoving() && TaskAssigned && !TaskAssigned.Task.Started)
             {
                 CrewAnimation.SwitchToIdle();
             }
@@ -38,14 +38,14 @@ namespace BattleShip
 
         private bool SecondFinishMoving()
         {
-            NavMeshAgent a = NavMeshAgent;
+            NavMeshAgent agent = NavMeshAgent;
 
-            if (a == null || !a.isActiveAndEnabled || !a.isOnNavMesh)
+            if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
                 return false;
 
-            if (a.pathPending) return false;
-            if (a.remainingDistance > a.stoppingDistance) return false;
-            if (a.hasPath && a.velocity.sqrMagnitude > 0.01f) return false;
+            if (agent.pathPending) return false;
+            if (agent.remainingDistance > agent.stoppingDistance) return false;
+            if (agent.hasPath && agent.velocity.sqrMagnitude > 0.01f) return false;
 
             return true;
         }

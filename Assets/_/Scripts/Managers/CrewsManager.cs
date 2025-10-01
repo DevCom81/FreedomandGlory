@@ -33,6 +33,16 @@ public class CrewsManager : SystemManager
                     taskAssigned.OnInterractTask();
                 }
             };
+
+            trigger.BodyExited += body =>
+            {
+                CrewComponent crewComponent = crewComponents.Find(elt => { return elt.gameObject == body; });
+                TaskComponent taskAssigned = crewComponent.TaskAssigned;
+                if (taskAssigned && taskAssigned.Trigger == trigger)
+                {
+                    taskAssigned.OnAbortInterractTask();
+                }
+            };
         }
     }
 
