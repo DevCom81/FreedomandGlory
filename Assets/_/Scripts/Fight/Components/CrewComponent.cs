@@ -13,19 +13,13 @@ namespace BattleShip
         [field: SerializeField] public Second Second { get; private set; }
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
-        public TaskComponent CurrentTask { get; set; }
+        public TaskComponent TaskAssigned { get; set; }
 
         public void Initialize(Second second)
         {
             Second = second;
             gameObject.name = $"Crew of {second.Data.Name}";
             CrewAnimation.SwitchToIdle();
-        }
-
-        public void SetMovementEndPosition(Vector3 position, IInputInterraction interractionTarget)
-        {
-            MovementEndPosition = position;
-            InterractionTarget = interractionTarget;
         }
 
         public void SetMoveTo(Vector3 position)

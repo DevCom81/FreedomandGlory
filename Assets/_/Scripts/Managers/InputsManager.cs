@@ -55,7 +55,8 @@ public class InputManager : SystemManager
                     if (raycastHit.collider.TryGetComponent(out interraction))
                     {
                         TaskComponent taskComponent = raycastHit.collider.transform.parent.GetComponent<TaskComponent>();
-                        taskComponent.Crew = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
+                        taskComponent.CrewAssigned = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
+                        taskComponent.CrewAssigned.TaskAssigned = taskComponent;
                     }
                 }
 

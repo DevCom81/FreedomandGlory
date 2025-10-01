@@ -13,6 +13,5 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
 
         var currentCrewSelected = CrewsManager.GetCurrentCrewSelected();
         currentCrewSelected.SetMoveTo(position);
-        // CrewsManager.MoveCrewToPosition(position, currentCrewSelected, interraction);
     }
 }

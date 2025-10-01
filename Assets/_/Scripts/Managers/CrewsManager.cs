@@ -7,20 +7,6 @@ using System.Linq;
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
-    [field: SerializeField] public List<CrewComponent> CrewsToMove { get; private set; } = new();
-
-
-    public CrewComponent GetCurrentCrewSelected()
-    {
-        var currentlySelected = GameManager.GetManager<SelectionManager>().CurrentlySelected;
-        if (!currentlySelected)
-        {
-            return null;
-        }
-
-        currentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
-        return crew;
-    }
 
     public override void Initialize(SystemGameManager gameManager)
     {
@@ -32,47 +18,33 @@ public class CrewsManager : SystemManager
             CrewComponent crew = Crews[i];
             gameManager.GetManager<TriggersManager>().Register(crew.Collider);
             crew.Initialize(second);
-            
         }
 
-        gameManager.GetManager<TimeManager>().TimeUpdated += OnTimeUpdated;
-    }
+        List<CrewComponent> crewComponents = Crews.ToList();
 
-    void OnTimeUpdated(float deltaTime)
-    {
-        foreach (var crew in CrewsToMove)
+        foreach (var trigger in gameManager.GetManager<TriggersManager>().TriggersCollision)
         {
-            crew.transform.position = Vector3.MoveTowards(
-                crew.transform.position,
-                crew.MovementEndPosition,
-                Time.deltaTime * crew.Second.Data.MovementSpeed
-            );
-        }
-
-        foreach (var crew in CrewsToMove.ToList())
-        {
-            if (Vector3.Distance(crew.transform.position, crew.MovementEndPosition) < 0.01f)
+            trigger.BodyEntered += body =>
             {
-                CrewsToMove.Remove(crew);
-                if (crew.InterractionTarget != null) crew.InterractionTarget.InterractionPressed();
-            }
+                CrewComponent crewComponent = crewComponents.Find(elt => { return elt.gameObject == body; });
+                TaskComponent taskAssigned = crewComponent.TaskAssigned;
+                if (taskAssigned && taskAssigned.Trigger == trigger)
+                {
+                    taskAssigned.OnInterractTask();
+                }
+            };
         }
     }
 
-    public void MoveCrewToPosition(Vector3 position, CrewComponent crewComponent, IInputInterraction interraction = null)
+    public CrewComponent GetCurrentCrewSelected()
     {
-        if (!crewComponent)
+        var currentlySelected = GameManager.GetManager<SelectionManager>().CurrentlySelected;
+        if (!currentlySelected)
         {
-            return;
+            return null;
         }
 
-        var oldMovement = CrewsToMove.FirstOrDefault(x => x == crewComponent);
-        if (oldMovement)
-        {
-            CrewsToMove.Remove(oldMovement);
-        }
-
-        crewComponent.SetMovementEndPosition(position, interraction);
-        CrewsToMove.Add(crewComponent);
+        currentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
+        return crew;
     }
 }
