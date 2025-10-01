@@ -49,6 +49,7 @@ MonoBehaviour:
   <TaskFixComponent>k__BackingField: {fileID: 5848895129564774101}
   <DataIncident>k__BackingField: {fileID: 11400000, guid: 5b045be671d4f6544ba751e2bb30e1ca,
     type: 2}
+  <VFXImpact>k__BackingField: {fileID: 2832207973260544693}
   HoleGameObject: {fileID: 7627193120698467802}
   _holeSizeAddedByStep: {x: 0.2, y: 0, z: 0.2}
 --- !u!1001 &2891141603170039300
@@ -109,10 +110,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3321905970993667438, guid: cc70fd5d71ad98e4388c1dfbb5cb4f53,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3758853929017214085, guid: cc70fd5d71ad98e4388c1dfbb5cb4f53,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4425278327334357477, guid: cc70fd5d71ad98e4388c1dfbb5cb4f53,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4739579303145288670, guid: cc70fd5d71ad98e4388c1dfbb5cb4f53,
         type: 3}
       propertyPath: m_Name
       value: vfx_Hole_step_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4739579303145288670, guid: cc70fd5d71ad98e4388c1dfbb5cb4f53,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -210,6 +231,18 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cfad63b422aaeb54893d975f1ccfad7c, type: 3}
+--- !u!114 &2832207973260544693 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 781767820494913251, guid: cfad63b422aaeb54893d975f1ccfad7c,
+    type: 3}
+  m_PrefabInstance: {fileID: 3285203947833750614}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2136ea1ba1019914aa9e6353d9fdfe72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &6110384457469049705 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8744602753123602239, guid: cfad63b422aaeb54893d975f1ccfad7c,
