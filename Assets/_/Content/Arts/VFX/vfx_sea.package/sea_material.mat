@@ -40,7 +40,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Intersection_Foam_Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 716010ae70e1b4e84ba6baf439991fae, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_Texture:
@@ -48,7 +48,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Surface_Foam_Texture:
-        m_Texture: {fileID: 2800000, guid: 756d6724924f2448ab273c1be1db34c8, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6a4aa5aa1ed7b9e4e9204a95f56f4d29, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Surface_Texture_mousse:
@@ -74,44 +74,49 @@ Material:
     - _Blend: 0
     - _CastShadows: 1
     - _Cull: 2
-    - _Depth_Fade_Distance: 2.79
+    - _Depth_Fade_Distance: 2.28
     - _Distance: 0
     - _Distance_Horizon: 20
     - _Distance_attenuation: 0
     - _DstBlend: 0
-    - _Horizon_Distance: 7.7
+    - _Horizon_Distance: 16.3
     - _Intersection_Foam_Color_Blend: 1
-    - _Intersection_Foam_Cutoff: 0.488
+    - _Intersection_Foam_Cutoff: 0.452
     - _Intersection_Foam_Depth: 0.82
     - _Intersection_Foam_Direction: 0.477
     - _Intersection_Foam_Fade: 1
     - _Intersection_Foam_Speed: 0.21
-    - _Intersection_Foam_Tiling: 7.6
-    - _Lighting_Hardness: 0
+    - _Intersection_Foam_Tiling: 75.3
+    - _Lighting_Hardness: 0.469
     - _Lighting_Smoothness: 0.216
-    - _Normal_Scale: 0.298
-    - _Normal_Speed: 0.294
-    - _Normal_Strenght: 0.544
+    - _Normal_Scale: 0.1
+    - _Normal_Speed: 0.327
+    - _Normal_Strenght: 0.305
     - _QueueControl: 1
     - _QueueOffset: 0
-    - _Refraction_Scale: 128.05
-    - _Refraction_Speed: 36.21
-    - _Refraction_Strenght: -12.73
+    - _Refraction_Scale: 0.23
+    - _Refraction_Speed: 0.2
+    - _Refraction_Strenght: 0.014
     - _SrcBlend: 1
     - _Surface: 0
     - _Surface_Direction_mousse: 0
     - _Surface_Distorsion_mousse: 0
     - _Surface_Foam_Color_Blend: 1
-    - _Surface_Foam_Direction: 0.199
-    - _Surface_Foam_Distortion: 1.49
-    - _Surface_Foam_Speed: 0.146
-    - _Surface_Foam_Tiling: 41.5
+    - _Surface_Foam_Direction: 0
+    - _Surface_Foam_Distortion: 0.53
+    - _Surface_Foam_Speed: 0.16
+    - _Surface_Foam_Tiling: 5.16
     - _Surface_Fusion_couleur_mousse: 0
     - _Surface_Tiling_mousse: 1
     - _Surface_Vitesse_mousse: 0
-    - _Wave_Lenght: 8.62
-    - _Wave_Speed: 4.59
-    - _Wave_Steepness: 0.209
+    - _WaveHeight: 0
+    - _WaveScale: 1
+    - _WaveSpeedA: 0.16
+    - _WaveSpeedB: -0.06
+    - _WaveSpeedV2: 1.53
+    - _Wave_Lenght: 4.54
+    - _Wave_Speed: 1.53
+    - _Wave_Steepness: 0.796
     - _ZTest: 4
     - _ZWrite: 1
     - _ZWriteControl: 0
@@ -119,14 +124,14 @@ Material:
     - _Couleur_Horizon: {r: 0, g: 0, b: 0, a: 0}
     - _Couleur_peu_profond: {r: 0.48627448, g: 1, b: 0.8941177, a: 0.7803922}
     - _Couleur_profond: {r: 0.07058821, g: 0.12156857, b: 0.25490198, a: 1}
-    - _Deep_Color: {r: 0.13336597, g: 0.29637763, b: 0.764151, a: 1}
-    - _Horizon_Color: {r: 0.9056604, g: 0.27413863, b: 0, a: 0}
+    - _Deep_Color: {r: 0, g: 0.16078432, b: 0.11717935, a: 1}
+    - _Horizon_Color: {r: 0.30588236, g: 0.27450982, b: 0.227451, a: 1}
     - _Intersection_Foam_Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Shallow_Color: {r: 0.19607842, g: 0.52797824, b: 0.8784314, a: 0}
-    - _Specular_Color: {r: 0.3270737, g: 0.5754216, b: 0.9245283, a: 1}
+    - _Shallow_Color: {r: 0.101960786, g: 0.34901962, b: 0.3019608, a: 0}
+    - _Specular_Color: {r: 0.14509805, g: 0.15294118, b: 0.24705882, a: 1}
     - _Surface_Couleur_mousse: {r: 0, g: 0, b: 0, a: 0}
-    - _Surface_Foam_Color: {r: 0.3523051, g: 0.5369341, b: 0.8584906, a: 1}
+    - _Surface_Foam_Color: {r: 0.41568628, g: 0.41568628, b: 0.41568628, a: 1}
     - _UV: {r: 0, g: 0, b: 0, a: 0}
-    - _Wave_Direction: {r: 2.5, g: 0.5, b: 1, a: 0.2}
+    - _Wave_Direction: {r: 0, g: 3.39, b: 4.02, a: 3.16}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
