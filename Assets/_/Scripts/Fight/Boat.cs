@@ -29,7 +29,7 @@ namespace Fight
             DataBoat = dataBoat;
             Zones = DataBoat.DataZones.Select(dz => new Zone(dz, this)).ToArray();
             Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
-            
+
             foreach (var resource in DataBoat.ResourceStorage)
             {
                 _resourceStorage[resource.Key] = new BoundedValue(0, resource.Value.MaxValue, resource.Value.BaseValue);
@@ -45,7 +45,7 @@ namespace Fight
                 }
             }
         }
-        
+
         public int GetResourceAmount(Resource resource)
         {
             if (_resourceStorage.TryGetValue(resource, out var boundedValue))
@@ -55,7 +55,7 @@ namespace Fight
 
             return 0;
         }
-        
+
         public bool TryConsumeResource(Resource resource, int amount)
         {
             if (!_resourceStorage.TryGetValue(resource, out var boundedValue))
@@ -67,19 +67,19 @@ namespace Fight
             {
                 return false;
             }
-            
+
             boundedValue.DecreaseValue(amount);
             ResourceConsumed?.Invoke(resource, amount);
             return true;
         }
-        
+
         public void AddResource(Resource resource, int amount)
         {
             if (!_resourceStorage.TryGetValue(resource, out var boundedValue))
             {
                 return;
             }
-            
+
             boundedValue.IncreaseValue(amount);
             ResourceAdded?.Invoke(resource, amount);
         }
@@ -94,6 +94,16 @@ namespace Fight
         {
             FloodPoints.IncreaseValue(amount);
             FloodPointsChanged?.Invoke(amount);
+        }
+        
+        public int GetIncidentAmount(IncidentData incidentData)
+        {
+            int amount = 0;
+            foreach (Zone zone in Zones)
+            {
+                amount += zone.GetIncidentAmount(incidentData);
+            }
+            return amount;
         }
     }
 }
