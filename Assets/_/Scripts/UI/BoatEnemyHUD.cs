@@ -1,16 +1,9 @@
-using System.Collections.Generic;
-using System.Linq;
-using Fight;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BoatEnemyHUD : MonoBehaviour
 {
     [field: SerializeField] public Slider HitPointsSlider { get; private set; }
-
-
-
     public Fight.Boat Boat { get; private set; }
 
     public void Initialize(Fight.Boat boat)
@@ -24,8 +17,6 @@ public class BoatEnemyHUD : MonoBehaviour
         boat.HitPointsChanged += SetHitPoints;
     }
 
-    
-
     public void SetMaxHitPoints(float value)
     {
         HitPointsSlider.maxValue = value;
@@ -35,5 +26,4 @@ public class BoatEnemyHUD : MonoBehaviour
     {
         HitPointsSlider.value = Boat.HitPoints.Value;
     }
-
 }

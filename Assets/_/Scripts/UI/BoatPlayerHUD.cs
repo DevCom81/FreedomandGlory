@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Fight;
 using TMPro;
 using UnityEngine;
@@ -12,9 +11,6 @@ public class BoatPlayerHUD : MonoBehaviour
     [field: SerializeField] public Slider FireSlider { get; private set; }
     [field: SerializeField] public IncidentData FireData { get; private set; }
     [field: SerializeField] public SerializableDictionary<Resource, TMP_Text> RessourceAmount { get; private set; }
-
-
-
     public Fight.Boat Boat { get; private set; }
 
     public void Initialize(Fight.Boat boat)
@@ -48,29 +44,17 @@ public class BoatPlayerHUD : MonoBehaviour
         {
             ressourceAmount.Value.text = Boat.GetResourceAmount(ressourceAmount.Key).ToString();
         }
-        // foreach (var resource in Boat.DataBoat.Resources)
-        // {
-        //     TextMeshProUGUI instance = new GameObject().AddComponent<TextMeshProUGUI>();
-        //     instance.transform.SetParent(ResourceLayout.transform);
-        //     instance.transform.localScale = Vector3.one;
-        //     instance.text = $"{resource.Name}: {Boat.GetResourceAmount(resource)}";
-        //     instance.fontSize = 14;
-        //     _resourceValues.Add((instance, resource));
-        // }
     }
-
 
     private void OnIncidentAdded(Incident incident)
     {
         if (incident.DataIncident == FireData)
         {
-            Debug.Log("Fire Added");
             incident.IncidentEnabled += () =>
             {
                 if (Boat.GetIncidentAmount(FireData) > 0)
                 {
                     FireSlider.value = 1;
-                    Debug.Log("Fire Show");
                 }
             };
             incident.IncidentCompleted += () =>
@@ -78,29 +62,9 @@ public class BoatPlayerHUD : MonoBehaviour
                 if (Boat.GetIncidentAmount(FireData) == 0)
                 {
                     FireSlider.value = 0;
-                    Debug.Log("Fire Hide");
                 }
             };
         }
-        // TaskProgressUI incidentTextInstance = InstantiateTaskProgressUI(IncidentList.transform);
-        // incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-
-            // incidentTextInstance.gameObject.SetActive(incident.Enable);
-
-            // incident.IncidentProgressed += () => incidentTextInstance.TaskProgressSlider.value = incident.TimerEffect.NormalizedProgress();
-            // incident.IntensityChanged += () => incidentTextInstance.SetIncidentText(incidentTextInstance, incident);
-            // incident.IncidentCompleted += () =>
-            // {
-            //     incidentTextInstance.gameObject.SetActive(false);
-            //     UpdateTaskCounts();
-            // };
-            // incident.IncidentEnabled += () =>
-            // {
-            //     incidentTextInstance.gameObject.SetActive(true);
-            //     UpdateTaskCounts();
-            // };
-
-            // UpdateTaskCounts();
     }
 
     private void UpdateResourceCounts(Resource changedResource, int amount)
@@ -130,5 +94,4 @@ public class BoatPlayerHUD : MonoBehaviour
     {
         FloodSlider.value = Boat.FloodPoints.Value;
     }
-
 }
