@@ -17,7 +17,6 @@ namespace Fight
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
         [field: SerializeField] public List<Zone> AdjacentZones { get; private set; } = new();
         public Boat Boat { get; private set; }
-        private Dictionary<IncidentData, int> IncidentAmount { get; set; } = new Dictionary<IncidentData, int>();
 
         public Zone(ZoneData dataZone, Boat boat = null)
         {
@@ -48,14 +47,6 @@ namespace Fight
 
             var incident = new Incident(dataIncident);
             Incidents.Add(incident);
-            if (IncidentAmount.ContainsKey(dataIncident))
-            {
-                IncidentAmount[dataIncident]++;
-            }
-            else
-            {
-                IncidentAmount.Add(dataIncident, 1);
-            }
             incident.IncidentTrySpread += () => TrySpreadIncident(incident);
             incident.IncidentCompleted += () => RemoveIncident(incident.DataIncident);
             IncidentAdded?.Invoke(incident);
@@ -64,15 +55,7 @@ namespace Fight
 
         public void RemoveIncident(IncidentData incidentData)
         {
-            if (!IncidentAmount.ContainsKey(incidentData))
-            {
-                throw new PillowException($"[ {nameof(Zone)} ] The {nameof(IncidentData)} {nameof(incidentData)} is not a key");
-            }
-            IncidentAmount[incidentData]--;
-            if (IncidentAmount[incidentData] == 0)
-            {
-                IncidentAmount.Remove(incidentData);
-            }
+            
         }
 
         private void TrySpreadIncident(Incident incident)
@@ -109,11 +92,6 @@ namespace Fight
             Tasks.Add(task);
             TaskAdded?.Invoke(task);
             return task;
-        }
-
-        public int GetIncidentAmount(IncidentData incidentData)
-        {
-            return IncidentAmount[incidentData];
         }
 
         public void AddAdjacentZone(Zone zone)
