@@ -32,6 +32,7 @@ namespace BattleShip
                 {
                     TaskAssignFailed?.Invoke(TaskAssigned);
                     TaskAssigned = null;
+                    return;
                 }
                 else
                 {
