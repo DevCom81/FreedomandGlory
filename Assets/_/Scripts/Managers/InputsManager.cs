@@ -1,10 +1,13 @@
-using System.Threading.Tasks;
 using Fight;
+using Dialogue;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+
 
 public class InputManager : SystemManager
 {
     [field: SerializeField] public MonoBehaviour[] InputInterractions { get; private set; }
+    [field: SerializeField] public SO_Dialogue SODialogues { get; private set; }
     [SerializeField] private LayerMask _leftClickIgnoreMask = (1 << 2);
     [SerializeField] private LayerMask _rightClickIgnoreMask = (1 << 2) | (1 << 24);
 
@@ -12,6 +15,21 @@ public class InputManager : SystemManager
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.F7))
+        {
+            FinishFight(false);
+        }
+
+        if (Input.GetKeyDown(KeyCode.F6))
+        {
+            FinishFight(true);
+        }
+
+        if (Input.GetKeyDown(KeyCode.F5))
+        {
+            SceneManager.LoadScene(2);
+        }
+
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
 
@@ -66,5 +84,12 @@ public class InputManager : SystemManager
 
             inputMouse?.OnRightClick(hit.point, interraction);
         }
+    }
+
+    public void FinishFight(bool winned)
+    {
+        SODialogues.data.returnToText = true;
+        SODialogues.battleStatus = winned ? EBattleStatus.VICTORY : EBattleStatus.DEFEAT;
+        SceneManager.LoadScene(1);
     }
 }
