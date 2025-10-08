@@ -95,15 +95,5 @@ namespace Fight
             FloodPoints.IncreaseValue(amount);
             FloodPointsChanged?.Invoke(amount);
         }
-        
-        public int GetIncidentAmount(IncidentData incidentData)
-        {
-            int amount = 0;
-            foreach (Zone zone in Zones)
-            {
-                amount += zone.GetIncidentAmount(incidentData);
-            }
-            return amount;
-        }
     }
 }
