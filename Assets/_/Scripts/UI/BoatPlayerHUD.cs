@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Fight;
 using TMPro;
@@ -12,6 +13,7 @@ public class BoatPlayerHUD : MonoBehaviour
     [field: SerializeField] public IncidentData FireData { get; private set; }
     [field: SerializeField] public SerializableDictionary<Resource, TMP_Text> RessourceAmount { get; private set; }
     public Fight.Boat Boat { get; private set; }
+    private int CurrentFireEnabledCount = 0;
 
     public void Initialize(Fight.Boat boat)
     {
@@ -24,10 +26,29 @@ public class BoatPlayerHUD : MonoBehaviour
         FloodSlider.value = boat.FloodPoints.Value;
 
         InitializeResourceUI();
-        boat.ResourceConsumed += (Resource r, int i) => UpdateResourceCounts(r,i);
+        boat.ResourceConsumed += (Resource r, int i) => UpdateResourceCounts(r, i);
 
         foreach (var zone in boat.Zones)
         {
+            foreach (Incident incident in zone.Incidents)
+            {
+                if (incident.DataIncident == FireData)
+                {
+                    incident.IncidentEnabled += () =>
+                    {
+                        CurrentFireEnabledCount++;
+                        FireSlider.value = 1;
+                    };
+                    incident.IncidentCompleted += () =>
+                    {
+                        CurrentFireEnabledCount = Math.Max(0, CurrentFireEnabledCount - 1);
+                        if (CurrentFireEnabledCount == 0)
+                        {
+                            FireSlider.value = 0;
+                        }
+                    };
+                }
+            }
             zone.IncidentAdded += OnIncidentAdded;
         }
 
@@ -50,16 +71,16 @@ public class BoatPlayerHUD : MonoBehaviour
     {
         if (incident.DataIncident == FireData)
         {
+            Debug.Log("Please be this simple ! ");
             incident.IncidentEnabled += () =>
             {
-                if (Boat.GetIncidentAmount(FireData) > 0)
-                {
-                    FireSlider.value = 1;
-                }
+                CurrentFireEnabledCount++;
+                FireSlider.value = 1;
             };
             incident.IncidentCompleted += () =>
             {
-                if (Boat.GetIncidentAmount(FireData) == 0)
+                CurrentFireEnabledCount = Math.Max(0, CurrentFireEnabledCount - 1);
+                if (CurrentFireEnabledCount == 0)
                 {
                     FireSlider.value = 0;
                 }
