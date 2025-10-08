@@ -92,6 +92,7 @@ Transform:
   - {fileID: 1442909797286102945}
   - {fileID: 8761085091009247621}
   - {fileID: 6163206400556925893}
+  - {fileID: 315313313619242535}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4741657594837548001
@@ -114,6 +115,9 @@ MonoBehaviour:
         <Value>k__BackingField: 0
       <FloodPoints>k__BackingField:
         <Value>k__BackingField: 0
+      _resourceStorage:
+        m_keys: []
+        m_values: []
       <Zones>k__BackingField: []
       <Seconds>k__BackingField: []
     <BoatEnnemy>k__BackingField:
@@ -121,6 +125,9 @@ MonoBehaviour:
         <Value>k__BackingField: 0
       <FloodPoints>k__BackingField:
         <Value>k__BackingField: 0
+      _resourceStorage:
+        m_keys: []
+        m_values: []
       <Zones>k__BackingField: []
       <Seconds>k__BackingField: []
   <Managers>k__BackingField:
@@ -133,6 +140,7 @@ MonoBehaviour:
   - {fileID: 6123069834834817469}
   - {fileID: 115321137982161460}
   - {fileID: 1619412642986816946}
+  - {fileID: 3105240515904909134}
 --- !u!114 &9199299071082848393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -280,6 +288,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1cede4a78152b994394b4c5a3d226f95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  <TimeScale>k__BackingField: 1
+--- !u!1 &2920610972291085122
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 315313313619242535}
+  - component: {fileID: 3105240515904909134}
+  m_Layer: 0
+  m_Name: CameraManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &315313313619242535
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2920610972291085122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7671260298934644386}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3105240515904909134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2920610972291085122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 235c7fd0f2bff404ebdf7baba784b35d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Camera: {fileID: 0}
+  AnchorCamera: {fileID: 0}
 --- !u!1 &4637992954964051281
 GameObject:
   m_ObjectHideFlags: 0
@@ -414,8 +469,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3f9e4c621adc8743a55a62cc2cde74e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <ZonesPlayer>k__BackingField: []
-  <ZonesEnemy>k__BackingField: []
+  <BoatComponentPlayer>k__BackingField: {fileID: 0}
+  <BoatComponentEnemy>k__BackingField: {fileID: 0}
 --- !u!1 &5964544382270611433
 GameObject:
   m_ObjectHideFlags: 0
