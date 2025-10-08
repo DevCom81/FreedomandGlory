@@ -64,6 +64,10 @@ namespace Fight
 
         public void RemoveIncident(IncidentData incidentData)
         {
+            if (!IncidentAmount.ContainsKey(incidentData))
+            {
+                throw new PillowException($"[ {nameof(Zone)} ] The {nameof(IncidentData)} {nameof(incidentData)} is not a key");
+            }
             IncidentAmount[incidentData]--;
             if (IncidentAmount[incidentData] == 0)
             {
