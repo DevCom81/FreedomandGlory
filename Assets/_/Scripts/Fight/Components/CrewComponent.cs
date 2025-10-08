@@ -1,3 +1,4 @@
+using System;
 using Fight;
 using UnityEngine;
 using UnityEngine.AI;
@@ -14,6 +15,7 @@ namespace BattleShip
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
+        public event Action<TaskComponent> TaskAssignFailed;
 
         public void Initialize(Second second)
         {
@@ -22,9 +24,19 @@ namespace BattleShip
             CrewAnimation.SwitchToIdle();
         }
 
-        public void MoveToTaskAssigned(Vector3 position)
+        public void MoveTo(Vector3 position)
         {
-            position = TaskAssigned && TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
+            if (TaskAssigned)
+            {
+                if (!TaskAssigned.Task.CanPerformTask(Second))
+                {
+                    TaskAssignFailed?.Invoke(TaskAssigned);
+                }
+                else
+                {
+                    position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
+                }
+            }
             NavMeshAgent.SetDestination(position);
             CrewAnimation.SwitchToWalk();
         }
