@@ -1,3 +1,4 @@
+using System;
 using Fight;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,11 +10,12 @@ namespace BattleShip
         [field: SerializeField] public Collider Collider { get; private set; }
         [field: SerializeField] public NavMeshAgent NavMeshAgent { get; private set; }
         [field: SerializeField] public Animator Animator { get; private set; }
-        [field: SerializeField] public CrewAnimation CrewAnimation  { get; private set; }
+        [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField] public Second Second { get; private set; }
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
+        public event Action<TaskComponent> TaskAssignFailed;
 
         public void Initialize(Second second)
         {
@@ -24,8 +26,15 @@ namespace BattleShip
 
         public void SetMoveTo(Vector3 position)
         {
-            NavMeshAgent.SetDestination(position);
-            CrewAnimation.SwitchToWalk();
+            if (!TaskAssigned || !TaskAssigned.Task.CanPerformTask(Second))
+            {
+                TaskAssignFailed?.Invoke(TaskAssigned);
+            }
+            else
+            {
+                NavMeshAgent.SetDestination(position);
+                CrewAnimation.SwitchToWalk();
+            }
         }
 
         void Update()

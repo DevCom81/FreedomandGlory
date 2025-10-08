@@ -20,8 +20,9 @@ namespace Fight
             BoatEnemiHUD.Initialize(gameState.BoatEnnemy);
 
             EndGameUI.Initialize(gameState.BoatPlayer, gameState.BoatEnnemy);
-            CanonAimUI.Initialize(gameManager.GetManager<SelectionManager>(), gameManager.GetManager<BoatsManager>());
-            ResourceMissingUI.Initialize(gameState.BoatPlayer.Zones, gameManager.GetManager<TimeManager>());
+            CanonAimUI.Initialize(GetManager<SelectionManager>(), GetManager<BoatsManager>());
+            
+            ResourceMissingUI.Initialize(gameState.BoatPlayer.Zones, GetManager<TimeManager>(), GetManager<CrewsManager>().Crews);
         }
     }
 }
