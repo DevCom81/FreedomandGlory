@@ -10,7 +10,7 @@ public class BoatPlateformComponent : MonoBehaviour, IInputMouseRightClick
         {
             throw new System.NullReferenceException("CrewsManager is not assigned in BoatPlateformComponent.");
         }
-
-        CrewsManager.GetCurrentCrewSelected().SetMoveTo(position);
+        
+        CrewsManager.GetCurrentCrewSelected().MoveTo(position);
     }
 }

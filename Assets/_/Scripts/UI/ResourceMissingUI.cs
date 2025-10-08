@@ -9,7 +9,7 @@ public class ResourceMissingUI : MonoBehaviour
     [field: SerializeField] public float DurationVisible { get; set; } = 3f;
     public float CurrentTime { get; set; } = 0f;
 
-    public void Initialize(Zone[] zones, TimeManager timeManager, CrewComponent [] crews)
+    public void Initialize(Zone[] zones, TimeManager timeManager, CrewComponent[] crews)
     {
         MissingResourceText.gameObject.SetActive(false);
 
