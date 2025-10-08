@@ -47,6 +47,7 @@ public class InputManager : SystemManager
 
             IInputInterraction interraction = null;
             IInputMouseRightClick inputMouse = null;
+            TaskComponent taskComponent;
 
             foreach (var raycastHit in raycastHits)
             {
@@ -54,7 +55,7 @@ public class InputManager : SystemManager
                 {
                     if (raycastHit.collider.TryGetComponent(out interraction))
                     {
-                        TaskComponent taskComponent = raycastHit.collider.transform.parent.GetComponent<TaskComponent>();
+                        taskComponent = raycastHit.collider.transform.parent.GetComponent<TaskComponent>();
                         taskComponent.CrewAssigned = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
                         taskComponent.CrewAssigned.TaskAssigned = taskComponent;
                     }

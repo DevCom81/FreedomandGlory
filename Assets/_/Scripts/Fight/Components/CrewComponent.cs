@@ -9,7 +9,7 @@ namespace BattleShip
         [field: SerializeField] public Collider Collider { get; private set; }
         [field: SerializeField] public NavMeshAgent NavMeshAgent { get; private set; }
         [field: SerializeField] public Animator Animator { get; private set; }
-        [field: SerializeField] public CrewAnimation CrewAnimation  { get; private set; }
+        [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField] public Second Second { get; private set; }
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
@@ -22,17 +22,29 @@ namespace BattleShip
             CrewAnimation.SwitchToIdle();
         }
 
-        public void SetMoveTo(Vector3 position)
+        public void MoveToTaskAssigned(Vector3 position)
         {
+            position = TaskAssigned && TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
             NavMeshAgent.SetDestination(position);
             CrewAnimation.SwitchToWalk();
         }
 
         void Update()
         {
-            if (SecondFinishMoving() && TaskAssigned && !TaskAssigned.Task.Started)
+            if (SecondFinishMoving() && TaskAssigned)
             {
-                CrewAnimation.SwitchToIdle();
+                if (!TaskAssigned.Task.Started)
+                {
+                    CrewAnimation.SwitchToIdle();
+                }
+                else
+                {
+                    TaskAssigned.LookAtAcnhor();
+                }
+            }
+            else
+            {
+                if (SecondFinishMoving()) CrewAnimation.SwitchToIdle();
             }
         }
 
