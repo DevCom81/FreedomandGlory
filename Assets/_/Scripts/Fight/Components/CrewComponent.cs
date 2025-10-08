@@ -1,3 +1,4 @@
+using System;
 using Fight;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,11 +10,12 @@ namespace BattleShip
         [field: SerializeField] public Collider Collider { get; private set; }
         [field: SerializeField] public NavMeshAgent NavMeshAgent { get; private set; }
         [field: SerializeField] public Animator Animator { get; private set; }
-        [field: SerializeField] public CrewAnimation CrewAnimation  { get; private set; }
+        [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField] public Second Second { get; private set; }
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
+        public event Action<TaskComponent> TaskAssignFailed;
 
         public void Initialize(Second second)
         {
@@ -22,17 +24,39 @@ namespace BattleShip
             CrewAnimation.SwitchToIdle();
         }
 
-        public void SetMoveTo(Vector3 position)
+        public void MoveTo(Vector3 position)
         {
+            if (TaskAssigned)
+            {
+                if (!TaskAssigned.Task.CanPerformTask(Second))
+                {
+                    TaskAssignFailed?.Invoke(TaskAssigned);
+                }
+                else
+                {
+                    position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
+                }
+            }
             NavMeshAgent.SetDestination(position);
             CrewAnimation.SwitchToWalk();
         }
 
         void Update()
         {
-            if (SecondFinishMoving() && TaskAssigned && !TaskAssigned.Task.Started)
+            if (SecondFinishMoving() && TaskAssigned)
             {
-                CrewAnimation.SwitchToIdle();
+                if (!TaskAssigned.Task.Started)
+                {
+                    CrewAnimation.SwitchToIdle();
+                }
+                else
+                {
+                    TaskAssigned.LookAtAcnhor();
+                }
+            }
+            else
+            {
+                if (SecondFinishMoving()) CrewAnimation.SwitchToIdle();
             }
         }
 

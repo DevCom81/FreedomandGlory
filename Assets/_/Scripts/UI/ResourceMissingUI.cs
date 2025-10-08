@@ -1,3 +1,4 @@
+using BattleShip;
 using Fight;
 using TMPro;
 using UnityEngine;
@@ -8,7 +9,7 @@ public class ResourceMissingUI : MonoBehaviour
     [field: SerializeField] public float DurationVisible { get; set; } = 3f;
     public float CurrentTime { get; set; } = 0f;
 
-    public void Initialize(Zone[] zones, TimeManager timeManager)
+    public void Initialize(Zone[] zones, TimeManager timeManager, CrewComponent[] crews)
     {
         MissingResourceText.gameObject.SetActive(false);
 
@@ -18,6 +19,11 @@ public class ResourceMissingUI : MonoBehaviour
             {
                 task.TaskStartFailed += () => OnTaskStartFailed(task);
             }
+        }
+
+        foreach (var crew in crews)
+        {
+            crew.TaskAssignFailed += tc => OnTaskStartFailed(tc.Task);
         }
 
         // TODO : The animation should be replace by a real animation system

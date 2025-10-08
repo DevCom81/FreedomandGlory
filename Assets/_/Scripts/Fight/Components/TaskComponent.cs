@@ -8,6 +8,7 @@ namespace Fight
         [field: SerializeField] public TaskData DataTask { get; private set; }
         [field: SerializeField] public SelectableComponent SelectableComponent { get; private set; }
         [field: SerializeField] public TriggerCollision Trigger { get; private set; }
+        [field: SerializeField] public Transform AnchorSecondStartTask { get; private set; }
         public Task Task { get; private set; }
         public CrewComponent CrewAssigned { get; set; }
         public SystemGameManager SystemGameManager { get; private set; }
@@ -18,20 +19,27 @@ namespace Fight
             Task = task;
             SystemGameManager = gameManager;
             BoatOponent = boat;
+            task.TaskCompleted += () =>
+            {
+                CrewAssigned.TaskAssigned = null;
+                CrewAssigned = null;
+            };
         }
 
         public void OnInterractTask()
         {
             if (CrewAssigned == null) return;
-            Task.StartTask(CrewAssigned.Second);
 
+            Task.StartTask(CrewAssigned.Second);
             if (Task.DataTask.name.Contains("PickUp"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCollect();
+                LookAtAcnhor();
             }
             else if (Task.DataTask.name.Contains("ShootCanon"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
+                LookAtAcnhor();
             }
             else
             {
@@ -42,6 +50,16 @@ namespace Fight
         public void OnAbortInterractTask()
         {
             Task.AbortTask();
+            CrewAssigned.TaskAssigned = null;
+            CrewAssigned = null;
+        }
+
+        public void LookAtAcnhor()
+        {
+            if (AnchorSecondStartTask && CrewAssigned)
+            {
+                CrewAssigned.transform.rotation = AnchorSecondStartTask.rotation;
+            }
         }
     }
 }
