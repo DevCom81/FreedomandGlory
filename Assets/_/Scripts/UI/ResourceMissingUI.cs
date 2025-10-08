@@ -39,7 +39,7 @@ public class ResourceMissingUI : MonoBehaviour
     {
         if (task.Requirement != null)
         {
-            MissingResourceText.text = $"Resource <u>{task.Requirement.Name}</u> is missing to assign at the task <u>{task.Name}</u>";
+            MissingResourceText.text = $"Besoin de <u>{task.Requirement.Name}</u> pour la tache <u>{task.Name}</u>";
             MissingResourceText.gameObject.SetActive(true);
         }
         else
