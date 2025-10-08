@@ -24,6 +24,8 @@ namespace Fight
                 CrewAssigned.TaskAssigned = null;
                 CrewAssigned = null;
             };
+
+            if (AnchorSecondStartTask) AnchorSecondStartTask.gameObject.SetActive(false);
         }
 
         public void OnInterractTask()
