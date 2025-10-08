@@ -31,6 +31,8 @@ namespace BattleShip
                 if (!TaskAssigned.Task.CanPerformTask(Second))
                 {
                     TaskAssignFailed?.Invoke(TaskAssigned);
+                    TaskAssigned = null;
+                    return;
                 }
                 else
                 {
