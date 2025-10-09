@@ -59,7 +59,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 676065111061192501}
   - {fileID: 9205183575100568925}
@@ -664,13 +664,28 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.028
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
         type: 3}
@@ -712,11 +727,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1483865044448514947, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1719798187120529944, guid: 813e67e9e1ffc14409040c92886326be,
         type: 3}
       propertyPath: m_Name
       value: Selected
       objectReference: {fileID: 0}
+    - target: {fileID: 2309120827577563020, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1612e444d14f0a4408fa9b98b11b254c, type: 2}
+    - target: {fileID: 3075741977581711605, guid: 813e67e9e1ffc14409040c92886326be,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1612e444d14f0a4408fa9b98b11b254c, type: 2}
     - target: {fileID: 7606690825996504605, guid: 813e67e9e1ffc14409040c92886326be,
         type: 3}
       propertyPath: Selected.m_PersistentCalls.m_Calls.Array.size
