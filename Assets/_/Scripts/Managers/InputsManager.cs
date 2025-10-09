@@ -86,13 +86,16 @@ public class InputManager : SystemManager
             {
                 crew.TaskAssigned = taskComponent;
             }
-            
+
             if (taskComponent)
             {
                 taskComponent.CrewAssigned = crew;
             }
 
-            inputMouse?.OnRightClick(hit.point, interraction);
+            if (crew)
+            {
+                inputMouse?.OnRightClick(hit.point, interraction);
+            }
         }
     }
 
