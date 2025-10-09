@@ -4,9 +4,12 @@ using BattleShip;
 using Fight;
 using System.Linq;
 
+public delegate void CallFunction(TaskComponent taskCanon);
+
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
+    private Dictionary<GameObject, CrewComponent> _crews = new();
 
     public override void Initialize(SystemGameManager gameManager)
     {
@@ -14,35 +17,35 @@ public class CrewsManager : SystemManager
 
         for (int i = 0; i < gameManager.GameState.BoatPlayer.Seconds.Length; i++)
         {
-            Second second = gameManager.GameState.BoatPlayer.Seconds[i];
             CrewComponent crew = Crews[i];
-            gameManager.GetManager<TriggersManager>().Register(crew.Collider);
+            Second second = GameState.BoatPlayer.Seconds[i];
+            GetManager<TriggersManager>().Register(crew.Collider);
             crew.Initialize(second);
+            _crews.Add(crew.gameObject, crew);
         }
 
         List<CrewComponent> crewComponents = Crews.ToList();
 
         foreach (var trigger in gameManager.GetManager<TriggersManager>().TriggersCollision)
         {
-            trigger.BodyEntered += body =>
-            {
-                CrewComponent crewComponent = crewComponents.Find(elt => { return elt.gameObject == body; });
-                TaskComponent taskAssigned = crewComponent.TaskAssigned;
-                if (taskAssigned && taskAssigned.Trigger == trigger)
-                {
-                    taskAssigned.OnInterractTask();
-                }
-            };
+            trigger.BodyEntered += body => OnTriggerEvent(trigger, body, task => task.OnInterractTask());
+            trigger.BodyExited += body => OnTriggerEvent(trigger, body, task => task.OnAbortInterractTask());
+        }
+    }
 
-            trigger.BodyExited += body =>
+    public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)
+    {
+        if (_crews.TryGetValue(body, out var crew))
+        {
+            TaskComponent taskAssigned = crew.TaskAssigned;
+            if (taskAssigned && taskAssigned.Trigger == trigger)
             {
-                CrewComponent crewComponent = crewComponents.Find(elt => { return elt.gameObject == body; });
-                TaskComponent taskAssigned = crewComponent.TaskAssigned;
-                if (taskAssigned && taskAssigned.Trigger == trigger)
-                {
-                    taskAssigned.OnAbortInterractTask();
-                }
-            };
+                callFunction(taskAssigned);
+            }
+        }
+        else
+        {
+            throw new PillowException($"{nameof(CrewsManager)}: The body from the trigger is not a crew.");
         }
     }
 

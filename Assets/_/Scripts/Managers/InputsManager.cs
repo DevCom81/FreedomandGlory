@@ -2,6 +2,7 @@ using Fight;
 using Dialogue;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using BattleShip;
 
 
 public class InputManager : SystemManager
@@ -65,7 +66,8 @@ public class InputManager : SystemManager
 
             IInputInterraction interraction = null;
             IInputMouseRightClick inputMouse = null;
-            TaskComponent taskComponent;
+            TaskComponent taskComponent = null;
+            CrewComponent crew = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
 
             foreach (var raycastHit in raycastHits)
             {
@@ -74,12 +76,20 @@ public class InputManager : SystemManager
                     if (raycastHit.collider.TryGetComponent(out interraction))
                     {
                         taskComponent = raycastHit.collider.transform.parent.GetComponent<TaskComponent>();
-                        taskComponent.CrewAssigned = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
-                        taskComponent.CrewAssigned.TaskAssigned = taskComponent;
                     }
                 }
 
                 if (inputMouse == null) raycastHit.collider.TryGetComponent(out inputMouse);
+            }
+
+            if (crew)
+            {
+                crew.TaskAssigned = taskComponent;
+            }
+            
+            if (taskComponent)
+            {
+                taskComponent.CrewAssigned = crew;
             }
 
             inputMouse?.OnRightClick(hit.point, interraction);

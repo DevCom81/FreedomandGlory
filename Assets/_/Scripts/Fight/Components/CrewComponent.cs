@@ -16,6 +16,7 @@ namespace BattleShip
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
         public event Action<TaskComponent> TaskAssignFailed;
+        private bool _alreadInAreaTask = false;
 
         public void Initialize(Second second)
         {
@@ -37,6 +38,7 @@ namespace BattleShip
                 else
                 {
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
+                    _alreadInAreaTask = TaskAssigned.Trigger.Triggered;
                 }
             }
             NavMeshAgent.SetDestination(position);
@@ -45,24 +47,32 @@ namespace BattleShip
 
         void Update()
         {
-            if (SecondFinishMoving() && TaskAssigned)
+            if (FinishMoving() && TaskAssigned)
             {
                 if (!TaskAssigned.Task.Started)
                 {
-                    CrewAnimation.SwitchToIdle();
+                    if (_alreadInAreaTask)
+                    {
+                        TaskAssigned.Task.StartTask(Second);
+                    }
+                    else
+                    {
+                        CrewAnimation.SwitchToIdle();
+                        TaskAssigned = null;
+                    }
                 }
                 else
                 {
                     TaskAssigned.LookAtAcnhor();
                 }
             }
-            else
+            else if (FinishMoving())
             {
-                if (SecondFinishMoving()) CrewAnimation.SwitchToIdle();
+                CrewAnimation.SwitchToIdle();
             }
         }
 
-        private bool SecondFinishMoving()
+        private bool FinishMoving()
         {
             NavMeshAgent agent = NavMeshAgent;
 
