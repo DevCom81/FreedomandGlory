@@ -1,5 +1,6 @@
 using System;
 using Fight;
+using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,11 +8,12 @@ namespace BattleShip
 {
     public class CrewComponent : MonoBehaviour
     {
+        [field: SerializeField] public SelectableComponent SelectableComponent { get; private set; }
         [field: SerializeField] public Collider Collider { get; private set; }
         [field: SerializeField] public NavMeshAgent NavMeshAgent { get; private set; }
         [field: SerializeField] public Animator Animator { get; private set; }
         [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
-        [field: SerializeField] public Second Second { get; private set; }
+        [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
@@ -23,6 +25,7 @@ namespace BattleShip
             Second = second;
             gameObject.name = $"Crew of {second.Data.Name}";
             CrewAnimation.SwitchToIdle();
+            SelectableComponent.Initialize();
         }
 
         public void MoveTo(Vector3 position)

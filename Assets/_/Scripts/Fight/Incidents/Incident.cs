@@ -67,7 +67,8 @@ namespace Fight
 
         public void DecreaseIntensity()
         {
-            SetIntensity(Intensity - DataIncident.StepIntensity);
+            if(DataIncident)
+                SetIntensity(Intensity - DataIncident.StepIntensity);
         }
 
         public void IncreaseIntensity()

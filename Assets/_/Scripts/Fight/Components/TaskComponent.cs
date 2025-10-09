@@ -26,6 +26,7 @@ namespace Fight
             };
 
             if (AnchorSecondStartTask) AnchorSecondStartTask.gameObject.SetActive(false);
+            SelectableComponent.Initialize();
         }
 
         public void OnInterractTask()
