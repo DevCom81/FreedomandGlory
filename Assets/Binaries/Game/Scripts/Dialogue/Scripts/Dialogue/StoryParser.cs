@@ -81,27 +81,28 @@ namespace TwineParser
             
             // Just iterating through the whole file here
             for (long i = 0; i < lines.LongLength; i++) {
-                
+
                 // If a line begins with "::" that means a new passage has started
-                if (lines[i].StartsWith("::")) 
+                if (lines[i].StartsWith("::"))
                 {
-                    
+
                     // If we were already building a passage, that one is done.
                     // Wrap it up and add it to the dictionary of passages. 
-                    if (currentPassage != null) {
+                    if (currentPassage != null)
+                    {
                         currentPassage.body = buffer.ToString();
-                        if (currentPassage.ePassageType == EPassageType.Battle) 
+                        if (currentPassage.ePassageType == EPassageType.Battle)
                         {
                             BattlePassage battlePassage = new BattlePassage(currentPassage);
                             passages.Add(battlePassage.title, battlePassage);
                         }
                         else
                         {
-                            passages.Add(currentPassage.title, currentPassage);                 
+                            passages.Add(currentPassage.title, currentPassage);
                         }
                         buffer = new StringBuilder();
                     }
-                    chunks = lines[i].Substring(2).Replace ("]", "").Split ('[');
+                    chunks = lines[i].Substring(2).Replace("]", "").Split('[');
 
                     // We should always have at least a passage title, so we can
                     // start a new passage here with that title.
@@ -113,27 +114,28 @@ namespace TwineParser
 
                     // If there was anything after the [, the passage has tags, so just
                     // split them up and attach them to the passage.
-                    if (chunks.Length > 1) {
-                        currentPassage.tags = chunks[1].Trim().Split(' ');  
+                    if (chunks.Length > 1)
+                    {
+                        currentPassage.tags = chunks[1].Trim().Split(' ');
                         foreach (string s in currentPassage.tags)
                         {
                             if (s.Contains("e:Start"))
                             {
                                 firstPassage = currentPassage.title;
                             }
-                            else if(s.Contains("c:"))
+                            else if (s.Contains("c:"))
                             {
                                 currentPassage.characterLeft = s.Substring(2);
                             }
-                            else if(s.Contains("c2:"))
+                            else if (s.Contains("c2:"))
                             {
                                 currentPassage.characterRight = s.Substring(3);
                             }
-                            else if(s.Contains("s:"))
+                            else if (s.Contains("s:"))
                             {
                                 currentPassage.characterSpeaking = s.Substring(2);
                             }
-                            else if(s.Contains("l:"))
+                            else if (s.Contains("l:"))
                             {
                                 currentPassage.locationName = s.Substring(2);
                             }
@@ -158,19 +160,20 @@ namespace TwineParser
                         if (currentPassage.characterLeft == null) { currentPassage.characterLeft = "narrator"; }
                     }
 
-                } else if (lines[i].StartsWith("[["))
+                }
+                else if (lines[i].StartsWith("[["))
                 {
                     PassageLink link = new PassageLink();
                     // '|' is the separator between the response text and link, it not mandatory
                     int pipeIdx = lines[i].IndexOf('|');
                     if (pipeIdx == -1)
                     {
-                        link.linkText = link.passageName = lines[i].Replace ("]]", "");
+                        link.linkText = link.passageName = lines[i].Replace("]]", "");
                     }
-                    else 
+                    else
                     {
-                        link.linkText = lines[i].Substring(2, pipeIdx-2);
-                        string nameCondition = lines[i].Substring(pipeIdx+1).Replace ("]]", "").Trim();
+                        link.linkText = lines[i].Substring(2, pipeIdx - 2);
+                        string nameCondition = lines[i].Substring(pipeIdx + 1).Replace("]]", "").Trim();
                         pipeIdx = nameCondition.IndexOf('|');
                         if (pipeIdx == -1)
                         {
@@ -179,17 +182,19 @@ namespace TwineParser
                         else
                         {
                             link.conditions = nameCondition.Substring(0, pipeIdx).Split(",").ToList();
-                            link.passageName = nameCondition.Substring(pipeIdx+1);
+                            link.passageName = nameCondition.Substring(pipeIdx + 1);
                         }
                     }
                     currentPassage.links.Add(link);
-                
-                } else if (currentPassage != null) {
-                
+
+                }
+                else if (currentPassage != null)
+                {
+
                     //We check the text for tags to replace with game data.
                     string line = lines[i];
-                    
-                    buffer.AppendLine(lines[i]);    
+
+                    buffer.AppendLine(lines[i]);
                 }
             }
             

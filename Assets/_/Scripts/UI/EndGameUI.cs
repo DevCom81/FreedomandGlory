@@ -12,7 +12,7 @@ namespace Fight
         private Boat _boatPlayer;
         private Boat _boatEnnemy;
         
-        [field: SerializeField] public SO_Dialogue SODialogues { get; private set; }
+        [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
         
         public void Initialize(Boat boatPlayer, Boat boatEnnemy)
         {
@@ -46,16 +46,15 @@ namespace Fight
 
         private void OnBoatDestroyed(Boat boatDestroyed)
         {
-            SODialogues.data.returnToText = true;
             if (boatDestroyed == _boatPlayer)
             {
                 LoseGamePanel.SetActive(true);
-                SODialogues.battleStatus = EBattleStatus.DEFEAT;
+                BattleResult.Result = EBattleResult.DEFEAT;
             }
             else if (boatDestroyed == _boatEnnemy)
             {
                 WinGamePanel.SetActive(true);
-                SODialogues.battleStatus = EBattleStatus.VICTORY;
+                BattleResult.Result = EBattleResult.VICTORY;
             }
 
             SceneManager.LoadScene(1);//Scene Dialogue

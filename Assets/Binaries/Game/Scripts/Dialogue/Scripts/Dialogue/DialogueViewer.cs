@@ -250,7 +250,6 @@ namespace MyNameSpace
                 characterNameRight.gameObject.SetActive(false);
                 characterNameLeft.gameObject.SetActive(true);
                 characterNameLeft.text = leftChara.characterName;
-                characterNameLeft.color = leftChara.characterColor;
                 mainDialogueBg.transform.localRotation = Quaternion.Euler(0, 180, 0);
             }
             else if (currentPassage.characterSpeaking == "r")
@@ -258,7 +257,6 @@ namespace MyNameSpace
                 characterNameLeft.gameObject.SetActive(false);
                 characterNameRight.gameObject.SetActive(true);
                 characterNameRight.text = rightChara.characterName;
-                characterNameRight.color = rightChara.characterColor;
                 mainDialogueBg.transform.localRotation = Quaternion.Euler(0, 0, 0);
             }
         }

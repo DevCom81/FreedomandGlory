@@ -13,10 +13,7 @@ namespace Dialogue
 
 	    //PUBLICS
         public string characterName;
-        public Color characterColor;
         public List<Sprite> characterSprites = new List<Sprite>();
-        public bool illuIsDone = false;
-        public Vector2 IlluPosition;
         #endregion
     }
 }
