@@ -17,6 +17,17 @@ public class CrewAnimation : MonoBehaviour
 
     void Update()
     {
+        // ============================================================================================
+        // MODIFICATION : Ajout de vérifications pour éviter les erreurs d'animation
+        // ============================================================================================
+        // UTILITÉ : Ces vérifications empêchent l'erreur "Parameter 'Hash X' does not exist" qui
+        //           se produisait quand l'Animator Controller n'avait pas tous les paramètres requis.
+        //           Cela rend le système plus robuste et évite les crashes si un Animator est
+        //           mal configuré ou incomplet.
+        // ============================================================================================
+        if (Animator == null || !Animator.isActiveAndEnabled)
+            return;
+            
         if (ToWalk && Velocity < MaxVelocity)
         {
             Velocity += Time.deltaTime * Acceleration;
@@ -26,7 +37,18 @@ public class CrewAnimation : MonoBehaviour
             Velocity -= Time.deltaTime * Deceleration;
         }
 
-        Animator.SetFloat(_velocityHash, Velocity);
+        // Vérifie que le paramètre Velocity existe avant de le modifier
+        if (Animator.parameters != null)
+        {
+            foreach (var param in Animator.parameters)
+            {
+                if (param.nameHash == _velocityHash)
+                {
+                    Animator.SetFloat(_velocityHash, Velocity);
+                    return;
+                }
+            }
+        }
     }
 
     public void SwitchToWalk()
@@ -60,10 +82,39 @@ public class CrewAnimation : MonoBehaviour
 
     public void SwitchToAnimation(int animationHash)
     {
+        // ============================================================================================
+        // MODIFICATION : Ajout de protection contre les erreurs d'animation manquantes
+        // ============================================================================================
+        // UTILITÉ : Le try-catch empêche l'erreur "Parameter 'Hash X' does not exist" qui se
+        //           produisait quand une animation n'existait pas dans l'Animator Controller.
+        //           Si l'animation demandée n'existe pas, le système utilise l'animation "Movement"
+        //           par défaut, permettant au jeu de continuer sans planter.
+        // ============================================================================================
+        if (Animator == null || !Animator.isActiveAndEnabled)
+            return;
+            
         if (_currentAnimationHash != animationHash)
         {
             _currentAnimationHash = animationHash;
-            Animator.CrossFadeInFixedTime(animationHash, .5f);
+            // Utilise try-catch pour éviter l'erreur "Parameter does not exist"
+            // si l'animation n'existe pas dans l'Animator Controller
+            try
+            {
+                Animator.CrossFadeInFixedTime(animationHash, .5f);
+            }
+            catch (System.Exception e)
+            {
+                // Si l'animation n'existe pas, on utilise l'animation Movement par défaut
+                Debug.LogWarning($"Animation with hash {animationHash} not found in Animator Controller ({Animator.name}). Error: {e.Message}. Using Movement animation instead.");
+                try
+                {
+                    Animator.CrossFadeInFixedTime(_animationMovementHash, .5f);
+                }
+                catch
+                {
+                    // Si même Movement n'existe pas, on ignore silencieusement
+                }
+            }
         }
     }
 }

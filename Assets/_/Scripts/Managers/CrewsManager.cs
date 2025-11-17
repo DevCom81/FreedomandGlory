@@ -168,9 +168,100 @@ public class CrewsManager : SystemManager
         if (_crews.TryGetValue(body, out var crew))
         {
             TaskComponent taskAssigned = crew.TaskAssigned;
-            if (taskAssigned && taskAssigned.Trigger == trigger)
+            if (taskAssigned)
             {
-                callFunction(taskAssigned);
+                // ============================================================================================
+                // MODIFICATION : Amélioration de la détection du trigger pour gérer les cas où Trigger est null
+                // ============================================================================================
+                // UTILITÉ : Cette modification permet de détecter correctement quand un crew entre dans
+                //           le trigger d'une tâche, même si le champ Trigger du TaskComponent est null
+                //           (comme pour TaskPump). On utilise GetComponentInParent pour trouver le TaskComponent
+                //           depuis le trigger, ce qui fonctionne même si le trigger est un enfant indirect.
+                // ============================================================================================
+                bool isCorrectTrigger = false;
+                
+                if (taskAssigned.Trigger != null)
+                {
+                    // Cas normal : le Trigger est assigné et correspond
+                    isCorrectTrigger = taskAssigned.Trigger == trigger;
+                }
+                else
+                {
+                    // Cas spécial : le Trigger est null (comme pour TaskPump)
+                    // On cherche le TaskComponent dans les parents du trigger
+                    TaskComponent taskFromTrigger = trigger.transform.GetComponentInParent<TaskComponent>();
+                    isCorrectTrigger = taskFromTrigger == taskAssigned;
+                    
+                    // Si GetComponentInParent ne trouve rien, on vérifie en remontant manuellement la hiérarchie
+                    if (!isCorrectTrigger)
+                    {
+                        Transform current = trigger.transform;
+                        Transform taskTransform = taskAssigned.transform;
+                        
+                        // Remonte la hiérarchie jusqu'à trouver le TaskComponent ou atteindre la racine
+                        while (current != null)
+                        {
+                            if (current == taskTransform)
+                            {
+                                isCorrectTrigger = true;
+                                break;
+                            }
+                            
+                            // Vérifie aussi si le TaskComponent est sur ce GameObject
+                            TaskComponent taskOnCurrent = current.GetComponent<TaskComponent>();
+                            if (taskOnCurrent == taskAssigned)
+                            {
+                                isCorrectTrigger = true;
+                                break;
+                            }
+                            
+                            current = current.parent;
+                        }
+                    }
+                    
+                    // Pour TaskPump spécifiquement : vérifie aussi si le trigger est un enfant direct ou indirect
+                    // Cela permet de gérer le cas où TaskPump a un trigger enfant mais le champ Trigger n'est pas assigné
+                    if (!isCorrectTrigger && (taskAssigned.name.Contains("Pump") || taskAssigned.name.Contains("pump")))
+                    {
+                        Transform triggerTransform = trigger.transform;
+                        Transform taskTransform = taskAssigned.transform;
+                        
+                        // Vérifie si le trigger est un enfant de TaskPump (même indirect)
+                        if (triggerTransform.IsChildOf(taskTransform))
+                        {
+                            isCorrectTrigger = true;
+                        }
+                        else
+                        {
+                            // Si le trigger n'est pas un enfant, on cherche tous les triggers enfants de TaskPump
+                            // pour voir si TaskPump a un trigger qui devrait être utilisé
+                            TriggerCollision[] triggersInTask = taskTransform.GetComponentsInChildren<TriggerCollision>();
+                            foreach (var triggerInTask in triggersInTask)
+                            {
+                                if (triggerInTask == trigger)
+                                {
+                                    isCorrectTrigger = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if (isCorrectTrigger)
+                {
+                    callFunction(taskAssigned);
+                }
+                else if (taskAssigned.name.Contains("Pump") || taskAssigned.name.Contains("pump"))
+                {
+                    // Debug détaillé pour comprendre la structure
+                    TaskComponent taskFromTrigger = trigger.transform.GetComponentInParent<TaskComponent>();
+                    Debug.LogWarning($"[CrewsManager] TaskPump assignée mais trigger ne correspond pas. " +
+                                    $"Trigger: {trigger.name} (GameObject: {trigger.gameObject.name}), " +
+                                    $"Task: {taskAssigned.name}, " +
+                                    $"TaskFromTrigger: {(taskFromTrigger != null ? taskFromTrigger.name : "null")}, " +
+                                    $"Trigger.parent: {(trigger.transform.parent != null ? trigger.transform.parent.name : "null")}");
+                }
             }
         }
         else
