@@ -95,5 +95,26 @@ namespace Fight
             FloodPoints.IncreaseValue(amount);
             FloodPointsChanged?.Invoke(amount);
         }
+
+        // ============================================================================================
+        // MODIFICATION : Ajout de la méthode DecreaseFloodPoints
+        // ============================================================================================
+        // UTILITÉ : Cette méthode permet de réduire les points d'inondation du bateau.
+        //           Elle est utilisée par la TaskPump pour réduire l'inondation de 10 points
+        //           lorsque le crew entre dans le BoxCollider de la pompe.
+        //           Cette fonctionnalité était manquante dans le système original qui ne permettait
+        //           que d'augmenter l'inondation (IncreaseFoolPoints).
+        // ============================================================================================
+        /// <summary>
+        /// Réduit les points d'inondation du bateau.
+        /// Utilisé notamment lorsque le joueur utilise la pompe (TaskPump) pour évacuer l'eau.
+        /// </summary>
+        /// <param name="amount">Montant à soustraire des points d'inondation (en points)</param>
+        public void DecreaseFloodPoints(float amount)
+        {
+            FloodPoints.DecreaseValue(amount);
+            // Passe une valeur négative pour indiquer une diminution dans l'événement
+            FloodPointsChanged?.Invoke(-amount);
+        }
     }
 }

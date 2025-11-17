@@ -68,9 +68,17 @@ public class InputManager : SystemManager
             IInputMouseRightClick inputMouse = null;
             TaskComponent taskComponent = null;
             CrewComponent crew = GameManager.GetManager<CrewsManager>().GetCurrentCrewSelected();
+            Vector3 clickPosition = Vector3.zero;
+            bool hasClickPosition = false;
 
             foreach (var raycastHit in raycastHits)
             {
+                if (!hasClickPosition)
+                {
+                    clickPosition = raycastHit.point;
+                    hasClickPosition = true;
+                }
+
                 if (interraction == null)
                 {
                     if (raycastHit.collider.TryGetComponent(out interraction))
@@ -94,7 +102,34 @@ public class InputManager : SystemManager
 
             if (crew)
             {
-                inputMouse?.OnRightClick(hit.point, interraction);
+                // ============================================================================================
+                // MODIFICATION : Ajout du déplacement automatique du crew vers la tâche
+                // ============================================================================================
+                // UTILITÉ : Cette modification corrige un bug où le crew ne se déplaçait pas vers
+                //           la TaskPump après avoir été assigné. Maintenant, quand une tâche est
+                //           assignée au crew, il se déplace automatiquement vers elle.
+                //           Le système utilise l'AnchorSecondStartTask si disponible (position précise
+                //           pour le crew), sinon la position du clic comme point de destination.
+                //           Cela permet au crew d'atteindre la TaskPump et de déclencher la réduction
+                //           d'inondation en entrant dans le BoxCollider.
+                // ============================================================================================
+                // Si une tâche est assignée, déplacer le crew vers la tâche
+                if (taskComponent != null)
+                {
+                    // Utilise l'AnchorSecondStartTask si disponible, sinon la position du clic
+                    Vector3 targetPosition = taskComponent.AnchorSecondStartTask != null 
+                        ? taskComponent.AnchorSecondStartTask.position 
+                        : (hasClickPosition ? clickPosition : crew.transform.position);
+                    crew.MoveTo(targetPosition);
+                }
+                else
+                {
+                    // Sinon, utilise le comportement par défaut (BoatPlateformComponent)
+                    if (hasClickPosition)
+                    {
+                        inputMouse?.OnRightClick(clickPosition, interraction);
+                    }
+                }
             }
         }
     }

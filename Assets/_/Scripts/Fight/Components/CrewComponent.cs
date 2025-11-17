@@ -30,9 +30,17 @@ namespace BattleShip
 
         public void MoveTo(Vector3 position)
         {
+            // Vérifie que les composants nécessaires sont présents
+            if (NavMeshAgent == null)
+            {
+                Debug.LogWarning($"NavMeshAgent is null on {gameObject.name}. Cannot move.");
+                return;
+            }
+
             if (TaskAssigned)
             {
-                if (!TaskAssigned.Task.CanPerformTask(Second))
+                // Vérifie que le Task est initialisé avant d'accéder à ses méthodes
+                if (TaskAssigned.Task == null || !TaskAssigned.Task.CanPerformTask(Second))
                 {
                     TaskAssignFailed?.Invoke(TaskAssigned);
                     TaskAssigned = null;
@@ -41,11 +49,12 @@ namespace BattleShip
                 else
                 {
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    _alreadInAreaTask = TaskAssigned.Trigger.Triggered;
+                    // Vérifie que le Trigger existe avant d'accéder à Triggered pour éviter NullReferenceException
+                    _alreadInAreaTask = TaskAssigned.Trigger != null && TaskAssigned.Trigger.Triggered;
                 }
             }
             NavMeshAgent.SetDestination(position);
-            CrewAnimation.SwitchToWalk();
+            CrewAnimation?.SwitchToWalk();
         }
 
         void Update()
