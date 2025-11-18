@@ -9,6 +9,8 @@ namespace Fight
         [field: SerializeField] public SecondData Data { get; private set; }
         [field: SerializeField] public Resource Resource { get; private set; }
 
+        public event Action<Resource> ResourceSet;
+
         public Second(SecondData data)
         {
             Data = data;
@@ -18,6 +20,7 @@ namespace Fight
         public void SetResource(Resource resource)
         {
             Resource = resource ?? throw new ArgumentNullException(nameof(resource));
+            ResourceSet?.Invoke(Resource);
         }
 
         public Resource UseResource()
@@ -27,6 +30,7 @@ namespace Fight
                 throw new InvalidOperationException("Requirement is not set.");
             }
 
+            ResourceSet?.Invoke(null);
             return (Resource, Resource = null).Resource;
         }
     }
