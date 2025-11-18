@@ -42,30 +42,33 @@ namespace BattleShip
                 }
                 else
                 {
-                    Debug.Log("Move to task assigned anchor");
+                    // Aller au point d’ancrage de la tâche si défini
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    TaskAssigned.ResetCollider();
+                    // Fin de la dépendance aux triggers: pas de ResetCollider()
                 }
             }
+
             NavMeshAgent.SetDestination(position);
             CrewAnimation.SwitchToWalk();
         }
 
         void Update()
         {
-            if (FinishMoving() && TaskAssigned)
+            if (!FinishMoving())
+                return;
+
+            if (TaskAssigned)
             {
+                // Démarrer la tâche automatiquement à l’arrivée (plus de trigger requis)
                 if (!TaskAssigned.Task.Started)
                 {
-                    CrewAnimation.SwitchToIdle();
-                    TaskAssigned = null;
+                    TaskAssigned.OnInterractTask();
                 }
-                else
-                {
-                    TaskAssigned.LookAtAcnhor();
-                }
+
+                // S’orienter vers l’ancre si présente
+                TaskAssigned.LookAtAnchor();
             }
-            else if (FinishMoving())
+            else
             {
                 CrewAnimation.SwitchToIdle();
             }
@@ -73,8 +76,7 @@ namespace BattleShip
 
         private bool FinishMoving()
         {
-            NavMeshAgent agent = NavMeshAgent;
-
+            var agent = NavMeshAgent;
             if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
                 return false;
 
