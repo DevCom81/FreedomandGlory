@@ -1,18 +1,38 @@
+using System.Collections;
 using UnityEngine;
 
 public class CameraManager : SystemManager
 {
     public Camera Camera;
+
+    [Header("Rotation")]
     [SerializeField] private float minRotationY = -15f;
     [SerializeField] private float maxRotationY = 15f;
-    [SerializeField] [Range(0f,0.5f)] private float Deadzone;
+    [SerializeField] [Range(0f, 0.5f)] private float Deadzone;
+
+    [Header("Shake")]
+    [SerializeField] private bool bShake = false;
+    [SerializeField] [Range(0.0f, 5.0f)] private float Length;
+    [SerializeField] [Range(0.0f, 3.0f)] private float Intensity;
+    [SerializeField] [Range(0.0f, 100.0f)] private float Frequency;
 
     private float initialY;
+    private Vector3 originalPosition;
+
+    private void Update()
+    {
+        if (bShake)
+        {
+            bShake = false;
+            CameraShake(Length, Intensity, Frequency);
+        }
+    }
 
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
         initialY = Camera.transform.eulerAngles.y;
+        originalPosition = Camera.transform.position;
     }
 
     public void MoveCamera(float value)
@@ -45,5 +65,39 @@ public class CameraManager : SystemManager
         desiredYaw = Mathf.Repeat(desiredYaw, 360f);
 
         Camera.transform.rotation = Quaternion.Euler(e.x, desiredYaw, e.z);
+    }
+
+    public void CameraShake(float length, float intensity, float frequency)
+    {
+        StopAllCoroutines();
+        StartCoroutine(Shake(length, intensity, frequency));
+    }
+
+    private IEnumerator Shake(float length, float intensity, float frequency)
+    {
+        float elapsed = 0f;
+        float nt = 1.0f / frequency;
+
+        while ( elapsed < length)
+        {
+            Vector3 Direction = Random.insideUnitCircle;
+            Vector3 Origin = Camera.transform.position;
+            Vector3 Target = originalPosition + Direction * intensity;
+            float timer2 = 0.0f;
+
+            while(timer2 < nt)
+            {
+                elapsed += Time.deltaTime;
+                timer2 += Time.deltaTime;
+
+                float t = Mathf.InverseLerp(0, nt, timer2);
+                Camera.transform.position = Vector3.Lerp(Origin, Target, t);
+                yield return null;
+            }
+            Camera.transform.position = Target;
+            yield return null;
+        }
+
+        Camera.transform.position = originalPosition;
     }
 }
