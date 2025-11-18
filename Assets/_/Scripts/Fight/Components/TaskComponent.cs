@@ -64,5 +64,11 @@ namespace Fight
                 CrewAssigned.transform.rotation = AnchorSecondStartTask.rotation;
             }
         }
+
+        public void ResetCollider()
+        {             
+            Trigger.Collider.enabled = false;
+            Trigger.Collider.enabled = true;
+        }
     }
 }

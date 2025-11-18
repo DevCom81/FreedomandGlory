@@ -14,11 +14,11 @@ namespace BattleShip
         [field: SerializeField] public Animator Animator { get; private set; }
         [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
+        [field: SerializeField] private SecondResourceUI SecondResourceUI;
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
         public event Action<TaskComponent> TaskAssignFailed;
-        private bool _alreadInAreaTask = false;
 
         public void Initialize(Second second)
         {
@@ -26,6 +26,8 @@ namespace BattleShip
             gameObject.name = $"Crew of {second.Data.Name}";
             CrewAnimation.SwitchToIdle();
             SelectableComponent.Initialize();
+            SecondResourceUI ui = Instantiate(SecondResourceUI, transform);
+            ui.Initialize(second);
         }
 
         public void MoveTo(Vector3 position)
@@ -40,8 +42,9 @@ namespace BattleShip
                 }
                 else
                 {
+                    Debug.Log("Move to task assigned anchor");
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    _alreadInAreaTask = TaskAssigned.Trigger.Triggered;
+                    TaskAssigned.ResetCollider();
                 }
             }
             NavMeshAgent.SetDestination(position);
@@ -54,15 +57,8 @@ namespace BattleShip
             {
                 if (!TaskAssigned.Task.Started)
                 {
-                    if (_alreadInAreaTask)
-                    {
-                        TaskAssigned.Task.StartTask(Second);
-                    }
-                    else
-                    {
-                        CrewAnimation.SwitchToIdle();
-                        TaskAssigned = null;
-                    }
+                    CrewAnimation.SwitchToIdle();
+                    TaskAssigned = null;
                 }
                 else
                 {
