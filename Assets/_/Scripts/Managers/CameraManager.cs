@@ -19,6 +19,13 @@ public class CameraManager : SystemManager
     private float initialY;
     private Vector3 originalPosition;
 
+    private void Awake()
+    {
+        initialY = Camera.transform.eulerAngles.y;
+        originalPosition = Camera.transform.position;
+        Debug.Log(originalPosition);
+    }
+
     private void Update()
     {
         if (bShake)
@@ -31,8 +38,6 @@ public class CameraManager : SystemManager
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
-        initialY = Camera.transform.eulerAngles.y;
-        originalPosition = Camera.transform.position;
     }
 
     public void MoveCamera(float value)

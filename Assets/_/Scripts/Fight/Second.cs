@@ -23,6 +23,7 @@ namespace Fight
         {
             if (resource)
                 Boat.AddResource(resource, 1);
+
             Resource = resource ?? throw new ArgumentNullException(nameof(resource));
             ResourceSet?.Invoke(Resource);
         }
