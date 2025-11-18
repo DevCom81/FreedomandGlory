@@ -14,6 +14,11 @@ public class CrewsManager : SystemManager
     private Dictionary<GameObject, CrewComponent> _crews = new();
     private List<CrewComponent> _enemyCrews = new();
 
+    [field: SerializeField] private KeyCode _nextCrewKey = KeyCode.RightArrow;
+    [field: SerializeField] private KeyCode _previousCrewKey = KeyCode.LeftArrow;
+
+    private int _currentCrewIndex = -1;
+
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
@@ -64,6 +69,71 @@ public class CrewsManager : SystemManager
             if (EnemyCrewsParent == null)
                 Debug.LogWarning($"[CrewsManager] EnemyCrewsParent is not assigned. Enemy crews will not be instantiated.");
         }
+    }
+
+    private void Update()
+    {
+        HandleCrewSelectionInput();
+    }
+
+    private void HandleCrewSelectionInput()
+    {
+        if (Input.GetKeyDown(_nextCrewKey))
+        {
+            SelectNextCrew();
+        }
+        else if (Input.GetKeyDown(_previousCrewKey))
+        {
+            SelectPreviousCrew();
+        }
+    }
+
+    public void SelectNextCrew()
+    {
+        if (Crews == null || Crews.Length == 0) return;
+
+        if (_currentCrewIndex == -1)
+        {
+            SelectCrew(0);
+        }
+        else
+        {
+            SelectCrew(_currentCrewIndex + 1);
+        }
+    }
+
+    public void SelectPreviousCrew()
+    {
+        if (Crews == null || Crews.Length == 0) return;
+
+        if (_currentCrewIndex == -1)
+        {
+            SelectCrew(Crews.Length - 1);
+        }
+        else
+        {
+            SelectCrew(_currentCrewIndex - 1);
+        }
+    }
+
+    private void SelectCrew(int index)
+    {
+        if (Crews == null || Crews.Length == 0) return;
+
+        index = (index + Crews.Length) % Crews.Length;
+        _currentCrewIndex = index;
+
+        CrewComponent crewToSelect = Crews[_currentCrewIndex];
+        var selectable = crewToSelect.GetComponentInChildren<SelectableComponent>();
+
+        if (!selectable)
+        {
+            Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableComponent found for crew {crewToSelect.name}");
+            return;
+        }
+
+        var selectionManager = GameManager.GetManager<SelectionManager>();
+        selectionManager.Select(selectable);
     }
 
     public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)
