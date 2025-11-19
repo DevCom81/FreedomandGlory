@@ -59,7 +59,10 @@ namespace Fight
 
         public bool CanPerformTask(Second second)
         {
-            return Enabled && second != null && (!Requirement || Requirement == second.Resource) && (!Loot || Boat.GetResourceAmount(Loot) > 0);
+            return Enabled
+                   && second != null
+                   && (!Requirement || Requirement == second.Resource)
+                   && (!Loot || Boat.GetResourceAmount(Loot) > 0);
         }
 
         public bool TaskPerformed()
@@ -67,19 +70,39 @@ namespace Fight
             return TimerTask.Completed;
         }
 
+        public string GetCannotPerformReason(Second second)
+        {
+            if (!Enabled) return "Task disabled";
+            if (second == null) return "Second null";
+            if (Requirement && Requirement != second.Resource) return "Requirement not held";
+            if (Loot && Boat.GetResourceAmount(Loot) <= 0) return "No loot available";
+            return "Unknown";
+        }
+
         public virtual void ProgressTask(float deltaTime)
         {
+            if (!Started || TimerTask.Completed)
+                return;
+
             if (!CanPerformTask(Second))
-                throw new InvalidOperationException("Cannot perform task: Disabled or Requirement not met or Second is null.");
+            {
+                TaskStartFailed?.Invoke();
+                return;
+            }
 
             TimerTask.Progress(deltaTime * Second.Data.GetTaskEfficiency(DataTask));
             TaskProgressed?.Invoke();
 
             if (TaskPerformed())
             {
-                if (Loot && Boat.TryConsumeResource(Loot, 1)) Second.SetResource(Loot);
-                if (DataTask.Requirement) Second.UseResource();
-                if (Incident != null) Incident.DecreaseIntensity();
+                if (Loot && Boat.TryConsumeResource(Loot, 1))
+                    Second.SetResource(Loot);
+
+                if (DataTask.Requirement)
+                    Second.UseResource();
+
+                if (Incident != null)
+                    Incident.DecreaseIntensity();
 
                 TaskCompleted?.Invoke();
             }
@@ -89,9 +112,9 @@ namespace Fight
         {
             if (Enabled == enable)
                 return;
-            
+
             Enabled = enable;
-            
+
             if (enable)
                 TaskEnabled?.Invoke();
             else

@@ -28,10 +28,14 @@ namespace Fight
             Task = task;
             SystemGameManager = gameManager;
             BoatOponent = boat;
+
             task.TaskCompleted += () =>
             {
-                CrewAssigned.TaskAssigned = null;
-                CrewAssigned = null;
+                if (CrewAssigned)
+                {
+                    CrewAssigned.TaskAssigned = null;
+                    CrewAssigned = null;
+                }
             };
 
             // ============================================================================================
@@ -113,12 +117,12 @@ namespace Fight
             if (Task.DataTask.name.Contains("PickUp"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCollect();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else if (Task.DataTask.name.Contains("ShootCanon"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else
             {
@@ -162,17 +166,30 @@ namespace Fight
         public void OnAbortInterractTask()
         {
             Task.AbortTask();
-            CrewAssigned.TaskAssigned = null;
-            CrewAssigned = null;
+            if (CrewAssigned)
+            {
+                CrewAssigned.TaskAssigned = null;
+                CrewAssigned = null;
+            }
             // Réinitialise le flag pour permettre une nouvelle réduction lors de la prochaine interaction
             _hasReducedFloodForThisInteraction = false;
         }
 
-        public void LookAtAcnhor()
+        public void LookAtAnchor()
         {
             if (AnchorSecondStartTask && CrewAssigned)
             {
                 CrewAssigned.transform.rotation = AnchorSecondStartTask.rotation;
+            }
+        }
+
+        // Conserv� pour compatibilit� mais non utilis� si on ne veut plus de triggers
+        public void ResetCollider()
+        {
+            if (Trigger && Trigger.Collider)
+            {
+                Trigger.Collider.enabled = false;
+                Trigger.Collider.enabled = true;
             }
         }
     }

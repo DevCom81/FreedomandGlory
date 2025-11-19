@@ -14,11 +14,11 @@ namespace BattleShip
         [field: SerializeField] public Animator Animator { get; private set; }
         [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
+        [field: SerializeField] private SecondResourceUI SecondResourceUI;
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
         public event Action<TaskComponent> TaskAssignFailed;
-        private bool _alreadInAreaTask = false;
 
         public void Initialize(Second second)
         {
@@ -26,6 +26,8 @@ namespace BattleShip
             gameObject.name = $"Crew of {second.Data.Name}";
             CrewAnimation.SwitchToIdle();
             SelectableComponent.Initialize();
+            SecondResourceUI ui = Instantiate(SecondResourceUI, transform);
+            ui.Initialize(second);
         }
 
         public void MoveTo(Vector3 position)
@@ -48,37 +50,33 @@ namespace BattleShip
                 }
                 else
                 {
+                    // Aller au point dancrage de la tche si dfini
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    // Vérifie que le Trigger existe avant d'accéder à Triggered pour éviter NullReferenceException
-                    _alreadInAreaTask = TaskAssigned.Trigger != null && TaskAssigned.Trigger.Triggered;
+                    // Fin de la dpendance aux triggers: pas de ResetCollider()
                 }
             }
+
             NavMeshAgent.SetDestination(position);
             CrewAnimation?.SwitchToWalk();
         }
 
         void Update()
         {
-            if (FinishMoving() && TaskAssigned)
+            if (!FinishMoving())
+                return;
+
+            if (TaskAssigned)
             {
+                // Dmarrer la tche automatiquement larrive (plus de trigger requis)
                 if (!TaskAssigned.Task.Started)
                 {
-                    if (_alreadInAreaTask)
-                    {
-                        TaskAssigned.Task.StartTask(Second);
-                    }
-                    else
-                    {
-                        CrewAnimation.SwitchToIdle();
-                        TaskAssigned = null;
-                    }
+                    TaskAssigned.OnInterractTask();
                 }
-                else
-                {
-                    TaskAssigned.LookAtAcnhor();
-                }
+
+                // Sorienter vers lancre si prsente
+                TaskAssigned.LookAtAnchor();
             }
-            else if (FinishMoving())
+            else
             {
                 CrewAnimation.SwitchToIdle();
             }
@@ -86,8 +84,7 @@ namespace BattleShip
 
         private bool FinishMoving()
         {
-            NavMeshAgent agent = NavMeshAgent;
-
+            var agent = NavMeshAgent;
             if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
                 return false;
 

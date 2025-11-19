@@ -28,7 +28,7 @@ namespace Fight
 
             DataBoat = dataBoat;
             Zones = DataBoat.DataZones.Select(dz => new Zone(dz, this)).ToArray();
-            Seconds = dataSeconds.Select(data => new Second(data)).ToArray();
+            Seconds = dataSeconds.Select(data => new Second(data, this)).ToArray();
 
             foreach (var resource in DataBoat.ResourceStorage)
             {

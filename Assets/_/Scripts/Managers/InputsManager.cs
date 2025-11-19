@@ -132,6 +132,8 @@ public class InputManager : SystemManager
                 }
             }
         }
+
+        MoveCamera();
     }
 
     public void FinishFight(bool winned)
@@ -139,5 +141,13 @@ public class InputManager : SystemManager
         SODialogues.data.returnToText = true;
         SODialogues.battleStatus = winned ? EBattleStatus.VICTORY : EBattleStatus.DEFEAT;
         SceneManager.LoadScene(1);
+    }
+
+    private void MoveCamera()
+    {
+        float position = Input.mousePosition.x;
+        position = Mathf.Clamp(position, 0, Screen.width);
+        position = Mathf.InverseLerp(0, Screen.width, position);
+        GameManager.GetManager<CameraManager>().MoveCamera(position);
     }
 }
