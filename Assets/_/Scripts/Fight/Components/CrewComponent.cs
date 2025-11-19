@@ -32,9 +32,17 @@ namespace BattleShip
 
         public void MoveTo(Vector3 position)
         {
+            // V√©rifie que les composants n√©cessaires sont pr√©sents
+            if (NavMeshAgent == null)
+            {
+                Debug.LogWarning($"NavMeshAgent is null on {gameObject.name}. Cannot move.");
+                return;
+            }
+
             if (TaskAssigned)
             {
-                if (!TaskAssigned.Task.CanPerformTask(Second))
+                // V√©rifie que le Task est initialis√© avant d'acc√©der √† ses m√©thodes
+                if (TaskAssigned.Task == null || !TaskAssigned.Task.CanPerformTask(Second))
                 {
                     TaskAssignFailed?.Invoke(TaskAssigned);
                     TaskAssigned = null;
@@ -42,14 +50,14 @@ namespace BattleShip
                 }
                 else
                 {
-                    // Aller au point díancrage de la t‚che si dÈfini
+                    // Aller au point dancrage de la tche si dfini
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    // Fin de la dÈpendance aux triggers: pas de ResetCollider()
+                    // Fin de la dpendance aux triggers: pas de ResetCollider()
                 }
             }
 
             NavMeshAgent.SetDestination(position);
-            CrewAnimation.SwitchToWalk();
+            CrewAnimation?.SwitchToWalk();
         }
 
         void Update()
@@ -59,13 +67,13 @@ namespace BattleShip
 
             if (TaskAssigned)
             {
-                // DÈmarrer la t‚che automatiquement ‡ líarrivÈe (plus de trigger requis)
+                // Dmarrer la tche automatiquement larrive (plus de trigger requis)
                 if (!TaskAssigned.Task.Started)
                 {
                     TaskAssigned.OnInterractTask();
                 }
 
-                // Síorienter vers líancre si prÈsente
+                // Sorienter vers lancre si prsente
                 TaskAssigned.LookAtAnchor();
             }
             else
