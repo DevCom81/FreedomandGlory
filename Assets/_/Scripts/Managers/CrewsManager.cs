@@ -76,6 +76,29 @@ public class CrewsManager : SystemManager
         HandleCrewSelectionInput();
     }
 
+    private void HandleNumberSelectionInput()
+    {
+        if (Crews == null || Crews.Length == 0) return;
+
+        KeyCode[] keys =
+        {
+        KeyCode.Alpha1, KeyCode.Alpha2,
+        KeyCode.Alpha3, KeyCode.Alpha4,
+        KeyCode.Alpha5, KeyCode.Alpha6,
+        KeyCode.Alpha7, KeyCode.Alpha8,
+        KeyCode.Alpha9, KeyCode.Alpha0,
+    };
+
+        for (int i = 0; i < keys.Length && i < Crews.Length; i++)
+        {
+            if (Input.GetKeyDown(keys[i]))
+            {
+                SelectCrew(i);
+                break;
+            }
+        }
+    }
+
     private void HandleCrewSelectionInput()
     {
         if (Input.GetKeyDown(_nextCrewKey))
@@ -85,6 +108,10 @@ public class CrewsManager : SystemManager
         else if (Input.GetKeyDown(_previousCrewKey))
         {
             SelectPreviousCrew();
+        }
+        else
+        {
+            HandleNumberSelectionInput();
         }
     }
 
