@@ -23,14 +23,6 @@ public class CrewsManager : SystemManager
             crew.Initialize(second);
             _crews.Add(crew.gameObject, crew);
         }
-
-        List<CrewComponent> crewComponents = Crews.ToList();
-
-        foreach (var trigger in gameManager.GetManager<TriggersManager>().TriggersCollision)
-        {
-            trigger.BodyEntered += body => OnTriggerEvent(trigger, body, task => task.OnInterractTask());
-            trigger.BodyExited += body => OnTriggerEvent(trigger, body, task => task.OnAbortInterractTask());
-        }
     }
 
     public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)

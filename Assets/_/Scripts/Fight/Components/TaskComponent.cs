@@ -19,10 +19,14 @@ namespace Fight
             Task = task;
             SystemGameManager = gameManager;
             BoatOponent = boat;
+
             task.TaskCompleted += () =>
             {
-                CrewAssigned.TaskAssigned = null;
-                CrewAssigned = null;
+                if (CrewAssigned)
+                {
+                    CrewAssigned.TaskAssigned = null;
+                    CrewAssigned = null;
+                }
             };
 
             if (AnchorSecondStartTask) AnchorSecondStartTask.gameObject.SetActive(false);
@@ -34,15 +38,16 @@ namespace Fight
             if (CrewAssigned == null) return;
 
             Task.StartTask(CrewAssigned.Second);
+
             if (Task.DataTask.name.Contains("PickUp"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCollect();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else if (Task.DataTask.name.Contains("ShootCanon"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else
             {
@@ -53,11 +58,14 @@ namespace Fight
         public void OnAbortInterractTask()
         {
             Task.AbortTask();
-            CrewAssigned.TaskAssigned = null;
-            CrewAssigned = null;
+            if (CrewAssigned)
+            {
+                CrewAssigned.TaskAssigned = null;
+                CrewAssigned = null;
+            }
         }
 
-        public void LookAtAcnhor()
+        public void LookAtAnchor()
         {
             if (AnchorSecondStartTask && CrewAssigned)
             {
@@ -65,10 +73,14 @@ namespace Fight
             }
         }
 
+        // Conservé pour compatibilité mais non utilisé si on ne veut plus de triggers
         public void ResetCollider()
-        {             
-            Trigger.Collider.enabled = false;
-            Trigger.Collider.enabled = true;
+        {
+            if (Trigger && Trigger.Collider)
+            {
+                Trigger.Collider.enabled = false;
+                Trigger.Collider.enabled = true;
+            }
         }
     }
 }
