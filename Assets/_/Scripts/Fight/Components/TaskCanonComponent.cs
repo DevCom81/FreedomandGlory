@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class TaskCanonComponent : TaskComponent
 {
-    public Vector2 ShootDirection { get; private set; } = Vector2.zero; //-1 to 1 on both axes
+    public Vector2 ShootDirection { get; private set; } = Vector2.zero;
 
     [field: SerializeField] public Vector2 MinRotation { get; private set; }
     [field: SerializeField] public Vector2 MaxRotation { get; private set; }
@@ -19,10 +19,14 @@ public class TaskCanonComponent : TaskComponent
 
     public float ShootingSpeed => SystemGameManager.GameData.CanonBallInitSpeed;
 
+    [SerializeField] private float _damage = 10f;
+    public float FixedDamage => _damage;
+
     public override void Initialize(Task task, Second second, SystemGameManager gameManager, Fight.Boat boat)
     {
         base.Initialize(task, second, gameManager, boat);
         task.TaskCompleted += Fire;
+
         _initialRotation.y = _horizontalPivot.localEulerAngles.y;
         _initialRotation.x = _verticalPivot.localEulerAngles.x;
         float shootDirY = 2f * (_initialRotation.y - (_initialRotation.y + MinRotation.y)) / (MaxRotation.y - MinRotation.y) - 1f;
@@ -34,35 +38,64 @@ public class TaskCanonComponent : TaskComponent
             _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentPlayer.ZoneComponents;
         else
             _enemyZones = gameManager.GetManager<BoatsManager>().BoatComponentEnemy.ZoneComponents;
-        VFXFire.SetActive(false);
+
+        if (VFXFire) VFXFire.SetActive(false);
     }
 
     public void Fire()
     {
-        VFXFire.SetActive(false);
-        Vector3 boxHalfExtents = new Vector3(0.05f, 10f, 0.5f);
-        Vector3 boxCenter = _horizontalPivot.position;
-        Vector3 direction = _horizontalPivot.forward;
+        if (VFXFire) VFXFire.SetActive(false);
 
-        // RaycastHit hit;
-        // ZoneComponent shootingZone = null;
+        var boatsManager = SystemGameManager.GetManager<BoatsManager>();
+        Fight.Boat enemyBoat = BoatOponent;
+        if (enemyBoat == null && boatsManager != null)
+        {
+            if (SystemGameManager.GameState.BoatPlayer != null && SystemGameManager.GameState.BoatEnnemy != null)
+            {
+                bool isPlayerSide = _enemyZones == boatsManager.BoatComponentEnemy.ZoneComponents;
+                enemyBoat = isPlayerSide ? SystemGameManager.GameState.BoatPlayer : SystemGameManager.GameState.BoatEnnemy;
+            }
+        }
 
-        // if (Physics.BoxCast(boxCenter, boxHalfExtents, direction, out hit, _horizontalPivot.rotation, 100f))
-        // {
-        //     shootingZone = _enemyZones.FirstOrDefault(e => e.ZoneCollider == hit.collider);
-        // }
+        if (enemyBoat == null)
+        {
+            Debug.LogWarning("[TaskCanonComponent] Aucun bateau adverse trouvé, aucun dégât appliqué.");
+            return;
+        }
 
-        // if (!shootingZone)
-        // {
-        //     return;
-        // }
+        if (_enemyZones == null || _enemyZones.Length == 0)
+        {
+            Debug.LogWarning("[TaskCanonComponent] _enemyZones vide, dégâts tout de même appliqués.");
+        }
 
-        ZoneComponent shootingZone = _enemyZones[Random.Range(0, _enemyZones.Length)];
+        ZoneComponent shootingZone = null;
 
-        BoatOponent.DecreaseHitPoints(SystemGameManager.GameData.DammageCanonTask);
+        if (_enemyZones != null && _enemyZones.Length > 0)
+        {
+            Vector3 boxHalfExtents = new Vector3(0.25f, 1.5f, 0.25f);
+            Vector3 boxCenter = _horizontalPivot.position;
+            Vector3 direction = _horizontalPivot.forward;
+            float maxDistance = 200f;
 
-        shootingZone.Zone.Impact(SystemGameManager.GameData.DataIncidents);
-        VFXFire.SetActive(true);
+            if (Physics.BoxCast(boxCenter, boxHalfExtents, direction, out var hit, _horizontalPivot.rotation, maxDistance))
+            {
+                shootingZone = _enemyZones.FirstOrDefault(e => e.ZoneCollider == hit.collider);
+            }
+
+            if (!shootingZone)
+            {
+                shootingZone = _enemyZones[Random.Range(0, _enemyZones.Length)];
+            }
+        }
+
+        enemyBoat.DecreaseHitPoints(_damage);
+
+        if (shootingZone && shootingZone.Zone != null)
+        {
+            shootingZone.Zone.Impact(SystemGameManager.GameData.DataIncidents);
+        }
+
+        if (VFXFire) VFXFire.SetActive(true);
     }
 
     public void OnShootDirectionHorizontalChanged(float value)
