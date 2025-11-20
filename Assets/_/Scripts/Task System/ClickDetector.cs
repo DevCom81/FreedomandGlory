@@ -25,7 +25,7 @@ public class ClickDetector : MonoBehaviour
             if (_hovered)
                 _hovered.OnClick();
             else
-                SelectionAIManager.Instance.SendOrder(hit.point, ObjectAction.None, null);
+                SelectionAIManager.Instance.SendOrder(hit.point);
         }
     }
 
