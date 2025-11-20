@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Fight;
 using TMPro;
@@ -11,6 +11,7 @@ public class BoatPlayerHUD : MonoBehaviour
     [field: SerializeField] public Slider FloodSlider { get; private set; }
     [field: SerializeField] public Slider FireSlider { get; private set; }
     [field: SerializeField] public IncidentData FireData { get; private set; }
+    [field: SerializeField] public TMP_Text BoatNameText { get; private set; }
     [field: SerializeField] public SerializableDictionary<Resource, TMP_Text> RessourceAmount { get; private set; }
     public Fight.Boat Boat { get; private set; }
     private int CurrentFireEnabledCount = 0;
@@ -18,6 +19,12 @@ public class BoatPlayerHUD : MonoBehaviour
     public void Initialize(Fight.Boat boat)
     {
         Boat = boat;
+
+        if (BoatNameText != null && boat.Seconds.Length > 0)
+        {
+            string firstCrewName = boat.Seconds[0].Data.Name;
+            BoatNameText.text = $"{firstCrewName}'s Boat";
+        }
 
         HitPointsSlider.maxValue = boat.HitPoints.Max;
         FloodSlider.maxValue = boat.FloodPoints.Max;
