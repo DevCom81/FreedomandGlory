@@ -8,7 +8,7 @@ namespace Fight
     {
         [field: SerializeField] public SecondData Data { get; private set; }
         [field: SerializeField] public Resource Resource { get; private set; }
-        private Boat Boat;
+        [NonSerialized] private Boat Boat;
 
         public event Action<Resource> ResourceSet;
 

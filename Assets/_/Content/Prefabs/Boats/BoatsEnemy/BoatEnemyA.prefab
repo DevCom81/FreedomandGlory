@@ -126,8 +126,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &4781665269235282100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,7 +142,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField:
   - {fileID: 8001433126513044693}
   - {fileID: 7393926875814765597}
@@ -602,8 +599,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &6275008570602789991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -620,7 +615,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField:
   - {fileID: 7450513837372915480}
   - {fileID: 3151842810563658083}
@@ -753,8 +747,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &7539370941164123727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -771,7 +763,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField:
   - {fileID: 2812939802208344967}
   - {fileID: 2665568288446168174}
@@ -1002,6 +993,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1944897068589541482}
   - component: {fileID: 1986454121851973993}
+  - component: {fileID: 2375135488410148018}
   m_Layer: 0
   m_Name: BoatEnemyA
   m_TagString: Untagged
@@ -1026,6 +1018,7 @@ Transform:
   - {fileID: 6299707613350565052}
   - {fileID: 4739231114091031131}
   - {fileID: 7586616158452807288}
+  - {fileID: 7965175299070943732}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1986454121851973993
@@ -1045,6 +1038,29 @@ MonoBehaviour:
   - {fileID: 6275008570602789991}
   - {fileID: 7539370941164123727}
   - {fileID: 4781665269235282100}
+<<<<<<< Updated upstream
+  <AiBoatComponent>k__BackingField: {fileID: 2375135488410148018}
+  <MeshRenderersToHide>k__BackingField: []
+--- !u!114 &2375135488410148018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5645839179245750330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363f166bc8e548858d0634c17e3cdade, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <ShootMinInterval>k__BackingField: 6
+  <ShootMaxInterval>k__BackingField: 16
+  <MaintenanceCheckInterval>k__BackingField: 2
+  <EnableMaintenanceAI>k__BackingField: 1
+=======
+  <AiBoatComponent>k__BackingField: {fileID: 0}
+  <MeshRenderersToHide>k__BackingField: []
+>>>>>>> Stashed changes
 --- !u!1 &5753561946092584706
 GameObject:
   m_ObjectHideFlags: 0
@@ -1167,8 +1183,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &774054831499263406
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1185,7 +1199,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField: []
   <IncidentComponent>k__BackingField: []
   <ZoneCollider>k__BackingField: {fileID: 0}
@@ -1296,6 +1309,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &5969786392799583835
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7965175299070943732}
+  m_Layer: 0
+  m_Name: CrewSlots
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7965175299070943732
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5969786392799583835}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.97, y: 0, z: -9.74}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1944897068589541482}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7102684320509179918
 GameObject:
   m_ObjectHideFlags: 0

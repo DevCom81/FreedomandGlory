@@ -51,8 +51,10 @@ namespace Narration
         {
             if (Input.GetKeyUp("space")||Input.GetMouseButtonUp(0))
             {
-                if (!CurrentPassageIsChoice)
-                    ReadPassage(Passages[NextPassageID]);
+                if (!CurrentPassageIsChoice && !string.IsNullOrEmpty(NextPassageID))
+                {
+                    ReadPassage(NextPassageID);
+                }
             }
         }
 
@@ -77,6 +79,20 @@ namespace Narration
         
         public void ReadPassage(string passageID)
         {
+            if (string.IsNullOrEmpty(passageID))
+            {
+                UnityEngine.Debug.LogWarning($"[NarrationManager] Attempted to read passage with empty or null ID. Falling back to start passage.");
+                ReadPassage(GetStartPassage());
+                return;
+            }
+
+            if (!Passages.ContainsKey(passageID))
+            {
+                UnityEngine.Debug.LogWarning($"[NarrationManager] Passage ID '{passageID}' not found in Passages dictionary. Falling back to start passage.");
+                ReadPassage(GetStartPassage());
+                return;
+            }
+
             ReadPassage(Passages[passageID]);
         }
         public void ReadPassage(PassageRawData nextPassage)
@@ -229,12 +245,28 @@ namespace Narration
                     if (NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        ReadPassage(NarrationData.BattleResult.DefeatPassageID);
+                        if (!string.IsNullOrEmpty(NarrationData.BattleResult.DefeatPassageID))
+                        {
+                            ReadPassage(NarrationData.BattleResult.DefeatPassageID);
+                        }
+                        else
+                        {
+                            UnityEngine.Debug.LogWarning("[NarrationManager] DefeatPassageID is empty. Falling back to start passage.");
+                            ReadPassage(GetStartPassage());
+                        }
                     }
                     else if (NarrationData.BattleResult.Result == EBattleResult.VICTORY)
                     {
                         NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        ReadPassage(NarrationData.BattleResult.VictoryPassageID);
+                        if (!string.IsNullOrEmpty(NarrationData.BattleResult.VictoryPassageID))
+                        {
+                            ReadPassage(NarrationData.BattleResult.VictoryPassageID);
+                        }
+                        else
+                        {
+                            UnityEngine.Debug.LogWarning("[NarrationManager] VictoryPassageID is empty. Falling back to start passage.");
+                            ReadPassage(GetStartPassage());
+                        }
                     }
                     else
                     {
@@ -299,8 +331,15 @@ namespace Narration
             CurrentPassage.body = _buffer.ToString();
             if (CurrentPassage.tags.Contains("e:Battle"))
             {
-                NarrationData.BattleResult.VictoryPassageID = _links.First().Value;
-                NarrationData.BattleResult.DefeatPassageID = _links.Last().Value;
+                if (_links.Count >= 2)
+                {
+                    NarrationData.BattleResult.VictoryPassageID = _links.First().Value;
+                    NarrationData.BattleResult.DefeatPassageID = _links.Last().Value;
+                }
+                else
+                {
+                    UnityEngine.Debug.LogWarning($"[NarrationManager] Battle passage requires at least 2 links (victory and defeat), but found {_links.Count}. Passage ID: {CurrentPassage.PassageID}");
+                }
             }
             if (_links.Count == 1)
             {
@@ -308,9 +347,17 @@ namespace Narration
                 NextPassageID = _links.First().Value;
                 PassageDisplayer.ResetChoices();
             }
-            else
+            else if (_links.Count > 1)
             {
                 PassageDisplayer.SetChoices(_links);
+            }
+            else
+            {
+                // No links found - this might be an ending passage
+                UnityEngine.Debug.LogWarning($"[NarrationManager] No links found in passage '{CurrentPassage.PassageID}'. This might be an ending passage.");
+                CurrentPassageIsChoice = false;
+                NextPassageID = null;
+                PassageDisplayer.ResetChoices();
             }
         }
 

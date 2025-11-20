@@ -16,7 +16,7 @@ namespace Fight
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
         [field: SerializeField, NonSerialized] public List<Zone> AdjacentZones { get; private set; } = new();
-        public Boat Boat { get; private set; }
+        [field: NonSerialized] public Boat Boat { get; private set; }
 
         public Zone(ZoneData dataZone, Boat boat = null)
         {
