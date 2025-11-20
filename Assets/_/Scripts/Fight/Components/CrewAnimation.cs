@@ -40,12 +40,12 @@ public class CrewAnimation : MonoBehaviour
         // Vérifie que le paramètre Velocity existe avant de le modifier
         if (Animator.parameters != null)
         {
-            foreach (var param in Animator.parameters)
+            foreach (AnimatorControllerParameter param in Animator.parameters)
             {
                 if (param.nameHash == _velocityHash)
                 {
                     Animator.SetFloat(_velocityHash, Velocity);
-                    return;
+                    break;
                 }
             }
         }
@@ -93,13 +93,11 @@ public class CrewAnimation : MonoBehaviour
         if (Animator == null || !Animator.isActiveAndEnabled)
             return;
             
-        if (_currentAnimationHash != animationHash)
+        if (_currentAnimationHash != animationHash && Animator.runtimeAnimatorController != null)
         {
-            _currentAnimationHash = animationHash;
-            // Utilise try-catch pour éviter l'erreur "Parameter does not exist"
-            // si l'animation n'existe pas dans l'Animator Controller
             try
             {
+                _currentAnimationHash = animationHash;
                 Animator.CrossFadeInFixedTime(animationHash, .5f);
             }
             catch (System.Exception e)

@@ -47,9 +47,9 @@ namespace BattleShip
                 }
                 else
                 {
-                    // Aller au point dancrage de la tche si dfini
+                    // Aller au point d'ancrage de la tâche si défini
                     position = TaskAssigned.AnchorSecondStartTask ? TaskAssigned.AnchorSecondStartTask.position : position;
-                    // Fin de la dpendance aux triggers: pas de ResetCollider()
+                    // Fin de la dépendance aux triggers: pas de ResetCollider()
                 }
             }
 
@@ -64,13 +64,13 @@ namespace BattleShip
 
             if (TaskAssigned)
             {
-                // Dmarrer la tche automatiquement larrive (plus de trigger requis)
+                // Démarrer la tâche automatiquement à l'arrivée (plus de trigger requis)
                 if (!TaskAssigned.Task.Started)
                 {
                     TaskAssigned.OnInterractTask();
                 }
 
-                // Sorienter vers lancre si prsente
+                // S'orienter vers l'ancre si présente
                 TaskAssigned.LookAtAnchor();
             }
             else
