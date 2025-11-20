@@ -17,6 +17,7 @@ public class CrewAnimation : MonoBehaviour
 
     void Update()
     {
+<<<<<<< Updated upstream
         // ============================================================================================
         // MODIFICATION : Ajout de vérifications pour éviter les erreurs d'animation
         // ============================================================================================
@@ -28,6 +29,10 @@ public class CrewAnimation : MonoBehaviour
         if (Animator == null || !Animator.isActiveAndEnabled)
             return;
             
+=======
+        if (Animator == null) return;
+
+>>>>>>> Stashed changes
         if (ToWalk && Velocity < MaxVelocity)
         {
             Velocity += Time.deltaTime * Acceleration;
@@ -37,15 +42,19 @@ public class CrewAnimation : MonoBehaviour
             Velocity -= Time.deltaTime * Deceleration;
         }
 
+<<<<<<< Updated upstream
         // Vérifie que le paramètre Velocity existe avant de le modifier
+=======
+        // Only set the parameter if it exists in the animator controller
+>>>>>>> Stashed changes
         if (Animator.parameters != null)
         {
-            foreach (var param in Animator.parameters)
+            foreach (AnimatorControllerParameter param in Animator.parameters)
             {
                 if (param.nameHash == _velocityHash)
                 {
                     Animator.SetFloat(_velocityHash, Velocity);
-                    return;
+                    break;
                 }
             }
         }
@@ -82,6 +91,7 @@ public class CrewAnimation : MonoBehaviour
 
     public void SwitchToAnimation(int animationHash)
     {
+<<<<<<< Updated upstream
         // ============================================================================================
         // MODIFICATION : Ajout de protection contre les erreurs d'animation manquantes
         // ============================================================================================
@@ -93,17 +103,19 @@ public class CrewAnimation : MonoBehaviour
         if (Animator == null || !Animator.isActiveAndEnabled)
             return;
             
-        if (_currentAnimationHash != animationHash)
+        if (_currentAnimationHash != animationHash && Animator.runtimeAnimatorController != null)
+=======
+        if (_currentAnimationHash != animationHash && Animator != null && Animator.runtimeAnimatorController != null)
+>>>>>>> Stashed changes
         {
-            _currentAnimationHash = animationHash;
-            // Utilise try-catch pour éviter l'erreur "Parameter does not exist"
-            // si l'animation n'existe pas dans l'Animator Controller
             try
             {
+                _currentAnimationHash = animationHash;
                 Animator.CrossFadeInFixedTime(animationHash, .5f);
             }
             catch (System.Exception e)
             {
+<<<<<<< Updated upstream
                 // Si l'animation n'existe pas, on utilise l'animation Movement par défaut
                 Debug.LogWarning($"Animation with hash {animationHash} not found in Animator Controller ({Animator.name}). Error: {e.Message}. Using Movement animation instead.");
                 try
@@ -114,6 +126,9 @@ public class CrewAnimation : MonoBehaviour
                 {
                     // Si même Movement n'existe pas, on ignore silencieusement
                 }
+=======
+                Debug.LogWarning($"Failed to play animation with hash {animationHash} on {gameObject.name}. The animation state may not exist in the Animator Controller. Error: {e.Message}");
+>>>>>>> Stashed changes
             }
         }
     }

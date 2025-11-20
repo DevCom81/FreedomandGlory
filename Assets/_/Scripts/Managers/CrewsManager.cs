@@ -13,11 +13,14 @@ public class CrewsManager : SystemManager
     [field: SerializeField] public Transform EnemyCrewsParent { get; private set; }
     private Dictionary<GameObject, CrewComponent> _crews = new();
     private List<CrewComponent> _enemyCrews = new();
+<<<<<<< Updated upstream
 
     [field: SerializeField] private KeyCode _nextCrewKey = KeyCode.RightArrow;
     [field: SerializeField] private KeyCode _previousCrewKey = KeyCode.LeftArrow;
 
     private int _currentCrewIndex = -1;
+=======
+>>>>>>> Stashed changes
 
     public override void Initialize(SystemGameManager gameManager)
     {
@@ -69,6 +72,7 @@ public class CrewsManager : SystemManager
             if (EnemyCrewsParent == null)
                 Debug.LogWarning($"[CrewsManager] EnemyCrewsParent is not assigned. Enemy crews will not be instantiated.");
         }
+<<<<<<< Updated upstream
     }
 
     private void Update()
@@ -161,6 +165,8 @@ public class CrewsManager : SystemManager
 
         var selectionManager = GameManager.GetManager<SelectionManager>();
         selectionManager.Select(selectable);
+=======
+>>>>>>> Stashed changes
     }
 
     public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)
@@ -289,4 +295,8 @@ public class CrewsManager : SystemManager
     {
         return _enemyCrews.ToArray();
     }
+<<<<<<< Updated upstream
 }
+=======
+}
+>>>>>>> Stashed changes

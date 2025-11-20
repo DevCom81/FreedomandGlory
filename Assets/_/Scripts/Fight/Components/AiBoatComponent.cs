@@ -18,8 +18,13 @@ namespace Fight
         
         [Header("Maintenance - Gestion des incidents")]
         [field: SerializeField] public float MaintenanceCheckInterval { get; private set; } = 2f;
+<<<<<<< Updated upstream
         [field: SerializeField] public bool EnableMaintenanceAI { get; private set; } = true;
-        private float MaintenanceCheckTimer { get; set; }
+        private float _maintenanceCheckTimer;
+=======
+        [field: SerializeField] public float MaintenanceCheckTimer { get; private set; }
+        [field: SerializeField] public bool EnableMaintenanceAI { get; private set; } = true;
+>>>>>>> Stashed changes
         
         private BoatComponent _boatComponent;
         private Boat _boat;
@@ -37,14 +42,23 @@ namespace Fight
             if (_gameManager != null && _gameManager.GameState != null)
             {
                 // Déterminer si c'est le bateau joueur ou ennemi
+<<<<<<< Updated upstream
                 var boatsManager = _gameManager.GetManager<BoatsManager>();
                 bool isEnemyBoat = boatsManager != null && boatComponent == boatsManager.BoatComponentEnemy;
                 _boat = isEnemyBoat ? _gameManager.GameState.BoatEnnemy : _gameManager.GameState.BoatPlayer;
+=======
+                bool isPlayerBoat = boatComponent == _gameManager.GetManager<BoatsManager>()?.BoatComponentPlayer;
+                _boat = isPlayerBoat ? _gameManager.GameState.BoatPlayer : _gameManager.GameState.BoatEnnemy;
+>>>>>>> Stashed changes
             }
             
             timeManager.TimeUpdated += OnTimeUpdated;
             ShootTimer = GetRandomShootInterval();
+<<<<<<< Updated upstream
+            _maintenanceCheckTimer = MaintenanceCheckInterval;
+=======
             MaintenanceCheckTimer = MaintenanceCheckInterval;
+>>>>>>> Stashed changes
 
             // Récupérer tous les canons
             _taskCanons = boatComponent.TaskComponents.Values
@@ -68,11 +82,19 @@ namespace Fight
             // Gestion de la maintenance
             if (EnableMaintenanceAI)
             {
+<<<<<<< Updated upstream
+                _maintenanceCheckTimer -= deltaTime;
+                if (_maintenanceCheckTimer <= 0f)
+                {
+                    HandleMaintenance();
+                    _maintenanceCheckTimer = MaintenanceCheckInterval;
+=======
                 MaintenanceCheckTimer -= deltaTime;
                 if (MaintenanceCheckTimer <= 0f)
                 {
                     HandleMaintenance();
                     MaintenanceCheckTimer = MaintenanceCheckInterval;
+>>>>>>> Stashed changes
                 }
             }
         }

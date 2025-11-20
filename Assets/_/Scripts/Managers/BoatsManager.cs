@@ -10,6 +10,20 @@ public class BoatsManager : SystemManager
     {
         base.Initialize(gameManager);
 
+        // Auto-assign BoatComponentEnemy if not set
+        if (BoatComponentEnemy == null)
+        {
+            BoatComponentEnemy = FindBoatComponentEnemy();
+            if (BoatComponentEnemy == null)
+            {
+                Debug.LogError("[BoatsManager] BoatComponentEnemy is not assigned and could not be found automatically! Please assign it in the inspector.");
+            }
+            else
+            {
+                Debug.Log($"[BoatsManager] BoatComponentEnemy auto-assigned: {BoatComponentEnemy.name}");
+            }
+        }
+
         Fight.Boat playerBoat = gameManager.GameState.BoatPlayer;
         Fight.Boat enemyBoat = gameManager.GameState.BoatEnnemy;
 
@@ -63,5 +77,40 @@ public class BoatsManager : SystemManager
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Trouve automatiquement le BoatComponent du bateau ennemi dans la scène.
+    /// </summary>
+    private BoatComponent FindBoatComponentEnemy()
+    {
+        // Chercher tous les BoatComponent dans la scène
+        BoatComponent[] allBoatComponents = FindObjectsOfType<BoatComponent>();
+        
+        // Si BoatComponentPlayer est assigné, exclure celui-ci
+        foreach (var boatComponent in allBoatComponents)
+        {
+            if (boatComponent != BoatComponentPlayer)
+            {
+                // Vérifier si c'est probablement le bateau ennemi (nom contient "Enemy" ou "Ennemy")
+                if (boatComponent.name.Contains("Enemy") || boatComponent.name.Contains("Ennemy") || 
+                    boatComponent.transform.parent != null && 
+                    (boatComponent.transform.parent.name.Contains("Enemy") || boatComponent.transform.parent.name.Contains("Ennemy")))
+                {
+                    return boatComponent;
+                }
+            }
+        }
+        
+        // Si aucun n'a été trouvé avec le nom, retourner le premier qui n'est pas le joueur
+        foreach (var boatComponent in allBoatComponents)
+        {
+            if (boatComponent != BoatComponentPlayer)
+            {
+                return boatComponent;
+            }
+        }
+        
+        return null;
     }
 }
