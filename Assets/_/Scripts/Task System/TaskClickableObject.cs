@@ -1,12 +1,6 @@
 using System;
 using UnityEngine;
 
-public enum TaskState
-{
-    None,
-    InProgress,
-    Completed
-}
 
 public class TaskClickableObject : MonoBehaviour
 {
@@ -25,7 +19,7 @@ public class TaskClickableObject : MonoBehaviour
 
     private float timer = 0f;
     public event Action ObjectDisabled;
-    public TaskState CurrentTaskState { get; private set; } = TaskState.None;
+    public bool isOccupied { get; private set; } = false;
 
     void Awake()
     {
@@ -43,7 +37,7 @@ public class TaskClickableObject : MonoBehaviour
 
     private void Update()
     {
-        if (CurrentTaskState == TaskState.InProgress)
+        if (isOccupied)
         {
             timer += Time.deltaTime;
             if (timer >= taskTime)
@@ -73,13 +67,13 @@ public class TaskClickableObject : MonoBehaviour
     {
         Debug.Log($"Beginning task: {action}");
         timer = 0f;
-        CurrentTaskState = TaskState.InProgress;
+        isOccupied = true;
     }
 
     public void EndTask()
     {
         timer = 0f;
-        CurrentTaskState = TaskState.None;
+        isOccupied = false;
         OnTaskEnd?.Invoke();
     }
 

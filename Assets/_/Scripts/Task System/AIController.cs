@@ -4,6 +4,7 @@ using System.Collections;
 
 public class AIController : MonoBehaviour
 {
+    public bool isOccupied { get; private set; } = false;
     private NavMeshAgent agent;
     private ObjectAction currentAction;
     private bool isMoving = false;
@@ -21,6 +22,9 @@ public class AIController : MonoBehaviour
     // Initiates movement to the specified destination and sets the action to perform upon arrival
     public void MoveTo(Vector3 destination, ObjectAction action, TaskClickableObject obj)
     {
+        if (isOccupied)
+            return;
+
         currentAction = action;
         currentObject = obj;
         agent.SetDestination(destination);
@@ -40,7 +44,7 @@ public class AIController : MonoBehaviour
     {
         while (isMoving)
         {
-            if (currentObject && currentObject.CurrentTaskState != TaskState.None)
+            if (currentObject && currentObject.isOccupied)
             {
                 CancelAction();
             }
@@ -71,8 +75,10 @@ public class AIController : MonoBehaviour
         {
             if (currentObject.forceRotate)
                 transform.rotation = currentObject.targetPosition.rotation;
+
             currentObject.BeginTask();
             currentObject.OnTaskEnd += PerformAction;
+            isOccupied = true;
         }
     }
 
@@ -80,6 +86,8 @@ public class AIController : MonoBehaviour
     private void PerformAction()
     {
         currentObject.OnTaskEnd -= PerformAction;
+        isOccupied = false;
+
         switch (currentAction)
         {
             // Actions "PickCannonball"
