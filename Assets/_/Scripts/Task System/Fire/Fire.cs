@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-[RequireComponent(typeof(ClickableObject))]
+[RequireComponent(typeof(TaskClickableObject))]
 public class Fire : MonoBehaviour
 {
     [Header("Tiers")]
@@ -35,7 +35,7 @@ public class Fire : MonoBehaviour
     private GameObject _currentVfxInstance;
 
     private Coroutine _upgradeRoutine;
-    private ClickableObject _clickable;
+    private TaskClickableObject _clickable;
 
     private Fire _root;
     private readonly List<Fire> _children = new List<Fire>();
@@ -46,7 +46,7 @@ public class Fire : MonoBehaviour
     private void Awake()
     {
         // Setup ClickableObject
-        _clickable = GetComponent<ClickableObject>();
+        _clickable = GetComponent<TaskClickableObject>();
 
         if (_root == null) _root = this;
 

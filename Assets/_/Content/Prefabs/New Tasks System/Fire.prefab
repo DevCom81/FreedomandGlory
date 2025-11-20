@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 6156029735176144566}
   - component: {fileID: 8350209447225156316}
   - component: {fileID: 2079287518930921184}
-  - component: {fileID: 2585296805009270429}
   - component: {fileID: 2681066667407806703}
+  - component: {fileID: 62560343624252685}
   m_Layer: 0
   m_Name: Fire
   m_TagString: Untagged
@@ -114,24 +114,6 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
---- !u!114 &2585296805009270429
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1627200036480960176}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3fec6c5f090deb646bedd76256d565f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  <targetPosition>k__BackingField: {fileID: 0}
-  <action>k__BackingField: 6
-  <forceRotate>k__BackingField: 0
-  hoverSphere: {fileID: 2211421661590241282}
-  hoverSphereScale: 1.2
-  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
 --- !u!114 &2681066667407806703
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158,6 +140,25 @@ MonoBehaviour:
   vfxTierHighPrefab: {fileID: 3176878545676014182, guid: b03c051227947584f8c0b70dd2bf3f79,
     type: 3}
   vfxAnchor: {fileID: 3813814455215136979}
+--- !u!114 &62560343624252685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627200036480960176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476b16081f86d2c42abf948bac5960ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <targetPosition>k__BackingField: {fileID: 2862072259494636874}
+  <action>k__BackingField: 6
+  <forceRotate>k__BackingField: 0
+  hoverSphere: {fileID: 2211421661590241282}
+  hoverSphereScale: 1.2
+  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
+  taskTime: 1
 --- !u!1 &2156202427197814763
 GameObject:
   m_ObjectHideFlags: 0

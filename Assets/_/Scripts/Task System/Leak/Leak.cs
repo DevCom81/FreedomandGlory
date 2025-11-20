@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-[RequireComponent(typeof(ClickableObject))]
+[RequireComponent(typeof(TaskClickableObject))]
 public class Leak : MonoBehaviour
 {
     [Header("Tiers")]
