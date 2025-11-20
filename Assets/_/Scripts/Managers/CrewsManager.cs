@@ -13,7 +13,6 @@ public class CrewsManager : SystemManager
     [field: SerializeField] public Transform EnemyCrewsParent { get; private set; }
     private Dictionary<GameObject, CrewComponent> _crews = new();
     private List<CrewComponent> _enemyCrews = new();
-<<<<<<< Updated upstream
 
     [field: SerializeField] private KeyCode _nextCrewKey = KeyCode.RightArrow;
     [field: SerializeField] private KeyCode _previousCrewKey = KeyCode.LeftArrow;
@@ -70,7 +69,6 @@ public class CrewsManager : SystemManager
             if (EnemyCrewsParent == null)
                 Debug.LogWarning($"[CrewsManager] EnemyCrewsParent is not assigned. Enemy crews will not be instantiated.");
         }
-<<<<<<< Updated upstream
     }
 
     private void Update()
