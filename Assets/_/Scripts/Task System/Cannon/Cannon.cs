@@ -127,7 +127,7 @@ public class Cannon : MonoBehaviour
         else
         {
             // Instantiate a new VFX prefab
-            var go = Instantiate(muzzleVfxPrefab, firePoint.position, firePoint.rotation);
+            var go = Instantiate(muzzleVfxPrefab, firePoint.position, firePoint.rotation, transform);
             var systems = go.GetComponentsInChildren<ParticleSystem>(true);
             foreach (var ps in systems) ps.Play(true);
             Destroy(go, vfxAutoDestroy);
