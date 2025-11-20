@@ -4,19 +4,31 @@ using System.Collections;
 
 public class AIController : MonoBehaviour
 {
+    [Header("State")]
     public bool isOccupied { get; private set; } = false;
+
+    [Header("Navigation")]
     private NavMeshAgent agent;
-    private ObjectAction currentAction;
     private bool isMoving = false;
 
+    [Header("Action")]
+    private ObjectAction currentAction;
     private TaskClickableObject currentObject;
+
+    [Header("Inventory")]
     private CharacterInventory inventory;
+
+    [Header("Animation")]
+    [Tooltip("Animation controller for this crew member.")]
+    [SerializeField] private CrewAnimation crewAnimation;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         inventory = new CharacterInventory();
         inventory.Initialize(transform);
+        if (crewAnimation)
+            crewAnimation.SwitchToIdle();
     }
 
     // Initiates movement to the specified destination and sets the action to perform upon arrival
@@ -24,6 +36,9 @@ public class AIController : MonoBehaviour
     {
         if (isOccupied)
             return;
+
+        if (crewAnimation)
+            crewAnimation.SwitchToWalk();
 
         currentAction = action;
         currentObject = obj;
@@ -63,12 +78,18 @@ public class AIController : MonoBehaviour
         currentObject.ObjectDisabled -= CancelAction;
         isMoving = false;
         agent.ResetPath();
+        if (crewAnimation)
+            crewAnimation.SwitchToIdle();
         StopAllCoroutines();
     }
 
     private void StartAction()
     {
-        if (ObjectAction.None == currentAction) return;
+        if (ObjectAction.None == currentAction)
+        {
+            crewAnimation?.SwitchToIdle();
+            return;
+        }
 
         // Rotate the character if required
         if (currentObject)
@@ -79,6 +100,27 @@ public class AIController : MonoBehaviour
             currentObject.BeginTask();
             currentObject.OnTaskEnd += PerformAction;
             isOccupied = true;
+
+            if (crewAnimation)
+            {
+                // Play the appropriate animation based on the action
+                switch (currentAction)
+                {
+                    case ObjectAction.PickCannonball:
+                    case ObjectAction.PickPlank:
+                    case ObjectAction.PickWater:
+                    case ObjectAction.RepairShip:
+                    case ObjectAction.ExtinguishFire:
+                        crewAnimation.SwitchToTaskCollect();
+                        break;
+                    case ObjectAction.LoadCannon:
+                        crewAnimation.SwitchToTaskCanon();
+                        break;
+                    default:
+                        crewAnimation.SwitchToIdle();
+                        break;
+                }
+            }
         }
     }
 
@@ -87,6 +129,9 @@ public class AIController : MonoBehaviour
     {
         currentObject.OnTaskEnd -= PerformAction;
         isOccupied = false;
+
+        if (crewAnimation)
+            crewAnimation.SwitchToIdle();
 
         switch (currentAction)
         {
