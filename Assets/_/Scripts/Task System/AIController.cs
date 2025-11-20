@@ -14,7 +14,8 @@ public class AIController : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        inventory = GetComponent<CharacterInventory>();
+        inventory = new CharacterInventory();
+        inventory.Initialize(transform);
     }
 
     // Initiates movement to the specified destination and sets the action to perform upon arrival

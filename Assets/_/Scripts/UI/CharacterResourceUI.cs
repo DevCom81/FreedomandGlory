@@ -4,7 +4,7 @@ using Fight;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SecondResourceUI : MonoBehaviour
+public class CharacterResourceUI : MonoBehaviour
 {
     [SerializeField] private Image ResourceIcon;
 
@@ -13,13 +13,15 @@ public class SecondResourceUI : MonoBehaviour
         HideUI();
     }
 
-    public void Initialize(Second second)
+    public void Initialize(CharacterInventory character)
     {
-        second.ResourceSet += SetResourceIcon;
+        character.OnResourceChanged += resource => SetResourceIcon(ResourceUtils.GetResource(resource));
     }
 
+    // Sets the resource icon based on the provided resource
     private void SetResourceIcon(Resource resource)
     {
+        Debug.Log("Setting resource icon: " + (resource != null ? resource.Type.ToString() : "None"));
         if (resource && resource.Icon)
         {
             ShowUI();
