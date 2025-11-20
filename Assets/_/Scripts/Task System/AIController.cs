@@ -8,7 +8,7 @@ public class AIController : MonoBehaviour
     private ObjectAction currentAction;
     private bool isMoving = false;
 
-    private ClickableObject currentObject;
+    private TaskClickableObject currentObject;
     private CharacterInventory inventory;
 
     private void Awake()
@@ -19,7 +19,7 @@ public class AIController : MonoBehaviour
     }
 
     // Initiates movement to the specified destination and sets the action to perform upon arrival
-    public void MoveTo(Vector3 destination, ObjectAction action, ClickableObject obj)
+    public void MoveTo(Vector3 destination, ObjectAction action, TaskClickableObject obj)
     {
         currentAction = action;
         currentObject = obj;
@@ -40,10 +40,15 @@ public class AIController : MonoBehaviour
     {
         while (isMoving)
         {
+            if (currentObject && currentObject.CurrentTaskState != TaskState.None)
+            {
+                CancelAction();
+            }
+
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
             {
                 isMoving = false;
-                PerformAction();
+                StartAction();
             }
             yield return null;
         }
@@ -57,19 +62,24 @@ public class AIController : MonoBehaviour
         StopAllCoroutines();
     }
 
-    // Performs the action associated with the current object
-    private void PerformAction()
+    private void StartAction()
     {
-        if (inventory == null) return;
-
         if (ObjectAction.None == currentAction) return;
 
         // Rotate the character if required
-        if (currentObject && currentObject.forceRotate)
+        if (currentObject)
         {
-            transform.rotation = currentObject.targetPosition.rotation;
+            if (currentObject.forceRotate)
+                transform.rotation = currentObject.targetPosition.rotation;
+            currentObject.BeginTask();
+            currentObject.OnTaskEnd += PerformAction;
         }
+    }
 
+    // Performs the action associated with the current object
+    private void PerformAction()
+    {
+        currentObject.OnTaskEnd -= PerformAction;
         switch (currentAction)
         {
             // Actions "PickCannonball"

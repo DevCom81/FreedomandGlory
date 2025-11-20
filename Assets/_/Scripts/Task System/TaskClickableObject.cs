@@ -1,8 +1,16 @@
 using System;
 using UnityEngine;
 
-public class ClickableObject : MonoBehaviour
+public enum TaskState
 {
+    None,
+    InProgress,
+    Completed
+}
+
+public class TaskClickableObject : MonoBehaviour
+{
+    public event Action OnTaskEnd;
     [field : SerializeField] public Transform targetPosition { get; private set; }
 
     [field : SerializeField] public ObjectAction action { get; private set; }
@@ -13,8 +21,11 @@ public class ClickableObject : MonoBehaviour
     [SerializeField] private GameObject hoverSphere;
     [SerializeField] private float hoverSphereScale = 1.2f;
     [SerializeField] private Vector3 hoverSphereOffset = new Vector3(0f, 0.5f, 0f);
+    [SerializeField] private float taskTime;
 
+    private float timer = 0f;
     public event Action ObjectDisabled;
+    public TaskState CurrentTaskState { get; private set; } = TaskState.None;
 
     void Awake()
     {
@@ -28,6 +39,18 @@ public class ClickableObject : MonoBehaviour
     {
         SetHover(false);
         ObjectDisabled?.Invoke();
+    }
+
+    private void Update()
+    {
+        if (CurrentTaskState == TaskState.InProgress)
+        {
+            timer += Time.deltaTime;
+            if (timer >= taskTime)
+            {
+                EndTask();
+            }
+        }
     }
 
     public void OnClick()
@@ -44,6 +67,20 @@ public class ClickableObject : MonoBehaviour
     public void OnHoverExit()
     {
         SetHover(false);
+    }
+
+    public void BeginTask()
+    {
+        Debug.Log($"Beginning task: {action}");
+        timer = 0f;
+        CurrentTaskState = TaskState.InProgress;
+    }
+
+    public void EndTask()
+    {
+        timer = 0f;
+        CurrentTaskState = TaskState.None;
+        OnTaskEnd?.Invoke();
     }
 
     // Sets the hover sphere active state

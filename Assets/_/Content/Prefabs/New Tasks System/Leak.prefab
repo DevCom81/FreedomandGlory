@@ -43,8 +43,8 @@ GameObject:
   - component: {fileID: 2769228445526968633}
   - component: {fileID: 6212263399388303732}
   - component: {fileID: 557776844431904218}
-  - component: {fileID: 141045819033990216}
   - component: {fileID: 7530236160438779409}
+  - component: {fileID: 1256513615480484322}
   m_Layer: 0
   m_Name: Leak
   m_TagString: Untagged
@@ -143,24 +143,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &141045819033990216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9134082490351559745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3fec6c5f090deb646bedd76256d565f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  <targetPosition>k__BackingField: {fileID: 0}
-  <action>k__BackingField: 4
-  <forceRotate>k__BackingField: 0
-  hoverSphere: {fileID: 966334415334194521}
-  hoverSphereScale: 1.2
-  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
 --- !u!114 &7530236160438779409
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -177,6 +159,25 @@ MonoBehaviour:
   tierScaleMultiplier: 1.5
   upgradeDelayMin: 5
   upgradeDelayMax: 10
+--- !u!114 &1256513615480484322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9134082490351559745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476b16081f86d2c42abf948bac5960ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <targetPosition>k__BackingField: {fileID: 4373380618512053848}
+  <action>k__BackingField: 4
+  <forceRotate>k__BackingField: 0
+  hoverSphere: {fileID: 966334415334194521}
+  hoverSphereScale: 1.2
+  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
+  taskTime: 1
 --- !u!1001 &7249584702453815608
 PrefabInstance:
   m_ObjectHideFlags: 0
