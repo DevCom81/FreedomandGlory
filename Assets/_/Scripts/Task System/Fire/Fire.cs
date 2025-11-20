@@ -22,6 +22,18 @@ public class Fire : MonoBehaviour
     [Tooltip("Chance (0-1) de tenter une propagation à tier 5.")]
     [SerializeField] private float spreadChanceAtTier5 = 0.4f;
 
+    [Header("VFX Prefabs par Tier")]
+    [Tooltip("Prefab utilisé aux tiers 1 et 2.")]
+    [SerializeField] private GameObject vfxTierLowPrefab;
+    [Tooltip("Prefab utilisé aux tiers 3 et 4.")]
+    [SerializeField] private GameObject vfxTierMidPrefab;
+    [Tooltip("Prefab utilisé au tier 5.")]
+    [SerializeField] private GameObject vfxTierHighPrefab;
+    [Tooltip("Point d'attache")]
+    [SerializeField] private Transform vfxAnchor;
+
+    private GameObject _currentVfxInstance;
+
     private Coroutine _upgradeRoutine;
     private ClickableObject _clickable;
 
@@ -41,6 +53,9 @@ public class Fire : MonoBehaviour
         }
 
         if (_root == null) _root = this;
+
+        // Initialisation visuelle
+        UpdateVisualForTier();
     }
 
     private void OnEnable()
@@ -54,6 +69,12 @@ public class Fire : MonoBehaviour
         // Stop upgrade routine
         if (_upgradeRoutine != null) StopCoroutine(_upgradeRoutine);
         _upgradeRoutine = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (FireSpawner.Instance != null)
+            FireSpawner.Instance.NotifyFireDestroyed(this);
     }
 
     // Starts the tier upgrade cycle if this fire is the root fire
@@ -89,6 +110,8 @@ public class Fire : MonoBehaviour
 
         currentTier++;
         Debug.Log($"Feu monté au tier {currentTier}");
+
+        UpdateVisualForTier();
 
         if (spawnSubFires)
         {
@@ -135,6 +158,8 @@ public class Fire : MonoBehaviour
         currentTier = 1;
 
         _root = root != null ? root : this;
+
+        UpdateVisualForTier();
     }
 
     // Attempts to spread the fire if at tier 5
@@ -169,6 +194,7 @@ public class Fire : MonoBehaviour
         }
 
         RemoveOneChildVisual();
+        UpdateVisualForTier();
 
         if (_upgradeRoutine == null && currentTier < 5)
         {
@@ -201,5 +227,39 @@ public class Fire : MonoBehaviour
             if (f != null) Destroy(f.gameObject);
         }
         _children.Clear();
+    }
+
+    // Gets the appropriate VFX prefab for the given tier
+    private GameObject GetPrefabForTier(int tier)
+    {
+        if (tier <= 2) return vfxTierLowPrefab;
+        if (tier <= 4) return vfxTierMidPrefab;
+        return vfxTierHighPrefab;
+    }
+
+    // Updates the visual effect based on the current tier
+    private void UpdateVisualForTier()
+    {
+        if (_currentVfxInstance != null)
+        {
+            Destroy(_currentVfxInstance);
+            _currentVfxInstance = null;
+        }
+
+        if (currentTier <= 0)
+        {
+            return;
+        }
+
+        GameObject prefab = GetPrefabForTier(currentTier);
+        if (prefab == null)
+        {
+            return;
+        }
+
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
+        _currentVfxInstance = Instantiate(prefab, anchor);
+        _currentVfxInstance.transform.localRotation = Quaternion.identity;
+        _currentVfxInstance.transform.localScale = Vector3.one;
     }
 }

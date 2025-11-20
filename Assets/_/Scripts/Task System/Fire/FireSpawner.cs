@@ -30,6 +30,8 @@ public class FireSpawner : MonoBehaviour
 
     private readonly List<Fire> _activeFires = new List<Fire>();
     private readonly Dictionary<Fire, ZoneGroup> _fireToGroup = new Dictionary<Fire, ZoneGroup>();
+    private readonly Dictionary<BoxCollider, Fire> _zoneOccupancy = new Dictionary<BoxCollider, Fire>();
+
     private Coroutine _spawnRoutine;
 
     private void Awake()
@@ -73,46 +75,68 @@ public class FireSpawner : MonoBehaviour
             if (_activeFires[i] == null) _activeFires.RemoveAt(i);
         }
 
-        var toRemove = new List<Fire>();
+        var toRemoveFires = new List<Fire>();
         foreach (var kvp in _fireToGroup)
         {
-            if (kvp.Key == null) toRemove.Add(kvp.Key);
+            if (kvp.Key == null) toRemoveFires.Add(kvp.Key);
         }
-        foreach (var k in toRemove)
+        foreach (var f in toRemoveFires)
         {
-            _fireToGroup.Remove(k);
+            _fireToGroup.Remove(f);
+        }
+
+        var toRemoveZones = new List<BoxCollider>();
+        foreach (var kvp in _zoneOccupancy)
+        {
+            if (kvp.Value == null) toRemoveZones.Add(kvp.Key);
+        }
+        foreach (var z in toRemoveZones)
+        {
+            _zoneOccupancy.Remove(z);
         }
     }
 
-    // Spawn a fire in a random valid group
+    // Check if a zone is free
+    private bool IsZoneFree(BoxCollider zone)
+    {
+        return zone != null && !_zoneOccupancy.ContainsKey(zone);
+    }
+
+    // Spawn a fire in a random available group
     private void SpawnFireInRandomGroup()
     {
         if (firePrefab == null || groups.Count == 0) return;
 
-        ZoneGroup group = null;
-        int guard = 0;
-        while (guard++ < 50 && group == null)
+        // Gather available groups with free main zones
+        var available = new List<ZoneGroup>();
+        foreach (var g in groups)
         {
-            var candidate = groups[Random.Range(0, groups.Count)];
-            if (candidate != null && candidate.mainZone != null)
-                group = candidate;
+            if (g != null && g.mainZone != null && IsZoneFree(g.mainZone))
+                available.Add(g);
         }
-        if (group == null) return;
+        if (available.Count == 0) return;
 
+        ZoneGroup group = available[Random.Range(0, available.Count)];
         Vector3 pos = RandomPointInBox(group.mainZone);
-        CreateFire(pos, group);
+        CreateFire(pos, group, group.mainZone);
     }
 
-    // Create a fire instance at the specified position and associate it with the given group
-    private void CreateFire(Vector3 position, ZoneGroup group)
+    // Create a fire at the given position, associated with the given group and zone
+    private void CreateFire(Vector3 position, ZoneGroup group, BoxCollider zoneUsed)
     {
         if (_activeFires.Count >= maxActiveFires) return;
+        if (zoneUsed != null && !IsZoneFree(zoneUsed)) return;
+
         GameObject go = Instantiate(firePrefab, position, Quaternion.identity);
         Fire fire = go.GetComponent<Fire>();
         if (fire != null)
         {
             _activeFires.Add(fire);
             _fireToGroup[fire] = group;
+            if (zoneUsed != null)
+            {
+                _zoneOccupancy[zoneUsed] = fire;
+            }
         }
     }
 
@@ -138,27 +162,50 @@ public class FireSpawner : MonoBehaviour
         ZoneGroup group = null;
         _fireToGroup.TryGetValue(source, out group);
 
-        // Try to use annex zones first
+        // try annex zones first
         if (group != null && group.annexZones != null && group.annexZones.Count > 0)
         {
-            BoxCollider annex = null;
-            int guard = 0;
-            while (guard++ < 50 && annex == null && group.annexZones.Count > 0)
+            var freeAnnexes = new List<BoxCollider>();
+            foreach (var a in group.annexZones)
             {
-                var candidate = group.annexZones[Random.Range(0, group.annexZones.Count)];
-                if (candidate != null) annex = candidate;
+                if (a != null && IsZoneFree(a))
+                    freeAnnexes.Add(a);
             }
 
-            if (annex != null)
+            if (freeAnnexes.Count > 0)
             {
+                var annex = freeAnnexes[Random.Range(0, freeAnnexes.Count)];
                 Vector3 pos = RandomPointInBox(annex);
-                CreateFire(pos, group);
+                CreateFire(pos, group, annex);
                 return;
             }
         }
 
+        // Fallback: local spread around source fire
         Vector2 circle = Random.insideUnitCircle * localSpreadRadius;
         Vector3 localPos = source.transform.position + new Vector3(circle.x, 0f, circle.y);
-        CreateFire(localPos, group);
+        CreateFire(localPos, group, null);
+    }
+
+    // Notify that a fire has been destroyed
+    public void NotifyFireDestroyed(Fire fire)
+    {
+        if (fire == null) return;
+        _activeFires.Remove(fire);
+        _fireToGroup.Remove(fire);
+
+        BoxCollider zoneToRemove = null;
+        foreach (var kvp in _zoneOccupancy)
+        {
+            if (kvp.Value == fire)
+            {
+                zoneToRemove = kvp.Key;
+                break;
+            }
+        }
+        if (zoneToRemove != null)
+        {
+            _zoneOccupancy.Remove(zoneToRemove);
+        }
     }
 }
