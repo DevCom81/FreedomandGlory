@@ -220,8 +220,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &2634115639198038879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -238,7 +236,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField: []
   <IncidentComponent>k__BackingField: []
   <ZoneCollider>k__BackingField: {fileID: 0}
@@ -252,6 +249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8659480410516237464}
   - component: {fileID: 5829461779968863724}
+  - component: {fileID: -8908536208628986419}
   m_Layer: 0
   m_Name: BoatEnemyD
   m_TagString: Untagged
@@ -297,6 +295,24 @@ MonoBehaviour:
   - {fileID: 7493051395985114947}
   - {fileID: 2634115639198038879}
   - {fileID: 4150478620993135679}
+  <AiBoatComponent>k__BackingField: {fileID: 0}
+  <MeshRenderersToHide>k__BackingField: []
+--- !u!114 &-8908536208628986419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2886265836673314589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363f166bc8e548858d0634c17e3cdade, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <ShootMinInterval>k__BackingField: 6
+  <ShootMaxInterval>k__BackingField: 16
+  <MaintenanceCheckInterval>k__BackingField: 2
+  <EnableMaintenanceAI>k__BackingField: 1
 --- !u!1 &3030101422068099080
 GameObject:
   m_ObjectHideFlags: 0
@@ -487,8 +503,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &4150478620993135679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -505,7 +519,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField: []
   <IncidentComponent>k__BackingField: []
   <ZoneCollider>k__BackingField: {fileID: 0}
@@ -726,8 +739,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &2381863510534254374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -744,7 +755,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField: []
   <IncidentComponent>k__BackingField: []
   <ZoneCollider>k__BackingField: {fileID: 0}
@@ -905,8 +915,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   <CrewsManager>k__BackingField: {fileID: 0}
-  CrewsToMove: []
-  Direction: {x: 0, y: 0, z: 0}
 --- !u!114 &7493051395985114947
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -923,7 +931,6 @@ MonoBehaviour:
     <DataZone>k__BackingField: {fileID: 0}
     <Tasks>k__BackingField: []
     <Incidents>k__BackingField: []
-    <AdjacentZones>k__BackingField: []
   <TaskComponent>k__BackingField: []
   <IncidentComponent>k__BackingField: []
   <ZoneCollider>k__BackingField: {fileID: 0}

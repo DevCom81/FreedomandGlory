@@ -9,12 +9,16 @@ public delegate void CallFunction(TaskComponent taskCanon);
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
+    [field: SerializeField] public GameObject CrewEnemyPrefab { get; private set; }
+    [field: SerializeField] public Transform EnemyCrewsParent { get; private set; }
     private Dictionary<GameObject, CrewComponent> _crews = new();
+    private List<CrewComponent> _enemyCrews = new();
 
     public override void Initialize(SystemGameManager gameManager)
     {
         base.Initialize(gameManager);
 
+        // Initialize player crews
         for (int i = 0; i < gameManager.GameState.BoatPlayer.Seconds.Length; i++)
         {
             CrewComponent crew = Crews[i];
@@ -22,6 +26,43 @@ public class CrewsManager : SystemManager
             GetManager<TriggersManager>().Register(crew.Collider);
             crew.Initialize(second);
             _crews.Add(crew.gameObject, crew);
+        }
+
+        // Initialize enemy crews using CrewEnemy prefab
+        if (CrewEnemyPrefab != null && EnemyCrewsParent != null)
+        {
+            Fight.Boat enemyBoat = gameManager.GameState.BoatEnnemy;
+            
+            for (int i = 0; i < enemyBoat.Seconds.Length; i++)
+            {
+                GameObject crewInstance = Instantiate(CrewEnemyPrefab, EnemyCrewsParent);
+                CrewComponent enemyCrew = crewInstance.GetComponent<CrewComponent>();
+                
+                // Try to find CrewComponent in children if not found on root
+                if (enemyCrew == null)
+                {
+                    enemyCrew = crewInstance.GetComponentInChildren<CrewComponent>();
+                }
+                
+                if (enemyCrew != null)
+                {
+                    Second second = enemyBoat.Seconds[i];
+                    enemyCrew.Initialize(second);
+                    _enemyCrews.Add(enemyCrew);
+                    _crews.Add(enemyCrew.gameObject, enemyCrew);
+                }
+                else
+                {
+                    Debug.LogError($"[CrewsManager] CrewEnemy prefab does not have a CrewComponent component! Prefab: {CrewEnemyPrefab.name}");
+                }
+            }
+        }
+        else
+        {
+            if (CrewEnemyPrefab == null)
+                Debug.LogWarning($"[CrewsManager] CrewEnemyPrefab is not assigned. Enemy crews will not be instantiated.");
+            if (EnemyCrewsParent == null)
+                Debug.LogWarning($"[CrewsManager] EnemyCrewsParent is not assigned. Enemy crews will not be instantiated.");
         }
     }
 
@@ -51,5 +92,13 @@ public class CrewsManager : SystemManager
 
         currentlySelected.transform.parent.TryGetComponent<CrewComponent>(out var crew);
         return crew;
+    }
+    
+    /// <summary>
+    /// Récupère tous les crews ennemis instanciés.
+    /// </summary>
+    public CrewComponent[] GetEnemyCrews()
+    {
+        return _enemyCrews.ToArray();
     }
 }

@@ -204,6 +204,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 51230976}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &77647608 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6452747895476047682, guid: 86131bcbfed673642b166b2dfb9fc5d8,
+    type: 3}
+  m_PrefabInstance: {fileID: 382139922}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363f166bc8e548858d0634c17e3cdade, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!43 &89963665
 Mesh:
   m_ObjectHideFlags: 0
@@ -882,6 +894,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &227715160
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 227715161}
+  m_Layer: 0
+  m_Name: CrewsEnemy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &227715161
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 227715160}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 356607188}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &264938146
 Mesh:
   m_ObjectHideFlags: 0
@@ -1762,6 +1805,10 @@ PrefabInstance:
     - {fileID: 7938420994069208647, guid: 86131bcbfed673642b166b2dfb9fc5d8, type: 3}
     - {fileID: 8119834315902214624, guid: 86131bcbfed673642b166b2dfb9fc5d8, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1944897068589541482, guid: 86131bcbfed673642b166b2dfb9fc5d8,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 227715161}
     - targetCorrespondingSourceObject: {fileID: 4739231114091031131, guid: 86131bcbfed673642b166b2dfb9fc5d8,
         type: 3}
       insertIndex: 1
@@ -3127,7 +3174,15 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 408055439270559435, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 704641995}
+    - targetCorrespondingSourceObject: {fileID: 408055439270559435, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 704641994}
   m_SourcePrefab: {fileID: 100100000, guid: 79f3bda73b0b79d4e91a7e65b08e78eb, type: 3}
 --- !u!114 &704641991 stripped
 MonoBehaviour:
@@ -3147,6 +3202,42 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 704641990}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &704641993 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 408055439270559435, guid: 79f3bda73b0b79d4e91a7e65b08e78eb,
+    type: 3}
+  m_PrefabInstance: {fileID: 704641990}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &704641994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 704641993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f9e4c621adc8743a55a62cc2cde74e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <BoatComponentPlayer>k__BackingField: {fileID: 612888206}
+  <BoatComponentEnemy>k__BackingField: {fileID: 2091660178}
+--- !u!114 &704641995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 704641993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e8b20d0ee347b94eb877d311ac3b98e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <Crews>k__BackingField: []
+  <CrewEnemyPrefab>k__BackingField: {fileID: 7745630257076794853, guid: f2cf3a0df168a80408e67778d10ba8f8,
+    type: 3}
+  <EnemyCrewsParent>k__BackingField: {fileID: 227715161}
 --- !u!1 &724460064
 GameObject:
   m_ObjectHideFlags: 0
@@ -4192,6 +4283,11 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8054061016245945636, guid: 76c7dcaaba5c2a74492469b29aa88914,
+        type: 3}
+      propertyPath: <AiBoatComponent>k__BackingField
+      value: 
+      objectReference: {fileID: 77647608}
     - target: {fileID: 8231116316822311544, guid: 76c7dcaaba5c2a74492469b29aa88914,
         type: 3}
       propertyPath: m_Enabled
