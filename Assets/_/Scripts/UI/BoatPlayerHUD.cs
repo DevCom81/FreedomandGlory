@@ -12,9 +12,16 @@ public class BoatPlayerHUD : MonoBehaviour
     [field: SerializeField] public Slider FireSlider { get; private set; }
     [field: SerializeField] public IncidentData FireData { get; private set; }
     [field: SerializeField] public TMP_Text BoatNameText { get; private set; }
-    [field: SerializeField] public SerializableDictionary<Resource, TMP_Text> RessourceAmount { get; private set; }
+
+    [field: SerializeField] public SerializableDictionary<ResourceType, TMP_Text> RessourceAmount { get; private set; }
+
     public Fight.Boat Boat { get; private set; }
     private int CurrentFireEnabledCount = 0;
+
+    private void Update()
+    {
+        RefreshResourceUI();
+    }
 
     public void Initialize(Fight.Boat boat)
     {
@@ -33,7 +40,6 @@ public class BoatPlayerHUD : MonoBehaviour
         FloodSlider.value = boat.FloodPoints.Value;
 
         InitializeResourceUI();
-        boat.ResourceConsumed += (Resource r, int i) => UpdateResourceCounts(r, i);
 
         foreach (var zone in boat.Zones)
         {
@@ -68,10 +74,22 @@ public class BoatPlayerHUD : MonoBehaviour
 
     public void InitializeResourceUI()
     {
-        foreach (KeyValuePair<Resource, TMP_Text> ressourceAmount in RessourceAmount)
-        {
-            ressourceAmount.Value.text = Boat.GetResourceAmount(ressourceAmount.Key).ToString();
-        }
+        RefreshResourceUI();
+    }
+
+    // Refresh the resource UI based on ResourceManager values
+    private void RefreshResourceUI()
+    {
+        if (ResourceManager.Instance == null || RessourceAmount == null) return;
+
+        if (RessourceAmount.TryGetValue(ResourceType.Cannonball, out var cannonText))
+            cannonText.text = ResourceManager.Instance.boatCannonballs.ToString();
+
+        if (RessourceAmount.TryGetValue(ResourceType.Plank, out var plankText))
+            plankText.text = ResourceManager.Instance.boatPlanks.ToString();
+
+        if (RessourceAmount.TryGetValue(ResourceType.WaterBucket, out var waterText))
+            waterText.text = ResourceManager.Instance.boatWaterBuckets.ToString();
     }
 
     private void OnIncidentAdded(Incident incident)
@@ -92,14 +110,6 @@ public class BoatPlayerHUD : MonoBehaviour
                     FireSlider.value = 0;
                 }
             };
-        }
-    }
-
-    private void UpdateResourceCounts(Resource changedResource, int amount)
-    {
-        if (RessourceAmount.ContainsKey(changedResource))
-        {
-            RessourceAmount[changedResource].text = Boat.GetResourceAmount(changedResource).ToString();
         }
     }
 
