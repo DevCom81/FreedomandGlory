@@ -31,7 +31,10 @@ public class BoatComponent : MonoBehaviour
 
         foreach (var meshRenderer in MeshRenderersToHide)
         {
-            meshRenderer.enabled = false;
+            if (meshRenderer != null)
+                meshRenderer.enabled = false;   
+            else
+                throw new Exception($"{GetType()} - One of the MeshRenderer to hide is null in field {nameof(MeshRenderersToHide)}");
         }
 
         foreach (var zone in ZoneComponents)

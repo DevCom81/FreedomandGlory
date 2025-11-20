@@ -28,10 +28,14 @@ namespace Fight
             Task = task;
             SystemGameManager = gameManager;
             BoatOponent = boat;
+
             task.TaskCompleted += () =>
             {
-                CrewAssigned.TaskAssigned = null;
-                CrewAssigned = null;
+                if (CrewAssigned)
+                {
+                    CrewAssigned.TaskAssigned = null;
+                    CrewAssigned = null;
+                }
             };
 
             // ============================================================================================
@@ -61,9 +65,9 @@ namespace Fight
         }
 
         /// <summary>
-        /// Appelé lorsqu'un membre d'équipage (Crew 1 ou 2) entre dans le BoxCollider de la tâche.
-        /// Cette méthode est déclenchée automatiquement quand le crew entre dans le trigger,
-        /// après que le joueur ait sélectionné un Crew et cliqué sur la TaskPump.
+        /// Appelé lorsqu'un membre d'équipage (Crew 1 ou 2) arrive à destination de la tâche.
+        /// Cette méthode est déclenchée automatiquement quand le crew arrive à destination
+        /// (dans le nouveau système sans triggers), après que le joueur ait sélectionné un Crew et cliqué sur la TaskPump.
         /// </summary>
         public void OnInterractTask()
         {
@@ -76,28 +80,29 @@ namespace Fight
             // ============================================================================================
             // UTILITÉ : Cette section ajoute la fonctionnalité de réduction d'inondation lorsque
             //           le crew utilise la pompe (TaskPump). La réduction de 10 points se fait
-            //           uniquement quand le crew entre physiquement dans le BoxCollider, pas au clic.
+            //           quand le crew arrive à destination et que la tâche démarre (nouveau système sans triggers).
             //           La réduction peut être effectuée plusieurs fois pendant le combat : chaque fois
-            //           que le crew entre dans le trigger, la réduction se fait à nouveau.
-            //           Progression complète :
+            //           que le crew arrive à destination et démarre la tâche, la réduction se fait à nouveau.
+            //           Progression complète (nouveau système) :
             //           1. Le joueur sélectionne un Crew (1 ou 2)
             //           2. Le joueur clique sur la TaskPump
             //           3. Le Crew se déplace jusqu'à l'objet (grâce à InputsManager)
-            //           4. Le Crew entre dans le BoxCollider (cette méthode est appelée)
-            //           5. La réduction d'inondation s'effectue (10 points)
-            //           6. Si le crew sort et rentre à nouveau, la réduction se fait à nouveau
+            //           4. Le Crew arrive à destination (FinishMoving() retourne true)
+            //           5. OnInterractTask() est appelé automatiquement (nouveau système)
+            //           6. La réduction d'inondation s'effectue (10 points)
+            //           7. Si le crew repart et revient, la réduction se fait à nouveau
             // ============================================================================================
             bool isPump = IsPumpTask();
             if (isPump)
             {
                 // Pour la TaskPump, on permet plusieurs réductions pendant le combat
-                // Le flag est réinitialisé à chaque entrée dans le trigger
+                // Le flag est réinitialisé à chaque démarrage de tâche (nouveau système)
                 _hasReducedFloodForThisInteraction = false;
                 
                 if (SystemGameManager != null && SystemGameManager.GameState != null)
                 {
                     // Réduit l'inondation du bateau du joueur de 10 points
-                    // Cette réduction se fait à chaque fois que le crew entre dans le BoxCollider
+                    // Cette réduction se fait à chaque fois que le crew arrive à destination et démarre la tâche
                     float currentFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
                     SystemGameManager.GameState.BoatPlayer.DecreaseFloodPoints(10f);
                     float newFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
@@ -113,12 +118,12 @@ namespace Fight
             if (Task.DataTask.name.Contains("PickUp"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCollect();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else if (Task.DataTask.name.Contains("ShootCanon"))
             {
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
-                LookAtAcnhor();
+                LookAtAnchor();
             }
             else
             {
@@ -155,24 +160,37 @@ namespace Fight
         }
 
         /// <summary>
-        /// Appelé lorsque le crew sort du BoxCollider de la tâche.
+        /// Appelé lorsque le crew abandonne la tâche.
         /// Réinitialise le flag de réduction d'inondation pour permettre une nouvelle réduction
         /// lors de la prochaine interaction.
         /// </summary>
         public void OnAbortInterractTask()
         {
             Task.AbortTask();
-            CrewAssigned.TaskAssigned = null;
-            CrewAssigned = null;
+            if (CrewAssigned)
+            {
+                CrewAssigned.TaskAssigned = null;
+                CrewAssigned = null;
+            }
             // Réinitialise le flag pour permettre une nouvelle réduction lors de la prochaine interaction
             _hasReducedFloodForThisInteraction = false;
         }
 
-        public void LookAtAcnhor()
+        public void LookAtAnchor()
         {
             if (AnchorSecondStartTask && CrewAssigned)
             {
                 CrewAssigned.transform.rotation = AnchorSecondStartTask.rotation;
+            }
+        }
+
+        // Conserv� pour compatibilit� mais non utilis� si on ne veut plus de triggers
+        public void ResetCollider()
+        {
+            if (Trigger && Trigger.Collider)
+            {
+                Trigger.Collider.enabled = false;
+                Trigger.Collider.enabled = true;
             }
         }
     }
