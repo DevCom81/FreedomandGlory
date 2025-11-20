@@ -35,10 +35,6 @@ public class Fire : MonoBehaviour
     {
         // Setup ClickableObject
         _clickable = GetComponent<ClickableObject>();
-        if (_clickable != null)
-        {
-            _clickable.action = ObjectAction.ExtinguishFire;
-        }
 
         if (_root == null) _root = this;
     }

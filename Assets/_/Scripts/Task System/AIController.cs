@@ -26,6 +26,11 @@ public class AIController : MonoBehaviour
         agent.SetDestination(destination);
         isMoving = true;
 
+        if (currentObject)
+        {
+            currentObject.ObjectDisabled += CancelAction;
+        }
+
         StopAllCoroutines();
         StartCoroutine(CheckArrival());
     }
@@ -44,11 +49,22 @@ public class AIController : MonoBehaviour
         }
     }
 
+    private void CancelAction()
+    {
+        currentObject.ObjectDisabled -= CancelAction;
+        isMoving = false;
+        agent.ResetPath();
+        StopAllCoroutines();
+    }
+
     // Performs the action associated with the current object
     private void PerformAction()
     {
         if (inventory == null) return;
 
+        if (ObjectAction.None == currentAction) return;
+
+        // Rotate the character if required
         if (currentObject && currentObject.forceRotate)
         {
             transform.rotation = currentObject.targetPosition.rotation;

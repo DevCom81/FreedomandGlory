@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 
 public class ClickableObject : MonoBehaviour
 {
-    public Transform targetPosition;
-    public ObjectAction action;
+    [field : SerializeField] public Transform targetPosition { get; private set; }
+
+    [field : SerializeField] public ObjectAction action { get; private set; }
 
     [field : SerializeField] public bool forceRotate { get; private set; } = false;
 
@@ -12,16 +14,20 @@ public class ClickableObject : MonoBehaviour
     [SerializeField] private float hoverSphereScale = 1.2f;
     [SerializeField] private Vector3 hoverSphereOffset = new Vector3(0f, 0.5f, 0f);
 
+    public event Action ObjectDisabled;
+
     void Awake()
     {
         EnsureHoverSphere();
         SetHover(false);
-        targetPosition.gameObject.SetActive(false);
+        if (targetPosition.gameObject)
+            targetPosition.gameObject.SetActive(false);
     }
 
     void OnDisable()
     {
         SetHover(false);
+        ObjectDisabled?.Invoke();
     }
 
     public void OnClick()
@@ -77,6 +83,7 @@ public class ClickableObject : MonoBehaviour
 // Enum defining possible actions on clickable objects
 public enum ObjectAction
 {
+    None,
     PickCannonball,
     LoadCannon,
     PickPlank,

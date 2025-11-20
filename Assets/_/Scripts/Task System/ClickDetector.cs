@@ -20,9 +20,12 @@ public class ClickDetector : MonoBehaviour
             if (_hovered != null) _hovered.OnHoverEnter();
         }
 
-        if (Input.GetMouseButtonDown(0) && clickable != null)
+        if (Input.GetMouseButtonDown(1))
         {
-            clickable.OnClick();
+            if (_hovered)
+                _hovered.OnClick();
+            else
+                SelectionAIManager.Instance.SendOrder(hit.point, ObjectAction.None, null);
         }
     }
 

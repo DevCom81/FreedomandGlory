@@ -40,7 +40,7 @@ namespace Fight
                 {
                     flameArea.Flame.transform.localPosition = flameArea.Position + Utils.GetRandomPointInRadius(flameArea.Radius);
                 }
-                
+
                 flameArea.Flame.SetActive(newActive);
             }
         }
