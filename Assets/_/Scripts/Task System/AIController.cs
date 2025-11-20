@@ -8,7 +8,7 @@ public class AIController : MonoBehaviour
     private ObjectAction currentAction;
     private bool isMoving = false;
 
-    private GameObject currentObject;
+    private ClickableObject currentObject;
     private CharacterInventory inventory;
 
     private void Awake()
@@ -19,7 +19,7 @@ public class AIController : MonoBehaviour
     }
 
     // Initiates movement to the specified destination and sets the action to perform upon arrival
-    public void MoveTo(Vector3 destination, ObjectAction action, GameObject obj)
+    public void MoveTo(Vector3 destination, ObjectAction action, ClickableObject obj)
     {
         currentAction = action;
         currentObject = obj;
@@ -49,6 +49,11 @@ public class AIController : MonoBehaviour
     {
         if (inventory == null) return;
 
+        if (currentObject && currentObject.forceRotate)
+        {
+            transform.rotation = currentObject.targetPosition.rotation;
+        }
+
         switch (currentAction)
         {
             // Actions "PickCannonball"
@@ -62,7 +67,7 @@ public class AIController : MonoBehaviour
                 if (inventory.Use(ResourceType.Cannonball))
                 {
                     Debug.Log(name + " charge un canon.");
-                    Cannon cannon = currentObject != null ? currentObject.GetComponent<Cannon>() : null;
+                    Cannon cannon = currentObject ? currentObject.GetComponent<Cannon>() : null;
                     if (cannon != null) cannon.Fire();
                 }
                 break;

@@ -37,7 +37,7 @@ public class SelectionAIManager : MonoBehaviour
     }
 
     // Sends an order to the selected AI character
-    public void SendOrder(Vector3 position, ObjectAction action, GameObject targetObject)
+    public void SendOrder(Vector3 position, ObjectAction action, ClickableObject targetObject)
     {
         if (SelectedAI == null)
         {

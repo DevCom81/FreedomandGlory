@@ -5,6 +5,8 @@ public class ClickableObject : MonoBehaviour
     public Transform targetPosition;
     public ObjectAction action;
 
+    [field : SerializeField] public bool forceRotate { get; private set; } = false;
+
     [Header("Hover")]
     [SerializeField] private GameObject hoverSphere;
     [SerializeField] private float hoverSphereScale = 1.2f;
@@ -14,6 +16,7 @@ public class ClickableObject : MonoBehaviour
     {
         EnsureHoverSphere();
         SetHover(false);
+        targetPosition.gameObject.SetActive(false);
     }
 
     void OnDisable()
@@ -24,7 +27,7 @@ public class ClickableObject : MonoBehaviour
     public void OnClick()
     {
         // Send order to AI Manager
-        SelectionAIManager.Instance.SendOrder(targetPosition.position, action, this.gameObject);
+        SelectionAIManager.Instance.SendOrder(targetPosition.position, action, this);
     }
 
     public void OnHoverEnter()
