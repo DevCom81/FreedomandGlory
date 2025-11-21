@@ -14,14 +14,6 @@ namespace Fight
         public SystemGameManager SystemGameManager { get; private set; }
         public Boat BoatOponent { get; private set; }
         
-        // ============================================================================================
-        // MODIFICATION : Ajout d'un flag pour éviter les réductions multiples (désactivé pour TaskPump)
-        // ============================================================================================
-        // UTILITÉ : Ce flag empêche que la réduction d'inondation se déclenche plusieurs fois
-        //           lors d'une même interaction. Pour la TaskPump, on permet plusieurs réductions
-        //           pendant le combat (le flag est réinitialisé à chaque entrée dans le trigger).
-        // ============================================================================================
-        private bool _hasReducedFloodForThisInteraction = false;
 
         public virtual void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
         {
@@ -37,6 +29,21 @@ namespace Fight
                     CrewAssigned = null;
                 }
             };
+
+            // ============================================================================================
+            // MODIFICATION : Alignement de TaskPump sur le même schéma que les autres tâches
+            // ============================================================================================
+            // UTILITÉ : Pour TaskPump, la réduction d'inondation se fait maintenant dans TaskCompleted
+            //           au lieu de OnInterractTask(), alignant ainsi TaskPump sur le même modèle que
+            //           Extinguish (qui réduit l'intensité de l'incident) et RepairHole (qui répare la fuite).
+            //           Cela garantit que la réduction se fait uniquement quand la tâche est complétée,
+            //           après la progression du timer, et non pas immédiatement à l'entrée dans le trigger.
+            //           Compatible avec l'IA ennemie qui utilise TaskComponent de manière générique.
+            // ============================================================================================
+            if (IsPumpTask())
+            {
+                task.TaskCompleted += OnPumpTaskCompleted;
+            }
 
             // ============================================================================================
             // MODIFICATION : Initialisation automatique du Trigger si il est null
@@ -67,51 +74,13 @@ namespace Fight
         /// <summary>
         /// Appelé lorsqu'un membre d'équipage (Crew 1 ou 2) entre dans le BoxCollider de la tâche.
         /// Cette méthode est déclenchée automatiquement quand le crew entre dans le trigger,
-        /// après que le joueur ait sélectionné un Crew et cliqué sur la TaskPump.
+        /// après que le joueur ait sélectionné un Crew et cliqué sur la tâche.
         /// </summary>
         public void OnInterractTask()
         {
             if (CrewAssigned == null) return;
 
             Task.StartTask(CrewAssigned.Second);
-            
-            // ============================================================================================
-            // MODIFICATION : Réduction de l'inondation pour la TaskPump
-            // ============================================================================================
-            // UTILITÉ : Cette section ajoute la fonctionnalité de réduction d'inondation lorsque
-            //           le crew utilise la pompe (TaskPump). La réduction de 10 points se fait
-            //           uniquement quand le crew entre physiquement dans le BoxCollider, pas au clic.
-            //           La réduction peut être effectuée plusieurs fois pendant le combat : chaque fois
-            //           que le crew entre dans le trigger, la réduction se fait à nouveau.
-            //           Progression complète :
-            //           1. Le joueur sélectionne un Crew (1 ou 2)
-            //           2. Le joueur clique sur la TaskPump
-            //           3. Le Crew se déplace jusqu'à l'objet (grâce à InputsManager)
-            //           4. Le Crew entre dans le BoxCollider (cette méthode est appelée)
-            //           5. La réduction d'inondation s'effectue (10 points)
-            //           6. Si le crew sort et rentre à nouveau, la réduction se fait à nouveau
-            // ============================================================================================
-            bool isPump = IsPumpTask();
-            if (isPump)
-            {
-                // Pour la TaskPump, on permet plusieurs réductions pendant le combat
-                // Le flag est réinitialisé à chaque entrée dans le trigger
-                _hasReducedFloodForThisInteraction = false;
-                
-                if (SystemGameManager != null && SystemGameManager.GameState != null)
-                {
-                    // Réduit l'inondation du bateau du joueur de 10 points
-                    // Cette réduction se fait à chaque fois que le crew entre dans le BoxCollider
-                    float currentFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
-                    SystemGameManager.GameState.BoatPlayer.DecreaseFloodPoints(10f);
-                    float newFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
-                    Debug.Log($"[TaskPump] Réduction d'inondation : {currentFlood} -> {newFlood} (réduit de 10 points)");
-                }
-                else
-                {
-                    Debug.LogWarning($"[TaskPump] SystemGameManager ou GameState est null. Impossible de réduire l'inondation.");
-                }
-            }
             
             // Gestion des animations selon le type de tâche
             if (Task.DataTask.name.Contains("PickUp"))
@@ -124,6 +93,12 @@ namespace Fight
                 CrewAssigned.CrewAnimation.SwitchToTaskCanon();
                 LookAtAnchor();
             }
+            else if (IsPumpTask())
+            {
+                // Animation pour la pompe (identique à idle pour l'instant)
+                CrewAssigned.CrewAnimation.SwitchToIdle();
+                LookAtAnchor();
+            }
             else
             {
                 CrewAssigned.CrewAnimation.SwitchToIdle();
@@ -131,12 +106,12 @@ namespace Fight
         }
 
         // ============================================================================================
-        // MODIFICATION : Ajout de la méthode IsPumpTask
+        // MODIFICATION : Ajout de la méthode IsPumpTask et OnPumpTaskCompleted
         // ============================================================================================
-        // UTILITÉ : Cette méthode permet d'identifier si la tâche actuelle est une TaskPump.
-        //           Elle vérifie le nom du DataTask (ScriptableObject) et le nom du GameObject.
-        //           Cette détection est nécessaire pour appliquer la réduction d'inondation
-        //           uniquement à la pompe et pas aux autres tâches.
+        // UTILITÉ : Ces méthodes permettent d'identifier et de gérer TaskPump de manière alignée
+        //           avec les autres tâches (Extinguish, RepairHole). La réduction d'inondation
+        //           se fait maintenant dans TaskCompleted, comme pour les autres tâches qui modifient
+        //           l'état du bateau (Incident.DecreaseIntensity()).
         // ============================================================================================
         /// <summary>
         /// Vérifie si cette tâche est une TaskPump (pompe à eau).
@@ -159,9 +134,33 @@ namespace Fight
         }
 
         /// <summary>
+        /// Appelé lorsque la TaskPump est complétée.
+        /// Réduit l'inondation du bateau associé à la tâche (joueur ou ennemi).
+        /// Cette méthode est alignée sur le même schéma que Extinguish et RepairHole :
+        /// - Extinguish : réduit l'intensité de l'incident via Incident.DecreaseIntensity()
+        /// - RepairHole : réduit l'intensité de l'incident via Incident.DecreaseIntensity()
+        /// - PumpWater : réduit l'inondation du bateau via Boat.DecreaseFloodPoints()
+        /// </summary>
+        private void OnPumpTaskCompleted()
+        {
+            if (Task == null || Task.Boat == null)
+            {
+                Debug.LogWarning($"[TaskPump] Task ou Boat est null. Impossible de réduire l'inondation.");
+                return;
+            }
+
+            // Réduit l'inondation du bateau associé à la tâche (peut être joueur ou ennemi)
+            // Cela fonctionne automatiquement pour les deux grâce à Task.Boat
+            const float floodReductionAmount = 10f;
+            float currentFlood = Task.Boat.FloodPoints.Value;
+            Task.Boat.DecreaseFloodPoints(floodReductionAmount);
+            float newFlood = Task.Boat.FloodPoints.Value;
+            
+            Debug.Log($"[TaskPump] Réduction d'inondation pour {Task.Boat.DataBoat.name}: {currentFlood} -> {newFlood} (réduit de {floodReductionAmount} points)");
+        }
+
+        /// <summary>
         /// Appelé lorsque le crew sort du BoxCollider de la tâche.
-        /// Réinitialise le flag de réduction d'inondation pour permettre une nouvelle réduction
-        /// lors de la prochaine interaction.
         /// </summary>
         public void OnAbortInterractTask()
         {
@@ -171,8 +170,6 @@ namespace Fight
                 CrewAssigned.TaskAssigned = null;
                 CrewAssigned = null;
             }
-            // Réinitialise le flag pour permettre une nouvelle réduction lors de la prochaine interaction
-            _hasReducedFloodForThisInteraction = false;
         }
 
         public void LookAtAnchor()

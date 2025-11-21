@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 6796100614376319204}
   - component: {fileID: 3977008791257050459}
   - component: {fileID: 8448046660736141862}
-  - component: {fileID: 2158983875677906741}
   m_Layer: 0
   m_Name: ValkaPrefab
   m_TagString: Untagged
@@ -106,26 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57e8290c493300247ba40c2194c9d443, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  crewAnimation: {fileID: 2158983875677906741}
---- !u!114 &2158983875677906741
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3757796138559237332}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac9d1d8fc92b8294681cd13ed23c1dcf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  <Animator>k__BackingField: {fileID: 4710484905615048419}
-  Velocity: 0
-  Acceleration: 2
-  Deceleration: 2
-  MaxVelocity: 1
-  ToWalk: 0
-  ToIdle: 0
+  crewAnimation: {fileID: 6562635449359995779}
 --- !u!1001 &777537512845847785
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -212,6 +192,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 4710484905615048419}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: adc87dad60aeaca43bbae37576493ef4,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6562635449359995779}
   m_SourcePrefab: {fileID: 100100000, guid: adc87dad60aeaca43bbae37576493ef4, type: 3}
 --- !u!1 &435503286204404152 stripped
 GameObject:
@@ -229,7 +213,7 @@ Animator:
   m_GameObject: {fileID: 435503286204404152}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1df6f65cccb68394b9ae28bdc19e8e1d, type: 2}
+  m_Controller: {fileID: 9100000, guid: 7f9dc1c209cfe1740a377aae3ad9a076, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -241,6 +225,26 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6562635449359995779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 435503286204404152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac9d1d8fc92b8294681cd13ed23c1dcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <Animator>k__BackingField: {fileID: 4710484905615048419}
+  Velocity: 0
+  Acceleration: 2
+  Deceleration: 2
+  MaxVelocity: 1
+  ToWalk: 0
+  ToIdle: 0
+  waterBucket: {fileID: 0}
 --- !u!4 &955017395582978818 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: adc87dad60aeaca43bbae37576493ef4,

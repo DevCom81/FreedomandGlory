@@ -117,12 +117,16 @@ public class AIController : MonoBehaviour
                 case ObjectAction.PickCannonball:
                 case ObjectAction.PickPlank:
                 case ObjectAction.PickWater:
-                case ObjectAction.RepairShip:
-                case ObjectAction.ExtinguishFire:
                     crewAnimation.SwitchToTaskCollect();
                     break;
                 case ObjectAction.LoadCannon:
                     crewAnimation.SwitchToTaskCanon();
+                    break;
+                case ObjectAction.RepairShip:
+                    crewAnimation.SwitchToTaskRepair();
+                    break;
+                case ObjectAction.ExtinguishFire:
+                    crewAnimation.SwitchToTaskWater();
                     break;
                 default:
                     crewAnimation.SwitchToIdle();
