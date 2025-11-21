@@ -6,6 +6,7 @@ public class CrewAnimation : MonoBehaviour
     private int _currentAnimationHash;
     private int _animationMovementHash = Animator.StringToHash("Movement");
     private int _animationCollectHash = Animator.StringToHash("Collect");
+    private int _animationRepairHash = Animator.StringToHash("Repair");
     private int _animationCanonHash = Animator.StringToHash("ReloadingCanon");
     private int _velocityHash = Animator.StringToHash("Velocity");
     public float Velocity = 0;
@@ -78,6 +79,14 @@ public class CrewAnimation : MonoBehaviour
         ToIdle = false;
         
         SwitchToAnimation(_animationCanonHash);
+    }
+
+    public void SwitchToTaskRepair()
+    {
+        ToWalk = false;
+        ToIdle = false;
+
+        SwitchToAnimation(_animationRepairHash);
     }
 
     public void SwitchToAnimation(int animationHash)
