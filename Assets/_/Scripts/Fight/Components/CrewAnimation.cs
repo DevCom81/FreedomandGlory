@@ -17,6 +17,11 @@ public class CrewAnimation : MonoBehaviour
     public bool ToWalk;
     public bool ToIdle;
 
+    [Header("Instantiate Object")]
+    [SerializeField] private GameObject waterBucket;
+
+    private GameObject heldObject;
+
     void Update()
     {
         // ============================================================================================
@@ -96,6 +101,25 @@ public class CrewAnimation : MonoBehaviour
         ToIdle = false;
 
         SwitchToAnimation(_animationWaterHash);
+    }
+
+    public void InstantiateWaterBucket()
+    {
+        if (waterBucket != null && heldObject == null)
+        {
+            heldObject = Instantiate(waterBucket, transform);
+            heldObject.transform.localPosition = Vector3.zero;
+            heldObject.transform.localRotation = Quaternion.identity;
+        }
+    }
+
+    public void DestroyHeldObject()
+    {
+        if (heldObject != null)
+        {
+            Destroy(heldObject);
+            heldObject = null;
+        }
     }
 
     public void SwitchToAnimation(int animationHash)
