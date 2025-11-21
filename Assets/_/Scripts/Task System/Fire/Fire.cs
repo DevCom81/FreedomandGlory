@@ -105,7 +105,6 @@ public class Fire : MonoBehaviour
         if (currentTier >= 5) return;
 
         currentTier++;
-        Debug.Log($"Feu monté au tier {currentTier}");
 
         UpdateVisualForTier();
 
@@ -180,7 +179,6 @@ public class Fire : MonoBehaviour
         if (currentTier <= 0) return;
 
         currentTier--;
-        Debug.Log($"Feu éteint d'un tier. Nouveau tier: {currentTier}");
 
         if (currentTier <= 0)
         {

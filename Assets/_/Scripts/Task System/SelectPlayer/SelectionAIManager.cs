@@ -37,7 +37,7 @@ public class SelectionAIManager : MonoBehaviour
     }
 
     // Sends an order to the selected AI character
-    public void SendOrder(Vector3 position, ObjectAction action, TaskClickableObject targetObject)
+    public void SendOrder(TaskClickableObject targetObject)
     {
         if (SelectedAI == null)
         {
@@ -45,6 +45,17 @@ public class SelectionAIManager : MonoBehaviour
             return;
         }
 
-        SelectedAI.MoveTo(position, action, targetObject);
+        SelectedAI.MoveTo(targetObject);
+    }
+
+    public void SendOrder(Vector3 position)
+    {
+        if (SelectedAI == null)
+        {
+            Debug.LogWarning("Aucun personnage sélectionné !");
+            return;
+        }
+
+        SelectedAI.MoveTo(position);
     }
 }

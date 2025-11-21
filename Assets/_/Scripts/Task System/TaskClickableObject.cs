@@ -11,6 +11,8 @@ public class TaskClickableObject : MonoBehaviour
 
     [field : SerializeField] public bool forceRotate { get; private set; } = false;
 
+    [field : SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
+
     [Header("Hover")]
     [SerializeField] private GameObject hoverSphere;
     [SerializeField] private float hoverSphereScale = 1.2f;
@@ -50,7 +52,7 @@ public class TaskClickableObject : MonoBehaviour
     public void OnClick()
     {
         // Send order to AI Manager
-        SelectionAIManager.Instance.SendOrder(targetPosition.position, action, this);
+        SelectionAIManager.Instance.SendOrder(this);
     }
 
     public void OnHoverEnter()

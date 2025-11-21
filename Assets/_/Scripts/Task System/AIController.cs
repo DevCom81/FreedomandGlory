@@ -12,7 +12,6 @@ public class AIController : MonoBehaviour
     private bool isMoving = false;
 
     [Header("Action")]
-    private ObjectAction currentAction;
     private TaskClickableObject currentObject;
 
     [Header("Inventory")]
@@ -32,24 +31,34 @@ public class AIController : MonoBehaviour
     }
 
     // Initiates movement to the specified destination and sets the action to perform upon arrival
-    public void MoveTo(Vector3 destination, ObjectAction action, TaskClickableObject obj)
+    public void MoveTo(TaskClickableObject obj)
+    {
+        if (isOccupied)
+            return;
+
+        if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
+            return;
+
+        currentObject = obj;
+
+        if (obj)
+        {
+            currentObject.ObjectDisabled += CancelAction;
+        }
+
+        MoveTo(obj.targetPosition.position);
+    }
+
+    public void MoveTo(Vector3 position)
     {
         if (isOccupied)
             return;
 
         if (crewAnimation)
             crewAnimation.SwitchToWalk();
-
-        currentAction = action;
-        currentObject = obj;
-        agent.SetDestination(destination);
+        
+        agent.SetDestination(position);
         isMoving = true;
-
-        if (currentObject)
-        {
-            currentObject.ObjectDisabled += CancelAction;
-        }
-
         StopAllCoroutines();
         StartCoroutine(CheckArrival());
     }
@@ -85,41 +94,39 @@ public class AIController : MonoBehaviour
 
     private void StartAction()
     {
-        if (ObjectAction.None == currentAction)
+        if (!currentObject)
         {
             crewAnimation?.SwitchToIdle();
             return;
         }
 
         // Rotate the character if required
-        if (currentObject)
+
+        if (currentObject.forceRotate)
+            transform.rotation = currentObject.targetPosition.rotation;
+
+        currentObject.BeginTask();
+        currentObject.OnTaskEnd += PerformAction;
+        isOccupied = true;
+
+        if (crewAnimation)
         {
-            if (currentObject.forceRotate)
-                transform.rotation = currentObject.targetPosition.rotation;
-
-            currentObject.BeginTask();
-            currentObject.OnTaskEnd += PerformAction;
-            isOccupied = true;
-
-            if (crewAnimation)
+            // Play the appropriate animation based on the action
+            switch (currentObject.action)
             {
-                // Play the appropriate animation based on the action
-                switch (currentAction)
-                {
-                    case ObjectAction.PickCannonball:
-                    case ObjectAction.PickPlank:
-                    case ObjectAction.PickWater:
-                    case ObjectAction.RepairShip:
-                    case ObjectAction.ExtinguishFire:
-                        crewAnimation.SwitchToTaskCollect();
-                        break;
-                    case ObjectAction.LoadCannon:
-                        crewAnimation.SwitchToTaskCanon();
-                        break;
-                    default:
-                        crewAnimation.SwitchToIdle();
-                        break;
-                }
+                case ObjectAction.PickCannonball:
+                case ObjectAction.PickPlank:
+                case ObjectAction.PickWater:
+                case ObjectAction.RepairShip:
+                case ObjectAction.ExtinguishFire:
+                    crewAnimation.SwitchToTaskCollect();
+                    break;
+                case ObjectAction.LoadCannon:
+                    crewAnimation.SwitchToTaskCanon();
+                    break;
+                default:
+                    crewAnimation.SwitchToIdle();
+                    break;
             }
         }
     }
@@ -133,7 +140,7 @@ public class AIController : MonoBehaviour
         if (crewAnimation)
             crewAnimation.SwitchToIdle();
 
-        switch (currentAction)
+        switch (currentObject.action)
         {
             // Actions "PickCannonball"
             case ObjectAction.PickCannonball:
@@ -189,5 +196,7 @@ public class AIController : MonoBehaviour
                     Debug.Log(name + " prend un seau d'eau.");
                 break;
         }
+
+        currentObject = null;
     }
 }

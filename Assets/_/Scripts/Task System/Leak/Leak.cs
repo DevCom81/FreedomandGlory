@@ -49,7 +49,6 @@ public class Leak : MonoBehaviour
         if (currentTier >= 3) return;
         currentTier++;
         transform.localScale *= tierScaleMultiplier;
-        Debug.Log($"Fuite montée au tier {currentTier}");
     }
 
     public void Repair()
@@ -59,8 +58,6 @@ public class Leak : MonoBehaviour
 
         currentTier--;
         transform.localScale /= tierScaleMultiplier;
-
-        Debug.Log($"Réparation fuite: tier restant {currentTier}");
 
         if (currentTier <= 0)
         {
