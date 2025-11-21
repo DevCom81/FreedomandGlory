@@ -10,6 +10,7 @@ public class AIController : MonoBehaviour
     [Header("Navigation")]
     private NavMeshAgent agent;
     private bool isMoving = false;
+    private bool _hasTaskTarget = false;
 
     [Header("Action")]
     private TaskClickableObject currentObject;
@@ -29,6 +30,7 @@ public class AIController : MonoBehaviour
         crewAnimation?.SwitchToIdle();
     }
 
+    // Moves the agent to the specified TaskClickableObject
     public void MoveTo(TaskClickableObject obj)
     {
         if (isOccupied || obj == null || obj.targetPosition == null)
@@ -37,7 +39,6 @@ public class AIController : MonoBehaviour
         if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
             return;
 
-        // Nettoyage éventuel ancien objet
         if (currentObject != null)
         {
             currentObject.ObjectDisabled -= CancelAction;
@@ -46,15 +47,24 @@ public class AIController : MonoBehaviour
 
         currentObject = obj;
         currentObject.ObjectDisabled += CancelAction;
+        _hasTaskTarget = true;
 
-        MoveTo(obj.targetPosition.position);
+        StartMove(obj.targetPosition.position);
     }
 
+    // Moves the agent to the specified position without a task
     public void MoveTo(Vector3 position)
     {
         if (isOccupied)
             return;
 
+        _hasTaskTarget = false;
+        StartMove(position);
+    }
+
+    // Initiates movement to the specified position
+    private void StartMove(Vector3 position)
+    {
         crewAnimation?.SwitchToWalk();
         agent.SetDestination(position);
         isMoving = true;
@@ -67,15 +77,8 @@ public class AIController : MonoBehaviour
     {
         while (isMoving)
         {
-            // Si l'objet a disparu pendant le déplacement
-            if (currentObject == null)
-            {
-                isMoving = false;
-                crewAnimation?.SwitchToIdle();
-                yield break;
-            }
-
-            if (currentObject.isOccupied)
+            // Cancel if the target object is occupied
+            if (_hasTaskTarget && currentObject != null && currentObject.isOccupied)
             {
                 CancelAction();
                 yield break;
@@ -84,16 +87,19 @@ public class AIController : MonoBehaviour
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
             {
                 isMoving = false;
-                StartAction();
+                if (_hasTaskTarget && currentObject != null)
+                    StartAction();
+                else
+                    crewAnimation?.SwitchToIdle();
                 yield break;
             }
             yield return null;
         }
     }
 
+    // Cancels the current action and resets the state
     private void CancelAction()
     {
-        // Sécurisation contre NullReference
         if (currentObject != null)
         {
             currentObject.ObjectDisabled -= CancelAction;
@@ -102,12 +108,14 @@ public class AIController : MonoBehaviour
 
         isMoving = false;
         isOccupied = false;
+        _hasTaskTarget = false;
         agent.ResetPath();
         crewAnimation?.SwitchToIdle();
         StopAllCoroutines();
         currentObject = null;
     }
 
+    // Starts the action associated with the current object
     private void StartAction()
     {
         if (currentObject == null)
@@ -232,5 +240,6 @@ public class AIController : MonoBehaviour
         }
 
         currentObject = null;
+        _hasTaskTarget = false;
     }
 }

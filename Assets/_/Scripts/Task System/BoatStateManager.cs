@@ -73,7 +73,7 @@ public class BoatStateManager : MonoBehaviour
         if (amount <= 0f) return;
         var boat = GetBoat(side);
         float before = boat.waterAmount;
-        boat.waterAmount += amount;
+        boat.waterAmount = Mathf.Min(boat.maxWater, boat.waterAmount + amount);
         if (boat.waterAmount != before)
             OnWaterChanged?.Invoke(side, boat.waterAmount);
     }
