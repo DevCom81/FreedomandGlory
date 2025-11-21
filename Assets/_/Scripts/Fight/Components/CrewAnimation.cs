@@ -125,6 +125,8 @@ public class CrewAnimation : MonoBehaviour
                 try
                 {
                     Animator.CrossFadeInFixedTime(_animationMovementHash, .5f);
+                    ToIdle = true;
+                    ToWalk = false;
                 }
                 catch
                 {
