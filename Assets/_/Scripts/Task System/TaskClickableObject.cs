@@ -122,5 +122,6 @@ public enum ObjectAction
     PickPlank,
     RepairShip,
     PickWater,
-    ExtinguishFire
+    ExtinguishFire,
+    PumpWater
 }
