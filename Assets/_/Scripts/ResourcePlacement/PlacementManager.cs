@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum BarrelType
+{
+    None,
+    Wood,
+    Cannonball,
+    Water
+}
+
 namespace ResourcePlacement
 {
-    public enum BarrelType
-    {
-        None,
-        Wood,
-        Cannonball,
-        Water
-    }
-
     public class PlacementManager : MonoBehaviour
     {
         public static PlacementManager Instance;
@@ -59,6 +59,7 @@ namespace ResourcePlacement
             if (CheckCompletion())
             {
                 Debug.Log("Placement Complete!");
+                LaunchScene();
             }
             else
             {
@@ -82,6 +83,11 @@ namespace ResourcePlacement
                     return false;
             }
             return true;
+        }
+
+        private void LaunchScene()
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene("TestScene2");
         }
     }
 }

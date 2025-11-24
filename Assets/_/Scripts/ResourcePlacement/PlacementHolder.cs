@@ -4,7 +4,7 @@ namespace ResourcePlacement
 {
     public class PlacementHolder : MonoBehaviour
     {
-        [SerializeField] private int id;
+        [field : SerializeField] public int id { get; private set; }
         private BarrelDraggable current;
 
         public bool CanPlace()
