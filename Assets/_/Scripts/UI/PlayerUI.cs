@@ -11,6 +11,7 @@ public class PlayerUI : MonoBehaviour
 
     [Header("Slider Eau Joueur")]
     [SerializeField] private Slider playerWaterSlider;
+    [SerializeField] private Slider playerFireSlider;
 
     [Header("Text Ressources")]
     [SerializeField] private TMP_Text cannonballText;
@@ -19,6 +20,8 @@ public class PlayerUI : MonoBehaviour
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
 
+    private Coroutine _fireRefreshRoutine;
+
     private void Start()
     {
         _boatManager = BoatStateManager.Instance;
@@ -26,7 +29,6 @@ public class PlayerUI : MonoBehaviour
 
         if (_boatManager != null)
         {
-            // Init sliders avec valeurs actuelles
             var playerBoat = _boatManager.GetBoat(BoatSide.Player);
             var enemyBoat = _boatManager.GetBoat(BoatSide.Enemy);
 
@@ -55,6 +57,8 @@ public class PlayerUI : MonoBehaviour
             _boatManager.OnWaterChanged += HandleWaterChanged;
         }
 
+        InitFireSlider();
+
         if (_resourceManager != null)
             StartCoroutine(ResourceRefreshLoop());
         else
@@ -68,8 +72,12 @@ public class PlayerUI : MonoBehaviour
             _boatManager.OnHPChanged -= HandleHPChanged;
             _boatManager.OnWaterChanged -= HandleWaterChanged;
         }
+
+        if (_fireRefreshRoutine != null)
+            StopCoroutine(_fireRefreshRoutine);
     }
 
+    // ---------------- Slider PV ----------------
     private void HandleHPChanged(BoatSide side, int hp)
     {
         if (_boatManager == null) return;
@@ -86,28 +94,88 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
+    // Update the water slider when water amount changes
     private void HandleWaterChanged(BoatSide side, float water)
     {
         if (side != BoatSide.Player || playerWaterSlider == null || _boatManager == null) return;
-        var boat = _boatManager.GetBoat(BoatSide.Player);
+        var boat = _boatManager.GetBoat(side);
         if (playerWaterSlider.maxValue != boat.maxWater) playerWaterSlider.maxValue = boat.maxWater;
         playerWaterSlider.value = water;
     }
 
+    // ---------------- Text Ressources ----------------
     private IEnumerator ResourceRefreshLoop()
     {
-        var wait = new WaitForSeconds(0.25f);
         while (true)
         {
             UpdateResourceTexts();
-            yield return wait;
+            yield return new WaitForSeconds(0.5f);
         }
     }
 
+    // Update the resource texts with current amounts
     private void UpdateResourceTexts()
     {
         if (_resourceManager == null) return;
-        if (cannonballText != null) cannonballText.text = $"{_resourceManager.boatCannonballs}";
-        if (plankText != null) plankText.text = $"{_resourceManager.boatPlanks}";
+
+        if (cannonballText != null)
+            cannonballText.text = _resourceManager.boatCannonballs.ToString();
+        if (plankText != null)
+            plankText.text = _resourceManager.boatPlanks.ToString();
+    }
+
+    // ---------------- Slider Feu ----------------
+
+    private void InitFireSlider()
+    {
+        if (playerFireSlider == null) return;
+
+        playerFireSlider.minValue = 0;
+        UpdateFireSliderMax();
+
+        _fireRefreshRoutine = StartCoroutine(FireSliderRefreshLoop());
+    }
+
+    // Loop for refreshing the fire slider value periodically
+    private IEnumerator FireSliderRefreshLoop()
+    {
+        while (true)
+        {
+            RefreshFireSliderValue();
+            yield return new WaitForSeconds(0.5f);
+        }
+    }
+
+    // Update the max value of the fire slider based on total zones
+    private void UpdateFireSliderMax()
+    {
+        if (playerFireSlider == null) return;
+        if (FireSpawner.Instance == null)
+        {
+            playerFireSlider.maxValue = 0;
+            return;
+        }
+
+        int zoneCount = FireSpawner.Instance.GetTotalZoneCount();
+        playerFireSlider.maxValue = zoneCount * 5; // Each zone can have fires up to tier 5
+        if (playerFireSlider.value > playerFireSlider.maxValue)
+            playerFireSlider.value = playerFireSlider.maxValue;
+    }
+
+    // Refresh the fire slider value based on active fires' tiers
+    private void RefreshFireSliderValue()
+    {
+        if (playerFireSlider == null) return;
+
+        UpdateFireSliderMax();
+
+        if (FireSpawner.Instance == null)
+        {
+            playerFireSlider.value = 0;
+            return;
+        }
+
+        int totalTierSum = FireSpawner.Instance.GetActiveFireTierSum();
+        playerFireSlider.value = totalTierSum;
     }
 }
