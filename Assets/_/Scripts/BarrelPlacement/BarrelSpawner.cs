@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace ResourcePlacement
 {
-    public class PlacementPlacer : MonoBehaviour
+    public class BarrelSpawner : MonoBehaviour
     {
-        [SerializeField] private PlacementLocation[] placementLocations;
+        [SerializeField] private BarrelSlotData[] placementLocations;
 
         private void Start()
         {
-            if (PlacementData.saved)
+            if (BarrelPlacementData.saved)
             {
                 PlaceSavedBarrels();
             }
@@ -25,7 +25,7 @@ namespace ResourcePlacement
             {
                 if (holder.defaultType != BarrelType.None)
                 {
-                    GameObject barrel = PlacementUtils.GetBarrelOfType(holder.defaultType);
+                    GameObject barrel = BarrelPlacementUtils.GetBarrelOfType(holder.defaultType);
                     if (barrel != null)
                     {
                         barrel.transform.position = holder.transform.position;
@@ -39,10 +39,10 @@ namespace ResourcePlacement
         {
             foreach (var holder in placementLocations)
             {
-                PlacementData.placedBarrels.TryGetValue(holder.id, out BarrelType placedType);
+                BarrelPlacementData.placedBarrels.TryGetValue(holder.id, out BarrelType placedType);
                 if (placedType != BarrelType.None)
                 {
-                    GameObject barrel = PlacementUtils.GetBarrelOfType(placedType);
+                    GameObject barrel = BarrelPlacementUtils.GetBarrelOfType(placedType);
                     if (barrel != null)
                     {
                         barrel.transform.position = holder.transform.position;

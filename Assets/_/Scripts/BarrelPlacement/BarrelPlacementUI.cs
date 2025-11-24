@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PlacementUI : MonoBehaviour
+public class BarrelPlacementUI : MonoBehaviour
 {
     [SerializeField] private Button saveButton;
 

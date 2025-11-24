@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ResourcePlacement
 {
-    public class PlacementHolder : MonoBehaviour
+    public class BarrelPlacementSlot : MonoBehaviour
     {
         [field : SerializeField] public int id { get; private set; }
         private BarrelDraggable current;
@@ -19,20 +19,20 @@ namespace ResourcePlacement
 
         void OnMouseEnter()
         {
-            if (PlacementManager.Instance.currentDrag != null)
-                PlacementManager.Instance.hoverHolder = this;
+            if (BarrelPlacementManager.Instance.currentDrag != null)
+                BarrelPlacementManager.Instance.hoverHolder = this;
         }
 
         void OnMouseExit()
         {
-            if (PlacementManager.Instance.hoverHolder == this)
-                PlacementManager.Instance.hoverHolder = null;
+            if (BarrelPlacementManager.Instance.hoverHolder == this)
+                BarrelPlacementManager.Instance.hoverHolder = null;
         }
 
         public BarrelType Save()
         {
             BarrelType type = current ? current.type : BarrelType.None;
-            PlacementData.PlaceBarrel(id, type);
+            BarrelPlacementData.PlaceBarrel(id, type);
             return type;
         }
     }

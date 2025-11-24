@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ResourcePlacement
 {
-    public static class PlacementData
+    public static class BarrelPlacementData
     {
         public static bool saved { get; private set; } = false;
         public static Dictionary<int, BarrelType> placedBarrels { get; private set; } = new();

@@ -14,7 +14,7 @@ namespace ResourcePlacement
             barrel.type = type;
             barrel.isDragging = true;
             barrel.DisableCollider();
-            PlacementManager.Instance.currentDrag = barrel;
+            BarrelPlacementManager.Instance.currentDrag = barrel;
         }
     }
 }

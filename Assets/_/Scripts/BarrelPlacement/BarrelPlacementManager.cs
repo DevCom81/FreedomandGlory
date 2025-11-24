@@ -11,22 +11,22 @@ public enum BarrelType
 
 namespace ResourcePlacement
 {
-    public class PlacementManager : MonoBehaviour
+    public class BarrelPlacementManager : MonoBehaviour
     {
-        public static PlacementManager Instance;
+        public static BarrelPlacementManager Instance;
 
         [Header("Current Drag Info")]
         public BarrelDraggable currentDrag;
-        public PlacementHolder hoverHolder;
+        public BarrelPlacementSlot hoverHolder;
 
         [Header("Placement Settings")]
-        [SerializeField] private PlacementHolder[] allHolders;
+        [SerializeField] private BarrelPlacementSlot[] allHolders;
         [SerializeField] private BarrelType[] requiredBarrels;
 
         private Dictionary<BarrelType, bool> barrelCheck = new();
 
         [Header("UI References")]
-        [SerializeField] private PlacementUI placementUI;
+        [SerializeField] private BarrelPlacementUI placementUI;
 
         void Awake()
         {
@@ -49,7 +49,7 @@ namespace ResourcePlacement
         private void Save()
         {
             ResetCheck();
-            PlacementData.ClearData();
+            BarrelPlacementData.ClearData();
 
             foreach (var holder in allHolders)
             {
@@ -64,7 +64,7 @@ namespace ResourcePlacement
             else
             {
                 Debug.Log("Placement Incomplete.");
-                PlacementData.ClearData();
+                BarrelPlacementData.ClearData();
             }
         }
 

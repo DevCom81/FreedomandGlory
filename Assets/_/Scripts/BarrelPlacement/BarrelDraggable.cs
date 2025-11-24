@@ -9,7 +9,7 @@ namespace ResourcePlacement
         public bool isDragging = false;
 
         private Vector3 originalPosition;
-        private PlacementHolder currentHolder;
+        private BarrelPlacementSlot currentHolder;
 
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private Collider barrelCollider;
@@ -21,9 +21,9 @@ namespace ResourcePlacement
 
         void OnMouseDown()
         {
-            if (PlacementManager.Instance.currentDrag == null)
+            if (BarrelPlacementManager.Instance.currentDrag == null)
             {
-                PlacementManager.Instance.currentDrag = this;
+                BarrelPlacementManager.Instance.currentDrag = this;
                 isDragging = true;
 
                 if (currentHolder)
@@ -53,12 +53,12 @@ namespace ResourcePlacement
             if (!isDragging) return;
 
             isDragging = false;
-            PlacementManager.Instance.currentDrag = null;
+            BarrelPlacementManager.Instance.currentDrag = null;
             EnableCollider();
 
-            if (PlacementManager.Instance.hoverHolder != null && PlacementManager.Instance.hoverHolder.CanPlace())
+            if (BarrelPlacementManager.Instance.hoverHolder != null && BarrelPlacementManager.Instance.hoverHolder.CanPlace())
             {
-                currentHolder = PlacementManager.Instance.hoverHolder;
+                currentHolder = BarrelPlacementManager.Instance.hoverHolder;
                 transform.position = currentHolder.transform.position;
                 currentHolder.SetBarrel(this);
                 return;

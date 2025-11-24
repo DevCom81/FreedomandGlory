@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class PlacementUtils
+public static class BarrelPlacementUtils
 {
     private const string barrelPrefabPath = "BarrelPrefabs";
     private static Dictionary<BarrelType, GameObject> barrelCache = new();
