@@ -4,6 +4,7 @@ namespace ResourcePlacement
 {
     public class PlacementHolder : MonoBehaviour
     {
+        [SerializeField] private int id;
         private BarrelDraggable current;
 
         public bool CanPlace()
@@ -26,6 +27,13 @@ namespace ResourcePlacement
         {
             if (PlacementManager.Instance.hoverHolder == this)
                 PlacementManager.Instance.hoverHolder = null;
+        }
+
+        public BarrelType Save()
+        {
+            BarrelType type = current ? current.type : BarrelType.None;
+            PlacementData.PlaceBarrel(id, type);
+            return type;
         }
     }
 }
