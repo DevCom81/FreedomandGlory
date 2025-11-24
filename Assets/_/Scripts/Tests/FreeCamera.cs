@@ -3,16 +3,16 @@ using UnityEngine;
 public class FreeCamera : MonoBehaviour
 {
     [Header("Movement Settings")]
-    public float moveSpeed = 8f;
-    public float fastMultiplier = 2f;
+    [SerializeField] private float moveSpeed = 8f;
+    [SerializeField] private float fastMultiplier = 2f;
 
     [Header("Mouse Look Settings")]
-    public float mouseSensitivity = 2f;
-    public float maxLookAngle = 90f;
+    [SerializeField] private float mouseSensitivity = 2f;
+    [SerializeField] private float maxLookAngle = 90f;
 
     [Header("Toggle Settings")]
     [Tooltip("Touche permettant d'activer/désactiver la freecam.")]
-    public KeyCode toggleKey = KeyCode.Tab;
+    [SerializeField] private KeyCode toggleKey = KeyCode.Tab;
 
     private float rotX;
     private float rotY;
@@ -21,7 +21,7 @@ public class FreeCamera : MonoBehaviour
 
     private void Start()
     {
-        EnableFreecam(true);
+        EnableFreecam(false);
     }
 
     private void Update()
