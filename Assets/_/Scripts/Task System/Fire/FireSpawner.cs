@@ -30,9 +30,14 @@ public class FireSpawner : MonoBehaviour
 
     private readonly List<Fire> _activeFires = new List<Fire>();
     private readonly Dictionary<Fire, ZoneGroup> _fireToGroup = new Dictionary<Fire, ZoneGroup>();
+    // Zone occupancy mapping
     private readonly Dictionary<BoxCollider, Fire> _zoneOccupancy = new Dictionary<BoxCollider, Fire>();
+    // Rapide inverse mapping
+    private readonly Dictionary<Fire, BoxCollider> _fireToZone = new Dictionary<Fire, BoxCollider>();
 
     private Coroutine _spawnRoutine;
+
+    public IReadOnlyList<Fire> ActiveFires => _activeFires;
 
     private void Awake()
     {
@@ -75,34 +80,24 @@ public class FireSpawner : MonoBehaviour
             if (_activeFires[i] == null) _activeFires.RemoveAt(i);
         }
 
-        var toRemoveFires = new List<Fire>();
+        var deadFires = new List<Fire>();
         foreach (var kvp in _fireToGroup)
-        {
-            if (kvp.Key == null) toRemoveFires.Add(kvp.Key);
-        }
-        foreach (var f in toRemoveFires)
-        {
-            _fireToGroup.Remove(f);
-        }
+            if (kvp.Key == null) deadFires.Add(kvp.Key);
+        foreach (var f in deadFires) _fireToGroup.Remove(f);
 
-        var toRemoveZones = new List<BoxCollider>();
+        var deadZones = new List<BoxCollider>();
         foreach (var kvp in _zoneOccupancy)
-        {
-            if (kvp.Value == null) toRemoveZones.Add(kvp.Key);
-        }
-        foreach (var z in toRemoveZones)
-        {
-            _zoneOccupancy.Remove(z);
-        }
+            if (kvp.Value == null) deadZones.Add(kvp.Key);
+        foreach (var z in deadZones) _zoneOccupancy.Remove(z);
+
+        var deadInverse = new List<Fire>();
+        foreach (var kvp in _fireToZone)
+            if (kvp.Key == null) deadInverse.Add(kvp.Key);
+        foreach (var f in deadInverse) _fireToZone.Remove(f);
     }
 
-    // Check if a zone is free
-    private bool IsZoneFree(BoxCollider zone)
-    {
-        return zone != null && !_zoneOccupancy.ContainsKey(zone);
-    }
+    private bool IsZoneFree(BoxCollider zone) => zone != null && !_zoneOccupancy.ContainsKey(zone);
 
-    // Spawn a fire in a random available group
     private void SpawnFireInRandomGroup()
     {
         if (firePrefab == null || groups.Count == 0) return;
@@ -127,6 +122,15 @@ public class FireSpawner : MonoBehaviour
         if (_activeFires.Count >= maxActiveFires) return;
         if (zoneUsed != null && !IsZoneFree(zoneUsed)) return;
 
+        // if no zone specified, try to find one
+        if (zoneUsed == null)
+        {
+            zoneUsed = FindContainingFreeZone(position);
+            // if found zone is occupied, abort
+            if (zoneUsed != null && !IsZoneFree(zoneUsed))
+                return;
+        }
+
         GameObject go = Instantiate(firePrefab, position, Quaternion.identity);
         Fire fire = go.GetComponent<Fire>();
         if (fire != null)
@@ -136,6 +140,7 @@ public class FireSpawner : MonoBehaviour
             if (zoneUsed != null)
             {
                 _zoneOccupancy[zoneUsed] = fire;
+                _fireToZone[fire] = zoneUsed;
             }
         }
     }
@@ -162,7 +167,9 @@ public class FireSpawner : MonoBehaviour
         ZoneGroup group = null;
         _fireToGroup.TryGetValue(source, out group);
 
-        // try annex zones first
+        BoxCollider sourceZone = null;
+        _fireToZone.TryGetValue(source, out sourceZone);
+
         if (group != null && group.annexZones != null && group.annexZones.Count > 0)
         {
             var freeAnnexes = new List<BoxCollider>();
@@ -181,31 +188,120 @@ public class FireSpawner : MonoBehaviour
             }
         }
 
-        // Fallback: local spread around source fire
+        // None of the annex zones are free, abort if source is already in a zone
+        if (sourceZone != null)
+        {
+            return;
+        }
+
+        // Fallback local : seulement si position hors de toute zone occupée détectable.
         Vector2 circle = Random.insideUnitCircle * localSpreadRadius;
         Vector3 localPos = source.transform.position + new Vector3(circle.x, 0f, circle.y);
-        CreateFire(localPos, group, null);
+
+        // Check if inside any occupied zone
+        var containing = FindContainingFreeZone(localPos);
+        if (containing != null && !IsZoneFree(containing))
+        {
+            return;
+        }
+
+        CreateFire(localPos, group, containing);
     }
 
-    // Notify that a fire has been destroyed
     public void NotifyFireDestroyed(Fire fire)
     {
         if (fire == null) return;
         _activeFires.Remove(fire);
         _fireToGroup.Remove(fire);
 
-        BoxCollider zoneToRemove = null;
-        foreach (var kvp in _zoneOccupancy)
+        BoxCollider zone;
+        if (_fireToZone.TryGetValue(fire, out zone))
         {
-            if (kvp.Value == fire)
+            _fireToZone.Remove(fire);
+            if (zone != null && _zoneOccupancy.ContainsKey(zone))
+                _zoneOccupancy.Remove(zone);
+        }
+        else
+        {
+            // Slow path: find zone by value
+            BoxCollider zoneToRemove = null;
+            foreach (var kvp in _zoneOccupancy)
             {
-                zoneToRemove = kvp.Key;
-                break;
+                if (kvp.Value == fire)
+                {
+                    zoneToRemove = kvp.Key;
+                    break;
+                }
+            }
+            if (zoneToRemove != null)
+                _zoneOccupancy.Remove(zoneToRemove);
+        }
+    }
+
+    // --- Slider Feu ---
+    public int GetTotalZoneCount()
+    {
+        int count = 0;
+        foreach (var g in groups)
+        {
+            if (g == null) continue;
+            if (g.mainZone != null) count++;
+        }
+        return count;
+    }
+
+    // All active fires' tier sum
+    public int GetActiveFireTierSum()
+    {
+        CleanNullFires();
+        int sum = 0;
+        foreach (var f in _activeFires)
+        {
+            if (f != null) sum += f.CurrentTier;
+        }
+        return sum;
+    }
+
+    // -------------------------------------------------
+    // Detect zone containing a world position that is free
+    // -------------------------------------------------
+    private BoxCollider FindContainingFreeZone(Vector3 worldPos)
+    {
+        BoxCollider candidate = null;
+        foreach (var g in groups)
+        {
+            if (g == null) continue;
+            // Main
+            if (g.mainZone != null && PointInsideBox(g.mainZone, worldPos))
+            {
+                candidate = g.mainZone;
+                if (IsZoneFree(candidate)) return candidate;
+                return candidate; // occupied
+            }
+            // Annexes
+            if (g.annexZones != null)
+            {
+                foreach (var a in g.annexZones)
+                {
+                    if (a == null) continue;
+                    if (PointInsideBox(a, worldPos))
+                    {
+                        candidate = a;
+                        if (IsZoneFree(candidate)) return candidate;
+                        return candidate;
+                    }
+                }
             }
         }
-        if (zoneToRemove != null)
-        {
-            _zoneOccupancy.Remove(zoneToRemove);
-        }
+        return null;
+    }
+
+    private bool PointInsideBox(BoxCollider box, Vector3 worldPos)
+    {
+        Vector3 local = box.transform.InverseTransformPoint(worldPos) - box.center;
+        Vector3 half = box.size * 0.5f;
+        return Mathf.Abs(local.x) <= half.x &&
+               Mathf.Abs(local.y) <= half.y &&
+               Mathf.Abs(local.z) <= half.z;
     }
 }

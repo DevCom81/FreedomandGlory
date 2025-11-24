@@ -4,7 +4,7 @@ using System.Collections;
 
 public class LeakSpawner : MonoBehaviour
 {
-    [Header("Zones de spawn (BoxCollider requis)")]
+    [Header("Zones de spawn (BoxCollider + LeakZone requis)")]
     [SerializeField] private List<BoxCollider> zones = new List<BoxCollider>();
 
     [Header("Spawn")]
@@ -90,6 +90,13 @@ public class LeakSpawner : MonoBehaviour
         Leak leak = go.GetComponent<Leak>();
         if (leak != null)
         {
+            // Initialize leak side from LeakZone component
+            var leakZone = zone.GetComponent<LeakZone>();
+            if (leakZone != null)
+            {
+                leak.Initialize(leakZone.Side);
+            }
+
             _activeLeaks.Add(leak);
             _zoneToLeak[zone] = leak;
         }
