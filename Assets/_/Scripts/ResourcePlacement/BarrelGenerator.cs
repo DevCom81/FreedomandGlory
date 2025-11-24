@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace ResourcePlacement
+{
+    public class BarrelGenerator : MonoBehaviour
+    {
+        [SerializeField] private BarrelDraggable barrelPrefab;
+        [SerializeField] private BarrelType type;
+
+        void OnMouseDown()
+        {
+            BarrelDraggable barrel = Instantiate(barrelPrefab, transform.position, Quaternion.identity);
+            barrel.fromGenerator = true;
+            barrel.type = type;
+            barrel.isDragging = true;
+            barrel.DisableCollider();
+            PlacementManager.Instance.currentDrag = barrel;
+        }
+    }
+}
