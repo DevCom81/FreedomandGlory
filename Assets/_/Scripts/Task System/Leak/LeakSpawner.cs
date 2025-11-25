@@ -86,9 +86,7 @@ public class LeakSpawner : MonoBehaviour
         {
             var z = zones[i];
             if (!_zoneToLeak.TryGetValue(z, out var existingLeak) || existingLeak == null)
-            {
                 freeZones.Add(z);
-            }
         }
 
         if (freeZones.Count == 0) return;
@@ -117,6 +115,10 @@ public class LeakSpawner : MonoBehaviour
         if (chosenZone == null) return;
 
         GameObject go = Instantiate(leakPrefab, pos, Quaternion.identity);
+
+        // Parent to the chosen zone for organization
+        go.transform.SetParent(chosenZone.transform, true);
+
         Leak leak = go.GetComponent<Leak>();
         if (leak != null)
         {
