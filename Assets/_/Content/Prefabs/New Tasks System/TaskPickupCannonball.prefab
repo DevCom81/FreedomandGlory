@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1001375498021032652}
   - component: {fileID: 5957752166274798998}
   - component: {fileID: 4257765599582285405}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -96,7 +96,7 @@ GameObject:
   - component: {fileID: 1547620647188604981}
   - component: {fileID: 238773597353408374}
   - component: {fileID: 2073618141496477211}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -181,7 +181,7 @@ GameObject:
   - component: {fileID: 7479946568334342717}
   - component: {fileID: 8792378128130273879}
   - component: {fileID: 4979103192054984949}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -265,7 +265,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6067357094121549942}
   - component: {fileID: 7203218805326664589}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Collider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -320,7 +320,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6109437254541751513}
   - component: {fileID: 4176750387480463919}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: TaskPickupCannonball
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -361,6 +361,7 @@ MonoBehaviour:
   <targetPosition>k__BackingField: {fileID: 2816748630282517087}
   <action>k__BackingField: 1
   <forceRotate>k__BackingField: 1
+  <resourceNeeded>k__BackingField: 0
   hoverSphere: {fileID: 7314626571062109792}
   hoverSphereScale: 1.2
   hoverSphereOffset: {x: 0, y: 0.5, z: 0}
@@ -376,7 +377,7 @@ GameObject:
   - component: {fileID: 4959350121152140915}
   - component: {fileID: 2102049024427148618}
   - component: {fileID: 311960765552997278}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -461,7 +462,7 @@ GameObject:
   - component: {fileID: 6827261484959402358}
   - component: {fileID: 8453754918502375561}
   - component: {fileID: 6008107822909442200}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (9)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -546,7 +547,7 @@ GameObject:
   - component: {fileID: 463302501215302902}
   - component: {fileID: 8929324475687940396}
   - component: {fileID: 8667639922269959213}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (10)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -631,7 +632,7 @@ GameObject:
   - component: {fileID: 5031912324425329968}
   - component: {fileID: 5408195488753878426}
   - component: {fileID: 4986031089255408864}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Sphere (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -783,10 +784,35 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 0.7799786
       objectReference: {fileID: 0}
+    - target: {fileID: 5235659655746010619, guid: 53793882521412d47bc94e87a6c47c20,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5789942193616114348, guid: 53793882521412d47bc94e87a6c47c20,
         type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 5789942193616114348, guid: 53793882521412d47bc94e87a6c47c20,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6236011352654743429, guid: 53793882521412d47bc94e87a6c47c20,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6257868431122223083, guid: 53793882521412d47bc94e87a6c47c20,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7676745444166296031, guid: 53793882521412d47bc94e87a6c47c20,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 8391957982274348742, guid: 53793882521412d47bc94e87a6c47c20, type: 3}
@@ -919,6 +945,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Task Selected
       objectReference: {fileID: 0}
+    - target: {fileID: 8982542568165770045, guid: 2fb32f2c6e71fc64e9dbe893789a0ca6,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -944,6 +975,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6109437254541751513}
     m_Modifications:
+    - target: {fileID: 255998564640461228, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2294718740047625190, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5027464264656790279, guid: d1b344eddc5e6e34ba3864067a93a7a0,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -994,10 +1035,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5225871276861398131, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 5660473316666693327, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7919487366039679189, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 8737854845868011716, guid: d1b344eddc5e6e34ba3864067a93a7a0,
         type: 3}
       propertyPath: m_Name
       value: AnchorTask
+      objectReference: {fileID: 0}
+    - target: {fileID: 8737854845868011716, guid: d1b344eddc5e6e34ba3864067a93a7a0,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1072,6 +1133,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: SM_Barrel
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8245f9cc53d2a4b4f9170f94bd7c67c2,
+        type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -28,12 +28,22 @@ public class FireSpawner : MonoBehaviour
     [Tooltip("Distance max autour du feu source pour propagation locale si aucune zone annexe n'est disponible.")]
     [SerializeField] private float localSpreadRadius = 2.5f;
 
+    [Header("Anti-chevauchement")]
+    [Tooltip("Couches d'objets/personnages à éviter au spawn.")]
+    [SerializeField] private LayerMask spawnBlockLayers = ~0;
+    [Tooltip("Rayon de vérification de dégagement autour du point de spawn.")]
+    [SerializeField] private float spawnClearRadius = 0.35f;
+    [Tooltip("Nombre max d'essais pour trouver un point libre dans une zone.")]
+    [SerializeField] private int maxClearPointAttempts = 12;
+
     private readonly List<Fire> _activeFires = new List<Fire>();
     private readonly Dictionary<Fire, ZoneGroup> _fireToGroup = new Dictionary<Fire, ZoneGroup>();
     // Zone occupancy mapping
     private readonly Dictionary<BoxCollider, Fire> _zoneOccupancy = new Dictionary<BoxCollider, Fire>();
     // Rapide inverse mapping
     private readonly Dictionary<Fire, BoxCollider> _fireToZone = new Dictionary<Fire, BoxCollider>();
+
+    private readonly Collider[] _overlapBuffer = new Collider[8];
 
     private Coroutine _spawnRoutine;
 
@@ -111,9 +121,21 @@ public class FireSpawner : MonoBehaviour
         }
         if (available.Count == 0) return;
 
-        ZoneGroup group = available[Random.Range(0, available.Count)];
-        Vector3 pos = RandomPointInBox(group.mainZone);
-        CreateFire(pos, group, group.mainZone);
+        // Try random groups until one succeeds
+        while (available.Count > 0)
+        {
+            int idx = Random.Range(0, available.Count);
+            ZoneGroup group = available[idx];
+
+            Vector3 pos;
+            if (TryFindClearPointInBox(group.mainZone, out pos))
+            {
+                CreateFire(pos, group, group.mainZone);
+                return;
+            }
+
+            available.RemoveAt(idx);
+        }
     }
 
     // Create a fire at the given position, associated with the given group and zone
@@ -130,6 +152,10 @@ public class FireSpawner : MonoBehaviour
             if (zoneUsed != null && !IsZoneFree(zoneUsed))
                 return;
         }
+
+        // Check position clearance
+        if (!IsPositionClear(position))
+            return;
 
         GameObject go = Instantiate(firePrefab, position, Quaternion.identity);
         Fire fire = go.GetComponent<Fire>();
@@ -179,12 +205,18 @@ public class FireSpawner : MonoBehaviour
                     freeAnnexes.Add(a);
             }
 
-            if (freeAnnexes.Count > 0)
+            while (freeAnnexes.Count > 0)
             {
-                var annex = freeAnnexes[Random.Range(0, freeAnnexes.Count)];
-                Vector3 pos = RandomPointInBox(annex);
-                CreateFire(pos, group, annex);
-                return;
+                int idx = Random.Range(0, freeAnnexes.Count);
+                var annex = freeAnnexes[idx];
+
+                Vector3 pos;
+                if (TryFindClearPointInBox(annex, out pos))
+                {
+                    CreateFire(pos, group, annex);
+                    return;
+                }
+                freeAnnexes.RemoveAt(idx);
             }
         }
 
@@ -194,18 +226,13 @@ public class FireSpawner : MonoBehaviour
             return;
         }
 
-        // Fallback local : seulement si position hors de toute zone occupée détectable.
-        Vector2 circle = Random.insideUnitCircle * localSpreadRadius;
-        Vector3 localPos = source.transform.position + new Vector3(circle.x, 0f, circle.y);
-
-        // Check if inside any occupied zone
-        var containing = FindContainingFreeZone(localPos);
-        if (containing != null && !IsZoneFree(containing))
+        // Fallback local : tente plusieurs positions autour de la source, libres et non-occupant une zone déjà occupée.
+        Vector3 localPos;
+        BoxCollider containing;
+        if (TryFindClearLocalAround(source.transform.position, localSpreadRadius, out localPos, out containing))
         {
-            return;
+            CreateFire(localPos, group, containing);
         }
-
-        CreateFire(localPos, group, containing);
     }
 
     public void NotifyFireDestroyed(Fire fire)
@@ -238,7 +265,7 @@ public class FireSpawner : MonoBehaviour
         }
     }
 
-    // --- Slider Feu ---
+    // --- Fire Slider ---
     public int GetTotalZoneCount()
     {
         int count = 0;
@@ -303,5 +330,60 @@ public class FireSpawner : MonoBehaviour
         return Mathf.Abs(local.x) <= half.x &&
                Mathf.Abs(local.y) <= half.y &&
                Mathf.Abs(local.z) <= half.z;
+    }
+
+    // ---------------- New anti-overlap methods ----------------
+
+    // Check if a position is clear of blocking objects
+    private bool IsPositionClear(Vector3 position)
+    {
+        int hits = Physics.OverlapSphereNonAlloc(
+            position,
+            spawnClearRadius,
+            _overlapBuffer,
+            spawnBlockLayers,
+            QueryTriggerInteraction.Ignore
+        );
+        return hits == 0;
+    }
+
+    // Try to find a clear point inside a BoxCollider
+    private bool TryFindClearPointInBox(BoxCollider box, out Vector3 pos)
+    {
+        for (int i = 0; i < maxClearPointAttempts; i++)
+        {
+            var candidate = RandomPointInBox(box);
+            if (IsPositionClear(candidate))
+            {
+                pos = candidate;
+                return true;
+            }
+        }
+        pos = Vector3.zero;
+        return false;
+    }
+
+    private bool TryFindClearLocalAround(Vector3 origin, float radius, out Vector3 pos, out BoxCollider zoneUsed)
+    {
+        for (int i = 0; i < maxClearPointAttempts; i++)
+        {
+            Vector2 circle = Random.insideUnitCircle * radius;
+            Vector3 candidate = origin + new Vector3(circle.x, 0f, circle.y);
+
+            // Ne pas choisir un point qui tomberait dans une zone déjà occupée
+            var containing = FindContainingFreeZone(candidate);
+            if (containing != null && !IsZoneFree(containing))
+                continue;
+
+            if (IsPositionClear(candidate))
+            {
+                pos = candidate;
+                zoneUsed = containing;
+                return true;
+            }
+        }
+        pos = Vector3.zero;
+        zoneUsed = null;
+        return false;
     }
 }

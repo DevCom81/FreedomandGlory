@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public class LeakZone : MonoBehaviour
+public class SideZone : MonoBehaviour
 {
     [SerializeField] private BoatSide side = BoatSide.Player;
     public BoatSide Side => side;
