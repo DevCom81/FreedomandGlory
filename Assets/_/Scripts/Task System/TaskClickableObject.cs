@@ -67,7 +67,6 @@ public class TaskClickableObject : MonoBehaviour
 
     public void BeginTask()
     {
-        Debug.Log($"Beginning task: {action}");
         timer = 0f;
         isOccupied = true;
     }

@@ -1,9 +1,12 @@
 using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
+using System;
 
 public class AIController : MonoBehaviour
 {
+    public event Action<Vector3> OnMoveToPosition;
+
     [Header("State")]
     public bool isOccupied { get; private set; } = false;
 
@@ -16,17 +19,20 @@ public class AIController : MonoBehaviour
     private TaskClickableObject currentObject;
 
     [Header("Inventory")]
+    [SerializeField] private Transform uiTransform;
     private CharacterInventory inventory;
 
     [Header("Animation")]
     [Tooltip("Animation controller for this crew member.")]
     [SerializeField] private CrewAnimation crewAnimation;
 
+    private Coroutine moveRoutine;
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         inventory = new CharacterInventory();
-        inventory.Initialize(transform);
+        inventory.Initialize(uiTransform? uiTransform : transform);
         crewAnimation?.SwitchToIdle();
     }
 
@@ -58,6 +64,8 @@ public class AIController : MonoBehaviour
         if (isOccupied)
             return;
 
+        OnMoveToPosition?.Invoke(position);
+
         _hasTaskTarget = false;
         StartMove(position);
     }
@@ -68,8 +76,9 @@ public class AIController : MonoBehaviour
         crewAnimation?.SwitchToWalk();
         agent.SetDestination(position);
         isMoving = true;
-        StopAllCoroutines();
-        StartCoroutine(CheckArrival());
+        if (moveRoutine != null)
+            StopCoroutine(moveRoutine);
+        moveRoutine = StartCoroutine(CheckArrival());
     }
 
     // Coroutine to check if the agent has arrived at the destination
@@ -109,9 +118,11 @@ public class AIController : MonoBehaviour
         isMoving = false;
         isOccupied = false;
         _hasTaskTarget = false;
+
         agent.ResetPath();
         crewAnimation?.SwitchToIdle();
-        StopAllCoroutines();
+        if (moveRoutine != null)
+            StopCoroutine(moveRoutine);
         currentObject = null;
     }
 
