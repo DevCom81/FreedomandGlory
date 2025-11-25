@@ -39,7 +39,7 @@ public class AIController : MonoBehaviour
     // Moves the agent to the specified TaskClickableObject
     public void MoveTo(TaskClickableObject obj)
     {
-        if (isOccupied || obj == null || obj.targetPosition == null)
+        if (isOccupied || !obj || !obj.targetPosition)
             return;
 
         if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
@@ -64,8 +64,6 @@ public class AIController : MonoBehaviour
         if (isOccupied)
             return;
 
-        OnMoveToPosition?.Invoke(position);
-
         _hasTaskTarget = false;
         StartMove(position);
     }
@@ -73,9 +71,12 @@ public class AIController : MonoBehaviour
     // Initiates movement to the specified position
     private void StartMove(Vector3 position)
     {
+        OnMoveToPosition?.Invoke(position);
+
         crewAnimation?.SwitchToWalk();
         agent.SetDestination(position);
         isMoving = true;
+
         if (moveRoutine != null)
             StopCoroutine(moveRoutine);
         moveRoutine = StartCoroutine(CheckArrival());
@@ -87,7 +88,7 @@ public class AIController : MonoBehaviour
         while (isMoving)
         {
             // Cancel if the target object is occupied
-            if (_hasTaskTarget && currentObject != null && currentObject.isOccupied)
+            if (_hasTaskTarget && currentObject && currentObject.isOccupied)
             {
                 CancelAction();
                 yield break;
@@ -96,7 +97,7 @@ public class AIController : MonoBehaviour
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
             {
                 isMoving = false;
-                if (_hasTaskTarget && currentObject != null)
+                if (_hasTaskTarget && currentObject)
                     StartAction();
                 else
                     crewAnimation?.SwitchToIdle();
@@ -109,7 +110,7 @@ public class AIController : MonoBehaviour
     // Cancels the current action and resets the state
     private void CancelAction()
     {
-        if (currentObject != null)
+        if (currentObject)
         {
             currentObject.ObjectDisabled -= CancelAction;
             currentObject.OnTaskEnd -= PerformAction;
@@ -121,6 +122,7 @@ public class AIController : MonoBehaviour
 
         agent.ResetPath();
         crewAnimation?.SwitchToIdle();
+
         if (moveRoutine != null)
             StopCoroutine(moveRoutine);
         currentObject = null;
@@ -129,13 +131,13 @@ public class AIController : MonoBehaviour
     // Starts the action associated with the current object
     private void StartAction()
     {
-        if (currentObject == null)
+        if (!currentObject)
         {
             crewAnimation?.SwitchToIdle();
             return;
         }
 
-        if (currentObject.forceRotate && currentObject.targetPosition != null)
+        if (currentObject.forceRotate && currentObject.targetPosition)
             transform.rotation = currentObject.targetPosition.rotation;
 
         currentObject.BeginTask();
@@ -172,7 +174,7 @@ public class AIController : MonoBehaviour
     // Performs the action associated with the current object
     private void PerformAction()
     {
-        if (currentObject != null)
+        if (currentObject)
         {
             currentObject.OnTaskEnd -= PerformAction;
         }
@@ -250,6 +252,7 @@ public class AIController : MonoBehaviour
             }
         }
 
+        currentObject.SetLastAI(this);
         currentObject = null;
         _hasTaskTarget = false;
     }

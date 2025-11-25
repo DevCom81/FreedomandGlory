@@ -23,6 +23,12 @@ public class TaskClickableObject : MonoBehaviour
     public event Action ObjectDisabled;
     public bool isOccupied { get; private set; } = false;
 
+    [Header("Free the way")]
+    [SerializeField] private float freeRadius = 1.5f;
+    [SerializeField] private float moveDistance = 2f;
+    [SerializeField] private float randomRadius = 0.5f;
+    private AIController lastAIController = null;
+
     void Awake()
     {
         EnsureHoverSphere();
@@ -52,6 +58,7 @@ public class TaskClickableObject : MonoBehaviour
     public void OnClick()
     {
         // Send order to AI Manager
+        MoveLastAIAWay();
         SelectionAIManager.Instance.SendOrder(this);
     }
 
@@ -82,6 +89,45 @@ public class TaskClickableObject : MonoBehaviour
     private void SetHover(bool active)
     {
         if (hoverSphere != null) hoverSphere.SetActive(active);
+    }
+
+    public void SetLastAI(AIController controller)
+    {
+        if (lastAIController)
+            lastAIController.OnMoveToPosition -= CheckDistance;
+
+        lastAIController = controller;
+        controller.OnMoveToPosition += CheckDistance;
+    }
+
+    private void CheckDistance(Vector3 newPos)
+    {
+        if (lastAIController == null) return;
+
+        float d = Vector3.Distance(newPos, targetPosition.position);
+        if (d > freeRadius)
+        {
+            FreeLastAI();
+        }
+    }
+
+    private void FreeLastAI()
+    {
+        if (lastAIController)
+            lastAIController.OnMoveToPosition -= CheckDistance;
+
+        lastAIController = null;
+    }
+
+    private void MoveLastAIAWay()
+    {
+        if (!lastAIController) return;
+
+        Vector3 direction = (targetPosition.position - transform.position).normalized;
+        Vector3 newTarget = lastAIController.transform.position + direction * moveDistance;
+        Vector3 newRandomPosition = newTarget + UnityEngine.Random.insideUnitSphere * randomRadius;
+
+        lastAIController.MoveTo(newRandomPosition);
     }
 
     // Ensures the hover sphere exists
