@@ -148,16 +148,14 @@ public class FireSpawner : MonoBehaviour
         if (zoneUsed == null)
         {
             zoneUsed = FindContainingFreeZone(position);
-            // if found zone is occupied, abort
-            if (zoneUsed != null && !IsZoneFree(zoneUsed))
-                return;
         }
 
-        // Check position clearance
-        if (!IsPositionClear(position))
-            return;
-
         GameObject go = Instantiate(firePrefab, position, Quaternion.identity);
+
+        // Parent to zone if applicable
+        if (zoneUsed != null)
+            go.transform.SetParent(zoneUsed.transform, true);
+
         Fire fire = go.GetComponent<Fire>();
         if (fire != null)
         {
