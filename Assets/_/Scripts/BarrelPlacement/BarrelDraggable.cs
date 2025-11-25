@@ -43,7 +43,6 @@ namespace ResourcePlacement
             if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundMask))
             {
                 Vector3 p = hit.point;
-                p.y = originalPosition.y;
                 transform.position = p;
             }
         }
