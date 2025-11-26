@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Resources;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,7 @@ public class PlayerUI : MonoBehaviour
     [Header("Text Ressources")]
     [SerializeField] private TMP_Text cannonballText;
     [SerializeField] private TMP_Text plankText;
+    [SerializeField] private TMP_Text waterText;
 
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
@@ -126,6 +128,8 @@ public class PlayerUI : MonoBehaviour
             cannonballText.text = _resourceManager.boatCannonballs.ToString();
         if (plankText != null)
             plankText.text = _resourceManager.boatPlanks.ToString();
+        if (waterText != null)
+            waterText.text = _resourceManager.boatWaterBuckets.ToString();
     }
 
     // ---------------- Slider Feu ----------------

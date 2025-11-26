@@ -9,6 +9,7 @@ public delegate void CallFunction(TaskComponent taskCanon);
 public class CrewsManager : SystemManager
 {
     [field: SerializeField] public CrewComponent[] Crews { get; private set; }
+    [field: SerializeField] private CrewSlot[] _playerCrewSlots;
     [field: SerializeField] public GameObject CrewEnemyPrefab { get; private set; }
     [field: SerializeField] public Transform EnemyCrewsParent { get; private set; }
     private Dictionary<GameObject, CrewComponent> _crews = new();
@@ -78,18 +79,18 @@ public class CrewsManager : SystemManager
 
     private void HandleNumberSelectionInput()
     {
-        if (Crews == null || Crews.Length == 0) return;
+        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0) return;
 
         KeyCode[] keys =
         {
-            KeyCode.Alpha1, KeyCode.Alpha2,
-            KeyCode.Alpha3, KeyCode.Alpha4,
-            KeyCode.Alpha5, KeyCode.Alpha6,
-            KeyCode.Alpha7, KeyCode.Alpha8,
-            KeyCode.Alpha9, KeyCode.Alpha0,
-        };
+        KeyCode.Alpha1, KeyCode.Alpha2,
+        KeyCode.Alpha3, KeyCode.Alpha4,
+        KeyCode.Alpha5, KeyCode.Alpha6,
+        KeyCode.Alpha7, KeyCode.Alpha8,
+        KeyCode.Alpha9, KeyCode.Alpha0,
+    };
 
-        for (int i = 0; i < keys.Length && i < Crews.Length; i++)
+        for (int i = 0; i < keys.Length && i < _playerCrewSlots.Length; i++)
         {
             if (Input.GetKeyDown(keys[i]))
             {
@@ -117,50 +118,62 @@ public class CrewsManager : SystemManager
 
     public void SelectNextCrew()
     {
-        if (Crews == null || Crews.Length == 0) return;
+        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0) return;
 
         if (_currentCrewIndex == -1)
-        {
             SelectCrew(0);
-        }
         else
-        {
             SelectCrew(_currentCrewIndex + 1);
-        }
     }
 
     public void SelectPreviousCrew()
     {
-        if (Crews == null || Crews.Length == 0) return;
+        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0) return;
 
         if (_currentCrewIndex == -1)
-        {
-            SelectCrew(Crews.Length - 1);
-        }
+            SelectCrew(_playerCrewSlots.Length - 1);
         else
-        {
             SelectCrew(_currentCrewIndex - 1);
-        }
     }
 
     private void SelectCrew(int index)
     {
-        if (Crews == null || Crews.Length == 0) return;
+        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0) return;
 
-        index = (index + Crews.Length) % Crews.Length;
+        index = (index + _playerCrewSlots.Length) % _playerCrewSlots.Length;
         _currentCrewIndex = index;
 
-        CrewComponent crewToSelect = Crews[_currentCrewIndex];
-        var selectable = crewToSelect.GetComponentInChildren<SelectableComponent>();
-
-        if (!selectable)
+        CrewSlot slot = _playerCrewSlots[_currentCrewIndex];
+        if (slot == null)
         {
-            Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableComponent found for crew {crewToSelect.name}");
+            Debug.LogWarning($"{nameof(CrewsManager)}: _playerCrewSlots[{_currentCrewIndex}] is null");
             return;
         }
 
-        var selectionManager = GameManager.GetManager<SelectionManager>();
-        selectionManager.Select(selectable);
+        // Find the SelectableCharacter inside this slot
+        var characterToSelect = slot.GetComponentInChildren<SelectableCharacter>();
+        if (characterToSelect == null)
+        {
+            Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableCharacter found in slot {slot.name}");
+            return;
+        }
+
+        // Same logic as your SelectableCharacter.OnMouseDown
+        var ai = characterToSelect.GetComponent<AIController>();
+        if (ai == null)
+        {
+            Debug.LogWarning($"{nameof(CrewsManager)}: No AIController on {characterToSelect.name}");
+            return;
+        }
+
+        if (SelectionAIManager.Instance == null)
+        {
+            Debug.LogError($"{nameof(CrewsManager)}: SelectionAIManager.Instance is null – missing manager in scene?");
+            return;
+        }
+
+        Debug.Log($"{nameof(CrewsManager)}: Selecting crew index {_currentCrewIndex} ({characterToSelect.name}) via keyboard");
+        SelectionAIManager.Instance.SelectCharacter(ai);
     }
 
     public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)
