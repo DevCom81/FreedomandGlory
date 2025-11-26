@@ -87,7 +87,7 @@ namespace ResourcePlacement
 
         private void LaunchScene()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("TestScene2");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("BattleTest");
         }
     }
 }

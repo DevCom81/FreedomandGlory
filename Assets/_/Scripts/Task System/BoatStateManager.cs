@@ -4,7 +4,8 @@ using System;
 public enum BoatSide
 {
     Player,
-    Enemy
+    Enemy,
+    None
 }
 
 [Serializable]

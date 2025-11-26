@@ -59,6 +59,7 @@ namespace ResourcePlacement
             {
                 currentHolder = BarrelPlacementManager.Instance.hoverHolder;
                 transform.position = currentHolder.transform.position;
+                transform.parent = currentHolder.transform;
                 currentHolder.SetBarrel(this);
                 return;
             }
