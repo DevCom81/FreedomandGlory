@@ -28,6 +28,8 @@ namespace ResourcePlacement
         [SerializeField] private BarrelPlacementUI placementUI;
         [SerializeField] private BarrelPlacementConfirmationUI confirmationUI;
 
+        [SerializeField] private string sceneToLaunch = "BattleTest";
+
         private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
         void Awake()
@@ -127,7 +129,7 @@ namespace ResourcePlacement
 
         private void LaunchScene()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("BattleTest");
+            UnityEngine.SceneManagement.SceneManager.LoadScene(sceneToLaunch);
         }
     }
 }
