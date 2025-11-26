@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
+using Fight;
 
 public class Cannon : MonoBehaviour
 {
@@ -20,6 +22,12 @@ public class Cannon : MonoBehaviour
     [Header("VFX")]
     [SerializeField] private GameObject muzzleVfxPrefab;
     [SerializeField] private float vfxAutoDestroy = 3f;
+    
+    [Header("Damage")]
+    [SerializeField] private float damage = 1f;
+    [SerializeField] private bool isPlayerCannon = true; // Si true, c'est le canon du joueur qui tire sur l'ennemi
+    
+    private bool _isPlayerCannonDetected = false;
 
     private Coroutine _vfxDisableRoutine;
 
@@ -28,6 +36,54 @@ public class Cannon : MonoBehaviour
         if (muzzleVfxPrefab != null && muzzleVfxPrefab.scene.IsValid())
         {
             muzzleVfxPrefab.SetActive(false);
+        }
+        
+        // Détecter automatiquement si c'est le canon du joueur ou de l'ennemi
+        DetectCannonSide();
+    }
+    
+    private void DetectCannonSide()
+    {
+        // Chercher dans la hiérarchie des parents pour trouver un tag ou un layer qui indique le côté
+        Transform current = transform;
+        int maxDepth = 10; // Limite de profondeur pour éviter les boucles infinies
+        int depth = 0;
+        
+        while (current != null && depth < maxDepth)
+        {
+            // Vérifier le tag
+            if (current.CompareTag("Boat") || current.CompareTag("Enemy"))
+            {
+                isPlayerCannon = !current.CompareTag("Enemy");
+                _isPlayerCannonDetected = true;
+                Debug.Log($"[Cannon] Côté détecté automatiquement: {(isPlayerCannon ? "Player" : "Enemy")} (via tag sur {current.name})");
+                return;
+            }
+            
+            // Vérifier le layer
+            if (current.gameObject.layer == LayerMask.NameToLayer("BoatPlayer"))
+            {
+                isPlayerCannon = true;
+                _isPlayerCannonDetected = true;
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via layer sur {current.name})");
+                return;
+            }
+            else if (current.gameObject.layer == LayerMask.NameToLayer("Enemy"))
+            {
+                isPlayerCannon = false;
+                _isPlayerCannonDetected = true;
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via layer sur {current.name})");
+                return;
+            }
+            
+            current = current.parent;
+            depth++;
+        }
+        
+        // Si aucune détection automatique, utiliser la valeur par défaut
+        if (!_isPlayerCannonDetected)
+        {
+            Debug.LogWarning($"[Cannon] Impossible de détecter automatiquement le côté du canon '{gameObject.name}'. Utilisation de la valeur par défaut: {(isPlayerCannon ? "Player" : "Enemy")}. Configurez manuellement 'isPlayerCannon' dans l'inspecteur si nécessaire.");
         }
     }
 
@@ -49,6 +105,7 @@ public class Cannon : MonoBehaviour
         cannonball.target = target;
         cannonball.hitRadius = impactRadius;
         cannonball.maxLifetime = projectileLifetime;
+        cannonball.isPlayerCannonball = isPlayerCannon; // Passer l'info du côté du canon au boulet
 
         Vector3 velocity;
         // Calculate the initial velocity needed to hit the target
@@ -67,7 +124,111 @@ public class Cannon : MonoBehaviour
         rb.velocity = velocity;
 
         PlayMuzzleVFX();
+        
+        // Appliquer les dégâts immédiatement via BoatStateManager
+        ApplyDamage();
+        
+        // Créer des incidents (feu/fuite) selon les statistiques
+        CreateIncidents();
     }
+    
+    private void ApplyDamage()
+    {
+        if (BoatStateManager.Instance == null)
+        {
+            Debug.LogWarning("[Cannon] BoatStateManager.Instance est null ! Les dégâts ne peuvent pas être appliqués.");
+            return;
+        }
+        
+        // Déterminer le côté ennemi : si c'est le canon du joueur, on touche l'ennemi, sinon le joueur
+        BoatSide enemySide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
+        
+        int damageAmount = Mathf.RoundToInt(damage);
+        int hpBefore = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
+        
+        Debug.Log($"[Cannon] === TIR EFFECTUÉ === Dégâts: {damageAmount} sur {enemySide}. HP avant: {hpBefore}");
+        BoatStateManager.Instance.Damage(enemySide, damageAmount);
+        int hpAfter = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
+        Debug.Log($"[Cannon] HP après: {hpAfter} (différence: {hpBefore - hpAfter})");
+    }
+    
+    private void CreateIncidents()
+    {
+        // Déterminer le côté touché
+        BoatSide targetSide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
+        
+        // Probabilité de créer un incident (70%)
+        float incidentChance = 0.7f;
+        float roll = Random.Range(0f, 1f);
+        Debug.Log($"[Cannon] Roll pour probabilité d'incident: {roll} (seuil: {incidentChance})");
+        
+        if (roll > incidentChance)
+        {
+            Debug.Log($"[Cannon] Pas d'incident cette fois (probabilité: {incidentChance}, roll: {roll})");
+            return;
+        }
+        
+        // Choisir aléatoirement entre feu et fuite
+        bool createFire = Random.Range(0f, 1f) < 0.5f;
+        Debug.Log($"[Cannon] Type d'incident choisi: {(createFire ? "Feu" : "Fuite")}");
+        
+        // Trouver une position sur le bateau ennemi (utiliser le target ou une position aléatoire)
+        Vector3 incidentPosition = target != null ? target.position : Vector3.zero;
+        
+        if (createFire)
+        {
+            // Trouver le FireSpawner correspondant au côté touché
+            FireSpawner[] spawners = FindObjectsOfType<FireSpawner>();
+            Debug.Log($"[Cannon] FireSpawners trouvés: {spawners.Length}");
+            
+            foreach (var s in spawners)
+            {
+                if (s != null)
+                {
+                    Debug.Log($"[Cannon] FireSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
+                }
+            }
+            
+            FireSpawner targetSpawner = System.Array.Find(spawners, s => s != null && s.Side == targetSide);
+            
+            if (targetSpawner != null)
+            {
+                Debug.Log($"[Cannon] Création d'un feu sur {targetSide} à la position {incidentPosition}");
+                targetSpawner.SpawnFireAtPosition(incidentPosition);
+            }
+            else
+            {
+                Debug.LogWarning($"[Cannon] Aucun FireSpawner trouvé pour le côté {targetSide}. Spawners disponibles: {spawners.Length}");
+            }
+        }
+        else
+        {
+            // Trouver le LeakSpawner correspondant au côté touché
+            LeakSpawner[] spawners = FindObjectsOfType<LeakSpawner>();
+            Debug.Log($"[Cannon] LeakSpawners trouvés: {spawners.Length}");
+            
+            foreach (var s in spawners)
+            {
+                if (s != null)
+                {
+                    Debug.Log($"[Cannon] LeakSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
+                }
+            }
+            
+            LeakSpawner targetSpawner = System.Array.Find(spawners, s => s != null && s.Side == targetSide);
+            
+            if (targetSpawner != null)
+            {
+                Debug.Log($"[Cannon] Création d'une fuite sur {targetSide} à la position {incidentPosition}");
+                targetSpawner.SpawnLeakAtPosition(incidentPosition);
+            }
+            else
+            {
+                Debug.LogWarning($"[Cannon] Aucun LeakSpawner trouvé pour le côté {targetSide}. Spawners disponibles: {spawners.Length}");
+            }
+        }
+    }
+    
 
     // Computes the initial velocity required to hit a target at a given position
     private bool TryComputeBallisticVelocity(Vector3 origin, Vector3 targetPos, float speed, float gravityY, out Vector3 result)

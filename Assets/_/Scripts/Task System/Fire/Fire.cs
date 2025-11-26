@@ -6,28 +6,28 @@ using System.Collections.Generic;
 public class Fire : MonoBehaviour
 {
     [Header("Tiers")]
-    [SerializeField] private int currentTier = 1;          // 1 � 5
+    [SerializeField] private int currentTier = 1;          // 1 � 5
     [SerializeField] private float upgradeDelayMin = 5f;
     [SerializeField] private float upgradeDelayMax = 10f;
 
     [Header("Sous-feux (instances de Fire)")]
     [Tooltip("Rayon de placement des sous-feux autour du feu parent.")]
     [SerializeField] private float subFireRadius = 0.6f;
-    [Tooltip("D�calage vertical (�vite de clipper dans le sol).")]
+    [Tooltip("D�calage vertical (�vite de clipper dans le sol).")]
     [SerializeField] private float subFireHeightOffset = 0.0f;
-    [Tooltip("Seul le feu parent cr�e des sous-feux. Les sous-feux ne cr�ent pas d'autres sous-feux.")]
+    [Tooltip("Seul le feu parent cr�e des sous-feux. Les sous-feux ne cr�ent pas d'autres sous-feux.")]
     [SerializeField] private bool spawnSubFires = true;
 
     [Header("Propagation")]
-    [Tooltip("Chance (0-1) de tenter une propagation � tier 5.")]
+    [Tooltip("Chance (0-1) de tenter une propagation � tier 5.")]
     [SerializeField] private float spreadChanceAtTier5 = 0.4f;
 
     [Header("VFX Prefabs par Tier")]
-    [Tooltip("Prefab utilis� aux tiers 1 et 2.")]
+    [Tooltip("Prefab utilis� aux tiers 1 et 2.")]
     [SerializeField] private GameObject vfxTierLowPrefab;
-    [Tooltip("Prefab utilis� aux tiers 3 et 4.")]
+    [Tooltip("Prefab utilis� aux tiers 3 et 4.")]
     [SerializeField] private GameObject vfxTierMidPrefab;
-    [Tooltip("Prefab utilis� au tier 5.")]
+    [Tooltip("Prefab utilis� au tier 5.")]
     [SerializeField] private GameObject vfxTierHighPrefab;
     [Tooltip("Point d'attache")]
     [SerializeField] private Transform vfxAnchor;
@@ -42,6 +42,15 @@ public class Fire : MonoBehaviour
     private bool IsRoot => _root == this || _root == null;
 
     public int CurrentTier => currentTier;
+    
+    [Header("Dégâts")]
+    [Tooltip("Dégâts par seconde au tier 1.")]
+    [SerializeField] private float baseDamagePerSecond = 0.5f;
+    [Tooltip("Augmentation des dégâts par tier supplémentaire.")]
+    [SerializeField] private float additionalDamagePerTier = 0.5f;
+    
+    private BoatSide _side = BoatSide.Player;
+    public BoatSide Side => _side;
 
     private void Awake()
     {
@@ -58,6 +67,49 @@ public class Fire : MonoBehaviour
     {
         // Start tier upgrade cycle if root
         StartTierCycle();
+    }
+    
+    private void Update()
+    {
+        if (BoatStateManager.Instance == null) return;
+        if (!IsRoot) return; // Seul le feu racine applique des dégâts pour éviter les doublons
+
+        // Calculer les dégâts par seconde en fonction du tier
+        float damagePerSecond = baseDamagePerSecond;
+        if (currentTier > 1)
+        {
+            damagePerSecond += additionalDamagePerTier * (currentTier - 1);
+        }
+        
+        // Ajouter les dégâts des enfants (chaque enfant ajoute aussi des dégâts)
+        foreach (var child in _children)
+        {
+            if (child != null && child.currentTier > 0)
+            {
+                float childDamage = baseDamagePerSecond;
+                if (child.currentTier > 1)
+                {
+                    childDamage += additionalDamagePerTier * (child.currentTier - 1);
+                }
+                damagePerSecond += childDamage;
+            }
+        }
+
+        // Appliquer les dégâts
+        if (damagePerSecond > 0f)
+        {
+            float damageThisFrame = damagePerSecond * Time.deltaTime;
+            int damageAmount = Mathf.RoundToInt(damageThisFrame);
+            if (damageAmount > 0)
+            {
+                BoatStateManager.Instance.Damage(_side, damageAmount);
+            }
+        }
+    }
+    
+    public void Initialize(BoatSide side)
+    {
+        _side = side;
     }
 
     private void OnDisable()

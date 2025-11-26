@@ -6,6 +6,7 @@ public class LeakSpawner : MonoBehaviour
 {
     [Header("Camp / Cible")]
     [SerializeField] private BoatSide side = BoatSide.Player;
+    public BoatSide Side => side;
 
     [Header("Zones de spawn")]
     [SerializeField] private List<BoxCollider> zones = new List<BoxCollider>();
@@ -16,9 +17,9 @@ public class LeakSpawner : MonoBehaviour
     [SerializeField] private float spawnIntervalMax = 9f;
 
     [Header("Anti-chevauchement")]
-    [Tooltip("Couches d'objets/personnages � �viter au spawn.")]
+    [Tooltip("Couches d'objets/personnages � �viter au spawn.")]
     [SerializeField] private LayerMask spawnBlockLayers = ~0;
-    [Tooltip("Rayon de v�rification de d�gagement autour du point de spawn.")]
+    [Tooltip("Rayon de v�rification de d�gagement autour du point de spawn.")]
     [SerializeField] private float spawnClearRadius = 0.35f;
     [Tooltip("Nombre max d'essais pour trouver un point libre dans une zone.")]
     [SerializeField] private int maxClearPointAttempts = 12;
@@ -77,6 +78,73 @@ public class LeakSpawner : MonoBehaviour
                 _zoneToLeak.Remove(zonesToClear[i]);
             }
         }
+    }
+
+    /// <summary>
+    /// Crée une fuite à la position spécifiée (appelé depuis l'extérieur, par exemple par un boulet de canon).
+    /// </summary>
+    public void SpawnLeakAtPosition(Vector3 position)
+    {
+        CleanNullLeaks();
+
+        // Trouver la zone la plus proche qui est libre
+        BoxCollider closestZone = null;
+        float closestDist = float.MaxValue;
+
+        foreach (var zone in zones)
+        {
+            if (zone == null) continue;
+            
+            // Vérifier si la zone est libre
+            if (!_zoneToLeak.TryGetValue(zone, out var existingLeak) || existingLeak == null)
+            {
+                float dist = Vector3.Distance(position, zone.bounds.center);
+                if (dist < closestDist)
+                {
+                    closestDist = dist;
+                    closestZone = zone;
+                }
+            }
+        }
+
+        if (closestZone == null) return;
+
+        // Trouver un point clair dans la zone
+        Vector3 spawnPos;
+        if (PointInsideBox(closestZone, position))
+        {
+            spawnPos = position;
+        }
+        else
+        {
+            // Si la position n'est pas dans la zone, utiliser le centre de la zone
+            if (!TryFindClearPointInBox(closestZone, out spawnPos))
+            {
+                spawnPos = closestZone.bounds.center;
+            }
+        }
+
+        // Créer la fuite
+        GameObject go = Instantiate(leakPrefab, spawnPos, Quaternion.identity);
+        go.transform.SetParent(closestZone.transform, true);
+
+        Leak leak = go.GetComponent<Leak>();
+        if (leak != null)
+        {
+            leak.Initialize(side);
+            _activeLeaks.Add(leak);
+            _zoneToLeak[closestZone] = leak;
+        }
+    }
+
+    // Vérifie si un point est dans une BoxCollider
+    private bool PointInsideBox(BoxCollider box, Vector3 worldPos)
+    {
+        Vector3 local = box.transform.InverseTransformPoint(worldPos) - box.center;
+        Vector3 half = box.size * 0.5f;
+        return Mathf.Abs(local.x) <= half.x &&
+               Mathf.Abs(local.y) <= half.y &&
+               Mathf.Abs(local.z) <= half.z;
     }
 
     // Spawn a leak in a random free zone

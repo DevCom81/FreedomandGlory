@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 public class FireSpawner : MonoBehaviour
 {
-    // Instance facultative pour compatibilité (ne bloque plus les duplicatas)
+    // Instance facultative pour compatibilitï¿½ (ne bloque plus les duplicatas)
     public static FireSpawner Instance;
 
     [Header("Camp / Cible")]
@@ -14,16 +14,16 @@ public class FireSpawner : MonoBehaviour
     [System.Serializable]
     public class ZoneGroup
     {
-        [Tooltip("Zone principale où un feu peut apparaître initialement.")]
+        [Tooltip("Zone principale oï¿½ un feu peut apparaï¿½tre initialement.")]
         public BoxCollider mainZone;
-        [Tooltip("Zones annexes reliées à cette zone. Utilisées lors de la propagation (tier 5).")]
+        [Tooltip("Zones annexes reliï¿½es ï¿½ cette zone. Utilisï¿½es lors de la propagation (tier 5).")]
         public List<BoxCollider> annexZones = new List<BoxCollider>();
     }
 
     [Header("Groupes de zones")]
     [SerializeField] private List<ZoneGroup> groups = new List<ZoneGroup>();
 
-    [Header("Prefabs / Paramètres")]
+    [Header("Prefabs / Paramï¿½tres")]
     [SerializeField] private GameObject firePrefab;
     [SerializeField] private int maxActiveFires = 12;
     [SerializeField] private float spawnIntervalMin = 6f;
@@ -34,9 +34,9 @@ public class FireSpawner : MonoBehaviour
     [SerializeField] private float localSpreadRadius = 2.5f;
 
     [Header("Anti-chevauchement")]
-    [Tooltip("Couches d'objets/personnages à éviter au spawn.")]
+    [Tooltip("Couches d'objets/personnages ï¿½ ï¿½viter au spawn.")]
     [SerializeField] private LayerMask spawnBlockLayers = ~0;
-    [Tooltip("Rayon de vérification de dégagement autour du point de spawn.")]
+    [Tooltip("Rayon de vï¿½rification de dï¿½gagement autour du point de spawn.")]
     [SerializeField] private float spawnClearRadius = 0.35f;
     [Tooltip("Nombre max d'essais pour trouver un point libre dans une zone.")]
     [SerializeField] private int maxClearPointAttempts = 12;
@@ -56,7 +56,7 @@ public class FireSpawner : MonoBehaviour
 
     private void Awake()
     {
-        // Ne détruit plus les duplicatas; conserve la première instance pour compatibilité éventuelle
+        // Ne dï¿½truit plus les duplicatas; conserve la premiï¿½re instance pour compatibilitï¿½ ï¿½ventuelle
         if (Instance == null) Instance = this;
     }
 
@@ -143,6 +143,90 @@ public class FireSpawner : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// CrÃ©e un feu Ã  la position spÃ©cifiÃ©e (appelÃ© depuis l'extÃ©rieur, par exemple par un boulet de canon).
+    /// </summary>
+    public void SpawnFireAtPosition(Vector3 position)
+    {
+        CleanNullFires();
+        if (_activeFires.Count >= maxActiveFires) return;
+
+        // Trouver la zone qui contient cette position
+        BoxCollider containingZone = FindContainingFreeZone(position);
+        
+        // Si aucune zone trouvÃ©e, essayer de trouver une zone proche
+        if (containingZone == null)
+        {
+            // Chercher dans tous les groupes pour trouver une zone proche
+            float closestDist = float.MaxValue;
+            BoxCollider closestZone = null;
+            
+            foreach (var g in groups)
+            {
+                if (g == null) continue;
+                
+                if (g.mainZone != null)
+                {
+                    float dist = Vector3.Distance(position, g.mainZone.bounds.center);
+                    if (dist < closestDist && IsZoneFree(g.mainZone))
+                    {
+                        closestDist = dist;
+                        closestZone = g.mainZone;
+                    }
+                }
+                
+                if (g.annexZones != null)
+                {
+                    foreach (var annex in g.annexZones)
+                    {
+                        if (annex == null) continue;
+                        float dist = Vector3.Distance(position, annex.bounds.center);
+                        if (dist < closestDist && IsZoneFree(annex))
+                        {
+                            closestDist = dist;
+                            closestZone = annex;
+                        }
+                    }
+                }
+            }
+            
+            containingZone = closestZone;
+        }
+
+        // Trouver le groupe correspondant Ã  la zone
+        ZoneGroup targetGroup = null;
+        if (containingZone != null)
+        {
+            foreach (var g in groups)
+            {
+                if (g == null) continue;
+                if (g.mainZone == containingZone)
+                {
+                    targetGroup = g;
+                    break;
+                }
+                if (g.annexZones != null && g.annexZones.Contains(containingZone))
+                {
+                    targetGroup = g;
+                    break;
+                }
+            }
+        }
+
+        // CrÃ©er le feu
+        Vector3 spawnPos = position;
+        if (containingZone != null)
+        {
+            // Ajuster la position pour qu'elle soit dans la zone
+            if (!PointInsideBox(containingZone, position))
+            {
+                spawnPos = containingZone.bounds.center;
+            }
+        }
+
+        CreateFire(spawnPos, targetGroup, containingZone);
+    }
+
     // Create a fire at the given position, associated with the given group and zone
     private void CreateFire(Vector3 position, ZoneGroup group, BoxCollider zoneUsed)
     {
@@ -164,6 +248,9 @@ public class FireSpawner : MonoBehaviour
         Fire fire = go.GetComponent<Fire>();
         if (fire != null)
         {
+            // Initialiser le feu avec le cÃ´tÃ© du spawner
+            fire.Initialize(side);
+            
             _activeFires.Add(fire);
             _fireToGroup[fire] = group;
             if (zoneUsed != null)
@@ -229,7 +316,7 @@ public class FireSpawner : MonoBehaviour
             return;
         }
 
-        // Fallback local : tente plusieurs positions autour de la source, libres et non-occupant une zone déjà occupée.
+        // Fallback local : tente plusieurs positions autour de la source, libres et non-occupant une zone dï¿½jï¿½ occupï¿½e.
         Vector3 localPos;
         BoxCollider containing;
         if (TryFindClearLocalAround(source.transform.position, localSpreadRadius, out localPos, out containing))
@@ -373,7 +460,7 @@ public class FireSpawner : MonoBehaviour
             Vector2 circle = Random.insideUnitCircle * radius;
             Vector3 candidate = origin + new Vector3(circle.x, 0f, circle.y);
 
-            // Ne pas choisir un point qui tomberait dans une zone déjà occupée
+            // Ne pas choisir un point qui tomberait dans une zone dï¿½jï¿½ occupï¿½e
             var containing = FindContainingFreeZone(candidate);
             if (containing != null && !IsZoneFree(containing))
                 continue;

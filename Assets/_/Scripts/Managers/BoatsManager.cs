@@ -29,12 +29,12 @@ public class BoatsManager : SystemManager
 
         for (int i = 0; i < playerBoat.Zones.Length; i++)
         {
-            BoatComponentPlayer.ZoneComponents[i].Initialize(playerBoat.Zones[i], playerBoat.Seconds[0], gameManager, GameManager.GameState.BoatEnnemy);
+            BoatComponentPlayer.ZoneComponents[i].Initialize(playerBoat.Zones[i], playerBoat.Seconds[0], gameManager, playerBoat);
         }
 
         for (int i = 0; i < enemyBoat.Zones.Length; i++)
         {
-            BoatComponentEnemy.ZoneComponents[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, GameManager.GameState.BoatPlayer);
+            BoatComponentEnemy.ZoneComponents[i].Initialize(enemyBoat.Zones[i], enemyBoat.Seconds[0], gameManager, enemyBoat);
         }
 
         foreach (var boatComponent in BoatComponents)
