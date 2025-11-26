@@ -5,6 +5,10 @@ using UnityEngine.UI;
 
 public class PlayerUI : MonoBehaviour
 {
+    [Header("Références spawner joueur")]
+    [SerializeField] private FireSpawner playerFireSpawner; // Assignez le spawner du bateau joueur dans l’Inspector
+    [SerializeField] private LeakSpawner playerLeakSpawner; // Optionnel si vous voulez afficher des fuites plus tard
+
     [Header("Sliders PV")]
     [SerializeField] private Slider playerHPSlider;
     [SerializeField] private Slider enemyHPSlider;
@@ -146,18 +150,20 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
-    // Update the max value of the fire slider based on total zones
     private void UpdateFireSliderMax()
     {
         if (playerFireSlider == null) return;
-        if (FireSpawner.Instance == null)
+
+        // Utilise le spawner du joueur (assigné dans l’Inspector)
+        var spawner = playerFireSpawner;
+        if (spawner == null)
         {
             playerFireSlider.maxValue = 0;
             return;
         }
 
-        int zoneCount = FireSpawner.Instance.GetTotalZoneCount();
-        playerFireSlider.maxValue = zoneCount * 5; // Each zone can have fires up to tier 5
+        int zoneCount = spawner.GetTotalZoneCount();
+        playerFireSlider.maxValue = zoneCount * 5;
         if (playerFireSlider.value > playerFireSlider.maxValue)
             playerFireSlider.value = playerFireSlider.maxValue;
     }
@@ -169,13 +175,14 @@ public class PlayerUI : MonoBehaviour
 
         UpdateFireSliderMax();
 
-        if (FireSpawner.Instance == null)
+        var spawner = playerFireSpawner;
+        if (spawner == null)
         {
             playerFireSlider.value = 0;
             return;
         }
 
-        int totalTierSum = FireSpawner.Instance.GetActiveFireTierSum();
+        int totalTierSum = spawner.GetActiveFireTierSum();
         playerFireSlider.value = totalTierSum;
     }
 }
