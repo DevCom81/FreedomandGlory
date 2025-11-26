@@ -23,15 +23,7 @@ namespace ResourcePlacement
         {
             foreach (var holder in placementLocations)
             {
-                if (holder.defaultType != BarrelType.None)
-                {
-                    GameObject barrel = BarrelPlacementUtils.GetBarrelOfType(holder.defaultType);
-                    if (barrel != null)
-                    {
-                        barrel.transform.position = holder.transform.position;
-                        barrel.transform.rotation = holder.transform.rotation;
-                    }
-                }
+                SpawnBarrel(holder, holder.defaultType);
             }
         }
 
@@ -40,14 +32,19 @@ namespace ResourcePlacement
             foreach (var holder in placementLocations)
             {
                 BarrelPlacementData.placedBarrels.TryGetValue(holder.id, out BarrelType placedType);
-                if (placedType != BarrelType.None)
+                SpawnBarrel(holder, placedType);
+            }
+        }
+
+        private static void SpawnBarrel(BarrelSlotData holder, BarrelType placedType)
+        {
+            if (placedType != BarrelType.None)
+            {
+                GameObject barrel = BarrelPlacementUtils.GetBarrelOfType(placedType);
+                if (barrel != null)
                 {
-                    GameObject barrel = BarrelPlacementUtils.GetBarrelOfType(placedType);
-                    if (barrel != null)
-                    {
-                        barrel.transform.position = holder.transform.position;
-                        barrel.transform.rotation = holder.transform.rotation;
-                    }
+                    barrel.transform.position = holder.transform.position;
+                    barrel.transform.rotation = holder.transform.rotation;
                 }
             }
         }
