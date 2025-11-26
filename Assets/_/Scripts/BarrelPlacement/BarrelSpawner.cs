@@ -45,6 +45,7 @@ namespace ResourcePlacement
                 {
                     barrel.transform.position = holder.transform.position;
                     barrel.transform.rotation = holder.transform.rotation;
+                    barrel.transform.SetParent(holder.transform);
                 }
             }
         }

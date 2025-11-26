@@ -9,6 +9,15 @@ public class BarrelSlotData : MonoBehaviour
 
     private void Start()
     {
-        gameObject.SetActive(false);
+        HideGraphics();
+    }
+
+    private void HideGraphics()
+    {
+        var graphics = GetComponentsInChildren<Renderer>();
+        foreach (var graphic in graphics)
+        {
+            graphic.enabled = false;
+        }
     }
 }
