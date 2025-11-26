@@ -4,7 +4,12 @@ using System.Collections.Generic;
 
 public class FireSpawner : MonoBehaviour
 {
+    // Instance facultative pour compatibilité (ne bloque plus les duplicatas)
     public static FireSpawner Instance;
+
+    [Header("Camp / Cible")]
+    [SerializeField] private BoatSide side = BoatSide.Player;
+    public BoatSide Side => side;
 
     [System.Serializable]
     public class ZoneGroup
@@ -51,8 +56,8 @@ public class FireSpawner : MonoBehaviour
 
     private void Awake()
     {
+        // Ne détruit plus les duplicatas; conserve la première instance pour compatibilité éventuelle
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
     }
 
     private void OnEnable()

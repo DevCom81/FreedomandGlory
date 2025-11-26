@@ -4,6 +4,9 @@ using System.Collections;
 
 public class LeakSpawner : MonoBehaviour
 {
+    [Header("Camp / Cible")]
+    [SerializeField] private BoatSide side = BoatSide.Player;
+
     [Header("Zones de spawn")]
     [SerializeField] private List<BoxCollider> zones = new List<BoxCollider>();
 
@@ -122,6 +125,9 @@ public class LeakSpawner : MonoBehaviour
         Leak leak = go.GetComponent<Leak>();
         if (leak != null)
         {
+            // Initialise la fuite avec le camp du spawner
+            leak.Initialize(side);
+
             _activeLeaks.Add(leak);
             _zoneToLeak[chosenZone] = leak;
         }
