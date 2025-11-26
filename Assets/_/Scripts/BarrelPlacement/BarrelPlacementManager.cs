@@ -15,18 +15,22 @@ namespace ResourcePlacement
     {
         public static BarrelPlacementManager Instance;
 
-        [Header("Current Drag Info")]
+        public bool inputEnabled { get; private set; } = true;
+
         public BarrelDraggable currentDrag;
         public BarrelPlacementSlot hoverHolder;
 
-        [Header("Placement Settings")]
         [SerializeField] private BarrelPlacementSlot[] allHolders;
         [SerializeField] private BarrelType[] requiredBarrels;
 
-        private Dictionary<BarrelType, bool> barrelCheck = new();
+        private Dictionary<BarrelType, int> barrelCheck = new();
 
-        [Header("UI References")]
         [SerializeField] private BarrelPlacementUI placementUI;
+        [SerializeField] private BarrelPlacementConfirmationUI confirmationUI;
+
+        [SerializeField] private string sceneToLaunch = "BattleTest";
+
+        private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
         void Awake()
         {
@@ -35,7 +39,11 @@ namespace ResourcePlacement
 
         private void Start()
         {
+            placementUI.Show();
+            confirmationUI.Hide();
             placementUI.OnSaveClicked += Save;
+            confirmationUI.OnYesClicked += () => { LaunchScene(); };
+            confirmationUI.OnNoClicked += () => { confirmationUI.Hide(); inputEnabled = true; placementUI.Show(); };
         }
 
         void Update()
@@ -53,17 +61,23 @@ namespace ResourcePlacement
 
             foreach (var holder in allHolders)
             {
-                barrelCheck[holder.Save()] = true;
+                if(barrelCheck.ContainsKey(holder.Save()))
+                {
+                    barrelCheck[holder.Save()]++;
+                }
+                else
+                {
+                    barrelCheck[holder.Save()] = 1;
+                }
             }
 
-            if (CheckCompletion())
+            if (CheckCompletion(out BarrelType missingType))
             {
-                Debug.Log("Placement Complete!");
-                LaunchScene();
+                OpenConfirmation();
             }
             else
             {
-                Debug.Log("Placement Incomplete.");
+                placementUI.SetInfoText(DebugMessageBarrelMissing + missingType);
                 BarrelPlacementData.ClearData();
             }
         }
@@ -73,21 +87,49 @@ namespace ResourcePlacement
             barrelCheck.Clear();
         }
 
-        private bool CheckCompletion()
+        private bool CheckCompletion(out BarrelType missingType)
         {
             foreach (var type in requiredBarrels)
             {
-                if (!barrelCheck.ContainsKey(type))
+                if (!barrelCheck.ContainsKey(type) || barrelCheck[type] == 0)
+                {
+                    missingType = type;
                     return false;
-                if (!barrelCheck[type])
-                    return false;
+                }
             }
+
+            missingType = BarrelType.None;
             return true;
+        }
+
+        private void OpenConfirmation()
+        {
+            placementUI.Hide();
+            inputEnabled = false;
+            confirmationUI.Show();
+            confirmationUI.SetBarrelValue(
+                barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0,
+                barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0,
+                barrelCheck.ContainsKey(BarrelType.Water) ? barrelCheck[BarrelType.Water] : 0
+            );
+
+            confirmationUI.HideEmptySlotText();
+
+            int emptySlots = 0;
+            foreach (var holder in allHolders)
+            {
+                if (holder.IsEmpty())
+                {
+                    emptySlots++;
+                    confirmationUI.ShowEmptySlotText();
+                    break;
+                }
+            }
         }
 
         private void LaunchScene()
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene("BattleTest");
+            UnityEngine.SceneManagement.SceneManager.LoadScene(sceneToLaunch);
         }
     }
 }

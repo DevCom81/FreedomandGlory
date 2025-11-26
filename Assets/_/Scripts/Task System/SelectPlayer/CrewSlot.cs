@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -25,7 +25,6 @@ public class CrewSlot : MonoBehaviour
         if (!_pendingRefresh)
         {
             _pendingRefresh = true;
-            // Schedule the refresh to happen AFTER OnValidate
             EditorApplication.delayCall += RefreshInEditor;
         }
     }
@@ -39,6 +38,11 @@ public class CrewSlot : MonoBehaviour
 
         if (Application.isPlaying)
             return;
+
+        if (PrefabUtility.IsPartOfPrefabAsset(gameObject) || EditorUtility.IsPersistent(gameObject))
+        {
+            return;
+        }
 
         if (crewPrefabs == null || crewPrefabs.Length == 0)
         {

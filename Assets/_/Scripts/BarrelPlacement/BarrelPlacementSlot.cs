@@ -35,5 +35,10 @@ namespace ResourcePlacement
             BarrelPlacementData.PlaceBarrel(id, type);
             return type;
         }
+
+        public bool IsEmpty()
+        {
+            return current == null;
+        }
     }
 }
