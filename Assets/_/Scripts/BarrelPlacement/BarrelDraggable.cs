@@ -21,6 +21,8 @@ namespace ResourcePlacement
 
         void OnMouseDown()
         {
+            if (BarrelPlacementManager.Instance.inputEnabled == false) return;
+
             if (BarrelPlacementManager.Instance.currentDrag == null)
             {
                 BarrelPlacementManager.Instance.currentDrag = this;

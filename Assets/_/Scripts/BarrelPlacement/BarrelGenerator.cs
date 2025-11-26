@@ -9,6 +9,8 @@ namespace ResourcePlacement
 
         void OnMouseDown()
         {
+            if (BarrelPlacementManager.Instance.inputEnabled == false) return;
+
             BarrelDraggable barrel = Instantiate(barrelPrefab, transform.position, Quaternion.identity);
             barrel.fromGenerator = true;
             barrel.type = type;
