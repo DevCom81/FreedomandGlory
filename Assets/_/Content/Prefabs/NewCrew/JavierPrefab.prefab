@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 8067766042892691223}
   - component: {fileID: 1647913437919316191}
   - component: {fileID: 7591155713194487759}
+  - component: {fileID: -5157180516785922818}
   m_Layer: 17
   m_Name: JavierPrefab
   m_TagString: Untagged
@@ -140,6 +141,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uiTransform: {fileID: 161228763854076972}
   crewAnimation: {fileID: 8123540563778256951}
+  characterSFX: {fileID: -5157180516785922818}
 --- !u!114 &7591155713194487759
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158,6 +160,23 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &-5157180516785922818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8706541009467002252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36cb81448b29bce43b4f1128f72e2e24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  footstepSFX: {fileID: 8300000, guid: 8fc867bd071894dd399784b8630f1578, type: 3}
+  footstepSFXVolume: 0.333
+  repairSFX: {fileID: 8300000, guid: a09b6930baf974baa804fa21f194a63b, type: 3}
+  repairSFXVolume: 0.332
+  repairSFXDelay: 0.8
 --- !u!1001 &3391708883257369669
 PrefabInstance:
   m_ObjectHideFlags: 0
