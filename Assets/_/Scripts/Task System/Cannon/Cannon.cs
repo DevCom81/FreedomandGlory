@@ -22,7 +22,16 @@ public class Cannon : MonoBehaviour
     [Header("VFX")]
     [SerializeField] private GameObject muzzleVfxPrefab;
     [SerializeField] private float vfxAutoDestroy = 3f;
-    
+
+    [Header("SFX")]
+    [SerializeField] private AudioClip fireSfx;
+    [SerializeField]  [Range(0,1)] private float fireSFXVolume;
+    [SerializeField] private AudioClip explosionSfx;
+    [SerializeField][Range(0, 1)] private float explosionSFXVolume;
+    [SerializeField] private AudioClip woodSmashSFX;
+    [SerializeField][Range(0, 1)] private float woodSmashSFXVolume;
+    [SerializeField] private float explosionSFXDelay;
+
     [Header("Damage")]
     [SerializeField] private float damage = 1f;
     [SerializeField] private bool isPlayerCannon = true; // Si true, c'est le canon du joueur qui tire sur l'ennemi
@@ -123,6 +132,7 @@ public class Cannon : MonoBehaviour
 
         rb.velocity = velocity;
 
+        PlayFireSFX();
         PlayMuzzleVFX();
         
         // Appliquer les dégâts immédiatement via BoatStateManager
@@ -304,5 +314,23 @@ public class Cannon : MonoBehaviour
             muzzleVfxPrefab.SetActive(false);
         }
         _vfxDisableRoutine = null;
+    }
+
+    private void PlayFireSFX()
+    {
+        if (fireSfx)
+        {
+            SFXManager.Instance.PlaySFX(fireSfx, firePoint, fireSFXVolume);
+        }
+
+        if (explosionSfx)
+        {
+            SFXManager.Instance.PlaySFXDelayed(explosionSfx, firePoint, explosionSFXDelay, explosionSFXVolume);
+        }
+
+        if (woodSmashSFX)
+        {
+            SFXManager.Instance.PlaySFXDelayed(woodSmashSFX, firePoint, explosionSFXDelay, woodSmashSFXVolume);
+        }
     }
 }

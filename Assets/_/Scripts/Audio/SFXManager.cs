@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -91,6 +92,25 @@ public class SFXManager : MonoBehaviour
         src.clip = clip;
         src.volume = Mathf.Clamp01(volume);
         src.Play();
+    }
+
+    public void PlayRandomSFX(List<AudioClip> clips, Transform spawnTransform = null, float volume = 1f)
+    {
+        if (clips == null || clips.Count == 0) return;
+        int randomIndex = Random.Range(0, clips.Count);
+        PlaySFX(clips[randomIndex], spawnTransform, volume);
+    }
+
+    public void PlaySFXDelayed(AudioClip clip, Transform spawnTransform, float delay, float volume = 1f)
+    {
+        if (!clip) return;
+        StartCoroutine(PlayDelayedRoutine(clip, spawnTransform, delay, volume));
+    }
+
+    private IEnumerator PlayDelayedRoutine(AudioClip clip, Transform spawnTransform, float delay, float volume)
+    {
+        yield return new WaitForSeconds(delay);
+        PlaySFX(clip, spawnTransform, volume);
     }
 
     private AudioSource GetAvailableAudioSource()
