@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Audio;
+
+public class SFXManager : MonoBehaviour
+{
+    private static SFXManager _Instance;
+    public static SFXManager Instance
+    {
+        get
+        {
+            if (!_Instance)
+            {
+                _Instance = new GameObject().AddComponent<SFXManager>();
+                _Instance.name = _Instance.GetType().ToString();
+                DontDestroyOnLoad(_Instance.gameObject);
+            }
+            return _Instance;
+        }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Init()
+    {
+        _ = Instance;
+    }
+
+    private int poolSize = 16;
+    private List<AudioSource> audioSources;
+    private AudioMixerGroup sfxMixerGroup;
+
+    private const string mixerPath = "Audio/MainMixer";
+    private const string sfxGroupName = "SFX";
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+
+        LoadMixerGroup();
+
+        audioSources = new List<AudioSource>(poolSize);
+
+        for (int i = 0; i < poolSize; i++)
+        {
+            CreateSource();
+        }
+    }
+
+    private void LoadMixerGroup()
+    {
+        AudioMixer mixer = Resources.Load<AudioMixer>(mixerPath);
+        if (mixer != null)
+        {
+            AudioMixerGroup[] groups = mixer.FindMatchingGroups(sfxGroupName);
+            if (groups.Length > 0)
+                sfxMixerGroup = groups[0];
+        }
+    }
+
+    private AudioSource CreateSource()
+    {
+        GameObject go = new GameObject("SFX_Source");
+        go.transform.SetParent(transform);
+
+        AudioSource src = go.AddComponent<AudioSource>();
+        src.playOnAwake = false;
+        src.outputAudioMixerGroup = sfxMixerGroup;
+
+        audioSources.Add(src);
+        return src;
+    }
+
+    public void PlaySFX(AudioClip clip, Transform spawnTransform = null, float volume = 1f)
+    {
+        if (clip == null) return;
+
+        AudioSource src = GetAvailableAudioSource();
+        if (src == null) return;
+
+        if (spawnTransform != null)
+        {
+            src.transform.position = spawnTransform.position;
+            src.spatialBlend = 1f;
+        }
+        else
+        {
+            src.transform.position = Vector3.zero;
+            src.spatialBlend = 0f;
+        }
+
+        src.clip = clip;
+        src.volume = Mathf.Clamp01(volume);
+        src.Play();
+    }
+
+    private AudioSource GetAvailableAudioSource()
+    {
+        for (int i = 0; i < audioSources.Count; i++)
+        {
+            if (!audioSources[i].isPlaying)
+                return audioSources[i];
+        }
+
+        return null;
+    }
+}
