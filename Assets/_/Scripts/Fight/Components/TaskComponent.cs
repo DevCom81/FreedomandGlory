@@ -13,7 +13,8 @@ namespace Fight
         public CrewComponent CrewAssigned { get; set; }
         public SystemGameManager SystemGameManager { get; private set; }
         public Boat BoatOponent { get; private set; }
-        
+        private bool _hasReducedFloodForThisInteraction = false;
+
 
         public virtual void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
         {
@@ -72,6 +73,9 @@ namespace Fight
         }
 
         /// <summary>
+        /// Appelé lorsqu'un membre d'équipage (Crew 1 ou 2) arrive à destination de la tâche.
+        /// Cette méthode est déclenchée automatiquement quand le crew arrive à destination
+        /// (dans le nouveau système sans triggers), après que le joueur ait sélectionné un Crew et cliqué sur la TaskPump.
         /// Appelé lorsqu'un membre d'équipage (Crew 1 ou 2) entre dans le BoxCollider de la tâche.
         /// Cette méthode est déclenchée automatiquement quand le crew entre dans le trigger,
         /// après que le joueur ait sélectionné un Crew et cliqué sur la tâche.
@@ -81,6 +85,45 @@ namespace Fight
             if (CrewAssigned == null) return;
 
             Task.StartTask(CrewAssigned.Second);
+            
+            // ============================================================================================
+            // MODIFICATION : Réduction de l'inondation pour la TaskPump
+            // ============================================================================================
+            // UTILITÉ : Cette section ajoute la fonctionnalité de réduction d'inondation lorsque
+            //           le crew utilise la pompe (TaskPump). La réduction de 10 points se fait
+            //           quand le crew arrive à destination et que la tâche démarre (nouveau système sans triggers).
+            //           La réduction peut être effectuée plusieurs fois pendant le combat : chaque fois
+            //           que le crew arrive à destination et démarre la tâche, la réduction se fait à nouveau.
+            //           Progression complète (nouveau système) :
+            //           1. Le joueur sélectionne un Crew (1 ou 2)
+            //           2. Le joueur clique sur la TaskPump
+            //           3. Le Crew se déplace jusqu'à l'objet (grâce à InputsManager)
+            //           4. Le Crew arrive à destination (FinishMoving() retourne true)
+            //           5. OnInterractTask() est appelé automatiquement (nouveau système)
+            //           6. La réduction d'inondation s'effectue (10 points)
+            //           7. Si le crew repart et revient, la réduction se fait à nouveau
+            // ============================================================================================
+            bool isPump = IsPumpTask();
+            if (isPump)
+            {
+                // Pour la TaskPump, on permet plusieurs réductions pendant le combat
+                // Le flag est réinitialisé à chaque démarrage de tâche (nouveau système)
+                _hasReducedFloodForThisInteraction = false;
+                
+                if (SystemGameManager != null && SystemGameManager.GameState != null)
+                {
+                    // Réduit l'inondation du bateau du joueur de 10 points
+                    // Cette réduction se fait à chaque fois que le crew arrive à destination et démarre la tâche
+                    float currentFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
+                    SystemGameManager.GameState.BoatPlayer.DecreaseFloodPoints(10f);
+                    float newFlood = SystemGameManager.GameState.BoatPlayer.FloodPoints.Value;
+                    Debug.Log($"[TaskPump] Réduction d'inondation : {currentFlood} -> {newFlood} (réduit de 10 points)");
+                }
+                else
+                {
+                    Debug.LogWarning($"[TaskPump] SystemGameManager ou GameState est null. Impossible de réduire l'inondation.");
+                }
+            }
             
             // Gestion des animations selon le type de tâche
             if (Task.DataTask.name.Contains("PickUp"))
@@ -134,6 +177,9 @@ namespace Fight
         }
 
         /// <summary>
+        /// Appelé lorsque le crew abandonne la tâche.
+        /// Réinitialise le flag de réduction d'inondation pour permettre une nouvelle réduction
+        /// lors de la prochaine interaction.
         /// Appelé lorsque la TaskPump est complétée.
         /// Réduit l'inondation du bateau associé à la tâche (joueur ou ennemi).
         /// Cette méthode est alignée sur le même schéma que Extinguish et RepairHole :
@@ -170,6 +216,8 @@ namespace Fight
                 CrewAssigned.TaskAssigned = null;
                 CrewAssigned = null;
             }
+            // Réinitialise le flag pour permettre une nouvelle réduction lors de la prochaine interaction
+            _hasReducedFloodForThisInteraction = false;
         }
 
         public void LookAtAnchor()
