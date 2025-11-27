@@ -1,4 +1,4 @@
-:: C1_S2_Loss1 [e:Start c:narrator c2:javier s:l l:PalosTavern] {"position":"800,400","size":"100,100"}
+:: C1_S2_Loss1 [c:narrator c2:javier s:l l:PalosTavern] {"position":"800,400","size":"100,100"}
 Vous entrez dans l'auberge accompagné de Javier, l'endroit est presque vide et calme en ce début d'après-midi. Une dizaine de clients discutent entre eux, mais votre attention est attirée par une femme à la stature impressionnante penchée sur une carte dans un coin de la taverne.
 [[Suite|C1_S2_Loss2]]
 
@@ -72,7 +72,7 @@ Vous pouvez compter sur moi, j'espère néanmoins que vous avez un équipage sol
 
 :: C1_S2_Loss18 [c:javier c2:valka s:l] {"position":"800,2525","size":"100,100"}
 Elle a raison, nous devons trouver d'autres marins compétents et trouver un moyen de remplir nos cales si on veut entreprendre un tel voyage.
-[[Suite|C1_S2_Loss19]] 
+[[C1_S2_Loss19]] 
 
 :: C1_S2_Loss19 [c:captain c2:valka c3:javier s:l] {"position":"800,2650","size":"100,100"}
 Je suis d'accord. Alors c'est décidé, nous allons trouver les ressources et les personnes qu'il nous faut et nous irons à l'ouest !
@@ -82,12 +82,12 @@ Je suis d'accord. Alors c'est décidé, nous allons trouver les ressources et le
 Vous serrez la main de Valka et sortez de l'auberge, salivant à l'idée de la gloire qui vous attendrait si vous parvenez à découvrir ces terres inexplorées avant Christophe Colomb.
 [[Suite|C1_S2_Loss21]]
 
-:: PalosHub [e:End] {"position":"800,3025","size":"100,100"}
-[=>Lock:LossMeetValka]
-[=>UnlockLocation:PalosShop]
-[=>UnlockLocation:PalosBackstreet]
-[=>UnlockLocation:PalosDocks]
+:: MainMenu [e:End] {"position":"800,3025","size":"100,100"}
 
 :: C1_S2_Loss21 [c:narrator c2:none s:l] {"position":"800,2900","size":"100,100"}
 Vous êtes arrivée à la fin de cette démo. Merci d'y avoir joué !
-[[Suite|PalosHub]]
+[[Suite|MainMenu]]
+
+:: C1_S2_Loss_Transition [e:Start l:PalosHub c:narrator c2:none s:l] {"position":"800,275","size":"100,100"}
+Vous traversez la ville et trouvez une taverne ouverte. Vous décidez d'y entrer dans l'espoir d'y rencontrer des marins pour compléter votre équipage.
+[[Suite|C1_S2_Loss1]]

@@ -1,0 +1,246 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Narration
+{
+    public class PassageReader : MonoBehaviour
+    {
+        private NarrationManager _NarrationManager = null;
+        private PassageDisplayer _PassageDisplayer = null;
+
+        public NarrationManager NarrationManager { get => _NarrationManager; set => _NarrationManager = value; }
+        public PassageDisplayer PassageDisplayer { get => _PassageDisplayer; set => _PassageDisplayer = value; }
+
+        public void Read(PassageRawData passage)
+        {
+            ReadTags(passage.tags);
+            
+            if (passage.PassageID != NarrationManager.CurrentPassage.PassageID)
+                return;
+
+            string _body = ReadLinks(passage.body);
+            PassageDisplayer.SetBody(_body);
+        }
+        private void ReadTags(string tags)
+        {
+            string[] _tags = tags.Trim().Split(' ');
+            foreach (string s in _tags)
+            {
+                if (s.Contains("c:"))
+                {
+                    string _characterName = s.Substring(2);
+
+                    if (_characterName == "none")
+                    {
+                        PassageDisplayer.SetCharacter(_characterName);
+                        continue;
+                    }
+
+                    char _poseChar = _characterName.Last();
+                    int _poseInt = 0;
+
+                    if (System.Char.IsDigit(_poseChar))
+                    {
+                        _poseInt = int.Parse(_poseChar.ToString());
+                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                    }
+                    PassageDisplayer.SetCharacter(_characterName, _poseInt, true, true);
+                }
+                else if (s.Contains("c2:"))
+                {
+                    string _characterName = s.Substring(3);
+
+                    if (_characterName == "none")
+                    {
+                        PassageDisplayer.SetCharacter(_characterName, 0, false);
+                        continue;
+                    }
+
+                    char _poseChar = _characterName.Last();
+                    int _poseInt = 0;
+
+                    if (System.Char.IsDigit(_poseChar))
+                    {
+                        _poseInt = int.Parse(_poseChar.ToString());
+                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                    }
+                    PassageDisplayer.SetCharacter(_characterName, _poseInt, false, true);
+                }
+                else if (s.Contains("c3:"))
+                {
+                    string _characterName = s.Substring(3);
+
+                    if (_characterName == "none")
+                    {
+                        PassageDisplayer.SetCharacter(_characterName);
+                        continue;
+                    }
+
+                    char _poseChar = _characterName.Last();
+                    int _poseInt = 0;
+
+                    if (System.Char.IsDigit(_poseChar))
+                    {
+                        _poseInt = int.Parse(_poseChar.ToString());
+                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                    }
+                    PassageDisplayer.SetCharacter(_characterName, _poseInt, true, false);
+                }
+                else if (s.Contains("s:l"))
+                {
+                    PassageDisplayer.SetCharacterTalking(true);
+                }
+                else if (s.Contains("s:r"))
+                {
+                    PassageDisplayer.SetCharacterTalking(false);
+                }
+                else if (s.Contains("l:"))
+                {
+                    string _locationName = s.Substring(2);
+                    PassageDisplayer.SetBackground(_locationName);
+                }
+                else if (s.Contains("e:Choice"))
+                {
+                    NarrationManager.CurrentPassageIsChoice = true;
+                }
+                else if (s.Contains("e:Battle"))
+                {
+                    if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
+                    {
+                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
+                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.DefeatPassageID);
+                    }
+                    else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
+                    {
+                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
+                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.VictoryPassageID);
+                    }
+                    else
+                    {
+                        NarrationManager.CurrentPassageIsChoice = true;
+                        ReadLinks(NarrationManager.CurrentPassage.body);
+                        SceneManager.LoadScene(3); // Open Battle Scene    
+                    }
+                }
+                else if (s.Contains("e:End"))
+                {
+                    if(NarrationManager.CurrentChapter.Scenes.Contains(NarrationManager.CurrentPassage.PassageID))
+                    {
+                        NarrationManager.ReadStory(NarrationManager.CurrentPassage.PassageID);
+                    }
+                    else if (NarrationManager.CurrentPassage.PassageID.Equals("MainMenu"))
+                    {
+                        SceneManager.LoadScene(0); // Go To Main Menu
+                    }
+                }
+            }
+        }
+        private string ReadLinks(string passageBody)
+        {
+            Dictionary<string, string> _links = new Dictionary<string, string>();
+
+            string[] lines;
+
+            StringBuilder _buffer = new StringBuilder();
+
+            lines = passageBody.Split(new string[] { "\n" }, System.StringSplitOptions.None);
+
+            for (long i = 0; i < lines.LongLength; i++)
+            {
+                if (lines[i].StartsWith("[["))
+                {
+                    int pipeIdx = lines[i].IndexOf('|');
+                    if (pipeIdx == -1)
+                    {
+                        _links.Add("Next",lines[i].Replace("]]", ""));
+                    }
+                    else
+                    {
+                        string linkDescription = lines[i].Substring(2, pipeIdx - 2);
+                        string conditionAndLink = lines[i].Substring(pipeIdx + 1).Replace("]]", "").Trim();
+                        pipeIdx = conditionAndLink.IndexOf('|');
+                        if (pipeIdx == -1)
+                        {
+                            _links.Add(linkDescription,conditionAndLink);
+                        }
+                        else
+                        {
+                            List<string> conditions = conditionAndLink.Substring(0, pipeIdx).Split("+").ToList();
+                            if (TestConditions(conditions))
+                            {
+                                _links.Add(linkDescription,conditionAndLink.Substring(pipeIdx + 1));
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    _buffer.AppendLine(lines[i]);
+                }
+            }
+            if (NarrationManager.CurrentPassage.tags.Contains("e:Battle"))
+            {
+                NarrationManager.NextPassageID = null;
+                NarrationManager.NarrationData.BattleResult.VictoryPassageID = _links.First().Value;
+                NarrationManager.NarrationData.BattleResult.DefeatPassageID = _links.Last().Value;
+            }
+            if (_links.Count == 1)
+            {
+                NarrationManager.NextPassageID = _links.First().Value;
+                PassageDisplayer.ResetChoices();
+            }
+            else
+            {
+                NarrationManager.NextPassageID = null;
+                PassageDisplayer.SetChoices(_links);
+            }
+            return _buffer.ToString();
+        }
+        public bool TestConditions(List<string> conditions)
+        {
+            if (conditions.Count() == 0)
+                return true;
+
+            foreach (string condition in conditions)
+            {
+                if (!TestCondition(condition))
+                    return false;
+            }
+            return true;
+        }
+        public bool TestCondition(string condition)
+        {
+            int pipeId = condition.IndexOf(':');
+            if (pipeId == -1)
+            {
+                throw new PillowException($"Condition '" + condition + "' is missing parameter");
+            }
+            string conditionName = condition.Substring(0, pipeId);
+            string[] conditionParams = condition.Substring(pipeId + 1).Trim().Split(",");
+
+            switch (conditionName)
+            {
+                case "HasHappened":
+                    if (conditionParams.Length < 2)
+                    {
+                        throw new PillowException($"Condition '" + condition + "' is missing parameter");
+                    }
+                    if(!NarrationManager.NarrationData.Choices.ContainsKey(conditionParams[0]))
+                    {
+                        return false;
+                    }
+                    if (NarrationManager.NarrationData.Choices[conditionParams[0]].Equals(conditionParams[1]))
+                    {
+                        return true;
+                    }
+                    break;
+                default: return false;
+            }
+            return false;
+        }
+    }
+}
