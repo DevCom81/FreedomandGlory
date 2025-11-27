@@ -78,4 +78,9 @@ public class SFX : MonoBehaviour
             audioSource = null;
         }
     }
+
+    private void OnDestroy()
+    {
+        Stop();
+    }
 }
