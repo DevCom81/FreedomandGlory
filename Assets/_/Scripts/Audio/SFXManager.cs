@@ -71,14 +71,14 @@ public class SFXManager : MonoBehaviour
         return src;
     }
 
-    public void PlaySFX(AudioClip clip, Transform spawnTransform = null, float volume = 1f)
+    public AudioSource PlaySFX(AudioClip clip, Transform spawnTransform = null, float volume = 1f)
     {
-        if (clip == null) return;
+        if (!clip) return null;
 
         AudioSource src = GetAvailableAudioSource();
-        if (src == null) return;
+        if (!src) return null;
 
-        if (spawnTransform != null)
+        if (spawnTransform)
         {
             src.transform.position = spawnTransform.position;
             src.spatialBlend = 1f;
@@ -92,13 +92,14 @@ public class SFXManager : MonoBehaviour
         src.clip = clip;
         src.volume = Mathf.Clamp01(volume);
         src.Play();
+        return src;
     }
 
-    public void PlayRandomSFX(List<AudioClip> clips, Transform spawnTransform = null, float volume = 1f)
+    public AudioSource PlayRandomSFX(List<AudioClip> clips, Transform spawnTransform = null, float volume = 1f)
     {
-        if (clips == null || clips.Count == 0) return;
+        if (clips == null || clips.Count == 0) return null;
         int randomIndex = Random.Range(0, clips.Count);
-        PlaySFX(clips[randomIndex], spawnTransform, volume);
+        return PlaySFX(clips[randomIndex], spawnTransform, volume);
     }
 
     public void PlaySFXDelayed(AudioClip clip, Transform spawnTransform, float delay, float volume = 1f)

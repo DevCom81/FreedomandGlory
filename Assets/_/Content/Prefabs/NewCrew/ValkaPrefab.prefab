@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3977008791257050459}
   - component: {fileID: 8448046660736141862}
   - component: {fileID: 1953198927724909128}
+  - component: {fileID: -5004020619450125557}
   m_Layer: 17
   m_Name: ValkaPrefab
   m_TagString: Untagged
@@ -109,6 +110,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uiTransform: {fileID: 9161576788191192332}
   crewAnimation: {fileID: 6562635449359995779}
+  characterSFX: {fileID: -5004020619450125557}
 --- !u!114 &1953198927724909128
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,6 +129,23 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &-5004020619450125557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3757796138559237332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36cb81448b29bce43b4f1128f72e2e24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  footstepSFX: {fileID: 8300000, guid: 8fc867bd071894dd399784b8630f1578, type: 3}
+  footstepSFXVolume: 0.333
+  repairSFX: {fileID: 8300000, guid: a09b6930baf974baa804fa21f194a63b, type: 3}
+  repairSFXVolume: 0.332
+  repairSFXDelay: 0.8
 --- !u!1 &7608627467593997522
 GameObject:
   m_ObjectHideFlags: 0

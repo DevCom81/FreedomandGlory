@@ -26,6 +26,8 @@ public class AIController : MonoBehaviour
     [Tooltip("Animation controller for this crew member.")]
     [SerializeField] private CrewAnimation crewAnimation;
 
+    [Header("SFX")]
+    [SerializeField] private CharacterSFX characterSFX;
     private Coroutine moveRoutine;
 
     private void Awake()
@@ -80,6 +82,7 @@ public class AIController : MonoBehaviour
         if (moveRoutine != null)
             StopCoroutine(moveRoutine);
         moveRoutine = StartCoroutine(CheckArrival());
+        characterSFX?.PlayFootstepSFX();
     }
 
     // Coroutine to check if the agent has arrived at the destination
@@ -90,12 +93,14 @@ public class AIController : MonoBehaviour
             // Cancel if the target object is occupied
             if (_hasTaskTarget && currentObject && currentObject.isOccupied)
             {
+                characterSFX?.StopFootstepSFX();
                 CancelAction();
                 yield break;
             }
 
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
             {
+                characterSFX?.StopFootstepSFX();
                 isMoving = false;
                 if (_hasTaskTarget && currentObject)
                     StartAction();
@@ -159,6 +164,7 @@ public class AIController : MonoBehaviour
                     break;
                 case ObjectAction.RepairShip:
                     crewAnimation.SwitchToTaskRepair();
+                    characterSFX?.PlayRepairSFX();
                     break;
                 case ObjectAction.ExtinguishFire:
                     crewAnimation.SwitchToTaskWater();
