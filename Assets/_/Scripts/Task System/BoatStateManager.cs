@@ -20,7 +20,7 @@ public class BoatState
     public float maxWater = 100f;
     public float waterAmount = 0f;
 
-    [Header("Paramètres dégâts eau")]
+    [Header("ParamÃ¨tres dÃ©gÃ¢ts eau")]
     public float waterOverflowDamageInterval = 2f;
     public int overflowDamage = 1;
 
@@ -45,7 +45,7 @@ public class BoatStateManager : MonoBehaviour
 {
     public static BoatStateManager Instance { get; private set; }
 
-    [Header("États des bateaux")]
+    [Header("Ã‰tats des bateaux")]
     [SerializeField] private BoatState playerBoat = new BoatState();
     [SerializeField] private BoatState enemyBoat = new BoatState();
 

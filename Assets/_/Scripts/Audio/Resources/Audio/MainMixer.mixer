@@ -39,7 +39,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Musique
+  m_Name: Music
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: e98628b35d8764c9bb634b719fbf9163
   m_Children: []
@@ -58,7 +58,7 @@ AudioMixerController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Master
+  m_Name: MainMixer
   m_OutputGroup: {fileID: 0}
   m_MasterGroup: {fileID: 24300002}
   m_Snapshots:
@@ -69,11 +69,11 @@ AudioMixerController:
   m_UpdateMode: 0
   m_ExposedParameters:
   - guid: ce030b642acb74d24b3a82fd3a94d939
-    name: master
+    name: masterVolume
   - guid: 54a4c2ef614b94f0d854dacbccc206b5
-    name: music
+    name: musicVolume
   - guid: c5e6d3524aa664b4eb9617d41d03f79b
-    name: sfx
+    name: sfxVolume
   m_AudioMixerGroupViews:
   - guids:
     - 468adbf3ac87e44f3940c49488f0f32d
@@ -127,6 +127,8 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 27467c33dca464728aaae2cb79065b4b
   m_FloatValues:
+    c5e6d3524aa664b4eb9617d41d03f79b: 0
+    ce030b642acb74d24b3a82fd3a94d939: 0
     54a4c2ef614b94f0d854dacbccc206b5: 0
   m_TransitionOverrides: {}
 --- !u!244 &9043430417767404364
