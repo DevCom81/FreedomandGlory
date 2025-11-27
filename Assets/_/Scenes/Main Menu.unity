@@ -947,7 +947,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 295348025}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1541128609}
+        m_TargetAssemblyTypeName: LanguageSwitcher, PI
+        m_MethodName: PreviousLanguage
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &295348025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1835,7 +1847,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 714710990}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1541128609}
+        m_TargetAssemblyTypeName: LanguageSwitcher, PI
+        m_MethodName: NextLanguage
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &714710990
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3901,7 +3925,6 @@ GameObject:
   - component: {fileID: 1489964264}
   - component: {fileID: 1489964266}
   - component: {fileID: 1489964265}
-  - component: {fileID: 1489964267}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -3948,7 +3971,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Anglais
+  m_text: Language
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fa5f9218f140ebe4bbbf218f7780f7af, type: 2}
   m_sharedMaterial: {fileID: -7583748541908175749, guid: fa5f9218f140ebe4bbbf218f7780f7af,
@@ -4028,46 +4051,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1489964263}
   m_CullTransparentMesh: 1
---- !u!114 &1489964267
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1489964263}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_StringReference:
-    m_TableReference:
-      m_TableCollectionName: GUID:c01eda6e781026b40a79baa65be76e2b
-    m_TableEntryReference:
-      m_KeyId: 19140433838080
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
-  m_FormatArguments: []
-  m_UpdateString:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1489964265}
-        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
-        m_MethodName: SetText
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  references:
-    version: 2
-    RefIds: []
 --- !u!1 &1519225645
 GameObject:
   m_ObjectHideFlags: 0
@@ -4294,6 +4277,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1541128608}
+  - component: {fileID: 1541128609}
   m_Layer: 5
   m_Name: Language
   m_TagString: Untagged
@@ -4323,6 +4307,20 @@ RectTransform:
   m_AnchoredPosition: {x: 550, y: -308.3333}
   m_SizeDelta: {x: 700, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1541128609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541128607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71868d788a24ad439946cb307ba3ef0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  languageText: {fileID: 1489964265}
+  updateOnStart: 1
 --- !u!1 &1541806532
 GameObject:
   m_ObjectHideFlags: 0
