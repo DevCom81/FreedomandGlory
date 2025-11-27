@@ -5,19 +5,19 @@ using System.Collections;
 public class Leak : MonoBehaviour
 {
     [Header("Tiers")]
-    [Tooltip("Tier actuel (1 à 3).")]
+    [Tooltip("Tier actuel (1 ï¿½ 3).")]
     [SerializeField] private int currentTier = 1;
-    [Tooltip("Taille multipliée par 1.5 à chaque montée de tier.")]
+    [Tooltip("Taille multipliï¿½e par 1.5 ï¿½ chaque montï¿½e de tier.")]
     [SerializeField] private float tierScaleMultiplier = 1.5f;
-    [Tooltip("Délai min avant montée au tier suivant.")]
+    [Tooltip("Dï¿½lai min avant montï¿½e au tier suivant.")]
     [SerializeField] private float upgradeDelayMin = 5f;
-    [Tooltip("Délai max avant montée au tier suivant.")]
+    [Tooltip("Dï¿½lai max avant montï¿½e au tier suivant.")]
     [SerializeField] private float upgradeDelayMax = 10f;
 
-    [Header("Débit d'eau")]
-    [Tooltip("Débit d'eau (unités/seconde) au tier 1.")]
+    [Header("Dï¿½bit d'eau")]
+    [Tooltip("Dï¿½bit d'eau (unitï¿½s/seconde) au tier 1.")]
     [SerializeField] private float baseWaterRate = 2f;
-    [Tooltip("Augmentation fixe (+1) par tier supplémentaire")]
+    [Tooltip("Augmentation fixe (+1) par tier supplï¿½mentaire")]
     [SerializeField] private float additionalWaterPerTier = 1f;
 
     private Coroutine _upgradeRoutine;
@@ -25,10 +25,21 @@ public class Leak : MonoBehaviour
 
     public int CurrentTier => currentTier;
     public BoatSide Side => _side;
+    
+    // Events for HUD notifications
+    public static event System.Action<Leak> OnLeakStarted;
+    public static event System.Action<Leak> OnLeakDestroyed;
+    public static event System.Action<Leak, int> OnLeakTierChanged;
 
     private void OnEnable()
     {
         StartUpgradeCycle();
+        
+        // Notify that a leak incident has started
+        if (currentTier > 0)
+        {
+            OnLeakStarted?.Invoke(this);
+        }
     }
 
     private void OnDisable()
@@ -38,19 +49,34 @@ public class Leak : MonoBehaviour
 
     private void Update()
     {
-        if (BoatStateManager.Instance == null) return;
+        if (BoatStateManager.Instance == null)
+        {
+            Debug.LogWarning($"[Leak] BoatStateManager.Instance est null ! L'eau ne peut pas Ãªtre ajoutÃ©e. (Leak: {gameObject.name}, Side: {_side})");
+            return;
+        }
 
         float ratePerSecond = baseWaterRate;
         if (currentTier > 1)
             ratePerSecond += additionalWaterPerTier;
 
+        // Ajouter de l'eau au bateau correspondant au cÃ´tÃ©
         if (ratePerSecond > 0f)
+        {
+            // Si _side == BoatSide.Player, l'eau est ajoutÃ©e au bateau du joueur
+            // Si _side == BoatSide.Enemy, l'eau est ajoutÃ©e au bateau ennemi
             BoatStateManager.Instance.AddWater(_side, ratePerSecond * Time.deltaTime);
+        }
     }
 
     public void Initialize(BoatSide side)
     {
         _side = side;
+        
+        // Notify that a leak incident has started when initialized
+        if (currentTier > 0 && gameObject.activeInHierarchy)
+        {
+            OnLeakStarted?.Invoke(this);
+        }
     }
 
     private void StartUpgradeCycle()
@@ -75,6 +101,9 @@ public class Leak : MonoBehaviour
         if (currentTier >= 3) return;
         currentTier++;
         transform.localScale *= tierScaleMultiplier;
+        
+        // Notify tier change
+        OnLeakTierChanged?.Invoke(this, currentTier);
     }
 
     public void Repair()
@@ -82,11 +111,20 @@ public class Leak : MonoBehaviour
         if (currentTier <= 0)
             return;
 
+        int oldTier = currentTier;
         currentTier--;
         transform.localScale /= tierScaleMultiplier;
+        
+        // Notify tier change
+        if (oldTier != currentTier)
+        {
+            OnLeakTierChanged?.Invoke(this, currentTier);
+        }
 
         if (currentTier <= 0)
         {
+            // Notify that leak is destroyed before destroying
+            OnLeakDestroyed?.Invoke(this);
             Destroy(gameObject);
             return;
         }

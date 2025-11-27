@@ -1,4 +1,5 @@
 using UnityEngine;
+using Fight;
 
 public class SelectionAIManager : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class SelectionAIManager : MonoBehaviour
     [Header("Selection Visual")]
     [SerializeField] private GameObject selectionCirclePrefab;
 
-    [Tooltip("D�calage local appliqu� au cercle de s�lection (par rapport au personnage)")]
+    [Tooltip("Décalage local appliqué au cercle de sélection (par rapport au personnage)")]
     [SerializeField] private Vector3 selectionCircleOffset = new Vector3(0f, 0f, 0f);
 
     private GameObject currentCircle;
@@ -23,17 +24,37 @@ public class SelectionAIManager : MonoBehaviour
     // Selects the given AI character
     public void SelectCharacter(AIController ai)
     {
+        if (ai == null)
+        {
+            Debug.LogWarning("[SelectionAIManager] Tentative de sélection d'un AIController null !");
+            return;
+        }
+        
+        // Vérifier si c'est un crew ennemi (ne pas permettre la sélection)
+        if (EnemyCrewsManager.Instance != null)
+        {
+            if (EnemyCrewsManager.Instance.IsEnemyCrew(ai))
+            {
+                Debug.LogWarning($"[SelectionAIManager] Tentative de sélection d'un crew ennemi bloquée: {ai.name}");
+                return; // Ne pas sélectionner les crews ennemis
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[SelectionAIManager] EnemyCrewsManager.Instance est null ! Impossible de vérifier si c'est un crew ennemi.");
+        }
+        
         SelectedAI = ai;
 
         if (currentCircle != null) Destroy(currentCircle);
 
-        if (selectionCirclePrefab != null)
+        if (selectionCirclePrefab != null && ai != null)
         {
             currentCircle = Instantiate(selectionCirclePrefab, ai.transform);
             currentCircle.transform.localPosition = selectionCircleOffset;
         }
 
-        Debug.Log("Personnage s�lectionn� : " + ai.name);
+        Debug.Log("Personnage sélectionné : " + ai.name);
     }
 
     // Sends an order to the selected AI character
@@ -41,7 +62,15 @@ public class SelectionAIManager : MonoBehaviour
     {
         if (SelectedAI == null)
         {
-            Debug.LogWarning("Aucun personnage s�lectionn� !");
+            Debug.LogWarning("Aucun personnage sélectionné !");
+            return;
+        }
+        
+        // Vérifier à nouveau que ce n'est pas un crew ennemi (sécurité supplémentaire)
+        if (EnemyCrewsManager.Instance != null && EnemyCrewsManager.Instance.IsEnemyCrew(SelectedAI))
+        {
+            Debug.LogWarning($"[SelectionAIManager] Tentative d'ordre à un crew ennemi bloquée: {SelectedAI.name}");
+            SelectedAI = null;
             return;
         }
 
@@ -52,7 +81,15 @@ public class SelectionAIManager : MonoBehaviour
     {
         if (SelectedAI == null)
         {
-            Debug.LogWarning("Aucun personnage s�lectionn� !");
+            Debug.LogWarning("Aucun personnage sélectionné !");
+            return;
+        }
+        
+        // Vérifier à nouveau que ce n'est pas un crew ennemi (sécurité supplémentaire)
+        if (EnemyCrewsManager.Instance != null && EnemyCrewsManager.Instance.IsEnemyCrew(SelectedAI))
+        {
+            Debug.LogWarning($"[SelectionAIManager] Tentative d'ordre à un crew ennemi bloquée: {SelectedAI.name}");
+            SelectedAI = null;
             return;
         }
 

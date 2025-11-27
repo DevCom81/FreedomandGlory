@@ -27,6 +27,9 @@ public class Cannon : MonoBehaviour
     [SerializeField] private float damage = 1f;
     [SerializeField] private bool isPlayerCannon = true; // Si true, c'est le canon du joueur qui tire sur l'ennemi
     
+    // Propriété publique pour accéder à isPlayerCannon depuis l'extérieur
+    public bool IsPlayerCannon => isPlayerCannon;
+    
     private bool _isPlayerCannonDetected = false;
 
     private Coroutine _vfxDisableRoutine;
@@ -44,19 +47,37 @@ public class Cannon : MonoBehaviour
     
     private void DetectCannonSide()
     {
-        // Chercher dans la hiérarchie des parents pour trouver un tag ou un layer qui indique le côté
+        // Chercher dans la hiérarchie des parents pour trouver un tag, layer ou nom qui indique le côté
         Transform current = transform;
         int maxDepth = 10; // Limite de profondeur pour éviter les boucles infinies
         int depth = 0;
         
         while (current != null && depth < maxDepth)
         {
+            string currentName = current.name;
+            
+            // Vérifier le nom du GameObject (priorité haute)
+            if (currentName.Contains("Enemy Ship") || currentName.Contains("EnemyShip") || currentName.Contains("Enemy"))
+            {
+                isPlayerCannon = false;
+                _isPlayerCannonDetected = true;
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via nom '{currentName}')");
+                return;
+            }
+            else if (currentName.Contains("Player Ship") || currentName.Contains("PlayerShip") || currentName.Contains("Ship Player"))
+            {
+                isPlayerCannon = true;
+                _isPlayerCannonDetected = true;
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via nom '{currentName}')");
+                return;
+            }
+            
             // Vérifier le tag
             if (current.CompareTag("Boat") || current.CompareTag("Enemy"))
             {
                 isPlayerCannon = !current.CompareTag("Enemy");
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: {(isPlayerCannon ? "Player" : "Enemy")} (via tag sur {current.name})");
+                Debug.Log($"[Cannon] Côté détecté automatiquement: {(isPlayerCannon ? "Player" : "Enemy")} (via tag sur {currentName})");
                 return;
             }
             
@@ -65,14 +86,14 @@ public class Cannon : MonoBehaviour
             {
                 isPlayerCannon = true;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via layer sur {current.name})");
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via layer sur {currentName})");
                 return;
             }
             else if (current.gameObject.layer == LayerMask.NameToLayer("Enemy"))
             {
                 isPlayerCannon = false;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via layer sur {current.name})");
+                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via layer sur {currentName})");
                 return;
             }
             
@@ -83,8 +104,22 @@ public class Cannon : MonoBehaviour
         // Si aucune détection automatique, utiliser la valeur par défaut
         if (!_isPlayerCannonDetected)
         {
-            Debug.LogWarning($"[Cannon] Impossible de détecter automatiquement le côté du canon '{gameObject.name}'. Utilisation de la valeur par défaut: {(isPlayerCannon ? "Player" : "Enemy")}. Configurez manuellement 'isPlayerCannon' dans l'inspecteur si nécessaire.");
+            Debug.LogWarning($"[Cannon] Impossible de détecter automatiquement le côté du canon '{gameObject.name}'. " +
+                           $"Chemin complet: {GetFullPath(transform)}. " +
+                           $"Utilisation de la valeur par défaut: {(isPlayerCannon ? "Player" : "Enemy")}. " +
+                           $"Configurez manuellement 'isPlayerCannon' dans l'inspecteur si nécessaire.");
         }
+    }
+    
+    private string GetFullPath(Transform t)
+    {
+        string path = t.name;
+        while (t.parent != null)
+        {
+            t = t.parent;
+            path = t.name + "/" + path;
+        }
+        return path;
     }
 
     // Method to fire the cannon

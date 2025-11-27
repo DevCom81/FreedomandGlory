@@ -51,6 +51,11 @@ public class Fire : MonoBehaviour
     
     private BoatSide _side = BoatSide.Player;
     public BoatSide Side => _side;
+    
+    // Events for HUD notifications
+    public static event System.Action<Fire> OnFireStarted;
+    public static event System.Action<Fire> OnFireDestroyed;
+    public static event System.Action<Fire, int> OnFireTierChanged;
 
     private void Awake()
     {
@@ -67,11 +72,22 @@ public class Fire : MonoBehaviour
     {
         // Start tier upgrade cycle if root
         StartTierCycle();
+        
+        // Notify that a fire incident has started
+        if (IsRoot && currentTier > 0)
+        {
+            OnFireStarted?.Invoke(this);
+        }
     }
     
     private void Update()
     {
-        if (BoatStateManager.Instance == null) return;
+        if (BoatStateManager.Instance == null)
+        {
+            Debug.LogWarning($"[Fire] BoatStateManager.Instance est null ! Les dégâts ne peuvent pas être appliqués. (Fire: {gameObject.name}, Side: {_side})");
+            return;
+        }
+        
         if (!IsRoot) return; // Seul le feu racine applique des dégâts pour éviter les doublons
 
         // Calculer les dégâts par seconde en fonction du tier
@@ -95,13 +111,16 @@ public class Fire : MonoBehaviour
             }
         }
 
-        // Appliquer les dégâts
+        // Appliquer les dégâts au bateau correspondant au côté
         if (damagePerSecond > 0f)
         {
             float damageThisFrame = damagePerSecond * Time.deltaTime;
             int damageAmount = Mathf.RoundToInt(damageThisFrame);
             if (damageAmount > 0)
             {
+                // Appliquer les dégâts au bateau du côté spécifié (_side)
+                // Si _side == BoatSide.Player, les dégâts sont appliqués au bateau du joueur
+                // Si _side == BoatSide.Enemy, les dégâts sont appliqués au bateau ennemi
                 BoatStateManager.Instance.Damage(_side, damageAmount);
             }
         }
@@ -110,6 +129,12 @@ public class Fire : MonoBehaviour
     public void Initialize(BoatSide side)
     {
         _side = side;
+        
+        // Notify that a fire incident has started when initialized
+        if (IsRoot && currentTier > 0 && gameObject.activeInHierarchy)
+        {
+            OnFireStarted?.Invoke(this);
+        }
     }
 
     private void OnDisable()
@@ -121,6 +146,12 @@ public class Fire : MonoBehaviour
 
     private void OnDestroy()
     {
+        // Notify that fire is destroyed before destroying
+        if (IsRoot)
+        {
+            OnFireDestroyed?.Invoke(this);
+        }
+        
         if (FireSpawner.Instance != null)
             FireSpawner.Instance.NotifyFireDestroyed(this);
     }
@@ -157,6 +188,12 @@ public class Fire : MonoBehaviour
         if (currentTier >= 5) return;
 
         currentTier++;
+        
+        // Notify tier change
+        if (IsRoot)
+        {
+            OnFireTierChanged?.Invoke(this, currentTier);
+        }
 
         UpdateVisualForTier();
 
@@ -230,10 +267,22 @@ public class Fire : MonoBehaviour
 
         if (currentTier <= 0) return;
 
+        int oldTier = currentTier;
         currentTier--;
+
+        // Notify tier change
+        if (IsRoot && oldTier != currentTier)
+        {
+            OnFireTierChanged?.Invoke(this, currentTier);
+        }
 
         if (currentTier <= 0)
         {
+            // Notify that fire is destroyed before destroying
+            if (IsRoot)
+            {
+                OnFireDestroyed?.Invoke(this);
+            }
             DestroyAllChildren();
             Destroy(gameObject);
             return;

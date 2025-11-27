@@ -1,576 +1,747 @@
 using System.Collections.Generic;
 using UnityEngine;
-using BattleShip;
-using Fight;
 using System.Linq;
+using Attributes;
+using UnityEngine.AI;
 
 namespace Fight
 {
-    public delegate void CallFunction(TaskComponent taskComponent);
+    [System.Serializable]
+    public class CrewSlotRole
+    {
+        [Tooltip("Le CrewSlot à assigner à ce rôle")]
+        public CrewSlot slot;
+        
+        [Tooltip("Le rôle assigné à ce CrewSlot")]
+        public CrewRole role;
+    }
+
+    public enum CrewRole
+    {
+        Leak,   // Réparation des fuites
+        Fire,   // Extinction des feux
+        Cannon  // Tir au canon
+    }
 
     public class EnemyCrewsManager : SystemManager
     {
         [Header("Crew Assignment")]
-        [Tooltip("Assignez ici vos CrewSlot (empty game objects avec le script CrewSlot). Les CrewComponent seront récupérés automatiquement depuis les enfants de ces slots.")]
-        [SerializeField] private CrewSlot[] _enemyCrewSlots;
+        [Tooltip("Assignez ici vos CrewSlot avec leurs rôles. Les AIController seront récupérés automatiquement depuis les enfants de ces slots.")]
+        [SerializeField] private CrewSlotRole[] crewSlotRoles = new CrewSlotRole[3];
         
-        private Dictionary<GameObject, CrewComponent> _enemyCrews = new();
+        private Dictionary<AIController, CrewRole> _crewRoles = new Dictionary<AIController, CrewRole>();
+        private Dictionary<AIController, TaskClickableObject> _crewNextTask = new Dictionary<AIController, TaskClickableObject>();
+        private Dictionary<AIController, TaskClickableObject> _crewCurrentTask = new Dictionary<AIController, TaskClickableObject>();
         
-        [Header("Automatic Task Assignment")]
-        [SerializeField] private float _taskCheckInterval = 2f;
+        [Header("Pickup Tasks Configuration")]
+        [Tooltip("Tâches de pickup pour les ressources. Si non assignées, le système tentera de les trouver automatiquement dans Enemy Ship.")]
+        [SerializeField] 
+        public TaskClickableObject PickupWaterTask;
+        
+        [SerializeField] 
+        public TaskClickableObject PickupPlankTask;
+        
+        [SerializeField] 
+        public TaskClickableObject PickupCannonballTask;
+        
+        [Header("Cannon Configuration")]
+        [Tooltip("Canons (GameObjects avec Cannon et TaskClickableObject) que l'IA peut utiliser pour tirer sur le joueur. Si vide, recherche automatique dans Enemy Ship.")]
+        [SerializeField] 
+        public GameObject[] AllowedCannons;
+        
+        [Header("Task Scheduler")]
+        [Tooltip("Intervalle entre les vérifications de tâches (en secondes).")]
+        [SerializeField] private float _taskCheckInterval = 1.5f;
         private float _taskCheckTimer = 0f;
         
-        private BoatComponent _enemyBoatComponent;
-        private Boat _enemyBoat;
+        [Header("Debug Info")]
+        [SerializeField] private int _debugCrewsCount = 0;
+        [SerializeField] private int _debugCannonsCount = 0;
+        [SerializeField] private bool _debugInitialized = false;
+        
+        private GameObject _enemyShip;
         private TimeManager _timeManager;
+        private bool _isInitialized = false;
 
+        /// <summary>
+        /// Instance statique pour accès depuis d'autres scripts.
+        /// </summary>
+        public static EnemyCrewsManager Instance { get; private set; }
+        
+        private void Awake()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+            }
+        }
+        
+        private void Start()
+        {
+            // Initialisation de secours si Initialize n'a pas été appelé
+            if (!_isInitialized)
+            {
+                InitializeManually();
+            }
+        }
+        
+        private void Update()
+        {
+            // Planificateur périodique autonome
+            if (_isInitialized && _crewRoles.Count > 0)
+            {
+                _taskCheckTimer -= Time.deltaTime;
+                if (_taskCheckTimer <= 0f)
+                {
+                    ProcessTaskScheduler();
+                    _taskCheckTimer = _taskCheckInterval;
+                }
+            }
+        }
+        
         public override void Initialize(SystemGameManager gameManager)
         {
             base.Initialize(gameManager);
+            Instance = this;
+            
+            Debug.Log("[EnemyCrewsManager] Initialisation en cours...");
 
-            // Récupérer le bateau ennemi
-            var boatsManager = gameManager.GetManager<BoatsManager>();
-            if (boatsManager != null)
+            // Trouver EnemyShip
+            _enemyShip = FindEnemyShip();
+            if (_enemyShip == null)
             {
-                _enemyBoatComponent = boatsManager.BoatComponentEnemy;
+                Debug.LogError("[EnemyCrewsManager] EnemyShip non trouvé !");
+                return;
             }
             
-            _enemyBoat = gameManager.GameState.BoatEnnemy;
+            // Récupérer TimeManager
             _timeManager = gameManager.GetManager<TimeManager>();
-            
             if (_timeManager != null)
             {
                 _timeManager.TimeUpdated += OnTimeUpdated;
             }
 
-            // Récupérer automatiquement les crews depuis les CrewSlots du bateau ennemi
+            // Initialiser le système
+            InitializeSystem();
+        }
+        
+        private void InitializeManually()
+        {
+            Debug.LogWarning("[EnemyCrewsManager] Initialisation manuelle...");
+            
+            if (_timeManager == null)
+            {
+                _timeManager = FindObjectOfType<TimeManager>();
+                if (_timeManager != null)
+                {
+                    _timeManager.TimeUpdated += OnTimeUpdated;
+                }
+            }
+            
+            if (_enemyShip == null)
+            {
+                _enemyShip = FindEnemyShip();
+            }
+            
+            InitializeSystem();
+        }
+        
+        private void InitializeSystem()
+        {
+            // Collecter les crews
             CollectCrewsFromSlots();
-
-            // Si des CrewSlots sont assignés manuellement, les utiliser
-            if (_enemyCrews.Count == 0 && _enemyCrewSlots != null && _enemyCrewSlots.Length > 0)
+            
+            // Trouver les tâches de pickup
+            FindPickupTasksInEnemyShip();
+            
+            // Trouver les canons
+            if (AllowedCannons == null || AllowedCannons.Length == 0)
             {
-                CollectCrewsFromAssignedSlots();
+                FindAllEnemyCannons();
             }
             
-            if (_enemyCrews.Count == 0)
-            {
-                Debug.LogWarning("[EnemyCrewsManager] Aucun crew trouvé ! Vérifiez que :\n" +
-                               "1. Des CrewSlots sont assignés dans le tableau 'Enemy Crew Slots'\n" +
-                               "2. Les CrewSlots ont des prefabs assignés et un crewIndex valide\n" +
-                               "3. Les prefabs contiennent un CrewComponent");
-            }
-
-            // Enregistre les triggers pour les crews ennemis
-            foreach (var trigger in gameManager.GetManager<TriggersManager>().TriggersCollision)
-            {
-                trigger.BodyEntered += body => OnTriggerEvent(trigger, body, task => task.OnInterractTask());
-                trigger.BodyExited += body => OnTriggerEvent(trigger, body, task => task.OnAbortInterractTask());
-            }
-        }
-        
-        /// <summary>
-        /// Récupère automatiquement les crews depuis les CrewSlots du bateau ennemi.
-        /// </summary>
-        private void CollectCrewsFromSlots()
-        {
-            if (_enemyBoatComponent == null)
-            {
-                Debug.LogWarning("[EnemyCrewsManager] EnemyBoatComponent est null. Impossible de récupérer les crews depuis les slots.");
-                return;
-            }
+            // Mettre à jour les champs de debug
+            _debugCrewsCount = _crewRoles.Count;
+            _debugCannonsCount = AllowedCannons != null ? AllowedCannons.Length : 0;
+            _debugInitialized = true;
+            _isInitialized = true;
             
-            // Chercher tous les CrewSlots dans le bateau ennemi
-            CrewSlot[] crewSlots = _enemyBoatComponent.GetComponentsInChildren<CrewSlot>();
+            Debug.Log($"[EnemyCrewsManager] === INITIALISATION TERMINÉE ===\n" +
+                     $"  - Enemy Ship: {(_enemyShip != null ? _enemyShip.name : "NON TROUVÉ")}\n" +
+                     $"  - Crews: {_crewRoles.Count}\n" +
+                     $"  - PickupWaterTask: {(PickupWaterTask != null ? PickupWaterTask.name : "NON TROUVÉ")}\n" +
+                     $"  - PickupPlankTask: {(PickupPlankTask != null ? PickupPlankTask.name : "NON TROUVÉ")}\n" +
+                     $"  - PickupCannonballTask: {(PickupCannonballTask != null ? PickupCannonballTask.name : "NON TROUVÉ")}\n" +
+                     $"  - AllowedCannons: {(AllowedCannons != null ? AllowedCannons.Length : 0)}");
             
-            if (crewSlots == null || crewSlots.Length == 0)
-            {
-                return; // Pas d'erreur, on essaiera les slots assignés manuellement
-            }
-            
-            CollectCrewsFromSlotsArray(crewSlots, "bateau ennemi");
-        }
-        
-        /// <summary>
-        /// Récupère les crews depuis les CrewSlots assignés manuellement dans l'inspecteur.
-        /// </summary>
-        private void CollectCrewsFromAssignedSlots()
-        {
-            if (_enemyCrewSlots == null || _enemyCrewSlots.Length == 0)
-                return;
-            
-            CollectCrewsFromSlotsArray(_enemyCrewSlots, "tableau Enemy Crew Slots");
-        }
-        
-        /// <summary>
-        /// Récupère les CrewComponent depuis un tableau de CrewSlot.
-        /// </summary>
-        private void CollectCrewsFromSlotsArray(CrewSlot[] crewSlots, string source)
-        {
-            List<CrewComponent> foundCrews = new List<CrewComponent>();
-            
-            foreach (var slot in crewSlots)
-            {
-                if (slot == null)
-                {
-                    Debug.LogWarning($"[EnemyCrewsManager] Un CrewSlot null trouvé dans le tableau.");
-                    continue;
-                }
-                
-                // Vérifier si le prefab est déjà instancié dans le slot
-                CrewComponent crew = slot.GetComponentInChildren<CrewComponent>(true); // true = inclure les objets inactifs
-                
-                // Si aucun crew n'est trouvé, essayer d'instancier le prefab au runtime
-                if (crew == null)
-                {
-                    if (Application.isPlaying)
-                    {
-                        Debug.Log($"[EnemyCrewsManager] Aucun CrewComponent trouvé dans CrewSlot '{slot.name}'. Tentative d'instanciation du prefab...");
-                        crew = InstantiateCrewFromSlot(slot);
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[EnemyCrewsManager] CrewSlot '{slot.name}' n'a pas de CrewComponent instancié. " +
-                                       $"Le prefab sera instancié au runtime ou doit être instancié en mode éditeur via le script CrewSlot.");
-                    }
-                }
-                else
-                {
-                    Debug.Log($"[EnemyCrewsManager] CrewComponent trouvé dans CrewSlot '{slot.name}': {crew.name}");
-                }
-                
-                if (crew != null && !_enemyCrews.ContainsKey(crew.gameObject))
-                {
-                    foundCrews.Add(crew);
-                }
-                else if (crew == null)
-                {
-                    Debug.LogWarning($"[EnemyCrewsManager] Aucun CrewComponent trouvé dans les enfants du CrewSlot '{slot.name}'. " +
-                                   $"Vérifiez que :\n" +
-                                   $"1. Le CrewSlot a des prefabs assignés dans 'crewPrefabs' (actuellement: {(slot.crewPrefabs != null ? slot.crewPrefabs.Length.ToString() : "null")} prefabs)\n" +
-                                   $"2. Le 'crewIndex' pointe vers un prefab valide (actuellement: {slot.crewIndex})\n" +
-                                   $"3. Le prefab du crew contient un CrewComponent");
-                }
-                else if (_enemyCrews.ContainsKey(crew.gameObject))
-                {
-                    Debug.Log($"[EnemyCrewsManager] CrewComponent '{crew.name}' déjà enregistré, ignoré.");
-                }
-            }
-            
-            // Initialiser les crews trouvés
-            if (foundCrews.Count > 0)
-            {
-                int secondIndex = 0;
-                foreach (var crew in foundCrews)
-                {
-                    if (secondIndex < GameState.BoatEnnemy.Seconds.Length)
-                    {
-                        Second second = GameState.BoatEnnemy.Seconds[secondIndex];
-                        GetManager<TriggersManager>().Register(crew.Collider);
-                        crew.Initialize(second);
-                        _enemyCrews.Add(crew.gameObject, crew);
-                        secondIndex++;
-                    }
-                }
-                
-                Debug.Log($"[EnemyCrewsManager] {foundCrews.Count} crews récupérés depuis les CrewSlots du {source}.");
-            }
-        }
-        
-        /// <summary>
-        /// Instancie le prefab du crew depuis un CrewSlot au runtime.
-        /// </summary>
-        private CrewComponent InstantiateCrewFromSlot(CrewSlot slot)
-        {
-            if (slot.crewPrefabs == null || slot.crewPrefabs.Length == 0)
-            {
-                Debug.LogWarning($"[EnemyCrewsManager] CrewSlot '{slot.name}' n'a pas de prefabs assignés.");
-                return null;
-            }
-            
-            if (slot.crewIndex < 0 || slot.crewIndex >= slot.crewPrefabs.Length)
-            {
-                Debug.LogWarning($"[EnemyCrewsManager] CrewSlot '{slot.name}' a un crewIndex invalide ({slot.crewIndex}). Doit être entre 0 et {slot.crewPrefabs.Length - 1}.");
-                return null;
-            }
-            
-            GameObject prefabToSpawn = slot.crewPrefabs[slot.crewIndex];
-            if (prefabToSpawn == null)
-            {
-                Debug.LogWarning($"[EnemyCrewsManager] CrewSlot '{slot.name}' : le prefab à l'index {slot.crewIndex} est null.");
-                return null;
-            }
-            
-            // Instancier le prefab
-            GameObject instance = Instantiate(prefabToSpawn, slot.transform);
-            instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.identity;
-            instance.transform.localScale = Vector3.one;
-            
-            // Chercher le CrewComponent dans l'instance
-            CrewComponent crew = instance.GetComponent<CrewComponent>();
-            if (crew == null)
-            {
-                crew = instance.GetComponentInChildren<CrewComponent>();
-            }
-            
-            if (crew != null)
-            {
-                Debug.Log($"[EnemyCrewsManager] Prefab instancié depuis CrewSlot '{slot.name}' : {prefabToSpawn.name}");
-            }
-            else
-            {
-                Debug.LogError($"[EnemyCrewsManager] Le prefab '{prefabToSpawn.name}' instancié depuis CrewSlot '{slot.name}' ne contient pas de CrewComponent !");
-            }
-            
-            return crew;
+            #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
         }
         
         private void OnTimeUpdated(float deltaTime)
         {
-            _taskCheckTimer -= deltaTime;
-            if (_taskCheckTimer <= 0f)
-            {
-                HandleAutomaticTaskAssignment();
-                _taskCheckTimer = _taskCheckInterval;
-            }
+            // Le planificateur utilise Update() maintenant, mais on garde ça pour compatibilité
         }
         
         /// <summary>
-        /// Gère l'assignation automatique des tâches aux crews ennemis.
+        /// Planificateur périodique principal - appelé toutes les _taskCheckInterval secondes.
         /// </summary>
-        private void HandleAutomaticTaskAssignment()
+        private void ProcessTaskScheduler()
         {
-            if (_enemyBoat == null || _enemyBoatComponent == null)
+            if (_crewRoles.Count == 0)
+            {
                 return;
+            }
             
+            // Récupérer les crews disponibles (non occupés et avec NavMeshAgent actif)
             var availableCrews = GetAvailableCrews();
             if (availableCrews.Length == 0)
+            {
                 return;
+            }
             
-            // 1. Réparer les fuites (Leak) : s'équiper de planches puis réparer
-            HandleLeakRepair(availableCrews);
-            
-            // 2. Eteindre les incendies (Fire) : s'équiper d'un sceau d'eau puis éteindre
+            // Priorité: Fire > Leak > Cannon
             HandleFireExtinguishing(availableCrews);
+            HandleLeakRepair(availableCrews);
+            HandleCannonShooting(availableCrews);
+        }
+        
+        /// <summary>
+        /// Gère l'extinction des feux (priorité 1).
+        /// </summary>
+        private void HandleFireExtinguishing(AIController[] availableCrews)
+        {
+            if (availableCrews == null || availableCrews.Length == 0) return;
             
-            // 3. Pump task : si l'inondation > 80%, utiliser la pompe
-            HandlePumpTask(availableCrews);
-            
-            // 4. Tir au canon : s'équiper d'un boulet puis charger le canon
-            HandleCannonReload(availableCrews);
-        }
-        
-        /// <summary>
-        /// Gère la réparation des fuites.
-        /// </summary>
-        private void HandleLeakRepair(CrewComponent[] availableCrews)
-        {
-            // Parcourir toutes les zones pour trouver les fuites actives
-            foreach (var zone in _enemyBoat.Zones)
-            {
-                // Chercher les incidents de type Leak actifs
-                var activeLeaks = zone.Incidents.Where(i => 
-                    i.Enable && 
-                    i.Intensity > 0 && 
-                    (i.DataIncident.name.Contains("Leak") || i.DataIncident.name.Contains("Hole"))
-                ).ToList();
-                
-                foreach (var leak in activeLeaks)
-                {
-                    // Trouver la tâche de réparation associée
-                    var repairTask = zone.Tasks.FirstOrDefault(t => 
-                        t.Incident == leak && 
-                        t.Enabled &&
-                        (t.DataTask.name.Contains("Repair") || t.DataTask.name.Contains("Hole"))
-                    );
-                    
-                    if (repairTask != null)
-                    {
-                        var repairTaskComponent = _enemyBoatComponent.TaskComponents.Values
-                            .FirstOrDefault(tc => tc.Task == repairTask);
-                        
-                        if (repairTaskComponent != null && repairTaskComponent.CrewAssigned == null)
-                        {
-                            // Vérifier si le crew a besoin de planches
-                            var crew = availableCrews.FirstOrDefault(c => c.TaskAssigned == null);
-                            if (crew != null)
-                            {
-                                // Chercher une tâche PickUpPlank
-                                var pickupPlankTask = FindPickupTask("PickUpPlank", "Plank");
-                                
-                                if (pickupPlankTask != null && pickupPlankTask.CrewAssigned == null)
-                                {
-                                    // Assigner d'abord la tâche de pickup de planche
-                                    AssignCrewToTask(pickupPlankTask, crew);
-                                }
-                                else
-                                {
-                                    // Si pas de tâche pickup disponible ou déjà assignée, assigner directement la réparation
-                                    // Le système gérera automatiquement si le crew a besoin de planches
-                                    AssignCrewToTask(repairTaskComponent, crew);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        /// <summary>
-        /// Gère l'extinction des incendies.
-        /// </summary>
-        private void HandleFireExtinguishing(CrewComponent[] availableCrews)
-        {
-            // Parcourir toutes les zones pour trouver les incendies actifs
-            foreach (var zone in _enemyBoat.Zones)
-            {
-                // Chercher les incidents de type Fire actifs
-                var activeFires = zone.Incidents.Where(i => 
-                    i.Enable && 
-                    i.Intensity > 0 && 
-                    (i.DataIncident.name.Contains("Fire") || i.DataIncident.name.Contains("fire"))
-                ).ToList();
-                
-                foreach (var fire in activeFires)
-                {
-                    // Trouver la tâche d'extinction associée
-                    var extinguishTask = zone.Tasks.FirstOrDefault(t => 
-                        t.Incident == fire && 
-                        t.Enabled &&
-                        (t.DataTask.name.Contains("Extinguish") || t.DataTask.name.Contains("Fire"))
-                    );
-                    
-                    if (extinguishTask != null)
-                    {
-                        var extinguishTaskComponent = _enemyBoatComponent.TaskComponents.Values
-                            .FirstOrDefault(tc => tc.Task == extinguishTask);
-                        
-                        if (extinguishTaskComponent != null && extinguishTaskComponent.CrewAssigned == null)
-                        {
-                            var crew = availableCrews.FirstOrDefault(c => c.TaskAssigned == null);
-                            if (crew != null)
-                            {
-                                // Chercher une tâche PickUpWater
-                                var pickupWaterTask = FindPickupTask("PickUpWater", "Water");
-                                
-                                if (pickupWaterTask != null && pickupWaterTask.CrewAssigned == null)
-                                {
-                                    // Assigner d'abord la tâche de pickup d'eau
-                                    AssignCrewToTask(pickupWaterTask, crew);
-                                }
-                                else
-                                {
-                                    // Si pas de tâche pickup disponible ou déjà assignée, assigner directement l'extinction
-                                    // Le système gérera automatiquement si le crew a besoin d'eau
-                                    AssignCrewToTask(extinguishTaskComponent, crew);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        /// <summary>
-        /// Gère l'utilisation de la pompe si l'inondation > 80%.
-        /// </summary>
-        private void HandlePumpTask(CrewComponent[] availableCrews)
-        {
-            // Vérifier le niveau d'inondation
-            float floodPercentage = (_enemyBoat.FloodPoints.Value / _enemyBoat.FloodPoints.Max) * 100f;
-            
-            if (floodPercentage > 80f)
-            {
-                // Chercher une tâche de pompe
-                var pumpTaskComponent = _enemyBoatComponent.TaskComponents.Values
-                    .FirstOrDefault(tc => 
-                        tc != null && 
-                        (tc.name.Contains("Pump") || tc.name.Contains("pump") || 
-                         (tc.DataTask != null && (tc.DataTask.name.Contains("Pump") || tc.DataTask.name.Contains("pump"))))
-                    );
-                
-                if (pumpTaskComponent != null && pumpTaskComponent.CrewAssigned == null)
-                {
-                    var crew = availableCrews.FirstOrDefault(c => c.TaskAssigned == null);
-                    if (crew != null)
-                    {
-                        AssignCrewToTask(pumpTaskComponent, crew);
-                    }
-                }
-            }
-        }
-        
-        /// <summary>
-        /// Gère le rechargement des canons.
-        /// </summary>
-        private void HandleCannonReload(CrewComponent[] availableCrews)
-        {
-            // Chercher tous les canons du bateau ennemi
-            var cannonTasks = _enemyBoatComponent.TaskComponents.Values
-                .OfType<TaskCanonComponent>()
-                .Where(tc => tc.CrewAssigned == null)
+            // Trouver tous les feux actifs du côté ennemi
+            var activeFires = FindObjectsOfType<Fire>(true)
+                .Where(f => f != null && 
+                           f.gameObject.activeInHierarchy && 
+                           f.Side == BoatSide.Enemy &&
+                           f.CurrentTier > 0)
                 .ToList();
             
-            foreach (var cannonTask in cannonTasks)
+            if (activeFires.Count == 0) return;
+            
+            // Pour chaque feu actif
+            foreach (var fire in activeFires)
             {
-                // Vérifier si le canon a besoin d'être rechargé
-                // (On suppose qu'un canon sans crew assigné peut être rechargé)
-                var crew = availableCrews.FirstOrDefault(c => c.TaskAssigned == null);
+                var taskClickable = fire.GetComponent<TaskClickableObject>();
+                if (taskClickable == null || taskClickable.isOccupied) continue;
+                if (taskClickable.action != ObjectAction.ExtinguishFire) continue;
+                
+                // Trouver un crew disponible avec rôle Fire
+                var crew = availableCrews.FirstOrDefault(c => 
+                    c != null &&
+                    IsCrewAvailable(c) &&
+                    _crewRoles.TryGetValue(c, out var role) && 
+                    role == CrewRole.Fire);
+                
+                if (crew == null) continue;
+                
+                // Vérifier si la tâche nécessite une ressource
+                if (taskClickable.resourceNeeded == ResourceType.WaterBucket)
+                {
+                    // Séquence: PickupWater → ExtinguishFire
+                    var pickupTask = PickupWaterTask;
+                    if (pickupTask == null)
+                    {
+                        pickupTask = FindPickupTaskByName("PickWater", "PickUpWater", "TaskPickupWater");
+                    }
+                    
+                    if (pickupTask != null && !pickupTask.isOccupied)
+                    {
+                        AssignCrewToTaskSequence(crew, pickupTask, taskClickable);
+                        return;
+                    }
+                }
+                else
+                {
+                    // Pas de ressource nécessaire, aller directement
+                    AssignCrewToTask(crew, taskClickable);
+                    return;
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Gère la réparation des fuites (priorité 2).
+        /// </summary>
+        private void HandleLeakRepair(AIController[] availableCrews)
+        {
+            if (availableCrews == null || availableCrews.Length == 0) return;
+            
+            // Trouver toutes les fuites actives du côté ennemi
+            var activeLeaks = FindObjectsOfType<Leak>(true)
+                .Where(l => l != null && 
+                           l.gameObject.activeInHierarchy && 
+                           l.Side == BoatSide.Enemy &&
+                           l.CurrentTier > 0)
+                .ToList();
+            
+            if (activeLeaks.Count == 0) return;
+            
+            // Pour chaque fuite active
+            foreach (var leak in activeLeaks)
+            {
+                var taskClickable = leak.GetComponent<TaskClickableObject>();
+                if (taskClickable == null || taskClickable.isOccupied) continue;
+                if (taskClickable.action != ObjectAction.RepairShip) continue;
+                
+                // Trouver un crew disponible avec rôle Leak
+                var crew = availableCrews.FirstOrDefault(c => 
+                    c != null &&
+                    IsCrewAvailable(c) &&
+                    _crewRoles.TryGetValue(c, out var role) && 
+                    role == CrewRole.Leak);
+                
+                if (crew == null) continue;
+                
+                // Vérifier si la tâche nécessite une ressource
+                if (taskClickable.resourceNeeded == ResourceType.Plank)
+                {
+                    // Séquence: PickupPlank → RepairShip
+                    var pickupTask = PickupPlankTask;
+                    if (pickupTask == null)
+                    {
+                        pickupTask = FindPickupTaskByName("PickPlank", "PickUpPlank", "TaskPickupPlank");
+                    }
+                    
+                    if (pickupTask != null && !pickupTask.isOccupied)
+                    {
+                        AssignCrewToTaskSequence(crew, pickupTask, taskClickable);
+                        return;
+                    }
+                }
+                else
+                {
+                    // Pas de ressource nécessaire, aller directement
+                    AssignCrewToTask(crew, taskClickable);
+                    return;
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Gère le tir au canon (priorité 3).
+        /// </summary>
+        private void HandleCannonShooting(AIController[] availableCrews)
+        {
+            if (availableCrews == null || availableCrews.Length == 0) return;
+            if (AllowedCannons == null || AllowedCannons.Length == 0) return;
+            
+            // Pour chaque canon autorisé
+            foreach (var cannonGO in AllowedCannons)
+            {
+                if (cannonGO == null) continue;
+                
+                var cannonTaskClickable = cannonGO.GetComponent<TaskClickableObject>();
+                var cannon = cannonGO.GetComponent<Cannon>();
+                
+                if (cannonTaskClickable == null || cannon == null) continue;
+                if (cannonTaskClickable.action != ObjectAction.LoadCannon) continue;
+                if (cannonTaskClickable.isOccupied) continue;
+                
+                // Trouver un crew disponible avec rôle Cannon
+                var crew = availableCrews.FirstOrDefault(c => 
+                    c != null &&
+                    IsCrewAvailable(c) &&
+                    _crewRoles.TryGetValue(c, out var role) && 
+                    role == CrewRole.Cannon);
+                
+                if (crew == null) continue;
+                
+                // Vérifier si la tâche nécessite une ressource
+                if (cannonTaskClickable.resourceNeeded == ResourceType.Cannonball)
+                {
+                    // Séquence: PickupCannonball → LoadCannon
+                    var pickupTask = PickupCannonballTask;
+                    if (pickupTask == null)
+                    {
+                        pickupTask = FindPickupTaskByName("PickCannonball", "PickUpCannonball", "TaskPickupCannonball");
+                    }
+                    
+                    if (pickupTask != null && !pickupTask.isOccupied)
+                    {
+                        AssignCrewToTaskSequence(crew, pickupTask, cannonTaskClickable);
+                        return;
+                    }
+                }
+                else
+                {
+                    // Pas de ressource nécessaire, aller directement
+                    AssignCrewToTask(crew, cannonTaskClickable);
+                    return;
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Assigne un crew à une séquence de tâches (pickup puis action principale).
+        /// </summary>
+        private void AssignCrewToTaskSequence(AIController crew, TaskClickableObject pickupTask, TaskClickableObject mainTask)
+        {
+            if (crew == null || pickupTask == null || mainTask == null) return;
+            if (!IsCrewAvailable(crew)) return;
+            if (pickupTask.isOccupied || mainTask.isOccupied) return;
+            
+            // Stocker la tâche suivante
+            _crewNextTask[crew] = mainTask;
+            _crewCurrentTask[crew] = pickupTask;
+            
+            // S'abonner à l'événement OnTaskEnd pour chaîner les tâches
+            pickupTask.OnTaskEnd += () => OnPickupTaskCompleted(crew, pickupTask, mainTask);
+            
+            Debug.Log($"[EnemyCrewsManager] Assignation séquence: {crew.name} → {pickupTask.name} → {mainTask.name}");
+            
+            // Déplacer le crew vers la tâche de pickup
+            crew.MoveTo(pickupTask);
+        }
+        
+        /// <summary>
+        /// Assigne un crew à une tâche unique.
+        /// </summary>
+        private void AssignCrewToTask(AIController crew, TaskClickableObject task)
+        {
+            if (crew == null || task == null) return;
+            if (!IsCrewAvailable(crew)) return;
+            if (task.isOccupied) return;
+            if (task.targetPosition == null)
+            {
+                Debug.LogError($"[EnemyCrewsManager] La tâche {task.name} n'a pas de targetPosition !");
+                return;
+            }
+            
+            // Nettoyer les références précédentes
+            _crewNextTask.Remove(crew);
+            _crewCurrentTask[crew] = task;
+            
+            Debug.Log($"[EnemyCrewsManager] Assignation: {crew.name} → {task.name} (action: {task.action})");
+            
+            // Déplacer le crew vers la tâche
+            crew.MoveTo(task);
+        }
+        
+        /// <summary>
+        /// Appelé lorsqu'une tâche de pickup est complétée.
+        /// </summary>
+        private void OnPickupTaskCompleted(AIController crew, TaskClickableObject pickupTask, TaskClickableObject nextTask)
+        {
+            if (crew == null || nextTask == null) return;
+            
+            // Désabonner de l'événement
+            pickupTask.OnTaskEnd -= () => OnPickupTaskCompleted(crew, pickupTask, nextTask);
+            
+            // Attendre un court délai pour que l'inventaire soit mis à jour
+            StartCoroutine(DelayedTaskAssignment(crew, nextTask, 0.1f));
+        }
+        
+        private System.Collections.IEnumerator DelayedTaskAssignment(AIController crew, TaskClickableObject task, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            
+            if (crew != null && task != null && IsCrewAvailable(crew) && !task.isOccupied)
+            {
+                AssignCrewToTask(crew, task);
+            }
+        }
+        
+        /// <summary>
+        /// Vérifie si un crew est vraiment disponible pour une nouvelle tâche.
+        /// </summary>
+        private bool IsCrewAvailable(AIController crew)
+        {
+            if (crew == null) return false;
+            if (crew.isOccupied) return false;
+            
+            // Vérifier que le NavMeshAgent est actif et sur le NavMesh
+            var agent = crew.GetComponent<NavMeshAgent>();
+            if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
+            {
+                return false;
+            }
+            
+            // Vérifier que le crew n'a pas déjà une tâche en cours
+            if (_crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null)
+            {
+                var currentTask = _crewCurrentTask[crew];
+                if (currentTask.isOccupied)
+                {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Récupère tous les crews disponibles.
+        /// </summary>
+        public AIController[] GetAvailableCrews()
+        {
+            return _crewRoles.Keys
+                .Where(crew => crew != null && IsCrewAvailable(crew))
+                .ToArray();
+        }
+        
+        public AIController[] GetAllCrews()
+        {
+            return _crewRoles.Keys.Where(crew => crew != null).ToArray();
+        }
+        
+        public bool IsEnemyCrew(AIController ai)
+        {
+            if (ai == null) return false;
+            return _crewRoles.ContainsKey(ai);
+        }
+        
+        // ========== MÉTHODES DE DÉTECTION ==========
+        
+        private GameObject FindEnemyShip()
+        {
+            GameObject found = GameObject.Find("EnemyShip");
+            if (found != null) return found;
+            
+            found = GameObject.Find("Enemy Ship");
+            if (found != null) return found;
+            
+            var allObjects = FindObjectsOfType<GameObject>(true);
+            found = allObjects.FirstOrDefault(obj => 
+                obj.name.Contains("EnemyShip") || 
+                obj.name.Contains("Enemy Ship") ||
+                (obj.name.Contains("Enemy") && obj.name.Contains("Ship")));
+            
+            return found;
+        }
+        
+        private bool IsChildOfEnemyShip(Transform t)
+        {
+            Transform current = t;
+            int maxDepth = 20;
+            int depth = 0;
+            
+            while (current != null && depth < maxDepth)
+            {
+                string name = current.name;
+                if (name.Contains("Enemy Ship") || name.Contains("EnemyShip") || 
+                    (name.Contains("Enemy") && name.Contains("Ship")))
+                {
+                    return true;
+                }
+                current = current.parent;
+                depth++;
+            }
+            
+            return false;
+        }
+        
+        private void CollectCrewsFromSlots()
+        {
+            List<AIController> foundCrews = new List<AIController>();
+            
+            // Si des CrewSlotRoles sont assignés dans l'inspecteur
+            bool hasAssignedSlots = crewSlotRoles != null && crewSlotRoles.Length > 0 && 
+                                   crewSlotRoles.Any(csr => csr != null && csr.slot != null);
+            
+            if (hasAssignedSlots)
+            {
+                foreach (var crewSlotRole in crewSlotRoles)
+                {
+                    if (crewSlotRole == null || crewSlotRole.slot == null) continue;
+                    if (!IsChildOfEnemyShip(crewSlotRole.slot.transform)) continue;
+                    
+                    AIController crew = crewSlotRole.slot.GetComponentInChildren<AIController>(true);
+                    if (crew == null) continue;
+                    
+                    DisableCrewSelection(crew);
+                    _crewRoles[crew] = crewSlotRole.role;
+                    foundCrews.Add(crew);
+                }
+            }
+            
+            // Si aucun crew trouvé, chercher automatiquement
+            if (foundCrews.Count == 0 && _enemyShip != null)
+            {
+                CrewSlot[] allCrewSlots = FindObjectsOfType<CrewSlot>(true);
+                var enemyCrewSlots = allCrewSlots.Where(slot => 
+                    slot != null && IsChildOfEnemyShip(slot.transform))
+                    .ToArray();
+                
+                CrewRole[] defaultRoles = { CrewRole.Leak, CrewRole.Fire, CrewRole.Cannon };
+                
+                for (int i = 0; i < enemyCrewSlots.Length && i < defaultRoles.Length; i++)
+                {
+                    var slot = enemyCrewSlots[i];
+                    if (slot == null) continue;
+                    
+                    AIController crew = slot.GetComponentInChildren<AIController>(true);
+                    if (crew == null) continue;
+                    
+                    DisableCrewSelection(crew);
+                    _crewRoles[crew] = defaultRoles[i];
+                    foundCrews.Add(crew);
+                }
+            }
+            
+            Debug.Log($"[EnemyCrewsManager] {foundCrews.Count} crew(s) récupéré(s).");
+        }
+        
+        private void DisableCrewSelection(AIController crew)
+        {
+            if (crew == null) return;
+            
+            var selectableCharacter = crew.GetComponent<SelectableCharacter>();
+            if (selectableCharacter != null)
+            {
+                selectableCharacter.enabled = false;
+            }
+            
+            var selectableCharacters = crew.GetComponentsInChildren<SelectableCharacter>(true);
+            foreach (var sc in selectableCharacters)
+            {
+                if (sc != null && sc != selectableCharacter)
+                {
+                    sc.enabled = false;
+                }
+            }
+            
+            var selectableGO = crew.transform.Find("SelectableCharacter");
+            if (selectableGO != null)
+            {
+                selectableGO.gameObject.SetActive(false);
+            }
+        }
+        
+        private void FindPickupTasksInEnemyShip()
+        {
+            if (_enemyShip == null) _enemyShip = FindEnemyShip();
+            if (_enemyShip == null) return;
+            
+            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            var enemyShipTasks = allTasks.Where(t => 
+                t != null && IsChildOfEnemyShip(t.transform))
+                .ToList();
+            
+            if (PickupWaterTask == null)
+            {
+                PickupWaterTask = FindPickupTaskInList(enemyShipTasks, 
+                    ObjectAction.PickWater, 
+                    "PickWater", "PickUpWater", "TaskPickupWater");
+            }
+            
+            if (PickupPlankTask == null)
+            {
+                PickupPlankTask = FindPickupTaskInList(enemyShipTasks, 
+                    ObjectAction.PickPlank, 
+                    "PickPlank", "PickUpPlank", "TaskPickupPlank");
+            }
+            
+            if (PickupCannonballTask == null)
+            {
+                PickupCannonballTask = FindPickupTaskInList(enemyShipTasks, 
+                    ObjectAction.PickCannonball, 
+                    "PickCannonball", "PickUpCannonball", "TaskPickupCannonball");
+            }
+        }
+        
+        private TaskClickableObject FindPickupTaskInList(List<TaskClickableObject> tasks, ObjectAction action, params string[] names)
+        {
+            var found = tasks.FirstOrDefault(t => t != null && t.action == action);
+            if (found != null) return found;
+            
+            foreach (var name in names)
+            {
+                found = tasks.FirstOrDefault(t => 
+                    t != null && 
+                    (t.name.ToLower().Contains(name.ToLower()) ||
+                     (t.gameObject != null && t.gameObject.name.ToLower().Contains(name.ToLower()))));
+                
+                if (found != null) return found;
+            }
+            
+            return null;
+        }
+        
+        private TaskClickableObject FindPickupTaskByName(params string[] names)
+        {
+            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            
+            foreach (var name in names)
+            {
+                var found = allTasks.FirstOrDefault(t => 
+                    t != null && 
+                    (t.name.ToLower().Contains(name.ToLower()) ||
+                     (t.gameObject != null && t.gameObject.name.ToLower().Contains(name.ToLower()))));
+                
+                if (found != null) return found;
+            }
+            
+            return null;
+        }
+        
+        [Button("Find All Enemy Cannons")]
+        [ContextMenu("Find All Enemy Cannons")]
+        public void FindAllEnemyCannons()
+        {
+            List<GameObject> enemyCannons = new List<GameObject>();
+            
+            var allGameObjects = FindObjectsOfType<GameObject>(true);
+            var taskCanonObjects = allGameObjects.Where(go => 
+                go != null && 
+                (go.name == "TaskCanon" || go.name.Contains("TaskCanon")))
+                .ToList();
+            
+            foreach (var taskCanonGO in taskCanonObjects)
+            {
+                if (taskCanonGO == null) continue;
+                if (!IsChildOfEnemyShip(taskCanonGO.transform)) continue;
+                
+                var cannon = taskCanonGO.GetComponent<Cannon>();
+                var taskClickable = taskCanonGO.GetComponent<TaskClickableObject>();
+                
+                if (cannon != null && taskClickable != null && taskClickable.action == ObjectAction.LoadCannon)
+                {
+                    enemyCannons.Add(taskCanonGO);
+                }
+            }
+            
+            AllowedCannons = enemyCannons.ToArray();
+            Debug.Log($"[EnemyCrewsManager] {AllowedCannons.Length} canon(s) ennemi(s) trouvé(s).");
+            
+            #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
+        }
+        
+        [Button("Force Initialize")]
+        [ContextMenu("Force Initialize")]
+        public void ForceInitialize()
+        {
+            _crewRoles.Clear();
+            _crewNextTask.Clear();
+            _crewCurrentTask.Clear();
+            _isInitialized = false;
+            InitializeSystem();
+        }
+        
+        [Button("Force Check Tasks")]
+        [ContextMenu("Force Check Tasks")]
+        public void ForceCheckTasks()
+        {
+            ProcessTaskScheduler();
+        }
+        
+        [ContextMenu("Disable All Enemy Crew Selection")]
+        public void DisableAllEnemyCrewSelection()
+        {
+            foreach (var crew in _crewRoles.Keys)
+            {
                 if (crew != null)
                 {
-                    // Chercher une tâche PickUpCannonball
-                    var pickupCannonballTask = FindPickupTask("PickUpCannonball", "Cannonball");
-                    
-                    if (pickupCannonballTask != null && pickupCannonballTask.CrewAssigned == null)
-                    {
-                        // Assigner d'abord la tâche de pickup de boulet
-                        AssignCrewToTask(pickupCannonballTask, crew);
-                    }
-                    else
-                    {
-                        // Si pas de tâche pickup disponible ou déjà assignée, assigner directement le chargement du canon
-                        // Le système gérera automatiquement si le crew a besoin d'un boulet
-                        AssignCrewToTask(cannonTask, crew);
-                    }
+                    DisableCrewSelection(crew);
                 }
             }
-        }
-        
-        /// <summary>
-        /// Trouve une tâche de pickup par son nom.
-        /// </summary>
-        private TaskComponent FindPickupTask(string taskName, string resourceName)
-        {
-            return _enemyBoatComponent.TaskComponents.Values
-                .FirstOrDefault(tc => 
-                    tc != null && 
-                    (tc.name.Contains(taskName) || 
-                     (tc.DataTask != null && tc.DataTask.name.Contains(taskName)) ||
-                     tc.name.Contains(resourceName) ||
-                     (tc.DataTask != null && tc.DataTask.name.Contains(resourceName)))
-                );
-        }
-        
-        /// <summary>
-        /// Assigne un crew à une tâche.
-        /// </summary>
-        private void AssignCrewToTask(TaskComponent taskComponent, CrewComponent crew)
-        {
-            if (taskComponent == null || crew == null)
-                return;
-            
-            // Assigner le crew à la tâche
-            crew.TaskAssigned = taskComponent;
-            taskComponent.CrewAssigned = crew;
-            
-            // Démarrer la tâche si elle n'est pas une tâche de pickup (les pickups sont gérées différemment)
-            if (!taskComponent.name.Contains("PickUp") && 
-                !(taskComponent.DataTask != null && taskComponent.DataTask.name.Contains("PickUp")))
-            {
-                if (taskComponent.Task != null && taskComponent.Task.CanPerformTask(crew.Second))
-                {
-                    taskComponent.Task.StartTask(crew.Second);
-                }
-            }
-            
-            // Déplacer le crew vers la position de la tâche
-            if (taskComponent.AnchorSecondStartTask != null)
-            {
-                crew.MoveTo(taskComponent.AnchorSecondStartTask.position);
-            }
-            else
-            {
-                crew.MoveTo(taskComponent.transform.position);
-            }
-            
-            Debug.Log($"[EnemyCrewsManager] Crew {crew.name} assigné à la tâche {taskComponent.name}");
-        }
-
-        public void OnTriggerEvent(TriggerCollision trigger, GameObject body, CallFunction callFunction)
-        {
-            if (_enemyCrews.TryGetValue(body, out var crew))
-            {
-                TaskComponent taskAssigned = crew.TaskAssigned;
-                if (taskAssigned)
-                {
-                    // Même logique de détection de trigger que CrewsManager
-                    bool isCorrectTrigger = false;
-                    
-                    if (taskAssigned.Trigger != null)
-                    {
-                        isCorrectTrigger = taskAssigned.Trigger == trigger;
-                    }
-                    else
-                    {
-                        TaskComponent taskFromTrigger = trigger.transform.GetComponentInParent<TaskComponent>();
-                        isCorrectTrigger = taskFromTrigger == taskAssigned;
-                        
-                        if (!isCorrectTrigger)
-                        {
-                            Transform current = trigger.transform;
-                            Transform taskTransform = taskAssigned.transform;
-                            
-                            while (current != null)
-                            {
-                                if (current == taskTransform)
-                                {
-                                    isCorrectTrigger = true;
-                                    break;
-                                }
-                                
-                                TaskComponent taskOnCurrent = current.GetComponent<TaskComponent>();
-                                if (taskOnCurrent == taskAssigned)
-                                {
-                                    isCorrectTrigger = true;
-                                    break;
-                                }
-                                
-                                current = current.parent;
-                            }
-                        }
-                        
-                        if (!isCorrectTrigger && (taskAssigned.name.Contains("Pump") || taskAssigned.name.Contains("pump")))
-                        {
-                            Transform triggerTransform = trigger.transform;
-                            Transform taskTransform = taskAssigned.transform;
-                            
-                            if (triggerTransform.IsChildOf(taskTransform))
-                            {
-                                isCorrectTrigger = true;
-                            }
-                            else
-                            {
-                                TriggerCollision[] triggersInTask = taskTransform.GetComponentsInChildren<TriggerCollision>();
-                                foreach (var triggerInTask in triggersInTask)
-                                {
-                                    if (triggerInTask == trigger)
-                                    {
-                                        isCorrectTrigger = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    
-                    if (isCorrectTrigger)
-                    {
-                        callFunction(taskAssigned);
-                    }
-                }
-            }
-        }
-
-        public CrewComponent[] GetAvailableCrews()
-        {
-            return _enemyCrews.Values.Where(crew => crew != null && crew.TaskAssigned == null).ToArray();
-        }
-
-        public CrewComponent[] GetAllCrews()
-        {
-            return _enemyCrews.Values.Where(crew => crew != null).ToArray();
         }
     }
 }
-
-

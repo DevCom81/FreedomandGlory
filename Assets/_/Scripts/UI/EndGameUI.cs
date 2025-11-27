@@ -13,61 +13,98 @@ namespace Fight
         [field: SerializeField] public TextMeshProUGUI ClickToContinueText { get; private set; }
         [field: SerializeField] public Button ContinueButton { get; private set; }
         
-        private Boat _boatPlayer;
-        private Boat _boatEnnemy;
         private bool _gameEnded = false;
         
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
         
-        public void Initialize(Boat boatPlayer, Boat boatEnnemy)
+        // Méthode Initialize pour compatibilité avec GameUI (ne fait plus rien car on utilise BoatStateManager maintenant)
+        public void Initialize(Fight.Boat boatPlayer, Fight.Boat boatEnnemy)
         {
+            // Cette méthode est conservée pour la compatibilité mais ne fait plus rien
+            // L'initialisation se fait maintenant dans Start() avec BoatStateManager
+        }
+        
+        private void Start()
+        {
+            // S'abonner aux événements de BoatStateManager
+            if (BoatStateManager.Instance != null)
+            {
+                BoatStateManager.Instance.OnHPChanged += OnHPChanged;
+                BoatStateManager.Instance.OnWaterChanged += OnWaterChanged;
+            }
+            else
+            {
+                Debug.LogWarning("[EndGameUI] BoatStateManager.Instance est null ! La détection de fin de jeu ne fonctionnera pas.");
+            }
+
             WinGamePanel.SetActive(false);
             LoseGamePanel.SetActive(false);
             ClickToContinueText.gameObject.SetActive(false);
             _gameEnded = false;
 
-            _boatPlayer = boatPlayer;
-            _boatEnnemy = boatEnnemy;
-
-            _boatPlayer.HitPointsChanged += _ => { OnBoatDamaged(_boatPlayer); };
-            _boatEnnemy.HitPointsChanged += _ => { OnBoatDamaged(_boatEnnemy); };
-            _boatPlayer.FloodPointsChanged += _ => { OnBoatFlooded(_boatPlayer); };
-            _boatEnnemy.FloodPointsChanged += _ => { OnBoatFlooded(_boatEnnemy); };
-
             if (ContinueButton != null)
             {
                 ContinueButton.onClick.AddListener(OnContinueClicked);
             }
+            
+            // Vérifier immédiatement si un bateau est déjà détruit (HP = 0 ou inondation pleine)
+            CheckBoatStatus(BoatSide.Player);
+            CheckBoatStatus(BoatSide.Enemy);
         }
         
-        private void OnBoatDamaged(Boat boat)
+        private void OnHPChanged(BoatSide side, int newHP)
         {
-            if (boat.HitPoints.Value <= boat.HitPoints.Min)
+            // Vérifier si les HP sont à 0
+            var boat = BoatStateManager.Instance.GetBoat(side);
+            if (boat.currentHP <= 0)
             {
-                OnBoatDestroyed(boat);
+                OnBoatDestroyed(side);
+            }
+        }
+        
+        private void OnWaterChanged(BoatSide side, float newWater)
+        {
+            // Vérifier si l'inondation est pleine
+            var boat = BoatStateManager.Instance.GetBoat(side);
+            if (boat.waterAmount >= boat.maxWater)
+            {
+                OnBoatDestroyed(side);
+            }
+        }
+        
+        private void CheckBoatStatus(BoatSide side)
+        {
+            if (BoatStateManager.Instance == null) return;
+            
+            var boat = BoatStateManager.Instance.GetBoat(side);
+            
+            // Vérifier si les HP sont à 0
+            if (boat.currentHP <= 0)
+            {
+                OnBoatDestroyed(side);
+                return;
+            }
+            
+            // Vérifier si l'inondation est pleine
+            if (boat.waterAmount >= boat.maxWater)
+            {
+                OnBoatDestroyed(side);
+                return;
             }
         }
 
-        private void OnBoatFlooded(Boat boat)
-        {
-            if (boat.FloodPoints.Value >= boat.FloodPoints.Max)
-            {
-                OnBoatDestroyed(boat);
-            }
-        }
-
-        private void OnBoatDestroyed(Boat boatDestroyed)
+        private void OnBoatDestroyed(BoatSide side)
         {
             if (_gameEnded) return; // Évite les appels multiples
 
             _gameEnded = true;
 
-            if (boatDestroyed == _boatPlayer)
+            if (side == BoatSide.Player)
             {
                 LoseGamePanel.SetActive(true);
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
-            else if (boatDestroyed == _boatEnnemy)
+            else if (side == BoatSide.Enemy)
             {
                 WinGamePanel.SetActive(true);
                 BattleResult.Result = EBattleResult.VICTORY;
@@ -97,6 +134,13 @@ namespace Fight
 
         private void OnDestroy()
         {
+            // Se désabonner des événements
+            if (BoatStateManager.Instance != null)
+            {
+                BoatStateManager.Instance.OnHPChanged -= OnHPChanged;
+                BoatStateManager.Instance.OnWaterChanged -= OnWaterChanged;
+            }
+            
             if (ContinueButton != null)
             {
                 ContinueButton.onClick.RemoveListener(OnContinueClicked);
