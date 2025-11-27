@@ -43,7 +43,6 @@ public class MainUI : MonoBehaviour
         }
 
         // Loading is complete, you can perform additional actions here if necessary
-        ProfileManager.Instance.QuickPlay(); // Temporary mesure to start the game without the menu scene
         SceneManager.LoadScene(1); //Loads Dialogue Scene
     }
 }
