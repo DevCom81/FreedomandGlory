@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2769408404649647436
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1726384505464521388}
+  - component: {fileID: 5196713159531064999}
+  - component: {fileID: 7851581916889572855}
+  - component: {fileID: 5965238740779369135}
+  - component: {fileID: 5748092641711340831}
+  - component: {fileID: 1813223655917599806}
+  m_Layer: 0
+  m_Name: Managers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1726384505464521388
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5196713159531064999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9575a83637c5414f9b4b8a85ebd57a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerBoat:
+    maxHP: 100
+    currentHP: 100
+    maxWater: 100
+    waterAmount: 0
+    waterOverflowDamageInterval: 2
+    overflowDamage: 1
+  enemyBoat:
+    maxHP: 100
+    currentHP: 100
+    maxWater: 100
+    waterAmount: 0
+    waterOverflowDamageInterval: 2
+    overflowDamage: 1
+--- !u!114 &7851581916889572855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757f317dbc80918439ee40663d53e086, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCirclePrefab: {fileID: 1719798187120529944, guid: 813e67e9e1ffc14409040c92886326be,
+    type: 3}
+  selectionCircleOffset: {x: 0, y: 0, z: 0}
+--- !u!114 &5965238740779369135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 235c7fd0f2bff404ebdf7baba784b35d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Camera: {fileID: 0}
+  minRotationY: -15
+  maxRotationY: 15
+  Deadzone: 0
+  bShake: 0
+  Length: 0
+  Intensity: 0
+  Frequency: 0
+--- !u!114 &5748092641711340831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe447df9c8661f40b4bfa5f502a7aeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  boatCannonballs: 10
+  boatPlanks: 10
+  boatWaterBuckets: 10
+--- !u!114 &1813223655917599806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e8b20d0ee347b94eb877d311ac3b98e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <Crews>k__BackingField:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  <CrewEnemyPrefab>k__BackingField: {fileID: 0}
+  <EnemyCrewsParent>k__BackingField: {fileID: 0}
+  _nextCrewKey: 275
+  _previousCrewKey: 276

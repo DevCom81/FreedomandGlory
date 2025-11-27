@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ClickDetector : MonoBehaviour
 {
-    private ClickableObject _hovered;
+    private TaskClickableObject _hovered;
 
     void Update()
     {
@@ -11,7 +11,7 @@ public class ClickDetector : MonoBehaviour
         bool hasHit = Physics.Raycast(ray, out RaycastHit hit);
 
         // Get the ClickableObject component from the hit collider
-        ClickableObject clickable = hasHit ? hit.collider.GetComponentInParent<ClickableObject>() : null;
+        TaskClickableObject clickable = hasHit ? hit.collider.GetComponentInParent<TaskClickableObject>() : null;
 
         if (clickable != _hovered)
         {
@@ -20,9 +20,12 @@ public class ClickDetector : MonoBehaviour
             if (_hovered != null) _hovered.OnHoverEnter();
         }
 
-        if (Input.GetMouseButtonDown(0) && clickable != null)
+        if (Input.GetMouseButtonDown(1))
         {
-            clickable.OnClick();
+            if (_hovered)
+                _hovered.OnClick();
+            else
+                SelectionAIManager.Instance.SendOrder(hit.point);
         }
     }
 

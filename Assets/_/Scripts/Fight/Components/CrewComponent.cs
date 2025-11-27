@@ -14,7 +14,6 @@ namespace BattleShip
         [field: SerializeField] public Animator Animator { get; private set; }
         [field: SerializeField] public CrewAnimation CrewAnimation { get; private set; }
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
-        [field: SerializeField] private SecondResourceUI SecondResourceUI;
         public Vector3 MovementEndPosition { get; private set; }
         public IInputInterraction InterractionTarget { get; private set; }
         public TaskComponent TaskAssigned { get; set; }
@@ -26,8 +25,6 @@ namespace BattleShip
             gameObject.name = $"Crew of {second.Data.Name}";
             CrewAnimation.SwitchToIdle();
             SelectableComponent.Initialize();
-            SecondResourceUI ui = Instantiate(SecondResourceUI, transform);
-            ui.Initialize(second);
         }
 
         public void MoveTo(Vector3 position)

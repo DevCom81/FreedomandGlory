@@ -16,7 +16,7 @@ namespace Fight
         [field: SerializeField] public List<Task> Tasks { get; private set; } = new();
         [field: SerializeField] public List<Incident> Incidents { get; private set; } = new();
         [field: SerializeField, NonSerialized] public List<Zone> AdjacentZones { get; private set; } = new();
-        public Boat Boat { get; private set; }
+        [field: NonSerialized] public Boat Boat { get; private set; }
 
         public Zone(ZoneData dataZone, Boat boat = null)
         {
@@ -58,6 +58,9 @@ namespace Fight
             
         }
 
+        /// <summary>
+        /// Tente de propager un incident vers une zone adjacente.
+        /// </summary>
         private void TrySpreadIncident(Incident incident)
         {
             if (AdjacentZones.Count == 0)
@@ -67,21 +70,35 @@ namespace Fight
 
             var adjacentZone = AdjacentZones[Random.Range(0, AdjacentZones.Count)];
 
-            var newIncident = adjacentZone.Incidents
+            // Chercher si un incident du même type existe déjà dans la zone adjacente
+            var existingIncident = adjacentZone.Incidents
                 .Where(i => i.IsTheSameIncidentType(incident))
                 .OrderBy(i => Random.value)
                 .FirstOrDefault();
 
-            if (newIncident != null)
+            if (existingIncident != null)
             {
-                if (newIncident.Enable)
+                // L'incident existe déjà, l'activer ou augmenter son intensité
+                if (existingIncident.Enable)
                 {
-                    newIncident.IncreaseIntensity();
+                    existingIncident.IncreaseIntensity();
                 }
                 else
                 {
-                    newIncident.EnableIncident();
+                    existingIncident.EnableIncident();
                 }
+            }
+            else
+            {
+                // Aucun incident de ce type n'existe dans la zone adjacente
+                // Créer un nouvel incident (mais il n'aura pas d'IncidentComponent visuel)
+                Incident newIncident = adjacentZone.AddIncident(incident.DataIncident);
+                newIncident.EnableIncident();
+                
+                // Créer la tâche associée
+                adjacentZone.AddIncidentTask(newIncident, enabled: true);
+                
+                Debug.Log($"[Zone] Incident propagé : {incident.DataIncident.Name} de {DataZone.Name} vers {adjacentZone.DataZone.Name}");
             }
         }
 
@@ -107,24 +124,81 @@ namespace Fight
             }
         }
 
+        /// <summary>
+        /// Appelé lorsqu'un boulet de canon touche cette zone.
+        /// Crée ou active des incidents (fuites/incendies) avec probabilité.
+        /// </summary>
+        /// <param name="_incidents">Tableau des types d'incidents possibles (Fire, Flood/Leak)</param>
+        /// <returns>La tâche créée pour l'incident, ou null</returns>
         public Task Impact(IncidentData[] _incidents)
         {
-            if (Random.Range(0, 1.0f) < 0.5f && Incidents.Any())
+            if (_incidents == null || _incidents.Length == 0)
             {
-                Incident incident = Incidents[Random.Range(0, Incidents.Count)];
+                Debug.LogWarning($"[Zone] Impact appelé mais aucun IncidentData fourni.");
+                return null;
+            }
 
-                if (incident.Enable == false)
+            // Probabilité qu'un incident soit créé (70% par défaut)
+            float incidentChance = 0.7f;
+            if (Random.Range(0f, 1f) > incidentChance)
+            {
+                return null; // Pas d'incident cette fois
+            }
+
+            // Choisir aléatoirement un type d'incident depuis le tableau
+            IncidentData chosenIncidentData = _incidents[Random.Range(0, _incidents.Length)];
+            
+            if (chosenIncidentData == null)
+            {
+                Debug.LogWarning($"[Zone] IncidentData choisi est null.");
+                return null;
+            }
+
+            // Chercher si un incident de ce type existe déjà dans la zone
+            // (les incidents sont créés depuis les IncidentComponent lors de l'initialisation)
+            Incident existingIncident = Incidents
+                .FirstOrDefault(i => i.DataIncident == chosenIncidentData);
+
+            if (existingIncident != null)
+            {
+                // L'incident existe déjà (créé depuis un IncidentComponent), l'activer ou augmenter son intensité
+                if (!existingIncident.Enable)
                 {
-                    incident.EnableIncident();
+                    existingIncident.EnableIncident();
                 }
                 else
                 {
-                    incident.IncreaseIntensity();
+                    existingIncident.IncreaseIntensity();
                 }
-                Striked?.Invoke(incident);
+                Striked?.Invoke(existingIncident);
+                
+                // Retourner la tâche associée si elle existe
+                Task associatedTask = Tasks.FirstOrDefault(t => t.Incident == existingIncident);
+                if (associatedTask != null)
+                {
+                    associatedTask.SetEnable(true);
+                }
+                
+                return associatedTask;
             }
-
-            return null;
+            else
+            {
+                // Aucun incident de ce type n'existe dans la zone
+                // Cela signifie qu'il n'y a pas d'IncidentComponent pour ce type dans cette zone
+                // On peut quand même créer l'incident, mais il n'aura pas de visualisation
+                Incident newIncident = AddIncident(chosenIncidentData);
+                newIncident.EnableIncident();
+                
+                // Créer la tâche associée pour réparer cet incident
+                Task incidentTask = AddIncidentTask(newIncident, enabled: true);
+                
+                Striked?.Invoke(newIncident);
+                
+                Debug.LogWarning($"[Zone] Nouvel incident créé sans IncidentComponent : {chosenIncidentData.Name} dans la zone {DataZone.Name}. " +
+                               $"Assurez-vous que la zone a un IncidentComponent pour ce type d'incident pour la visualisation.");
+                
+                return incidentTask;
+            }
         }
     }
 }

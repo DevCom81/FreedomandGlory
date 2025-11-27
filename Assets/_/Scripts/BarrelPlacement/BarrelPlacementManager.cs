@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum BarrelType
+{
+    None,
+    Wood,
+    Cannonball,
+    Water
+}
+
+namespace ResourcePlacement
+{
+    public class BarrelPlacementManager : MonoBehaviour
+    {
+        public static BarrelPlacementManager Instance;
+
+        public bool inputEnabled { get; private set; } = true;
+
+        public BarrelDraggable currentDrag;
+        public BarrelPlacementSlot hoverHolder;
+
+        [SerializeField] private BarrelPlacementSlot[] allHolders;
+        [SerializeField] private BarrelType[] requiredBarrels;
+
+        private Dictionary<BarrelType, int> barrelCheck = new();
+
+        [SerializeField] private BarrelPlacementUI placementUI;
+        [SerializeField] private BarrelPlacementConfirmationUI confirmationUI;
+
+        [SerializeField] private string sceneToLaunch = "BattleTest";
+
+        private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
+
+        void Awake()
+        {
+            Instance = this;
+        }
+
+        private void Start()
+        {
+            placementUI.Show();
+            confirmationUI.Hide();
+            placementUI.OnSaveClicked += Save;
+            confirmationUI.OnYesClicked += () => { LaunchScene(); };
+            confirmationUI.OnNoClicked += () => { confirmationUI.Hide(); inputEnabled = true; placementUI.Show(); };
+        }
+
+        void Update()
+        {
+            if (currentDrag != null && Input.GetMouseButtonUp(0))
+            {
+                currentDrag.ForceMouseUp();
+            }
+        }
+
+        private void Save()
+        {
+            ResetCheck();
+            BarrelPlacementData.ClearData();
+
+            foreach (var holder in allHolders)
+            {
+                if(barrelCheck.ContainsKey(holder.Save()))
+                {
+                    barrelCheck[holder.Save()]++;
+                }
+                else
+                {
+                    barrelCheck[holder.Save()] = 1;
+                }
+            }
+
+            if (CheckCompletion(out BarrelType missingType))
+            {
+                OpenConfirmation();
+            }
+            else
+            {
+                placementUI.SetInfoText(DebugMessageBarrelMissing + missingType);
+                BarrelPlacementData.ClearData();
+            }
+        }
+
+        private void ResetCheck()
+        {
+            barrelCheck.Clear();
+        }
+
+        private bool CheckCompletion(out BarrelType missingType)
+        {
+            foreach (var type in requiredBarrels)
+            {
+                if (!barrelCheck.ContainsKey(type) || barrelCheck[type] == 0)
+                {
+                    missingType = type;
+                    return false;
+                }
+            }
+
+            missingType = BarrelType.None;
+            return true;
+        }
+
+        private void OpenConfirmation()
+        {
+            placementUI.Hide();
+            inputEnabled = false;
+            confirmationUI.Show();
+            confirmationUI.SetBarrelValue(
+                barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0,
+                barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0,
+                barrelCheck.ContainsKey(BarrelType.Water) ? barrelCheck[BarrelType.Water] : 0
+            );
+
+            confirmationUI.HideEmptySlotText();
+
+            int emptySlots = 0;
+            foreach (var holder in allHolders)
+            {
+                if (holder.IsEmpty())
+                {
+                    emptySlots++;
+                    confirmationUI.ShowEmptySlotText();
+                    break;
+                }
+            }
+        }
+
+        private void LaunchScene()
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(sceneToLaunch);
+        }
+    }
+}

@@ -6,6 +6,8 @@ public class CrewAnimation : MonoBehaviour
     private int _currentAnimationHash;
     private int _animationMovementHash = Animator.StringToHash("Movement");
     private int _animationCollectHash = Animator.StringToHash("Collect");
+    private int _animationRepairHash = Animator.StringToHash("Repair");
+    private int _animationWaterHash = Animator.StringToHash("Water");
     private int _animationCanonHash = Animator.StringToHash("ReloadingCanon");
     private int _velocityHash = Animator.StringToHash("Velocity");
     public float Velocity = 0;
@@ -14,6 +16,11 @@ public class CrewAnimation : MonoBehaviour
     public float MaxVelocity = 1;
     public bool ToWalk;
     public bool ToIdle;
+
+    [Header("Instantiate Object")]
+    [SerializeField] private GameObject waterBucket;
+
+    private GameObject heldObject;
 
     void Update()
     {
@@ -40,12 +47,12 @@ public class CrewAnimation : MonoBehaviour
         // Vérifie que le paramètre Velocity existe avant de le modifier
         if (Animator.parameters != null)
         {
-            foreach (var param in Animator.parameters)
+            foreach (AnimatorControllerParameter param in Animator.parameters)
             {
                 if (param.nameHash == _velocityHash)
                 {
                     Animator.SetFloat(_velocityHash, Velocity);
-                    return;
+                    break;
                 }
             }
         }
@@ -80,6 +87,41 @@ public class CrewAnimation : MonoBehaviour
         SwitchToAnimation(_animationCanonHash);
     }
 
+    public void SwitchToTaskRepair()
+    {
+        ToWalk = false;
+        ToIdle = false;
+
+        SwitchToAnimation(_animationRepairHash);
+    }
+
+    public void SwitchToTaskWater()
+    {
+        ToWalk = false;
+        ToIdle = false;
+
+        SwitchToAnimation(_animationWaterHash);
+    }
+
+    public void InstantiateWaterBucket()
+    {
+        if (waterBucket != null && heldObject == null)
+        {
+            heldObject = Instantiate(waterBucket, transform);
+            heldObject.transform.localPosition = Vector3.zero;
+            heldObject.transform.localRotation = Quaternion.identity;
+        }
+    }
+
+    public void DestroyHeldObject()
+    {
+        if (heldObject != null)
+        {
+            Destroy(heldObject);
+            heldObject = null;
+        }
+    }
+
     public void SwitchToAnimation(int animationHash)
     {
         // ============================================================================================
@@ -93,13 +135,11 @@ public class CrewAnimation : MonoBehaviour
         if (Animator == null || !Animator.isActiveAndEnabled)
             return;
             
-        if (_currentAnimationHash != animationHash)
+        if (_currentAnimationHash != animationHash && Animator.runtimeAnimatorController != null)
         {
-            _currentAnimationHash = animationHash;
-            // Utilise try-catch pour éviter l'erreur "Parameter does not exist"
-            // si l'animation n'existe pas dans l'Animator Controller
             try
             {
+                _currentAnimationHash = animationHash;
                 Animator.CrossFadeInFixedTime(animationHash, .5f);
             }
             catch (System.Exception e)
@@ -109,6 +149,8 @@ public class CrewAnimation : MonoBehaviour
                 try
                 {
                     Animator.CrossFadeInFixedTime(_animationMovementHash, .5f);
+                    ToIdle = true;
+                    ToWalk = false;
                 }
                 catch
                 {

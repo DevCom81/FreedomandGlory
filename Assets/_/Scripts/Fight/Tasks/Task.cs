@@ -17,8 +17,8 @@ namespace Fight
         [field: SerializeField, ReadOnly] public Second Second { get; private set; }
         [field: SerializeField, ReadOnly] public bool Enabled { get; private set; } = true;
         public Timer TimerTask { get; private set; } = new Timer();
-        public Incident Incident { get; private set; }
-        public Boat Boat { get; private set; }
+        [field: NonSerialized] public Incident Incident { get; private set; }
+        [field: NonSerialized] public Boat Boat { get; private set; }
         public float Progress => TimerTask.TimeLeft;
         public bool Started => TimerTask.Started;
         public string Name => DataTask.Name;

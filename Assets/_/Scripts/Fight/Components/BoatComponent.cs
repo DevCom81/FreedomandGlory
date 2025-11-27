@@ -10,9 +10,19 @@ public class BoatComponent : MonoBehaviour
     [field: SerializeField] public MeshRenderer[] MeshRenderersToHide { get; private set; }
     public Dictionary<SelectableComponent, TaskComponent> TaskComponents { get; private set; } = new();
     public Dictionary<Incident, IncidentComponent> IncidentsComponents { get; private set; } = new();
+    
+    private bool _initialized = false;
 
     public void Initialize()
     {
+        if (_initialized)
+        {
+            Debug.LogWarning($"[BoatComponent] Initialize() déjà appelé pour {gameObject.name}. Ignoré.");
+            return;
+        }
+        
+        _initialized = true;
+        
         foreach (var zoneComponent in ZoneComponents)
         {
             foreach (var taskComponent in zoneComponent.TaskComponent)

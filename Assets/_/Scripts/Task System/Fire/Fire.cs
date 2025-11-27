@@ -2,45 +2,65 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-[RequireComponent(typeof(ClickableObject))]
+[RequireComponent(typeof(TaskClickableObject))]
 public class Fire : MonoBehaviour
 {
     [Header("Tiers")]
-    [SerializeField] private int currentTier = 1;          // 1 � 5
+    [SerializeField] private int currentTier = 1;          // 1 � 5
     [SerializeField] private float upgradeDelayMin = 5f;
     [SerializeField] private float upgradeDelayMax = 10f;
 
     [Header("Sous-feux (instances de Fire)")]
     [Tooltip("Rayon de placement des sous-feux autour du feu parent.")]
     [SerializeField] private float subFireRadius = 0.6f;
-    [Tooltip("D�calage vertical (�vite de clipper dans le sol).")]
+    [Tooltip("D�calage vertical (�vite de clipper dans le sol).")]
     [SerializeField] private float subFireHeightOffset = 0.0f;
-    [Tooltip("Seul le feu parent cr�e des sous-feux. Les sous-feux ne cr�ent pas d'autres sous-feux.")]
+    [Tooltip("Seul le feu parent cr�e des sous-feux. Les sous-feux ne cr�ent pas d'autres sous-feux.")]
     [SerializeField] private bool spawnSubFires = true;
 
     [Header("Propagation")]
-    [Tooltip("Chance (0-1) de tenter une propagation � tier 5.")]
+    [Tooltip("Chance (0-1) de tenter une propagation � tier 5.")]
     [SerializeField] private float spreadChanceAtTier5 = 0.4f;
 
+    [Header("VFX Prefabs par Tier")]
+    [Tooltip("Prefab utilis� aux tiers 1 et 2.")]
+    [SerializeField] private GameObject vfxTierLowPrefab;
+    [Tooltip("Prefab utilis� aux tiers 3 et 4.")]
+    [SerializeField] private GameObject vfxTierMidPrefab;
+    [Tooltip("Prefab utilis� au tier 5.")]
+    [SerializeField] private GameObject vfxTierHighPrefab;
+    [Tooltip("Point d'attache")]
+    [SerializeField] private Transform vfxAnchor;
+
+    private GameObject _currentVfxInstance;
+
     private Coroutine _upgradeRoutine;
-    private ClickableObject _clickable;
+    private TaskClickableObject _clickable;
 
     private Fire _root;
     private readonly List<Fire> _children = new List<Fire>();
     private bool IsRoot => _root == this || _root == null;
 
     public int CurrentTier => currentTier;
+    
+    [Header("Dégâts")]
+    [Tooltip("Dégâts par seconde au tier 1.")]
+    [SerializeField] private float baseDamagePerSecond = 0.5f;
+    [Tooltip("Augmentation des dégâts par tier supplémentaire.")]
+    [SerializeField] private float additionalDamagePerTier = 0.5f;
+    
+    private BoatSide _side = BoatSide.Player;
+    public BoatSide Side => _side;
 
     private void Awake()
     {
         // Setup ClickableObject
-        _clickable = GetComponent<ClickableObject>();
-        if (_clickable != null)
-        {
-            _clickable.action = ObjectAction.ExtinguishFire;
-        }
+        _clickable = GetComponent<TaskClickableObject>();
 
         if (_root == null) _root = this;
+
+        // Initialisation visuelle
+        UpdateVisualForTier();
     }
 
     private void OnEnable()
@@ -48,12 +68,61 @@ public class Fire : MonoBehaviour
         // Start tier upgrade cycle if root
         StartTierCycle();
     }
+    
+    private void Update()
+    {
+        if (BoatStateManager.Instance == null) return;
+        if (!IsRoot) return; // Seul le feu racine applique des dégâts pour éviter les doublons
+
+        // Calculer les dégâts par seconde en fonction du tier
+        float damagePerSecond = baseDamagePerSecond;
+        if (currentTier > 1)
+        {
+            damagePerSecond += additionalDamagePerTier * (currentTier - 1);
+        }
+        
+        // Ajouter les dégâts des enfants (chaque enfant ajoute aussi des dégâts)
+        foreach (var child in _children)
+        {
+            if (child != null && child.currentTier > 0)
+            {
+                float childDamage = baseDamagePerSecond;
+                if (child.currentTier > 1)
+                {
+                    childDamage += additionalDamagePerTier * (child.currentTier - 1);
+                }
+                damagePerSecond += childDamage;
+            }
+        }
+
+        // Appliquer les dégâts
+        if (damagePerSecond > 0f)
+        {
+            float damageThisFrame = damagePerSecond * Time.deltaTime;
+            int damageAmount = Mathf.RoundToInt(damageThisFrame);
+            if (damageAmount > 0)
+            {
+                BoatStateManager.Instance.Damage(_side, damageAmount);
+            }
+        }
+    }
+    
+    public void Initialize(BoatSide side)
+    {
+        _side = side;
+    }
 
     private void OnDisable()
     {
         // Stop upgrade routine
         if (_upgradeRoutine != null) StopCoroutine(_upgradeRoutine);
         _upgradeRoutine = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (FireSpawner.Instance != null)
+            FireSpawner.Instance.NotifyFireDestroyed(this);
     }
 
     // Starts the tier upgrade cycle if this fire is the root fire
@@ -88,7 +157,8 @@ public class Fire : MonoBehaviour
         if (currentTier >= 5) return;
 
         currentTier++;
-        Debug.Log($"Feu mont� au tier {currentTier}");
+
+        UpdateVisualForTier();
 
         if (spawnSubFires)
         {
@@ -135,6 +205,8 @@ public class Fire : MonoBehaviour
         currentTier = 1;
 
         _root = root != null ? root : this;
+
+        UpdateVisualForTier();
     }
 
     // Attempts to spread the fire if at tier 5
@@ -159,7 +231,6 @@ public class Fire : MonoBehaviour
         if (currentTier <= 0) return;
 
         currentTier--;
-        Debug.Log($"Feu �teint d'un tier. Nouveau tier: {currentTier}");
 
         if (currentTier <= 0)
         {
@@ -169,6 +240,7 @@ public class Fire : MonoBehaviour
         }
 
         RemoveOneChildVisual();
+        UpdateVisualForTier();
 
         if (_upgradeRoutine == null && currentTier < 5)
         {
@@ -201,5 +273,39 @@ public class Fire : MonoBehaviour
             if (f != null) Destroy(f.gameObject);
         }
         _children.Clear();
+    }
+
+    // Gets the appropriate VFX prefab for the given tier
+    private GameObject GetPrefabForTier(int tier)
+    {
+        if (tier <= 2) return vfxTierLowPrefab;
+        if (tier <= 4) return vfxTierMidPrefab;
+        return vfxTierHighPrefab;
+    }
+
+    // Updates the visual effect based on the current tier
+    private void UpdateVisualForTier()
+    {
+        if (_currentVfxInstance != null)
+        {
+            Destroy(_currentVfxInstance);
+            _currentVfxInstance = null;
+        }
+
+        if (currentTier <= 0)
+        {
+            return;
+        }
+
+        GameObject prefab = GetPrefabForTier(currentTier);
+        if (prefab == null)
+        {
+            return;
+        }
+
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
+        _currentVfxInstance = Instantiate(prefab, anchor);
+        _currentVfxInstance.transform.localRotation = Quaternion.identity;
+        _currentVfxInstance.transform.localScale = Vector3.one;
     }
 }

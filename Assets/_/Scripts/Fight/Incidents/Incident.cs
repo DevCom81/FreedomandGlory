@@ -32,9 +32,19 @@ namespace Fight
             Enable = enable;
             if (enable)
             {
+                // Réinitialiser les timers à 0 et les redémarrer pour le nouvel incident
+                TimerIntensity.CancelTimer();
+                TimerEffect.CancelTimer();
                 TimerIntensity.StartTimer(DataIncident.TimeoutIntensity);
                 TimerEffect.StartTimer(DataIncident.TimeoutEffect);
                 SetIntensity(1);
+            }
+            else
+            {
+                // Annuler les timers quand l'incident est désactivé (réparé)
+                // Cela garantit que le timer sera réinitialisé à 0 pour le prochain incident
+                TimerIntensity.CancelTimer();
+                TimerEffect.CancelTimer();
             }
         }
 
@@ -46,6 +56,11 @@ namespace Fight
 
         public void ProgressIncident(float deltaTime, Boat boat)
         {
+            // Ne progresser les timers que si l'incident est activé
+            // (sécurité supplémentaire, même si BoatsManager vérifie déjà Enable)
+            if (!Enable)
+                return;
+
             TimerIntensity.Progress(deltaTime);
             TimerEffect.Progress(deltaTime);
 

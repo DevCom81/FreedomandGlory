@@ -25,7 +25,7 @@ namespace Fight
             base.Activate();
             foreach (var fire in _fires)
             {
-                fire.Flame.transform.localPosition = fire.Position + Utils.GetRandomPointInRadius(fire.Radius);
+                fire.Flame.transform.localPosition = fire.Position + FightUtils.GetRandomPointInRadius(fire.Radius);
             }
         }
         
@@ -38,9 +38,9 @@ namespace Fight
 
                 if (!flameArea.Flame.activeSelf && newActive)
                 {
-                    flameArea.Flame.transform.localPosition = flameArea.Position + Utils.GetRandomPointInRadius(flameArea.Radius);
+                    flameArea.Flame.transform.localPosition = flameArea.Position + FightUtils.GetRandomPointInRadius(flameArea.Radius);
                 }
-                
+
                 flameArea.Flame.SetActive(newActive);
             }
         }

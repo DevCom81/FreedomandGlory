@@ -1,4 +1,5 @@
 using UnityEngine;
+using ResourcePlacement;
 
 // Types of resources available
 public enum ResourceType
@@ -18,10 +19,24 @@ public class ResourceManager : MonoBehaviour
     public int boatPlanks = 10;
     public int boatWaterBuckets = 10;
 
+    [Header("Limits")]
+    public int maxWaterBuckets = 10;
+
+    [Header("Barrel Settings")]
+    [SerializeField] private int resourcePerBarrel = 10;
+
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+
+        if (Instance == null)
+        {
+            Instance = this;
+            ApplyBarrelBonuses();
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     // Tries to take a resource of the specified type from the boat's stock
@@ -57,8 +72,52 @@ public class ResourceManager : MonoBehaviour
                 boatPlanks++;
                 break;
             case ResourceType.WaterBucket:
-                boatWaterBuckets++;
+                AddWaterBuckets(1);
                 break;
         }
+    }
+
+    // Add ressources to the type of the barrels placed
+    private void ApplyBarrelBonuses()
+    {
+        if (!BarrelPlacementData.saved || BarrelPlacementData.placedBarrels == null)
+            return;
+
+        int woodCount = 0;
+        int cannonballCount = 0;
+        int waterCount = 0;
+
+        foreach (var kvp in BarrelPlacementData.placedBarrels)
+        {
+            BarrelType type = kvp.Value;
+            switch (type)
+            {
+                case BarrelType.Wood:
+                    woodCount++;
+                    break;
+                case BarrelType.Cannonball:
+                    cannonballCount++;
+                    break;
+                case BarrelType.Water:
+                    waterCount++;
+                    break;
+            }
+        }
+
+        boatPlanks += woodCount * resourcePerBarrel;
+        boatCannonballs += cannonballCount * resourcePerBarrel;
+        boatWaterBuckets += waterCount * resourcePerBarrel;
+
+        maxWaterBuckets = boatWaterBuckets;
+    }
+
+    // Add water ressource to the water stock for the pump
+    public void AddWaterBuckets(int amount)
+    {
+        if (amount <= 0) return;
+
+        int before = boatWaterBuckets;
+        boatWaterBuckets = Mathf.Min(maxWaterBuckets, boatWaterBuckets + amount);
+
     }
 }
