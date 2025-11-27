@@ -45,7 +45,7 @@ public class SelectionAIManager : MonoBehaviour
         }
         
         SelectedAI = ai;
-
+        ai.OnSelected();
         if (currentCircle != null) Destroy(currentCircle);
 
         if (selectionCirclePrefab != null && ai != null)

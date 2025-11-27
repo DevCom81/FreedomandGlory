@@ -27,7 +27,7 @@ public class AIController : MonoBehaviour
     [SerializeField] private CrewAnimation crewAnimation;
 
     [Header("SFX")]
-    [SerializeField] private CharacterSFX characterSFX;
+    [field:SerializeField] public CharacterSFX characterSFX { get; private set; }
     private Coroutine moveRoutine;
 
     private void Awake()
@@ -36,6 +36,11 @@ public class AIController : MonoBehaviour
         inventory = new CharacterInventory();
         inventory.Initialize(uiTransform? uiTransform : transform);
         crewAnimation?.SwitchToIdle();
+    }
+
+    public void OnSelected()
+    {
+        characterSFX?.PlayYarrrrSFX();
     }
 
     // Moves the agent to the specified TaskClickableObject

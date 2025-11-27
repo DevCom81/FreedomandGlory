@@ -13,6 +13,9 @@ public class CharacterSFX : MonoBehaviour
     [SerializeField][Range(0, 1)] private float repairSFXVolume;
     [SerializeField] private float repairSFXDelay;
 
+    [SerializeField] private List<AudioClip> yarrrrSFXs;
+    [SerializeField][Range(0, 1)] private float yarrrrSFXVolume;
+
     public void PlayFootstepSFX()
     {
         StopFootstepSFX();
@@ -38,5 +41,11 @@ public class CharacterSFX : MonoBehaviour
     {
         if (repairSFX)
             SFXManager.Instance.PlaySFXDelayed(repairSFX, transform,  repairSFXDelay, repairSFXVolume);
+    }
+
+    public void PlayYarrrrSFX()
+    {
+        if (yarrrrSFXs.Count > 0)
+            SFXManager.Instance.PlayRandomSFX(yarrrrSFXs, transform, yarrrrSFXVolume);
     }
 }
