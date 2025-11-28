@@ -33,6 +33,8 @@ namespace ResourcePlacement
         [SerializeField] private SceneLoader.Scene battleScene;
 
         [SerializeField] private SO_NarrationData sO_NarrationData;
+        [SerializeField] private SO_ChapterData sO_ChapterData;
+        [SerializeField] private SO_BattleResult sO_BattleResult;
 
         private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
