@@ -4,7 +4,7 @@ using System.Collections;
 
 public class LeakSpawner : MonoBehaviour
 {
-    [Header("Camp / Cible")]
+    [Header("Camp")]
     [SerializeField] private BoatSide side = BoatSide.Player;
     public BoatSide Side => side;
 

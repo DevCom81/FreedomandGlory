@@ -27,15 +27,11 @@ Quelque secondes plus tard vous sentez le regard pesant des matelots blessés co
 La terre ferme sous vos pieds, vous vous reposer quelques heures avant de tourner votre attention sur la suite de votre histoire.
 Il vous faut des vivres et des matelots pour pouvoir reprendre la mer.
 
-[[Chercher des recrues à la taverne|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|1492_Demo_3]]
-[[Quitter le navire|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|1492_Demo_2]]
+[[Chercher des recrues à la taverne|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|Demo_1492_FR_3]]
+[[Quitter le navire|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|Demo_1492_FR_2]]
 
-:: 1492_Demo_3 [e:End] {"position":"950,4375","size":"100,100"}
-[=>Lock:alAbordage]
-[=>UnlockLocation:PalosDocks]
-[=>UnlockLocation:PalosHub]
-[=>UnlockLocation:PalosTavern]
-[=>Unlock:ValkaSecret_Loss]
+:: Demo_1492_FR_3 [e:End] {"position":"950,4375","size":"100,100"}
+
 
 :: C1_S1_Victory_UntieValka [e:Choice c:captive c2:javier s:l] {"position":"600,950","size":"100,100"}
 C'est vous le capitaine ? Pouvez-vous demander à vos hommes de me détacher ?
@@ -68,10 +64,8 @@ Ouais ! Les cales sont remplies et nos poches sont vides, on veut une plus grand
 Et moins de travail ! On se casse le dos pour garder ce rafiot à flot.
 [[Suite|C1_S1_Wait5]]
 
-:: 1492_Demo_2 [e:End] {"position":"800,4375","size":"100,100"}
-[=>Lock:alAbordage]
-[=>UnlockLocation:PalosDocks]
-[=>Unlock:ValkaSecret_Win]
+:: Demo_1492_FR_2 [e:End] {"position":"800,4375","size":"100,100"}
+
 
 :: C1_S1_Start2 [c:captain c2:none s:l] {"position":"875,325","size":"100,100"}
 Hé bien, un peu d'aventure pour terminer ce voyage ne nous fera pas de mal. Chargez les canons, hissez le drapeau et préparez-vous au combat !
@@ -461,4 +455,8 @@ Poussé par l'orgueil, le marin se reprend et tente de masquer son inquiétude. 
 
 :: C1_S1_Wait9 [c:narrator c2:valka s:l] {"position":"825,2750","size":"100,100"}
 Les regards se tournent vers Valka qui s'avance vers le pont, vous pouvez voir la confiance des deux matelots faiblir à la vue de l'imposante scandinave.
-[[Next|C1_S1_Wait10]]
+[[Next|C1_S1_Wait10]] 
+
+:: C1_S1_Tutorial [e:Start l:atSea] {"position":"875,75","size":"100,100"}
+Appuyez sur "espace" ou cliquez sur le texte pour progresser dans l'histoire.
+Appuyez sur "échap" pour ouvrir le menu.

@@ -7,8 +7,7 @@ using UnityEngine.UI;
 public class PlayerUI : MonoBehaviour
 {
     [Header("Références spawner joueur")]
-    [SerializeField] private FireSpawner playerFireSpawner; // Assignez le spawner du bateau joueur dans l’Inspector
-    [SerializeField] private LeakSpawner playerLeakSpawner; // Optionnel si vous voulez afficher des fuites plus tard
+    [SerializeField] private FireSpawner playerFireSpawner;
 
     [Header("Sliders PV")]
     [SerializeField] private Slider playerHPSlider;

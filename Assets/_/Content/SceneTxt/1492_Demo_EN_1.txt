@@ -1,4 +1,4 @@
-:: C1_S1_Start1 [e:Start l:atSea c:narrator c2:none s:l] {"position":"875,400","size":"100,100"}
+:: C1_S1_Start1 [l:atSea c:narrator c2:none s:l] {"position":"875,400","size":"100,100"}
 After a few lucrative days at sea off the shore of Spain, you headed for the coastal town of Palos.
 At the helm, you listen to the sounds of the waves hitting the hull of your ship when a cry from the lookout catches your attention.
 "Merchant galley sighted on the starboard side, Captain."
@@ -32,28 +32,28 @@ Night falls, and after after taking note of the condition of the vessel, you joi
 He comes into your cabin and smiles at you, his unfailing optimism warming your heart.
 [[Next|C1_S1_Defeat4]]
 
-:: C1_S1_Defeat4 [c:captain c2;javier s:l] {"position":"1150,1150","size":"100,100"}
+:: C1_S1_Defeat4 [c:captain c2:javier s:l] {"position":"1150,1150","size":"100,100"}
 The ship is in poor condition, but if we repair the main leaks, we will arrive in Palos as planned.
 What about supplies? Do we have enough food and planks?
 [[Next|C1_S1_Defeat_Ration]]
 
-:: C1_S1_Defeat_Ration [e:Choice c:captain c2;javier s:r] {"position":"1150,1275","size":"100,100"}
+:: C1_S1_Defeat_Ration [e:Choice c:captain c2:javier s:r] {"position":"1150,1275","size":"100,100"}
 The planks shouldn't be a problem; I think we have enough in stock.
 As for food... We don't have much left. Certainly not enough for two days. We need to reach Palos tomorrow and ration what we have left. The crew won't be happy, but it will ensure we don't run out if the journey takes longer than expected.
 [[You're right we should ration the food|C1_S1_Ration_Agree]]
 [[Don't worry, we'll reach Palos tomorrow|C1_S1_Ration_Disagree]]
 
-:: C1_S1_Ration_Disagree [c:captain c2;javier s:l] {"position":"1225,1400","size":"100,100"}
+:: C1_S1_Ration_Disagree [c:captain c2:javier s:l] {"position":"1225,1400","size":"100,100"}
 Don't worry, we'll reach Palos tomorrow as planned, the moral must be pretty low so a good meal will help. Rationing would only worsen the crew's morale.
 [[C1_S1_Defeat5]] 
 
-:: C1_S1_Ration_Agree [c:captain c2;javier s:l] {"position":"1075,1400","size":"100,100"}
+:: C1_S1_Ration_Agree [c:captain c2:javier s:l] {"position":"1075,1400","size":"100,100"}
 You're right we should ration the food, we don't know what lies ahead, better be safe than having to deal with a hungry crew.
 This will not improve their moral but we have to do it.
 [[C1_S1_Defeat5]] 
 
 
-:: C1_S1_Defeat5 [c:captain c2;javier s:r] {"position":"1150,1525","size":"100,100"}
+:: C1_S1_Defeat5 [c:captain c2:javier s:r] {"position":"1150,1525","size":"100,100"}
 Roger that ! I'll go and tell the crew. 
 You should rest now, we're going to need you at you best tomorrow.
 [[See you in the morning Javier|C1_S1_Defeat6]]
@@ -124,8 +124,8 @@ The harbor is calm, and you moor the ship before letting your sailors disembark.
 :: C1_S1_Palos [l:PalosDocks c:narrator c2:none s:l] {"position":"1100,4575","size":"100,100"}
 With solid ground beneath your feet, you rest for a few hours before turning your attention to the next chapter of your story.
 You need supplies and sailors to be able to set sail again.
-[[Look for sailors at the tavern|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|PalosHub]]
-[[Leave the ship|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|PalosDocks]]
+[[Look for sailors at the tavern|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|1492_Demo_EN_3]]
+[[Leave the ship|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|1492_Demo_EN_2]]
 
 :: C1_S1_OneMoreNight_EnoughFood [c:narrator c2:none s:l] {"position":"1150,2800","size":"100,100"}
 You congratulate yourself on your decision to ration food. The sailors can enjoy a sufficient meal and the crew's morale improves. You even agree to open one of the barrels of rum to reward your men, and the night passes in a general atmosphere of good cheer.
@@ -143,13 +143,13 @@ After this eventful end to the voyage, you finally moor in the port.
 Some sailors disembark immediately to enjoy dry land before the next voyage. The rest prefer to finally get some much-needed sleep.
 [[Next|C1_S1_Palos]]
 
-:: PalosHub [e:End] {"position":"1175,4700","size":"100,100"}
+:: 1492_Demo_EN_3 [e:End] {"position":"1175,4700","size":"100,100"}
 
 
-:: PalosDocks [e:End] {"position":"1025,4700","size":"100,100"}
+:: 1492_Demo_EN_2 [e:End] {"position":"1025,4700","size":"100,100"}
 
 
-:: C1_S1_Victory2 [c:captain c2;javier s:r] {"position":"625,900","size":"100,100"}
+:: C1_S1_Victory2 [c:captain c2:javier s:r] {"position":"625,900","size":"100,100"}
 Captain! We found a woman in the hold. You should take a look.
 [[Bring me to her|C1_S1_Victory3]]
 
@@ -160,34 +160,34 @@ You wonder. He seemed as frightened and impressed as he was curious about the ca
 You understand why when you go down into the hold and set eyes on the impressive build of the bound woman. Your eyes meet and you are surprised to see annoyance rather than fear.
 [[Next|C1_S1_Victory_UntieValka]]
 
-:: C1_S1_Victory_UntieValka [e:Choice c:captive c2;javier s:l] {"position":"625,1150","size":"100,100"}
+:: C1_S1_Victory_UntieValka [e:Choice c:captive c2:javier s:l] {"position":"625,1150","size":"100,100"}
 I take it you're the captain, Could you ask your men to untie me?
 [[Untie her|C1_S1_UntieValka_Untie]]
 [[First tell me who you are|C1_S1_UntieValka_KeptTied]]
 
-:: C1_S1_UntieValka_KeptTied [c:valka c2;javier s:l] {"position":"700,1275","size":"100,100"}
+:: C1_S1_UntieValka_KeptTied [c:valka c2:javier s:l] {"position":"700,1275","size":"100,100"}
 My name is Valka. I had planned to see a bit of the country, but these fools got scared and tied me up here.
 I'd be much more useful on a bridge... And without these bonds.
 [[Next|C1_S1_UntieValka_Untie]]
 
-:: C1_S1_Victory4 [c:narrator c2;javier c3:valka s:l] {"position":"625,1450","size":"100,100"}
+:: C1_S1_Victory4 [c:narrator c2:javier c3:valka s:l] {"position":"625,1450","size":"100,100"}
 Javier complies and unties the woman, who gets up and takes the time to stretch before turning to you.
 Now that you see her standing, you realize how tall she is. She towers over you.
 [[Next|HasHappened:C1_S1_Victory_UntieValka,C1_S1_UntieValka_KeptTied|C1_S1_Victory5_Tied]]
-[[Next|HasntHappened:C1_S1_Victory_UntieValka,C1_S1_UntieValka_Untie|C1_S1_Victory5_Untied]] 
+[[Next|HasHappened:C1_S1_Victory_UntieValka,C1_S1_UntieValka_Untie|C1_S1_Victory5_Untied]] 
 
-:: C1_S1_Victory5_Tied [c:valka c2;javier s:l] {"position":"825,1575","size":"100,100"}
+:: C1_S1_Victory5_Tied [c:valka c2:javier s:l] {"position":"825,1575","size":"100,100"}
 Thank you. I don't have much to offer, but I know how to make myself useful. You pulled me out of that hole, so I can help you in return.
 [[That's fine by me. Welcome to the crew|C1_S1_Victory_Recrute]]
 [[I'll think about it|C1_S1_Victory_Wait]]
 
-:: C1_S1_Victory5_Untied [c:valka c2;javier s:l] {"position":"425,1575","size":"100,100"}
+:: C1_S1_Victory5_Untied [c:valka c2:javier s:l] {"position":"425,1575","size":"100,100"}
 Thank you. My name is Valka. I had planned to see a bit of the country, but those fools got scared and tied me up here.
 I can make myself useful on board if you have a place for me. You got me out of this hole, I can help you in return.
 [[That's fine by me. Welcome to the crew|C1_S1_Victory_Recrute]]
 [[I'll think about it|C1_S1_Victory_Wait]]
 
-:: C1_S1_UntieValka_Untie [c:narrator c2;javier c3:valka s:l] {"position":"550,1325","size":"100,100"}
+:: C1_S1_UntieValka_Untie [c:narrator c2:javier c3:valka s:l] {"position":"550,1325","size":"100,100"}
 With a sign of the head you tell Javier to go and untie the captive.
 [[Next|C1_S1_Victory4]]
 
@@ -454,4 +454,9 @@ The mutineer doesn't even try to defend himself and allows himself to be led to 
 
 :: C1_S1_Wait17 [c:narrator c2:none s:l] {"position":"825,4075","size":"100,100"}
 After seeing her save Javier and half of your rum, you join Valka to ask her to officially join your crew. She nods in agreement and goes to help the topmen set the sails.
-[[Next|C1_S1_Victory5]]
+[[Next|C1_S1_Victory5]] 
+
+:: C1_S1_Tutorial [e:Start l:atSea] {"position":"875,275","size":"100,100"}
+Press "space" or click on the text to advance the story.
+Press "esc" to open the menu.
+[[Next|C1_S1_Start1]]

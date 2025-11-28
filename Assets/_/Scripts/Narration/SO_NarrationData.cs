@@ -12,5 +12,10 @@ namespace Narration
         public string CurrentPassageID = null;
         public SerializableDictionary<string, string> Choices;
         public SO_BattleResult BattleResult;
+
+        public void ResetChoices()
+        {
+            Choices.Clear();
+        }
     }
 }
