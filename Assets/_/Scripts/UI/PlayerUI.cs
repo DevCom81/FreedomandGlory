@@ -23,6 +23,8 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private TMP_Text plankText;
     [SerializeField] private TMP_Text waterText;
     [SerializeField] private SO_NarrationData sO_NarrationData;
+    [SerializeField] private SO_ChapterData sO_ChapterData;
+
 
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
