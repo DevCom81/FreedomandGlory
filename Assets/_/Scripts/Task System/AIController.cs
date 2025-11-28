@@ -185,85 +185,90 @@ public class AIController : MonoBehaviour
     // Performs the action associated with the current object
     private void PerformAction()
     {
-        if (currentObject)
+        // Capture local pour éviter les courses si currentObject change pendant l'exécution
+        var obj = currentObject;
+
+        // Idempotence et garde stricte si l'objet est déjà nul ou détruit
+        if (obj == null)
         {
-            currentObject.OnTaskEnd -= PerformAction;
+            isOccupied = false;
+            crewAnimation?.SwitchToIdle();
+            currentObject = null;
+            _hasTaskTarget = false;
+            return;
         }
+
+        // Désabonner en sécurité
+        obj.OnTaskEnd -= PerformAction;
 
         isOccupied = false;
         crewAnimation?.SwitchToIdle();
 
-        if (currentObject != null)
+        // Exécuter l'action tant que l'objet est valide
+        switch (obj.action)
         {
-            switch (currentObject.action)
-            {
-                // Actions "PickCannonball"
-                case ObjectAction.PickCannonball:
-                    if (inventory.Acquire(ResourceType.Cannonball))
-                        Debug.Log(name + " prend un boulet.");
-                    break;
+            case ObjectAction.PickCannonball:
+                if (inventory.Acquire(ResourceType.Cannonball))
+                    Debug.Log(name + " prend un boulet.");
+                break;
 
-                // Actions "LoadCannon"
-                case ObjectAction.LoadCannon:
-                    if (inventory.Use(ResourceType.Cannonball))
+            case ObjectAction.LoadCannon:
+                if (inventory.Use(ResourceType.Cannonball))
+                {
+                    Debug.Log(name + " charge un canon.");
+                    var cannon = obj.GetComponent<Cannon>();
+                    if (cannon != null) cannon.Fire();
+                }
+                break;
+
+            case ObjectAction.PickPlank:
+                if (inventory.Acquire(ResourceType.Plank))
+                    Debug.Log(name + " prend une planche.");
+                break;
+
+            case ObjectAction.RepairShip:
+                if (inventory.Use(ResourceType.Plank))
+                {
+                    var leak = obj.GetComponent<Leak>();
+                    if (leak != null)
                     {
-                        Debug.Log(name + " charge un canon.");
-                        var cannon = currentObject.GetComponent<Cannon>();
-                        if (cannon != null) cannon.Fire();
+                        leak.Repair();
+                        Debug.Log(name + " répare une fuite.");
                     }
-                    break;
+                }
+                break;
 
-                // Actions "PickPlank"
-                case ObjectAction.PickPlank:
-                    if (inventory.Acquire(ResourceType.Plank))
-                        Debug.Log(name + " prend une planche.");
-                    break;
-
-                // Actions "RepairShip"
-                case ObjectAction.RepairShip:
-                    if (inventory.Use(ResourceType.Plank))
+            case ObjectAction.ExtinguishFire:
+                if (inventory.Use(ResourceType.WaterBucket))
+                {
+                    var fire = obj.GetComponent<Fire>();
+                    if (fire != null)
                     {
-                        var leak = currentObject.GetComponent<Leak>();
-                        if (leak != null)
-                        {
-                            leak.Repair();
-                            Debug.Log(name + " répare une fuite.");
-                        }
+                        fire.ExtinguishOneTier();
+                        Debug.Log(name + " éteint un feu (1 tier).");
                     }
-                    break;
+                }
+                break;
 
-                // Actions "ExtinguishFire"
-                case ObjectAction.ExtinguishFire:
-                    if (inventory.Use(ResourceType.WaterBucket))
-                    {
-                        var fire = currentObject.GetComponent<Fire>();
-                        if (fire != null)
-                        {
-                            fire.ExtinguishOneTier();
-                            Debug.Log(name + " éteint un feu (1 tier).");
-                        }
-                    }
-                    break;
+            case ObjectAction.PickWater:
+                if (inventory.Acquire(ResourceType.WaterBucket))
+                    Debug.Log(name + " prend un seau d'eau.");
+                break;
 
-                // Actions "PickWater"
-                case ObjectAction.PickWater:
-                    if (inventory.Acquire(ResourceType.WaterBucket))
-                        Debug.Log(name + " prend un seau d'eau.");
-                    break;
-
-                // Actions "PumpWater"
-                case ObjectAction.PumpWater:
-                    var pump = currentObject.GetComponent<Pump>();
-                    if (pump != null && BoatStateManager.Instance != null)
-                    {
-                        float drained = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
-                        Debug.Log($"{name} pompe {drained:0.#} unités d'eau du bateau {pump.Side}.");
-                    }
-                    break;
-            }
+            case ObjectAction.PumpWater:
+                var pump = obj.GetComponent<Pump>();
+                if (pump != null && BoatStateManager.Instance != null)
+                {
+                    float drained = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
+                    Debug.Log($"{name} pompe {drained:0.#} unités d'eau du bateau {pump.Side}.");
+                }
+                break;
         }
 
-        currentObject.SetLastAI(this);
+        // Associer l’AI tant que l’objet est encore valide
+        obj.SetLastAI(this);
+
+        // Nettoyage d’état
         currentObject = null;
         _hasTaskTarget = false;
     }
