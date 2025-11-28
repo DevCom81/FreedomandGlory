@@ -128,7 +128,7 @@ namespace Fight
         {
             if (_gameEnded)
             {
-                SceneManager.LoadScene(1); // Scene Dialogue
+                SceneManager.LoadScene(2); // Scene Dialogue
             }
         }
 
