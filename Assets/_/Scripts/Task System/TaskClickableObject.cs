@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Fight;
 
 public class TaskClickableObject : MonoBehaviour
 {
@@ -11,6 +12,12 @@ public class TaskClickableObject : MonoBehaviour
     [field : SerializeField] public bool forceRotate { get; private set; } = false;
 
     [field : SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
+
+    [Header("Team Affiliation")]
+    [Tooltip("Indique si cette tÃ¢che/objet cliquable appartient au joueur ou Ã  l'ennemi.")]
+    [SerializeField] private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    
+    public TeamAffiliation TeamAffiliation => teamAffiliation;
 
     [Header("Hover")]
     [SerializeField] private GameObject hoverSphere;
@@ -32,7 +39,7 @@ public class TaskClickableObject : MonoBehaviour
     {
         EnsureHoverSphere();
         SetHover(false);
-        // Garder: targetPosition peut être non assigné ou détruit
+        // Garder: targetPosition peut ï¿½tre non assignï¿½ ou dï¿½truit
         if (targetPosition != null && targetPosition.gameObject != null)
             targetPosition.gameObject.SetActive(false);
     }
@@ -41,7 +48,7 @@ public class TaskClickableObject : MonoBehaviour
     {
         SetHover(false);
         ObjectDisabled?.Invoke();
-        // Libérer l’abonnement pour éviter des callbacks sur objet désactivé
+        // Libï¿½rer lï¿½abonnement pour ï¿½viter des callbacks sur objet dï¿½sactivï¿½
         FreeLastAI();
     }
 
@@ -104,7 +111,7 @@ public class TaskClickableObject : MonoBehaviour
 
     private void CheckDistance(Vector3 newPos)
     {
-        // Gardes: lastAIController ou targetPosition peuvent être détruits
+        // Gardes: lastAIController ou targetPosition peuvent ï¿½tre dï¿½truits
         if (lastAIController == null) return;
         if (targetPosition == null) { FreeLastAI(); return; }
 

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
 using System;
+using Fight;
 
 public class AIController : MonoBehaviour
 {
@@ -9,6 +10,12 @@ public class AIController : MonoBehaviour
 
     [Header("State")]
     public bool isOccupied { get; private set; } = false;
+
+    [Header("Team Affiliation")]
+    [Tooltip("Indique si ce membre d'Ã©quipage appartient au joueur ou Ã  l'ennemi.")]
+    [SerializeField] private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    
+    public TeamAffiliation TeamAffiliation => teamAffiliation;
 
     [Header("Navigation")]
     private NavMeshAgent agent;
@@ -34,7 +41,7 @@ public class AIController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         inventory = new CharacterInventory();
-        inventory.Initialize(uiTransform? uiTransform : transform);
+        inventory.Initialize(uiTransform? uiTransform : transform, teamAffiliation);
         crewAnimation?.SwitchToIdle();
     }
 
@@ -48,6 +55,13 @@ public class AIController : MonoBehaviour
     {
         if (isOccupied || !obj || !obj.targetPosition)
             return;
+
+        // VÃ©rifier que le crew et la tÃ¢che appartiennent Ã  la mÃªme Ã©quipe
+        if (obj.TeamAffiliation != teamAffiliation)
+        {
+            Debug.LogWarning($"[AIController] {gameObject.name} (Team: {teamAffiliation}) cannot use task {obj.name} (Team: {obj.TeamAffiliation})");
+            return;
+        }
 
         if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
             return;
@@ -185,10 +199,10 @@ public class AIController : MonoBehaviour
     // Performs the action associated with the current object
     private void PerformAction()
     {
-        // Capture local pour éviter les courses si currentObject change pendant l'exécution
+        // Capture local pour ï¿½viter les courses si currentObject change pendant l'exï¿½cution
         var obj = currentObject;
 
-        // Idempotence et garde stricte si l'objet est déjà nul ou détruit
+        // Idempotence et garde stricte si l'objet est dï¿½jï¿½ nul ou dï¿½truit
         if (obj == null)
         {
             isOccupied = false;
@@ -198,13 +212,13 @@ public class AIController : MonoBehaviour
             return;
         }
 
-        // Désabonner en sécurité
+        // Dï¿½sabonner en sï¿½curitï¿½
         obj.OnTaskEnd -= PerformAction;
 
         isOccupied = false;
         crewAnimation?.SwitchToIdle();
 
-        // Exécuter l'action tant que l'objet est valide
+        // Exï¿½cuter l'action tant que l'objet est valide
         switch (obj.action)
         {
             case ObjectAction.PickCannonball:
@@ -233,7 +247,7 @@ public class AIController : MonoBehaviour
                     if (leak != null)
                     {
                         leak.Repair();
-                        Debug.Log(name + " répare une fuite.");
+                        Debug.Log(name + " rï¿½pare une fuite.");
                     }
                 }
                 break;
@@ -245,7 +259,7 @@ public class AIController : MonoBehaviour
                     if (fire != null)
                     {
                         fire.ExtinguishOneTier();
-                        Debug.Log(name + " éteint un feu (1 tier).");
+                        Debug.Log(name + " ï¿½teint un feu (1 tier).");
                     }
                 }
                 break;
@@ -260,15 +274,15 @@ public class AIController : MonoBehaviour
                 if (pump != null && BoatStateManager.Instance != null)
                 {
                     float drained = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
-                    Debug.Log($"{name} pompe {drained:0.#} unités d'eau du bateau {pump.Side}.");
+                    Debug.Log($"{name} pompe {drained:0.#} unitï¿½s d'eau du bateau {pump.Side}.");
                 }
                 break;
         }
 
-        // Associer l’AI tant que l’objet est encore valide
+        // Associer lï¿½AI tant que lï¿½objet est encore valide
         obj.SetLastAI(this);
 
-        // Nettoyage d’état
+        // Nettoyage dï¿½ï¿½tat
         currentObject = null;
         _hasTaskTarget = false;
     }

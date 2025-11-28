@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Fight;
 
 public class CharacterInventory
 {
@@ -13,9 +14,13 @@ public class CharacterInventory
     // Path to the character resource UI prefab
     private const string RESOURCE_UI_PATH = "UI/CharacterResourceUI";
 
+    // Team affiliation for this inventory (determines which resource pool to use)
+    private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+
     // Initializes the character's resource UI
-    public void Initialize(Transform transform)
+    public void Initialize(Transform transform, TeamAffiliation team = TeamAffiliation.Player)
     {
+        teamAffiliation = team;
         CharacterResourceUI ui = GameObject.Instantiate(Resources.Load<CharacterResourceUI>(RESOURCE_UI_PATH), transform);
         ui.Initialize(this);
     }
@@ -28,12 +33,12 @@ public class CharacterInventory
 
         if (heldType != ResourceType.None)
         {
-            ResourceManager.Instance.Return(heldType);
+            ResourceManager.Instance.Return(heldType, teamAffiliation);
             heldType = ResourceType.None;
             OnResourceChanged?.Invoke(heldType);
         }
 
-        if (ResourceManager.Instance.TryTake(type))
+        if (ResourceManager.Instance.TryTake(type, teamAffiliation))
         {
             heldType = type;
             OnResourceChanged?.Invoke(heldType);
@@ -55,7 +60,7 @@ public class CharacterInventory
     public void DropToBoat()
     {
         if (heldType == ResourceType.None) return;
-        ResourceManager.Instance.Return(heldType);
+        ResourceManager.Instance.Return(heldType, teamAffiliation);
         heldType = ResourceType.None;
         OnResourceChanged?.Invoke(heldType);
     }

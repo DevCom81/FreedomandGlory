@@ -15,6 +15,48 @@ namespace Fight
         [Tooltip("Le rôle assigné à ce CrewSlot")]
         public CrewRole role;
     }
+    
+    [System.Serializable]
+    public class CannonEntry
+    {
+        [Tooltip("Le GameObject du canon (doit avoir Cannon et TaskClickableObject)")]
+        public GameObject cannonGameObject;
+        
+        [Tooltip("Si coché, ce canon sera utilisé par l'IA. Si décoché, il sera ignoré.")]
+        public bool isActive = true;
+        
+        /// <summary>
+        /// Vérifie si ce canon est valide et actif.
+        /// </summary>
+        public bool IsValidAndActive()
+        {
+            if (cannonGameObject == null) return false;
+            if (!isActive) return false;
+            
+            var cannon = cannonGameObject.GetComponent<Cannon>();
+            var taskClickable = cannonGameObject.GetComponent<TaskClickableObject>();
+            
+            return cannon != null && taskClickable != null;
+        }
+        
+        /// <summary>
+        /// Récupère le composant Cannon du GameObject.
+        /// </summary>
+        public Cannon GetCannon()
+        {
+            if (cannonGameObject == null) return null;
+            return cannonGameObject.GetComponent<Cannon>();
+        }
+        
+        /// <summary>
+        /// Récupère le composant TaskClickableObject du GameObject.
+        /// </summary>
+        public TaskClickableObject GetTaskClickable()
+        {
+            if (cannonGameObject == null) return null;
+            return cannonGameObject.GetComponent<TaskClickableObject>();
+        }
+    }
 
     public enum CrewRole
     {
@@ -45,9 +87,38 @@ namespace Fight
         public TaskClickableObject PickupCannonballTask;
         
         [Header("Cannon Configuration")]
-        [Tooltip("Canons (GameObjects avec Cannon et TaskClickableObject) que l'IA peut utiliser pour tirer sur le joueur. Si vide, recherche automatique dans Enemy Ship.")]
+        [Tooltip("Liste des canons avec option d'activation. Chaque entrée permet de choisir un canon et de l'activer/désactiver. Si vide, recherche automatique dans Enemy Ship.")]
         [SerializeField] 
-        public GameObject[] AllowedCannons;
+        private CannonEntry[] _cannonEntries = new CannonEntry[0];
+        
+        [Tooltip("(Déprécié - Utilisez _cannonEntries) Canons (GameObjects avec Cannon et TaskClickableObject) que l'IA peut utiliser pour tirer sur le joueur.")]
+        [SerializeField] 
+        [System.Obsolete("Utilisez _cannonEntries à la place")]
+        private GameObject[] AllowedCannons;
+        
+        /// <summary>
+        /// Récupère la liste des canons actifs.
+        /// </summary>
+        public GameObject[] GetActiveCannons()
+        {
+            if (_cannonEntries != null && _cannonEntries.Length > 0)
+            {
+                return _cannonEntries
+                    .Where(entry => entry != null && entry.IsValidAndActive())
+                    .Select(entry => entry.cannonGameObject)
+                    .ToArray();
+            }
+            
+            // Fallback vers l'ancien système pour compatibilité
+            #pragma warning disable CS0618 // Type or member is obsolete
+            if (AllowedCannons != null && AllowedCannons.Length > 0)
+            {
+                return AllowedCannons.Where(go => go != null).ToArray();
+            }
+            #pragma warning restore CS0618
+            
+            return new GameObject[0];
+        }
         
         [Header("Task Scheduler")]
         [Tooltip("Intervalle entre les vérifications de tâches (en secondes).")]
@@ -155,14 +226,15 @@ namespace Fight
             FindPickupTasksInEnemyShip();
             
             // Trouver les canons
-            if (AllowedCannons == null || AllowedCannons.Length == 0)
+            var activeCannons = GetActiveCannons();
+            if (activeCannons == null || activeCannons.Length == 0)
             {
                 FindAllEnemyCannons();
             }
             
             // Mettre à jour les champs de debug
             _debugCrewsCount = _crewRoles.Count;
-            _debugCannonsCount = AllowedCannons != null ? AllowedCannons.Length : 0;
+            _debugCannonsCount = GetActiveCannons().Length;
             _debugInitialized = true;
             _isInitialized = true;
             
@@ -172,7 +244,7 @@ namespace Fight
                      $"  - PickupWaterTask: {(PickupWaterTask != null ? PickupWaterTask.name : "NON TROUVÉ")}\n" +
                      $"  - PickupPlankTask: {(PickupPlankTask != null ? PickupPlankTask.name : "NON TROUVÉ")}\n" +
                      $"  - PickupCannonballTask: {(PickupCannonballTask != null ? PickupCannonballTask.name : "NON TROUVÉ")}\n" +
-                     $"  - AllowedCannons: {(AllowedCannons != null ? AllowedCannons.Length : 0)}");
+                     $"  - Canons actifs: {GetActiveCannons().Length}");
             
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
@@ -194,6 +266,9 @@ namespace Fight
                 return;
             }
             
+            // Nettoyer les références aux tâches terminées
+            CleanupCompletedTasks();
+            
             // Récupérer les crews disponibles (non occupés et avec NavMeshAgent actif)
             var availableCrews = GetAvailableCrews();
             if (availableCrews.Length == 0)
@@ -205,6 +280,47 @@ namespace Fight
             HandleFireExtinguishing(availableCrews);
             HandleLeakRepair(availableCrews);
             HandleCannonShooting(availableCrews);
+        }
+        
+        /// <summary>
+        /// Nettoie les références aux tâches qui sont terminées.
+        /// </summary>
+        private void CleanupCompletedTasks()
+        {
+            // Nettoyer les crews qui n'ont plus de tâche en cours
+            var crewsToRemove = new List<AIController>();
+            
+            foreach (var kvp in _crewCurrentTask.ToList())
+            {
+                var crew = kvp.Key;
+                var task = kvp.Value;
+                
+                if (crew == null)
+                {
+                    crewsToRemove.Add(crew);
+                    continue;
+                }
+                
+                // Si le crew n'est plus occupé et n'a pas de tâche suivante, nettoyer
+                if (!crew.isOccupied && task != null && !task.isOccupied)
+                {
+                    // Vérifier si le crew a une tâche suivante
+                    if (!_crewNextTask.ContainsKey(crew) || _crewNextTask[crew] == null)
+                    {
+                        // Vérifier si le NavMeshAgent n'a plus de chemin actif
+                        var agent = crew.GetComponent<NavMeshAgent>();
+                        if (agent != null && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance))
+                        {
+                            crewsToRemove.Add(crew);
+                        }
+                    }
+                }
+            }
+            
+            foreach (var crew in crewsToRemove)
+            {
+                ClearCrewTaskReferences(crew);
+            }
         }
         
         /// <summary>
@@ -231,6 +347,12 @@ namespace Fight
                 if (taskClickable == null || taskClickable.isOccupied) continue;
                 if (taskClickable.action != ObjectAction.ExtinguishFire) continue;
                 
+                // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
+                if (taskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                {
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                }
+                
                 // Trouver un crew disponible avec rôle Fire
                 var crew = availableCrews.FirstOrDefault(c => 
                     c != null &&
@@ -248,6 +370,11 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickWater", "PickUpWater", "TaskPickupWater");
+                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
+                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                        {
+                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        }
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -289,6 +416,12 @@ namespace Fight
                 if (taskClickable == null || taskClickable.isOccupied) continue;
                 if (taskClickable.action != ObjectAction.RepairShip) continue;
                 
+                // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
+                if (taskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                {
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                }
+                
                 // Trouver un crew disponible avec rôle Leak
                 var crew = availableCrews.FirstOrDefault(c => 
                     c != null &&
@@ -306,6 +439,11 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickPlank", "PickUpPlank", "TaskPickupPlank");
+                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
+                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                        {
+                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        }
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -329,19 +467,28 @@ namespace Fight
         private void HandleCannonShooting(AIController[] availableCrews)
         {
             if (availableCrews == null || availableCrews.Length == 0) return;
-            if (AllowedCannons == null || AllowedCannons.Length == 0) return;
             
-            // Pour chaque canon autorisé
-            foreach (var cannonGO in AllowedCannons)
+            var activeCannons = GetActiveCannons();
+            if (activeCannons == null || activeCannons.Length == 0) return;
+            
+            // Pour chaque canon actif
+            foreach (var cannonEntry in _cannonEntries)
             {
-                if (cannonGO == null) continue;
+                if (cannonEntry == null || !cannonEntry.IsValidAndActive()) continue;
                 
-                var cannonTaskClickable = cannonGO.GetComponent<TaskClickableObject>();
-                var cannon = cannonGO.GetComponent<Cannon>();
+                var cannonGO = cannonEntry.cannonGameObject;
+                var cannonTaskClickable = cannonEntry.GetTaskClickable();
+                var cannon = cannonEntry.GetCannon();
                 
                 if (cannonTaskClickable == null || cannon == null) continue;
                 if (cannonTaskClickable.action != ObjectAction.LoadCannon) continue;
                 if (cannonTaskClickable.isOccupied) continue;
+                
+                // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
+                if (cannonTaskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                {
+                    SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, TeamAffiliation.Enemy);
+                }
                 
                 // Trouver un crew disponible avec rôle Cannon
                 var crew = availableCrews.FirstOrDefault(c => 
@@ -360,6 +507,11 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickCannonball", "PickUpCannonball", "TaskPickupCannonball");
+                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
+                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                        {
+                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        }
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -383,8 +535,20 @@ namespace Fight
         private void AssignCrewToTaskSequence(AIController crew, TaskClickableObject pickupTask, TaskClickableObject mainTask)
         {
             if (crew == null || pickupTask == null || mainTask == null) return;
-            if (!IsCrewAvailable(crew)) return;
+            if (!IsCrewAvailable(crew)) 
+            {
+                Debug.Log($"[EnemyCrewsManager] Crew {crew.name} n'est pas disponible pour une nouvelle séquence.");
+                return;
+            }
             if (pickupTask.isOccupied || mainTask.isOccupied) return;
+            
+            // Nettoyer les références précédentes si elles existent
+            if (_crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null)
+            {
+                var oldTask = _crewCurrentTask[crew];
+                oldTask.OnTaskEnd -= () => OnPickupTaskCompleted(crew, oldTask, mainTask);
+            }
+            _crewNextTask.Remove(crew);
             
             // Stocker la tâche suivante
             _crewNextTask[crew] = mainTask;
@@ -405,7 +569,6 @@ namespace Fight
         private void AssignCrewToTask(AIController crew, TaskClickableObject task)
         {
             if (crew == null || task == null) return;
-            if (!IsCrewAvailable(crew)) return;
             if (task.isOccupied) return;
             if (task.targetPosition == null)
             {
@@ -424,6 +587,24 @@ namespace Fight
         }
         
         /// <summary>
+        /// Nettoie les références d'un crew lorsqu'il a terminé toutes ses tâches.
+        /// </summary>
+        private void ClearCrewTaskReferences(AIController crew)
+        {
+            if (crew == null) return;
+            
+            // Nettoyer les références aux tâches
+            if (_crewCurrentTask.ContainsKey(crew))
+            {
+                _crewCurrentTask.Remove(crew);
+            }
+            if (_crewNextTask.ContainsKey(crew))
+            {
+                _crewNextTask.Remove(crew);
+            }
+        }
+        
+        /// <summary>
         /// Appelé lorsqu'une tâche de pickup est complétée.
         /// </summary>
         private void OnPickupTaskCompleted(AIController crew, TaskClickableObject pickupTask, TaskClickableObject nextTask)
@@ -433,6 +614,12 @@ namespace Fight
             // Désabonner de l'événement
             pickupTask.OnTaskEnd -= () => OnPickupTaskCompleted(crew, pickupTask, nextTask);
             
+            // Nettoyer la référence à la tâche de pickup
+            if (_crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] == pickupTask)
+            {
+                _crewCurrentTask.Remove(crew);
+            }
+            
             // Attendre un court délai pour que l'inventaire soit mis à jour
             StartCoroutine(DelayedTaskAssignment(crew, nextTask, 0.1f));
         }
@@ -441,8 +628,12 @@ namespace Fight
         {
             yield return new WaitForSeconds(delay);
             
-            if (crew != null && task != null && IsCrewAvailable(crew) && !task.isOccupied)
+            if (crew != null && task != null && !task.isOccupied)
             {
+                // Nettoyer la référence à la tâche suivante avant d'assigner la tâche principale
+                _crewNextTask.Remove(crew);
+                
+                // Assigner la tâche principale
                 AssignCrewToTask(crew, task);
             }
         }
@@ -462,14 +653,37 @@ namespace Fight
                 return false;
             }
             
-            // Vérifier que le crew n'a pas déjà une tâche en cours
+            // Vérifier si le crew a déjà une tâche assignée (séquence en cours)
+            // Si le crew a une _crewCurrentTask ou _crewNextTask, il est déjà occupé
             if (_crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null)
             {
                 var currentTask = _crewCurrentTask[crew];
+                // Si la tâche est occupée, le crew est en train de l'exécuter
                 if (currentTask.isOccupied)
                 {
                     return false;
                 }
+                // Si le crew a une tâche assignée mais qu'elle n'est pas encore occupée,
+                // cela signifie qu'il est en train de se déplacer vers elle
+                // Vérifier si le NavMeshAgent a un chemin actif
+                if (agent.hasPath && agent.pathPending == false && agent.remainingDistance > agent.stoppingDistance)
+                {
+                    return false; // Le crew est en train de se déplacer vers sa tâche
+                }
+            }
+            
+            // Vérifier si le crew a une tâche suivante assignée (séquence en cours)
+            if (_crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null)
+            {
+                // Le crew est dans une séquence de tâches, ne pas le réassigner
+                return false;
+            }
+            
+            // Vérifier si le NavMeshAgent est en train de se déplacer
+            if (agent.hasPath && !agent.pathPending && agent.remainingDistance > agent.stoppingDistance)
+            {
+                // Le crew est en train de se déplacer, ne pas le réassigner
+                return false;
             }
             
             return true;
@@ -551,8 +765,14 @@ namespace Fight
                     if (crewSlotRole == null || crewSlotRole.slot == null) continue;
                     if (!IsChildOfEnemyShip(crewSlotRole.slot.transform)) continue;
                     
+                    // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
+                    SetTeamAffiliationOnCrewSlot(crewSlotRole.slot, TeamAffiliation.Enemy);
+                    
                     AIController crew = crewSlotRole.slot.GetComponentInChildren<AIController>(true);
                     if (crew == null) continue;
+                    
+                    // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
+                    SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
                     
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = crewSlotRole.role;
@@ -575,8 +795,14 @@ namespace Fight
                     var slot = enemyCrewSlots[i];
                     if (slot == null) continue;
                     
+                    // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
+                    SetTeamAffiliationOnCrewSlot(slot, TeamAffiliation.Enemy);
+                    
                     AIController crew = slot.GetComponentInChildren<AIController>(true);
                     if (crew == null) continue;
+                    
+                    // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
+                    SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
                     
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = defaultRoles[i];
@@ -584,7 +810,7 @@ namespace Fight
                 }
             }
             
-            Debug.Log($"[EnemyCrewsManager] {foundCrews.Count} crew(s) récupéré(s).");
+            Debug.Log($"[EnemyCrewsManager] {foundCrews.Count} crew(s) récupéré(s) et configuré(s) avec TeamAffiliation.Enemy.");
         }
         
         private void DisableCrewSelection(AIController crew)
@@ -630,6 +856,12 @@ namespace Fight
                     "PickWater", "PickUpWater", "TaskPickupWater");
             }
             
+            // Configurer automatiquement TeamAffiliation.Enemy sur PickupWaterTask
+            if (PickupWaterTask != null)
+            {
+                SetTeamAffiliationOnTaskClickableObject(PickupWaterTask, TeamAffiliation.Enemy);
+            }
+            
             if (PickupPlankTask == null)
             {
                 PickupPlankTask = FindPickupTaskInList(enemyShipTasks, 
@@ -637,11 +869,23 @@ namespace Fight
                     "PickPlank", "PickUpPlank", "TaskPickupPlank");
             }
             
+            // Configurer automatiquement TeamAffiliation.Enemy sur PickupPlankTask
+            if (PickupPlankTask != null)
+            {
+                SetTeamAffiliationOnTaskClickableObject(PickupPlankTask, TeamAffiliation.Enemy);
+            }
+            
             if (PickupCannonballTask == null)
             {
                 PickupCannonballTask = FindPickupTaskInList(enemyShipTasks, 
                     ObjectAction.PickCannonball, 
                     "PickCannonball", "PickUpCannonball", "TaskPickupCannonball");
+            }
+            
+            // Configurer automatiquement TeamAffiliation.Enemy sur PickupCannonballTask
+            if (PickupCannonballTask != null)
+            {
+                SetTeamAffiliationOnTaskClickableObject(PickupCannonballTask, TeamAffiliation.Enemy);
             }
         }
         
@@ -684,7 +928,7 @@ namespace Fight
         [ContextMenu("Find All Enemy Cannons")]
         public void FindAllEnemyCannons()
         {
-            List<GameObject> enemyCannons = new List<GameObject>();
+            List<CannonEntry> enemyCannons = new List<CannonEntry>();
             
             var allGameObjects = FindObjectsOfType<GameObject>(true);
             var taskCanonObjects = allGameObjects.Where(go => 
@@ -702,12 +946,68 @@ namespace Fight
                 
                 if (cannon != null && taskClickable != null && taskClickable.action == ObjectAction.LoadCannon)
                 {
-                    enemyCannons.Add(taskCanonGO);
+                    // Configurer automatiquement TeamAffiliation.Enemy sur le TaskClickableObject du canon
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                    
+                    // Créer une nouvelle entrée de canon active par défaut
+                    enemyCannons.Add(new CannonEntry
+                    {
+                        cannonGameObject = taskCanonGO,
+                        isActive = true
+                    });
                 }
             }
             
-            AllowedCannons = enemyCannons.ToArray();
-            Debug.Log($"[EnemyCrewsManager] {AllowedCannons.Length} canon(s) ennemi(s) trouvé(s).");
+            _cannonEntries = enemyCannons.ToArray();
+            Debug.Log($"[EnemyCrewsManager] {_cannonEntries.Length} canon(s) ennemi(s) trouvé(s) et ajouté(s) à la liste. Tous sont actifs par défaut.");
+            
+            #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
+        }
+        
+        /// <summary>
+        /// Ajoute un canon à la liste des canons actifs.
+        /// Utile pour ajouter manuellement des canons dans l'inspecteur.
+        /// </summary>
+        [Button("Add Cannon Manually")]
+        [ContextMenu("Add Empty Cannon Entry")]
+        public void AddCannonEntry()
+        {
+            var newEntry = new CannonEntry
+            {
+                cannonGameObject = null,
+                isActive = true
+            };
+            
+            var list = _cannonEntries != null ? _cannonEntries.ToList() : new List<CannonEntry>();
+            list.Add(newEntry);
+            _cannonEntries = list.ToArray();
+            
+            Debug.Log("[EnemyCrewsManager] Nouvelle entrée de canon ajoutée. Assignez le GameObject du canon dans l'inspecteur.");
+            
+            #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
+        }
+        
+        /// <summary>
+        /// Retire toutes les entrées de canons invalides (GameObject null).
+        /// </summary>
+        [Button("Remove Invalid Cannon Entries")]
+        [ContextMenu("Remove Invalid Cannon Entries")]
+        public void RemoveInvalidCannonEntries()
+        {
+            if (_cannonEntries == null || _cannonEntries.Length == 0) return;
+            
+            var validEntries = _cannonEntries
+                .Where(entry => entry != null && entry.cannonGameObject != null)
+                .ToArray();
+            
+            int removedCount = _cannonEntries.Length - validEntries.Length;
+            _cannonEntries = validEntries;
+            
+            Debug.Log($"[EnemyCrewsManager] {removedCount} entrée(s) de canon invalide(s) retirée(s).");
             
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
@@ -742,6 +1042,102 @@ namespace Fight
                     DisableCrewSelection(crew);
                 }
             }
+        }
+        
+        // ========== MÉTHODES DE CONFIGURATION AUTOMATIQUE TEAM AFFILIATION ==========
+        
+        /// <summary>
+        /// Configure automatiquement TeamAffiliation sur un AIController en utilisant la réflexion pour accéder au champ privé.
+        /// </summary>
+        private void SetTeamAffiliationOnAIController(AIController aiController, TeamAffiliation affiliation)
+        {
+            if (aiController == null) return;
+            
+            // Utiliser la propriété publique si disponible
+            if (aiController.TeamAffiliation != affiliation)
+            {
+                // Utiliser la réflexion pour modifier le champ privé via SerializeField
+                var field = typeof(AIController).GetField("teamAffiliation", 
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (field != null)
+                {
+                    field.SetValue(aiController, affiliation);
+                    Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name}");
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Configure automatiquement TeamAffiliation sur un CrewSlot en utilisant la réflexion pour accéder au champ public.
+        /// </summary>
+        private void SetTeamAffiliationOnCrewSlot(CrewSlot crewSlot, TeamAffiliation affiliation)
+        {
+            if (crewSlot == null) return;
+            
+            // CrewSlot a un champ public teamAffiliation
+            if (crewSlot.teamAffiliation != affiliation)
+            {
+                crewSlot.teamAffiliation = affiliation;
+                Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur CrewSlot: {crewSlot.name}");
+            }
+        }
+        
+        /// <summary>
+        /// Configure automatiquement TeamAffiliation sur un TaskClickableObject en utilisant la réflexion pour accéder au champ privé.
+        /// </summary>
+        private void SetTeamAffiliationOnTaskClickableObject(TaskClickableObject taskClickable, TeamAffiliation affiliation)
+        {
+            if (taskClickable == null) return;
+            
+            // Utiliser la propriété publique si disponible
+            if (taskClickable.TeamAffiliation != affiliation)
+            {
+                // Utiliser la réflexion pour modifier le champ privé via SerializeField
+                var field = typeof(TaskClickableObject).GetField("teamAffiliation", 
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (field != null)
+                {
+                    field.SetValue(taskClickable, affiliation);
+                    Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur TaskClickableObject: {taskClickable.name}");
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Configure automatiquement TeamAffiliation.Enemy sur tous les TaskClickableObject trouvés dans EnemyShip.
+        /// Utile pour s'assurer que toutes les tâches ennemies sont correctement configurées.
+        /// </summary>
+        [Button("Auto-Configure All Enemy Tasks")]
+        [ContextMenu("Auto-Configure All Enemy Tasks")]
+        public void AutoConfigureAllEnemyTasks()
+        {
+            if (_enemyShip == null) _enemyShip = FindEnemyShip();
+            if (_enemyShip == null)
+            {
+                Debug.LogWarning("[EnemyCrewsManager] EnemyShip non trouvé. Impossible de configurer les tâches.");
+                return;
+            }
+            
+            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            var enemyShipTasks = allTasks.Where(t => 
+                t != null && IsChildOfEnemyShip(t.transform))
+                .ToList();
+            
+            int configuredCount = 0;
+            foreach (var task in enemyShipTasks)
+            {
+                if (task != null && task.TeamAffiliation != TeamAffiliation.Enemy)
+                {
+                    SetTeamAffiliationOnTaskClickableObject(task, TeamAffiliation.Enemy);
+                    configuredCount++;
+                }
+            }
+            
+            Debug.Log($"[EnemyCrewsManager] {configuredCount} tâche(s) configurée(s) avec TeamAffiliation.Enemy.");
+            
+            #if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+            #endif
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Resources;
 using UnityEngine;
+using Fight;
 
 [RequireComponent(typeof(TaskClickableObject))]
 public class Pump : MonoBehaviour
@@ -15,6 +16,12 @@ public class Pump : MonoBehaviour
 
     public BoatSide Side => side;
     public float PumpedAmount => pumpedAmount;
+    
+    // Convert BoatSide to TeamAffiliation
+    private TeamAffiliation GetTeamAffiliation()
+    {
+        return side == BoatSide.Player ? TeamAffiliation.Player : TeamAffiliation.Enemy;
+    }
 
     private void Awake()
     {
@@ -37,7 +44,7 @@ public class Pump : MonoBehaviour
 
         if (ResourceManager.Instance != null && waterBucketsReward > 0)
         {
-            ResourceManager.Instance.AddWaterBuckets(waterBucketsReward);
+            ResourceManager.Instance.AddWaterBuckets(waterBucketsReward, GetTeamAffiliation());
         }
 
     }
