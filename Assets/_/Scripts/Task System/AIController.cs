@@ -50,7 +50,14 @@ public class AIController : MonoBehaviour
             return;
 
         if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
+        {
+            var ui = FindObjectOfType<ResourceMissingUI>();
+            if (ui != null)
+            {
+                ui.OnTaskStartFailed(obj);
+            }
             return;
+        }
 
         if (currentObject != null)
         {
@@ -64,6 +71,7 @@ public class AIController : MonoBehaviour
 
         StartMove(obj.targetPosition.position);
     }
+
 
     // Moves the agent to the specified position without a task
     public void MoveTo(Vector3 position)
