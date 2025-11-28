@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 2860770248383804560}
   - component: {fileID: 7185228853021909146}
   - component: {fileID: 1924747190527978541}
+  - component: {fileID: 6081720110517160594}
   m_Layer: 17
   m_Name: TaskCanon
   m_TagString: Untagged
@@ -126,6 +127,22 @@ MonoBehaviour:
   freeRadius: 0.5
   moveDistance: 3
   randomRadius: 1.5
+--- !u!208 &6081720110517160594
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1663619445306649597}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 0
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &3182168618698524393
 GameObject:
   m_ObjectHideFlags: 0
