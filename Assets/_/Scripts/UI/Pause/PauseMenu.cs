@@ -14,15 +14,22 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private ConfirmationUI mainMenuConfirmation;
     [SerializeField] private ConfirmationUI quitConfirmation;
 
+    [Header("Options")]
+    [SerializeField] private PauseMenuOptionsUI optionsMenu;
+
     private void Start()
     {
         pauseMenu.Hide();
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
+        optionsMenu.Hide();
         pauseMenu.OnResumeClicked += Resume;
 
+        pauseMenu.OnOptionsClicked += () => optionsMenu.Show();
         pauseMenu.OnMainMenuClicked += () => mainMenuConfirmation.Show();
         pauseMenu.OnQuitClicked += () => quitConfirmation.Show();
+
+        optionsMenu.OnBackClicked += () => optionsMenu.Hide();
 
         mainMenuConfirmation.OnYesClicked += MainMenu;
         mainMenuConfirmation.OnNoClicked += () => mainMenuConfirmation.Hide();
@@ -53,6 +60,7 @@ public class PauseMenu : MonoBehaviour
     {
         pause = false;
         Time.timeScale = 1.0f;
+
         pauseMenu.Hide();
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
@@ -70,5 +78,14 @@ public class PauseMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private void OnGUI()
+    {
+        GUIStyle style = new GUIStyle(GUI.skin.label);
+        style.fontSize = 48;
+        style.normal.textColor = Color.red;
+
+        GUI.Label(new Rect(20, 20, 500, 100), "TimeScale: " + Time.timeScale.ToString("0.00"), style);
     }
 }
