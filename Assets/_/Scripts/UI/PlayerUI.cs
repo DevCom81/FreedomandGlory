@@ -22,8 +22,7 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private TMP_Text cannonballText;
     [SerializeField] private TMP_Text plankText;
     [SerializeField] private TMP_Text waterText;
-    [SerializeField] private SO_NarrationData Data;
-    [SerializeField] private TMP_Text TempText;
+    [SerializeField] private SO_NarrationData sO_NarrationData;
 
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
@@ -32,7 +31,6 @@ public class PlayerUI : MonoBehaviour
 
     private void Start()
     {
-        TempText.text = Data.CurrentPassageID;
         _boatManager = BoatStateManager.Instance;
         _resourceManager = ResourceManager.Instance;
 

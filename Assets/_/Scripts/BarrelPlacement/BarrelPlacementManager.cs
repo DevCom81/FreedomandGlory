@@ -27,12 +27,12 @@ namespace ResourcePlacement
         private Dictionary<BarrelType, int> barrelCheck = new();
 
         [SerializeField] private BarrelPlacementUI placementUI;
-        [SerializeField] private BarrelPlacementConfirmationUI confirmationUI;
+        [SerializeField] private ConfirmationUI confirmationUI;
+        [SerializeField] private BarrelPlacementConfirmationDataUI confirmationDataUI;
 
         [SerializeField] private SceneLoader.Scene battleScene;
 
-        // Temporary : needed for SO not to reset
-        [SerializeField] private SO_NarrationData data;
+        [SerializeField] private SO_NarrationData sO_NarrationData;
 
         private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
@@ -111,13 +111,13 @@ namespace ResourcePlacement
             placementUI.Hide();
             inputEnabled = false;
             confirmationUI.Show();
-            confirmationUI.SetBarrelValue(
+            confirmationDataUI.SetBarrelValue(
                 barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0,
                 barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0,
                 barrelCheck.ContainsKey(BarrelType.Water) ? barrelCheck[BarrelType.Water] : 0
             );
 
-            confirmationUI.HideEmptySlotText();
+            confirmationDataUI.HideEmptySlotText();
 
             int emptySlots = 0;
             foreach (var holder in allHolders)
@@ -125,7 +125,7 @@ namespace ResourcePlacement
                 if (holder.IsEmpty())
                 {
                     emptySlots++;
-                    confirmationUI.ShowEmptySlotText();
+                    confirmationDataUI.ShowEmptySlotText();
                     break;
                 }
             }
