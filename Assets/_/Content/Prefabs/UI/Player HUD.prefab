@@ -802,7 +802,6 @@ GameObject:
   - component: {fileID: 4721265050418108070}
   - component: {fileID: 8634190734020778023}
   - component: {fileID: 7153367187078885670}
-  - component: {fileID: 1478031951640507053}
   - component: {fileID: 7589025003166065285}
   m_Layer: 5
   m_Name: Player HUD
@@ -882,23 +881,6 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
---- !u!114 &1478031951640507053
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5284511868465486421}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
-  m_BlockingObjects: 0
-  m_BlockingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &7589025003166065285
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -920,6 +902,7 @@ MonoBehaviour:
   plankText: {fileID: 4316262457858927356}
   waterText: {fileID: 7034688108782361255}
   sO_NarrationData: {fileID: 0}
+  sO_ChapterData: {fileID: 0}
 --- !u!1 &6911538995591597862
 GameObject:
   m_ObjectHideFlags: 0
@@ -1355,6 +1338,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7920104081429013653}
   - component: {fileID: 6900357993634637821}
+  - component: {fileID: 2206702106608351273}
+  - component: {fileID: 509803540441321145}
   m_Layer: 5
   m_Name: EndGameUI
   m_TagString: Untagged
@@ -1402,6 +1387,46 @@ MonoBehaviour:
   <ContinueButton>k__BackingField: {fileID: 0}
   <BattleResult>k__BackingField: {fileID: 11400000, guid: b17a8d49fdf42424193815dfe0f70705,
     type: 2}
+--- !u!223 &2206702106608351273
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8062758114372645333}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &509803540441321145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8062758114372645333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &8985999910836891618
 GameObject:
   m_ObjectHideFlags: 0
@@ -1735,7 +1760,11 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 8382844893823443634}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5083377479122505163, guid: 31868190d6359b24f982cc49f40aee76,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2531153733423443124}
   m_SourcePrefab: {fileID: 100100000, guid: 31868190d6359b24f982cc49f40aee76, type: 3}
 --- !u!114 &3068980513327742637 stripped
 MonoBehaviour:
@@ -1767,6 +1796,35 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 4436654240961990585}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8870368764748907122 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5083377479122505163, guid: 31868190d6359b24f982cc49f40aee76,
+    type: 3}
+  m_PrefabInstance: {fileID: 4436654240961990585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!223 &2531153733423443124
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8870368764748907122}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1001 &4813077495846753361
 PrefabInstance:
   m_ObjectHideFlags: 0
