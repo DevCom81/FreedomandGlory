@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using UnityEngine;
 
@@ -80,39 +81,52 @@ public class Outline : MonoBehaviour {
 
   private bool needsUpdate;
 
-  void Awake() {
+    void Awake()
+    {
 
-    // Cache renderers
-    renderers = GetComponentsInChildren<Renderer>();
+        // Cache renderers
+        renderers = GetComponentsInChildren<Renderer>();
 
-    // Instantiate outline materials
-    outlineMaskMaterial = Instantiate(Resources.Load<Material>(@"Materials/OutlineMask"));
-    outlineFillMaterial = Instantiate(Resources.Load<Material>(@"Materials/OutlineFill"));
+        // Instantiate outline materials
+        outlineMaskMaterial = Instantiate(Resources.Load<Material>("Materials/OutlineMask"));
+        outlineFillMaterial = Instantiate(Resources.Load<Material>("Materials/OutlineFill"));
 
-    outlineMaskMaterial.name = "OutlineMask (Instance)";
-    outlineFillMaterial.name = "OutlineFill (Instance)";
+        if (outlineMaskMaterial == null || outlineFillMaterial == null)
+        {
+            UnityEngine.Debug.LogError(
+                "[Outline] Failed to load outline materials. " +
+                "Expected them at Assets/.../Resources/Materials/OutlineMask/OutlineFill"
+            );
+        }
 
-    // Retrieve or generate smooth normals
-    LoadSmoothNormals();
+        outlineMaskMaterial.name = "OutlineMask (Instance)";
+        outlineFillMaterial.name = "OutlineFill (Instance)";
 
-    // Apply material properties immediately
-    needsUpdate = true;
-  }
+        // Retrieve or generate smooth normals
+        LoadSmoothNormals();
 
-  void OnEnable() {
-    foreach (var renderer in renderers) {
-
-      // Append outline shaders
-      var materials = renderer.sharedMaterials.ToList();
-
-      materials.Add(outlineMaskMaterial);
-      materials.Add(outlineFillMaterial);
-
-      renderer.materials = materials.ToArray();
+        // Apply material properties immediately
+        needsUpdate = true;
     }
-  }
 
-  void OnValidate() {
+    void OnEnable()
+    {
+        if (renderers == null || renderers.Length == 0)
+            UnityEngine.Debug.LogWarning("[Outline] No renderers found on enable for " + gameObject.name);
+
+        if (outlineMaskMaterial == null || outlineFillMaterial == null)
+            UnityEngine.Debug.LogWarning("[Outline] Outline materials are null on enable for " + gameObject.name);
+
+        foreach (var renderer in renderers)
+        {
+            var materials = renderer.sharedMaterials.ToList();
+            materials.Add(outlineMaskMaterial);
+            materials.Add(outlineFillMaterial);
+            renderer.materials = materials.ToArray();
+        }
+    }
+
+    void OnValidate() {
 
     // Update material properties
     needsUpdate = true;
