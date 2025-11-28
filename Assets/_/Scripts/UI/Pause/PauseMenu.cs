@@ -28,7 +28,7 @@ public class PauseMenu : MonoBehaviour
         mainMenuConfirmation.OnNoClicked += () => mainMenuConfirmation.Hide();
 
         quitConfirmation.OnYesClicked += Quit;
-        quitConfirmation.OnNoClicked += quitConfirmation.Hide;
+        quitConfirmation.OnNoClicked += () => quitConfirmation.Hide();
     }
         
     private void Update()
