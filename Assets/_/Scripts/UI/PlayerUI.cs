@@ -1,12 +1,13 @@
 using System.Collections;
 using System.Resources;
+using Narration;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PlayerUI : MonoBehaviour
 {
-    [Header("Références spawner joueur")]
+    [Header("Rï¿½fï¿½rences spawner joueur")]
     [SerializeField] private FireSpawner playerFireSpawner;
 
     [Header("Sliders PV")]
@@ -21,6 +22,7 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private TMP_Text cannonballText;
     [SerializeField] private TMP_Text plankText;
     [SerializeField] private TMP_Text waterText;
+    [SerializeField] private SO_NarrationData sO_NarrationData;
 
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
@@ -157,7 +159,7 @@ public class PlayerUI : MonoBehaviour
     {
         if (playerFireSlider == null) return;
 
-        // Utilise le spawner du joueur (assigné dans l’Inspector)
+        // Utilise le spawner du joueur (assignï¿½ dans lï¿½Inspector)
         var spawner = playerFireSpawner;
         if (spawner == null)
         {

@@ -135,7 +135,7 @@ namespace Narration
                     }
                     else if (NarrationManager.CurrentPassage.PassageID.Equals("MainMenu"))
                     {
-                        SceneManager.LoadScene(0); // Go To Main Menu
+                        SceneManager.LoadScene(1); // Go To Main Menu
                     }
                 }
             }

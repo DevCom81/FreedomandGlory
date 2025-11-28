@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Narration;
 using UnityEngine;
 
 public enum BarrelType
@@ -30,6 +31,8 @@ namespace ResourcePlacement
         [SerializeField] private BarrelPlacementConfirmationDataUI confirmationDataUI;
 
         [SerializeField] private SceneLoader.Scene battleScene;
+
+        [SerializeField] private SO_NarrationData sO_NarrationData;
 
         private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
