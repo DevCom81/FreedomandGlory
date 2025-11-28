@@ -1,5 +1,51 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-8635651086108537764
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 2b365a11ff16adb408aaf1ed46004e4e
+  m_EffectName: Lowpass
+  m_MixLevel: ce0dd65f0c37240409c13a9f79c47a68
+  m_Parameters:
+  - m_ParameterName: Cutoff freq
+    m_GUID: 4e4dc635f14e2c849be987eff15d7411
+  - m_ParameterName: Resonance
+    m_GUID: d5a054bd7aefc5b43bb235351c829988
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &-6597653763902822028
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 6821da7a4d6f33640a8de2fb7178e83e
+  m_EffectName: Duck Volume
+  m_MixLevel: 7f39b2f32a9f80545b6f19b01f95f61a
+  m_Parameters:
+  - m_ParameterName: Threshold
+    m_GUID: 7396a8af781acd9479fe891d32bda1d0
+  - m_ParameterName: Ratio
+    m_GUID: 50f959216ff95a04cb9e314a5823522a
+  - m_ParameterName: Attack Time
+    m_GUID: e5676e2f25eb20043b49d4de0f148e25
+  - m_ParameterName: Release Time
+    m_GUID: b464284754f899f4fb08fb52a959cf78
+  - m_ParameterName: Make-up Gain
+    m_GUID: 72e7e078570cda343b47ccca651b7d54
+  - m_ParameterName: Knee
+    m_GUID: f018b52c8f730f14bbc478756e7cf6ba
+  - m_ParameterName: Sidechain Mix
+    m_GUID: 8b563e1d13d26f546a8ddff517d1428e
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!244 &-5882951286243439147
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -48,6 +94,7 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: -5882951286243439147}
+  - {fileID: -8635651086108537764}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
@@ -63,6 +110,7 @@ AudioMixerController:
   m_MasterGroup: {fileID: 24300002}
   m_Snapshots:
   - {fileID: 24500006}
+  - {fileID: 3645799290401151652}
   m_StartSnapshot: {fileID: 24500006}
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
@@ -81,7 +129,7 @@ AudioMixerController:
     - e98628b35d8764c9bb634b719fbf9163
     name: View
   m_CurrentViewIndex: 0
-  m_TargetSnapshot: {fileID: 24500006}
+  m_TargetSnapshot: {fileID: 3645799290401151652}
 --- !u!243 &24300002
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -123,12 +171,28 @@ AudioMixerSnapshotController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Snapshot
+  m_Name: Unpaused
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 27467c33dca464728aaae2cb79065b4b
   m_FloatValues:
     c5e6d3524aa664b4eb9617d41d03f79b: 0
     ce030b642acb74d24b3a82fd3a94d939: 0
+    4e4dc635f14e2c849be987eff15d7411: 5000
+    54a4c2ef614b94f0d854dacbccc206b5: 0
+  m_TransitionOverrides: {}
+--- !u!245 &3645799290401151652
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Paused
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: ae7ac3edb6019d64ebe134710cc9a5ee
+  m_FloatValues:
+    c5e6d3524aa664b4eb9617d41d03f79b: 0
+    ce030b642acb74d24b3a82fd3a94d939: 0
+    4e4dc635f14e2c849be987eff15d7411: 1000
     54a4c2ef614b94f0d854dacbccc206b5: 0
   m_TransitionOverrides: {}
 --- !u!244 &9043430417767404364

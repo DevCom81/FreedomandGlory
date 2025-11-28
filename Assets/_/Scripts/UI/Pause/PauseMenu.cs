@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -16,6 +17,9 @@ public class PauseMenu : MonoBehaviour
 
     [Header("Options")]
     [SerializeField] private PauseMenuOptionsUI optionsMenu;
+
+    [SerializeField] private AudioMixerSnapshot paused;
+    [SerializeField] private AudioMixerSnapshot unpaused;
 
     private void Start()
     {
@@ -46,6 +50,7 @@ public class PauseMenu : MonoBehaviour
                 Resume();
             else
                 Pause();
+            Lowpass();
         }
     }
 
@@ -64,6 +69,7 @@ public class PauseMenu : MonoBehaviour
         pauseMenu.Hide();
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
+        optionsMenu.Hide();
     }
 
     private void MainMenu()
@@ -80,12 +86,15 @@ public class PauseMenu : MonoBehaviour
 #endif
     }
 
-    private void OnGUI()
+    private void Lowpass()
     {
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-        style.fontSize = 48;
-        style.normal.textColor = Color.red;
-
-        GUI.Label(new Rect(20, 20, 500, 100), "TimeScale: " + Time.timeScale.ToString("0.00"), style);
+        if (pause)
+        {
+            paused.TransitionTo(.001f);
+        }
+        else
+        {
+            unpaused.TransitionTo(.001f);
+        }
     }
 }

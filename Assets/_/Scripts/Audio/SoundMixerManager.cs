@@ -10,6 +10,7 @@ public class SoundMixerManager : MonoBehaviour
     public void SetMasterVolume(float volume)
     {
         audioMixer.SetFloat("masterVolume", Mathf.Log10(volume <= 0 ? 0.001f : volume) * 40f);
+        
     }
 
     public void SetMusicVolume(float volume)
