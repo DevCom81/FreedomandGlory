@@ -10,7 +10,10 @@ public class Music : MonoBehaviour
 
     private void Start()
     {
-        MusicManager.Instance.PlayMusic(music, volume);
+        if (music)
+            MusicManager.Instance.PlayMusic(music, volume);
+        else
+            MusicManager.Instance.StopMusic();
     }
 
     private void OnDestroy()
