@@ -7,7 +7,7 @@ public class FireSpawner : MonoBehaviour
     // Instance facultative pour compatibilit� (ne bloque plus les duplicatas)
     public static FireSpawner Instance;
 
-    [Header("Camp / Cible")]
+    [Header("Camp")]
     [SerializeField] private BoatSide side = BoatSide.Player;
     public BoatSide Side => side;
 
@@ -26,8 +26,6 @@ public class FireSpawner : MonoBehaviour
     [Header("Prefabs / Param�tres")]
     [SerializeField] private GameObject firePrefab;
     [SerializeField] private int maxActiveFires = 12;
-    [SerializeField] private float spawnIntervalMin = 6f;
-    [SerializeField] private float spawnIntervalMax = 12f;
 
     [Header("Propagation (fallback)")]
     [Tooltip("Distance max autour du feu source pour propagation locale si aucune zone annexe n'est disponible.")]
@@ -50,9 +48,12 @@ public class FireSpawner : MonoBehaviour
 
     private readonly Collider[] _overlapBuffer = new Collider[8];
 
-    private Coroutine _spawnRoutine;
-
     public IReadOnlyList<Fire> ActiveFires => _activeFires;
+
+    // --- Dégâts cumulés ---
+    // Accumulateurs pour convertir les dégâts/s flottants en entiers transmis à BoatStateManager
+    private float _playerDamageAccumulator = 0f;
+    private float _enemyDamageAccumulator = 0f;
 
     private void Awake()
     {
@@ -60,30 +61,48 @@ public class FireSpawner : MonoBehaviour
         if (Instance == null) Instance = this;
     }
 
-    private void OnEnable()
+    private void Update()
     {
-        // Start spawn loop
-        _spawnRoutine = StartCoroutine(SpawnLoop());
-    }
+        if (_activeFires.Count == 0) return;
 
-    private void OnDisable()
-    {
-        // Stop spawn loop
-        if (_spawnRoutine != null) StopCoroutine(_spawnRoutine);
-    }
+        float playerDps = 0f;
+        float enemyDps = 0f;
 
-    // Spawn loop coroutine
-    private IEnumerator SpawnLoop()
-    {
-        while (true)
+        CleanNullFires();
+
+        for (int i = 0; i < _activeFires.Count; i++)
         {
-            float wait = Random.Range(spawnIntervalMin, spawnIntervalMax);
-            yield return new WaitForSeconds(wait);
+            var fire = _activeFires[i];
+            if (fire == null) continue;
 
-            CleanNullFires();
+            int tier = Mathf.Max(1, fire.CurrentTier);
+            float dpsForFire = 0.5f * tier; // number of damage per second per tier
 
-            if (_activeFires.Count >= maxActiveFires) continue;
-            SpawnFireInRandomGroup();
+            if (fire.Side == BoatSide.Player)
+                playerDps += dpsForFire;
+            else if (fire.Side == BoatSide.Enemy)
+                enemyDps += dpsForFire;
+        }
+
+        float delta = Time.deltaTime;
+        _playerDamageAccumulator += playerDps * delta;
+        _enemyDamageAccumulator += enemyDps * delta;
+
+        if (BoatStateManager.Instance != null)
+        {
+            int playerWhole = (int)_playerDamageAccumulator;
+            if (playerWhole > 0)
+            {
+                BoatStateManager.Instance.Damage(BoatSide.Player, playerWhole);
+                _playerDamageAccumulator -= playerWhole;
+            }
+
+            int enemyWhole = (int)_enemyDamageAccumulator;
+            if (enemyWhole > 0)
+            {
+                BoatStateManager.Instance.Damage(BoatSide.Enemy, enemyWhole);
+                _enemyDamageAccumulator -= enemyWhole;
+            }
         }
     }
 
@@ -113,38 +132,8 @@ public class FireSpawner : MonoBehaviour
 
     private bool IsZoneFree(BoxCollider zone) => zone != null && !_zoneOccupancy.ContainsKey(zone);
 
-    private void SpawnFireInRandomGroup()
-    {
-        if (firePrefab == null || groups.Count == 0) return;
-
-        // Gather available groups with free main zones
-        var available = new List<ZoneGroup>();
-        foreach (var g in groups)
-        {
-            if (g != null && g.mainZone != null && IsZoneFree(g.mainZone))
-                available.Add(g);
-        }
-        if (available.Count == 0) return;
-
-        // Try random groups until one succeeds
-        while (available.Count > 0)
-        {
-            int idx = Random.Range(0, available.Count);
-            ZoneGroup group = available[idx];
-
-            Vector3 pos;
-            if (TryFindClearPointInBox(group.mainZone, out pos))
-            {
-                CreateFire(pos, group, group.mainZone);
-                return;
-            }
-
-            available.RemoveAt(idx);
-        }
-    }
-
     /// <summary>
-    /// Crée un feu à la position spécifiée (appelé depuis l'extérieur, par exemple par un boulet de canon).
+    /// Crée un feu à la position spécifiée.
     /// </summary>
     public void SpawnFireAtPosition(Vector3 position)
     {
@@ -193,7 +182,7 @@ public class FireSpawner : MonoBehaviour
             containingZone = closestZone;
         }
 
-        // Trouver le groupe correspondant à la zone
+        // Find the corresponding group
         ZoneGroup targetGroup = null;
         if (containingZone != null)
         {
@@ -213,14 +202,22 @@ public class FireSpawner : MonoBehaviour
             }
         }
 
-        // Créer le feu
+        // Spawn position adjustment
         Vector3 spawnPos = position;
         if (containingZone != null)
         {
-            // Ajuster la position pour qu'elle soit dans la zone
-            if (!PointInsideBox(containingZone, position))
+            Vector3 randomPos;
+            if (TryFindClearPointInBox(containingZone, out randomPos))
             {
-                spawnPos = containingZone.bounds.center;
+                spawnPos = randomPos;
+            }
+            else
+            {
+                // If the original position is outside the zone, use the center
+                if (!PointInsideBox(containingZone, position))
+                {
+                    spawnPos = containingZone.bounds.center;
+                }
             }
         }
 
@@ -237,6 +234,16 @@ public class FireSpawner : MonoBehaviour
         if (zoneUsed == null)
         {
             zoneUsed = FindContainingFreeZone(position);
+        }
+
+        // If we have a zone, pick a clear point inside it
+        if (zoneUsed != null)
+        {
+            Vector3 randomPos;
+            if (TryFindClearPointInBox(zoneUsed, out randomPos))
+            {
+                position = randomPos;
+            }
         }
 
         GameObject go = Instantiate(firePrefab, position, Quaternion.identity);

@@ -56,6 +56,35 @@ public class AIController : MonoBehaviour
         if (isOccupied || !obj || !obj.targetPosition)
             return;
 
+        if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
+        {
+            var ui = FindObjectOfType<ResourceMissingUI>();
+            if (ui != null)
+            {
+                ui.OnTaskStartFailed(obj);
+            }
+            return;
+        }
+
+        if (currentObject != null)
+        {
+            currentObject.ObjectDisabled -= CancelAction;
+            currentObject.OnTaskEnd -= PerformAction;
+        }
+
+        currentObject = obj;
+        currentObject.ObjectDisabled += CancelAction;
+        _hasTaskTarget = true;
+
+        StartMove(obj.targetPosition.position);
+    }
+
+    // Moves the agent to the specified TaskClickableObject
+    public void MoveTo(TaskClickableObject obj)
+    {
+        if (isOccupied || !obj || !obj.targetPosition)
+            return;
+
         // Vérifier que le crew et la tâche appartiennent à la même équipe
         if (obj.TeamAffiliation != teamAffiliation)
         {

@@ -13,8 +13,6 @@ public class LeakSpawner : MonoBehaviour
 
     [Header("Spawn")]
     [SerializeField] private GameObject leakPrefab;
-    [SerializeField] private float spawnIntervalMin = 4f;
-    [SerializeField] private float spawnIntervalMax = 9f;
 
     [Header("Anti-chevauchement")]
     [Tooltip("Couches d'objets/personnages � �viter au spawn.")]
@@ -27,33 +25,6 @@ public class LeakSpawner : MonoBehaviour
     private readonly List<Leak> _activeLeaks = new List<Leak>();
     private readonly Dictionary<BoxCollider, Leak> _zoneToLeak = new Dictionary<BoxCollider, Leak>();
     private readonly Collider[] _overlapBuffer = new Collider[8];
-    private Coroutine _spawnRoutine;
-
-    private void OnEnable()
-    {
-        // Start spawn loop
-        _spawnRoutine = StartCoroutine(SpawnLoop());
-    }
-
-    private void OnDisable()
-    {
-        // Stop spawn loop
-        if (_spawnRoutine != null) StopCoroutine(_spawnRoutine);
-    }
-
-    // Spawn loop coroutine
-    private IEnumerator SpawnLoop()
-    {
-        while (true)
-        {
-            float wait = Random.Range(spawnIntervalMin, spawnIntervalMax);
-            yield return new WaitForSeconds(wait);
-
-            CleanNullLeaks();
-
-            SpawnLeak();
-        }
-    }
 
     // Clean up null references from active leaks and zone mappings
     private void CleanNullLeaks()
