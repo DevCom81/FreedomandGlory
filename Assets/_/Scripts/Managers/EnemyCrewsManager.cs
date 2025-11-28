@@ -370,11 +370,12 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickWater", "PickUpWater", "TaskPickupWater");
-                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
-                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
-                        {
-                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
-                        }
+                    }
+                    
+                    // Configurer automatiquement TeamAffiliation.Enemy si trouvé
+                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    {
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -439,11 +440,12 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickPlank", "PickUpPlank", "TaskPickupPlank");
-                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
-                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
-                        {
-                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
-                        }
+                    }
+                    
+                    // Configurer automatiquement TeamAffiliation.Enemy si trouvé
+                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    {
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -507,11 +509,12 @@ namespace Fight
                     if (pickupTask == null)
                     {
                         pickupTask = FindPickupTaskByName("PickCannonball", "PickUpCannonball", "TaskPickupCannonball");
-                        // Configurer automatiquement TeamAffiliation.Enemy si trouvé dynamiquement
-                        if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
-                        {
-                            SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
-                        }
+                    }
+                    
+                    // Configurer automatiquement TeamAffiliation.Enemy si trouvé
+                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    {
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -774,6 +777,9 @@ namespace Fight
                     // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
                     SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
                     
+                    // Mettre à jour l'inventaire avec le bon TeamAffiliation
+                    UpdateAIControllerInventory(crew, TeamAffiliation.Enemy);
+                    
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = crewSlotRole.role;
                     foundCrews.Add(crew);
@@ -803,6 +809,9 @@ namespace Fight
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
                     SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
+                    
+                    // Mettre à jour l'inventaire avec le bon TeamAffiliation
+                    UpdateAIControllerInventory(crew, TeamAffiliation.Enemy);
                     
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = defaultRoles[i];
@@ -1047,23 +1056,67 @@ namespace Fight
         // ========== MÉTHODES DE CONFIGURATION AUTOMATIQUE TEAM AFFILIATION ==========
         
         /// <summary>
-        /// Configure automatiquement TeamAffiliation sur un AIController en utilisant la réflexion pour accéder au champ privé.
+        /// Configure automatiquement TeamAffiliation sur un AIController et met à jour son inventaire.
         /// </summary>
         private void SetTeamAffiliationOnAIController(AIController aiController, TeamAffiliation affiliation)
         {
             if (aiController == null) return;
             
-            // Utiliser la propriété publique si disponible
-            if (aiController.TeamAffiliation != affiliation)
+            // Utiliser la méthode publique UpdateTeamAffiliation si disponible
+            var updateMethod = typeof(AIController).GetMethod("UpdateTeamAffiliation", 
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            
+            if (updateMethod != null)
             {
-                // Utiliser la réflexion pour modifier le champ privé via SerializeField
-                var field = typeof(AIController).GetField("teamAffiliation", 
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null)
+                updateMethod.Invoke(aiController, new object[] { affiliation });
+                Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name} (via UpdateTeamAffiliation)");
+            }
+            else
+            {
+                // Fallback : utiliser la réflexion pour modifier le champ privé
+                if (aiController.TeamAffiliation != affiliation)
                 {
-                    field.SetValue(aiController, affiliation);
-                    Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name}");
+                    var field = typeof(AIController).GetField("teamAffiliation", 
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (field != null)
+                    {
+                        field.SetValue(aiController, affiliation);
+                        Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name}");
+                    }
                 }
+                
+                // Mettre à jour l'inventaire séparément
+                UpdateAIControllerInventory(aiController, affiliation);
+            }
+        }
+        
+        /// <summary>
+        /// Met à jour l'inventaire d'un AIController avec le bon TeamAffiliation.
+        /// </summary>
+        private void UpdateAIControllerInventory(AIController aiController, TeamAffiliation affiliation)
+        {
+            if (aiController == null) return;
+            
+            // Utiliser la réflexion pour accéder au champ privé inventory
+            var inventoryField = typeof(AIController).GetField("inventory", 
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            
+            if (inventoryField != null)
+            {
+                var inventory = inventoryField.GetValue(aiController) as CharacterInventory;
+                if (inventory != null)
+                {
+                    inventory.UpdateTeamAffiliation(affiliation);
+                    Debug.Log($"[EnemyCrewsManager] Inventaire mis à jour avec TeamAffiliation.{affiliation} pour AIController: {aiController.name}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[EnemyCrewsManager] L'inventaire de {aiController.name} est null. Il sera initialisé avec le bon TeamAffiliation lors de l'utilisation.");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[EnemyCrewsManager] Impossible d'accéder au champ inventory de {aiController.name}.");
             }
         }
         

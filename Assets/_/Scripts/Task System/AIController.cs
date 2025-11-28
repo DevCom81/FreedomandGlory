@@ -41,8 +41,32 @@ public class AIController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         inventory = new CharacterInventory();
+        // Initialiser avec le teamAffiliation actuel (peut être mis à jour plus tard par EnemyCrewsManager)
         inventory.Initialize(uiTransform? uiTransform : transform, teamAffiliation);
         crewAnimation?.SwitchToIdle();
+    }
+    
+    /// <summary>
+    /// Met à jour le TeamAffiliation et synchronise l'inventaire.
+    /// Appelé par EnemyCrewsManager pour configurer les crews ennemis.
+    /// </summary>
+    public void UpdateTeamAffiliation(TeamAffiliation newAffiliation)
+    {
+        if (teamAffiliation == newAffiliation) return;
+        
+        // Utiliser la réflexion pour modifier le champ privé
+        var field = typeof(AIController).GetField("teamAffiliation", 
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (field != null)
+        {
+            field.SetValue(this, newAffiliation);
+        }
+        
+        // Mettre à jour l'inventaire
+        if (inventory != null)
+        {
+            inventory.UpdateTeamAffiliation(newAffiliation);
+        }
     }
 
     public void OnSelected()
