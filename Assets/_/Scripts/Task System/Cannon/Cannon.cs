@@ -202,8 +202,8 @@ public class Cannon : MonoBehaviour
         // Déterminer le côté touché
         BoatSide targetSide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
         
-        // Probabilité de créer un incident (70%)
-        float incidentChance = 0.7f;
+        // Probabilité de créer un incident (40%)
+        float incidentChance = 0.4f;
         float roll = Random.Range(0f, 1f);
         Debug.Log($"[Cannon] Roll pour probabilité d'incident: {roll} (seuil: {incidentChance})");
         
