@@ -102,11 +102,13 @@ namespace Fight
             if (side == BoatSide.Player)
             {
                 LoseGamePanel.SetActive(true);
+                Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
             else if (side == BoatSide.Enemy)
             {
                 WinGamePanel.SetActive(true);
+                Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
             }
 
@@ -128,6 +130,7 @@ namespace Fight
         {
             if (_gameEnded)
             {
+                Time.timeScale = 1.0f;
                 SceneManager.LoadScene(2); // Scene Dialogue
             }
         }
