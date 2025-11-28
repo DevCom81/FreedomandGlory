@@ -139,6 +139,7 @@ public class SFXManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ClearAudioSources();
+        StopAllCoroutines();
     }
 
     private void ClearAudioSources()
