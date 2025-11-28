@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Fight;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -13,6 +14,10 @@ public class CrewSlot : MonoBehaviour
 
     [Tooltip("List of possible crew prefabs. Index is chosen by 'crewIndex'.")]
     public GameObject[] crewPrefabs;
+
+    [Header("Team Affiliation")]
+    [Tooltip("Indique si ce slot d'équipage appartient au joueur ou à l'ennemi.")]
+    public TeamAffiliation teamAffiliation = TeamAffiliation.Player;
 
 #if UNITY_EDITOR
     private bool _pendingRefresh = false;
