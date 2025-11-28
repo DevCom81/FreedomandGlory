@@ -127,8 +127,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentTier: 1
-  upgradeDelayMin: 5
-  upgradeDelayMax: 10
+  upgradeDelayMin: 15
+  upgradeDelayMax: 30
   subFireRadius: 0.6
   subFireHeightOffset: 0
   spawnSubFires: 1
@@ -140,6 +140,8 @@ MonoBehaviour:
   vfxTierHighPrefab: {fileID: 3176878545676014182, guid: b03c051227947584f8c0b70dd2bf3f79,
     type: 3}
   vfxAnchor: {fileID: 3813814455215136979}
+  baseDamagePerSecond: 0.5
+  additionalDamagePerTier: 0.5
 --- !u!114 &62560343624252685
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160,6 +162,9 @@ MonoBehaviour:
   hoverSphereScale: 1.2
   hoverSphereOffset: {x: 0, y: 0.5, z: 0}
   taskTime: 3
+  freeRadius: 1.5
+  moveDistance: 2
+  randomRadius: 0.5
 --- !u!1 &2156202427197814763
 GameObject:
   m_ObjectHideFlags: 0
@@ -233,17 +238,17 @@ PrefabInstance:
     - target: {fileID: 1780926970533495643, guid: 2fb32f2c6e71fc64e9dbe893789a0ca6,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1780926970533495643, guid: 2fb32f2c6e71fc64e9dbe893789a0ca6,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.4
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 1780926970533495643, guid: 2fb32f2c6e71fc64e9dbe893789a0ca6,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1780926970533495643, guid: 2fb32f2c6e71fc64e9dbe893789a0ca6,
         type: 3}
