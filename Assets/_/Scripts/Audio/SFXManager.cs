@@ -1,7 +1,8 @@
-using System.Collections.Generic;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 public class SFXManager : MonoBehaviour
 {
@@ -45,6 +46,16 @@ public class SFXManager : MonoBehaviour
         {
             CreateSource();
         }
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     private void LoadMixerGroup()
@@ -123,5 +134,18 @@ public class SFXManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ClearAudioSources();
+    }
+
+    private void ClearAudioSources()
+    {
+        foreach (var src in audioSources)
+        {
+            src.Stop();
+        }
     }
 }

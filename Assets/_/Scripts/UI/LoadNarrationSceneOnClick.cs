@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public class LoadNarrationSceneOnClick : MonoBehaviour
 {
     [SerializeField] SO_NarrationData sO_NarrationData;
+    [SerializeField] SceneLoader.Scene scene;
 
     public void OnClick()
     {
@@ -14,6 +15,6 @@ public class LoadNarrationSceneOnClick : MonoBehaviour
         sO_NarrationData.CurrentSceneID = "1492_Demo_1";
         sO_NarrationData.CurrentPassageID = "";
         
-        SceneManager.LoadScene(2);
+        SceneLoader.Load(scene);
     }
 }

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-
 public class TaskClickableObject : MonoBehaviour
 {
     public event Action OnTaskEnd;
@@ -33,7 +32,8 @@ public class TaskClickableObject : MonoBehaviour
     {
         EnsureHoverSphere();
         SetHover(false);
-        if (targetPosition.gameObject)
+        // Garder: targetPosition peut être non assigné ou détruit
+        if (targetPosition != null && targetPosition.gameObject != null)
             targetPosition.gameObject.SetActive(false);
     }
 
@@ -41,6 +41,8 @@ public class TaskClickableObject : MonoBehaviour
     {
         SetHover(false);
         ObjectDisabled?.Invoke();
+        // Libérer l’abonnement pour éviter des callbacks sur objet désactivé
+        FreeLastAI();
     }
 
     private void Update()
@@ -102,7 +104,9 @@ public class TaskClickableObject : MonoBehaviour
 
     private void CheckDistance(Vector3 newPos)
     {
+        // Gardes: lastAIController ou targetPosition peuvent être détruits
         if (lastAIController == null) return;
+        if (targetPosition == null) { FreeLastAI(); return; }
 
         float d = Vector3.Distance(newPos, targetPosition.position);
         if (d > freeRadius)
@@ -122,6 +126,7 @@ public class TaskClickableObject : MonoBehaviour
     private void MoveLastAIAWay()
     {
         if (!lastAIController) return;
+        if (targetPosition == null) { FreeLastAI(); return; }
 
         Vector3 direction = (targetPosition.position - transform.position).normalized;
         Vector3 newTarget = lastAIController.transform.position + direction * moveDistance;
