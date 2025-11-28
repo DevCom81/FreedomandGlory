@@ -23,7 +23,8 @@ namespace Narration
                 return;
 
             string _body = ReadLinks(passage.body);
-            PassageDisplayer.SetBody(_body);
+            if (_body != null)
+                PassageDisplayer.SetBody(_body);
         }
         private void ReadTags(string tags)
         {
@@ -187,6 +188,7 @@ namespace Narration
                 NarrationManager.NextPassageID = null;
                 NarrationManager.NarrationData.BattleResult.VictoryPassageID = _links.First().Value;
                 NarrationManager.NarrationData.BattleResult.DefeatPassageID = _links.Last().Value;
+                return null;
             }
             if (_links.Count == 1)
             {

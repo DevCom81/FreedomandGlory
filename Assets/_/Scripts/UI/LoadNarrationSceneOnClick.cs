@@ -11,7 +11,7 @@ public class LoadNarrationSceneOnClick : MonoBehaviour
     public void OnClick()
     {
         sO_NarrationData.ResetChoices();
-        sO_NarrationData.CurrentSceneID = "1492_Demo_EN_1";
+        sO_NarrationData.CurrentSceneID = "1492_Demo_1";
         sO_NarrationData.CurrentPassageID = "";
         
         SceneManager.LoadScene(2);

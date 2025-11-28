@@ -1,4 +1,4 @@
-:: C1_S1_Start1 [e:Start l:atSea c:narrator c2:none s:l] {"position":"875,200","size":"100,100"}
+:: C1_S1_Start1 [l:atSea c:narrator c2:none s:l] {"position":"875,200","size":"100,100"}
 Après quelques jours lucratifs en mer, au large de l'Espagne, vous avez pris la direction de la ville côtière de Palos. 
 A la barre, vous écoutez le bruit des vagues frappant la coque de votre navire lorsque qu'un cri venant de la vigie attire votre attention.
 
@@ -27,11 +27,10 @@ Quelque secondes plus tard vous sentez le regard pesant des matelots blessés co
 La terre ferme sous vos pieds, vous vous reposer quelques heures avant de tourner votre attention sur la suite de votre histoire.
 Il vous faut des vivres et des matelots pour pouvoir reprendre la mer.
 
-[[Chercher des recrues à la taverne|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|Demo_1492_FR_3]]
-[[Quitter le navire|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|Demo_1492_FR_2]]
+[[Chercher des recrues à la taverne|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|1492_Demo_3]]
+[[Quitter le navire|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|1492_Demo_2]]
 
-:: Demo_1492_FR_3 [e:End] {"position":"950,4375","size":"100,100"}
-
+:: 1492_Demo_3 [e:End] {"position":"950,4375","size":"100,100"}
 
 :: C1_S1_Victory_UntieValka [e:Choice c:captive c2:javier s:l] {"position":"600,950","size":"100,100"}
 C'est vous le capitaine ? Pouvez-vous demander à vos hommes de me détacher ?
@@ -64,8 +63,7 @@ Ouais ! Les cales sont remplies et nos poches sont vides, on veut une plus grand
 Et moins de travail ! On se casse le dos pour garder ce rafiot à flot.
 [[Suite|C1_S1_Wait5]]
 
-:: Demo_1492_FR_2 [e:End] {"position":"800,4375","size":"100,100"}
-
+:: 1492_Demo_2 [e:End] {"position":"800,4375","size":"100,100"}
 
 :: C1_S1_Start2 [c:captain c2:none s:l] {"position":"875,325","size":"100,100"}
 Hé bien, un peu d'aventure pour terminer ce voyage ne nous fera pas de mal. Chargez les canons, hissez le drapeau et préparez-vous au combat !
@@ -460,3 +458,4 @@ Les regards se tournent vers Valka qui s'avance vers le pont, vous pouvez voir l
 :: C1_S1_Tutorial [e:Start l:atSea] {"position":"875,75","size":"100,100"}
 Appuyez sur "espace" ou cliquez sur le texte pour progresser dans l'histoire.
 Appuyez sur "échap" pour ouvrir le menu.
+[[Suite|C1_S1_Start1]]
