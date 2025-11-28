@@ -79,13 +79,4 @@ public class PauseMenu : MonoBehaviour
         Application.Quit();
 #endif
     }
-
-    private void OnGUI()
-    {
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-        style.fontSize = 48;
-        style.normal.textColor = Color.red;
-
-        GUI.Label(new Rect(20, 20, 500, 100), "TimeScale: " + Time.timeScale.ToString("0.00"), style);
-    }
 }
