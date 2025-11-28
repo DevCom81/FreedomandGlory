@@ -19,25 +19,6 @@ public class BoatState
     [Header("Eau")]
     public float maxWater = 100f;
     public float waterAmount = 0f;
-
-    [Header("Paramètres dégâts eau")]
-    public float waterOverflowDamageInterval = 2f;
-    public int overflowDamage = 1;
-
-    private float _overflowTimer;
-
-    // Handles overflow damage over time
-    public void TickOverflow(float deltaTime, Action onTakeDamage)
-    {
-        if (waterAmount <= maxWater) return;
-        _overflowTimer += deltaTime;
-        if (_overflowTimer >= waterOverflowDamageInterval)
-        {
-            _overflowTimer = 0f;
-            currentHP = Mathf.Max(0, currentHP - overflowDamage);
-            onTakeDamage?.Invoke();
-        }
-    }
 }
 
 /// Manages the states of player and enemy boats
@@ -64,8 +45,6 @@ public class BoatStateManager : MonoBehaviour
 
     private void Update()
     {
-        playerBoat.TickOverflow(Time.deltaTime, () => OnHPChanged?.Invoke(BoatSide.Player, playerBoat.currentHP));
-        enemyBoat.TickOverflow(Time.deltaTime, () => OnHPChanged?.Invoke(BoatSide.Enemy, enemyBoat.currentHP));
     }
 
     // Adds water to the specified boat side
