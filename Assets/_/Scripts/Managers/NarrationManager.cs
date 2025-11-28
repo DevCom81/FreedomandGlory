@@ -6,6 +6,8 @@ using System.Text;
 using Dialogue;
 using Narration;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 
 namespace Narration
@@ -20,6 +22,7 @@ namespace Narration
         [field: SerializeField] public PassageRawData CurrentPassage;
         public bool CurrentPassageIsChoice = false;
         public string NextPassageID = null;
+        private List<Locale> availableLocales;
         public override void Initialize(SO_NarrationData narrationData)
         {
             if (narrationData)
@@ -34,7 +37,9 @@ namespace Narration
             PassageReader.PassageDisplayer = PassageDisplayer;
 
             // Get current Scene and parse it
-            string _currentScene = CurrentChapter.Scenes[NarrationData.CurrentSceneID].text;
+            availableLocales = LocalizationSettings.AvailableLocales.Locales;
+            int currentLanguageID = availableLocales.IndexOf(LocalizationSettings.SelectedLocale);
+            string _currentScene = CurrentChapter.Scenes[NarrationData.CurrentSceneID][currentLanguageID].text;
             Passages = TwineParser.Parse(_currentScene);
 
 
@@ -81,7 +86,9 @@ namespace Narration
         {
             NarrationData.CurrentSceneID = nextSceneID;
             Passages.Clear();
-            Passages = TwineParser.Parse(CurrentChapter.Scenes[NarrationData.CurrentSceneID].text);
+            availableLocales = LocalizationSettings.AvailableLocales.Locales;
+            int currentLanguageID = availableLocales.IndexOf(LocalizationSettings.SelectedLocale);
+            Passages = TwineParser.Parse(CurrentChapter.Scenes[NarrationData.CurrentSceneID][currentLanguageID].text);
             ReadPassage(GetStartPassage());
         }
         
