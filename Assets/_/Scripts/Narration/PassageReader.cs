@@ -110,6 +110,7 @@ namespace Narration
                 }
                 else if (s.Contains("e:Battle"))
                 {
+                    NarrationManager.CurrentPassageIsChoice = true;
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
@@ -122,7 +123,6 @@ namespace Narration
                     }
                     else
                     {
-                        NarrationManager.CurrentPassageIsChoice = true;
                         ReadLinks(NarrationManager.CurrentPassage.body);
                         SceneManager.LoadScene(3); // Open Battle Scene    
                     }
