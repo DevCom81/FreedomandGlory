@@ -37,6 +37,9 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI finalStepText;
     [SerializeField] private UnityEngine.UI.Button returnToMenuButton;
     
+    [Header("Skip Tutorial UI")]
+    [SerializeField] private UnityEngine.UI.Button skipTutorialButton;
+    
     [Header("UI Auto-Hide Settings")]
     [SerializeField] private bool autoHideTextDuringAction = true;
     [SerializeField] private float hideTextDelay = 0.5f; // Delay before hiding text when action starts
@@ -163,6 +166,45 @@ public class TutorialManager : MonoBehaviour
         if (instructionText != null)
         {
             instructionText.gameObject.SetActive(true);
+        }
+
+        // Setup skip tutorial button
+        if (skipTutorialButton != null)
+        {
+            skipTutorialButton.onClick.RemoveAllListeners();
+            skipTutorialButton.onClick.AddListener(SkipTutorial);
+            skipTutorialButton.gameObject.SetActive(true);
+            
+            // If button is inside TutorialPanel, we need to ensure it can receive clicks
+            // Since TutorialPanel has blocksRaycasts = false, we need to either:
+            // 1. Move button outside TutorialPanel, or
+            // 2. Create a separate CanvasGroup for the button's parent container
+            // For now, we'll ensure the button itself has proper settings
+            // If the button is a child of TutorialPanel, it won't receive clicks
+            // The user should place the button outside TutorialPanel or in a separate container
+            
+            // Check if button is inside TutorialPanel
+            Transform buttonParent = skipTutorialButton.transform.parent;
+            if (buttonParent != null && buttonParent.gameObject == tutorialPanel)
+            {
+                Debug.LogWarning("[TutorialManager] Skip button is inside TutorialPanel. Since TutorialPanel blocks raycasts, the button may not be clickable. Consider moving the button outside TutorialPanel or to a separate container.");
+            }
+            
+            // Ensure button has a CanvasGroup that allows interaction
+            CanvasGroup buttonCanvasGroup = skipTutorialButton.GetComponent<CanvasGroup>();
+            if (buttonCanvasGroup == null)
+            {
+                buttonCanvasGroup = skipTutorialButton.gameObject.AddComponent<CanvasGroup>();
+            }
+            buttonCanvasGroup.blocksRaycasts = true; // Allow button to receive clicks
+            buttonCanvasGroup.interactable = true; // Allow button interaction
+            
+            // Ensure button is on top (higher sorting order or later in hierarchy)
+            // Move button to end of parent's children to render on top
+            if (skipTutorialButton.transform.parent != null)
+            {
+                skipTutorialButton.transform.SetAsLastSibling();
+            }
         }
 
         Debug.Log($"[TutorialManager] Tutorial started with {steps.Count} steps!");
@@ -426,6 +468,12 @@ public class TutorialManager : MonoBehaviour
         {
             Debug.LogWarning("[TutorialManager] tutorialPanel is null!");
         }
+        
+        // Hide skip button
+        if (skipTutorialButton != null)
+        {
+            skipTutorialButton.gameObject.SetActive(false);
+        }
 
         // Show final step panel
         if (finalStepPanel != null)
@@ -465,6 +513,33 @@ public class TutorialManager : MonoBehaviour
                 StartCoroutine(FadeOutPanel());
             }
         }
+    }
+    
+    public void SkipTutorial()
+    {
+        Debug.Log("[TutorialManager] Tutorial skipped by user.");
+        tutorialActive = false;
+        
+        DisableAllHighlights();
+        
+        // Hide tutorial UI
+        if (tutorialPanel != null)
+        {
+            tutorialPanel.SetActive(false);
+        }
+        
+        if (finalStepPanel != null)
+        {
+            finalStepPanel.SetActive(false);
+        }
+        
+        if (skipTutorialButton != null)
+        {
+            skipTutorialButton.gameObject.SetActive(false);
+        }
+        
+        // Return to main menu
+        ReturnToMainMenu();
     }
     
     private void ReturnToMainMenu()
@@ -527,11 +602,6 @@ public class TutorialManager : MonoBehaviour
         }
 
         tutorialPanel.SetActive(false);
-    }
-
-    public void SkipTutorial()
-    {
-        CompleteTutorial();
     }
 
     // Helper method to find highlight targets for steps

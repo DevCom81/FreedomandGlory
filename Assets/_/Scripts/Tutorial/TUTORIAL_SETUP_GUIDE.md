@@ -49,7 +49,24 @@ Ce système de tutoriel guide les joueurs à travers les bases du gameplay via 8
    - Color: Blanc
    - Text: "Bienvenue dans le tutoriel!"
 
-4. Créer le Panel de fin de tutoriel :
+4. Créer le bouton "Passer le tutoriel" :
+   - **IMPORTANT** : Le bouton doit être placé **EN DEHORS** du TutorialPanel (directement dans le Canvas)
+   - Canvas → Button (nommé `SkipTutorialButton`)
+   - Text du bouton: "Passer le tutoriel" ou "Skip"
+   - Style: Personnaliser selon votre design
+   - **Note** : Si le bouton est placé dans le TutorialPanel, il ne sera pas cliquable car le TutorialPanel bloque les raycasts pour permettre les clics à travers
+   
+   **Positionner le bouton en haut à droite** :
+   1. Sélectionner le bouton `SkipTutorialButton` dans la hiérarchie
+   2. Dans l'inspecteur, trouver le composant **Rect Transform**
+   3. Cliquer sur l'icône d'ancrage en haut à gauche du Rect Transform (ou faire clic droit sur le Rect Transform → Anchor Presets)
+   4. Maintenir **Alt + Shift** et cliquer sur **"top-right"** (haut-droite)
+   5. Ajuster les valeurs **Pos X** et **Pos Y** pour définir l'offset depuis le coin :
+      - **Pos X** : Valeur négative (ex: -20) pour décaler depuis le bord droit
+      - **Pos Y** : Valeur négative (ex: -20) pour décaler depuis le bord haut
+   6. Ajuster **Width** et **Height** pour la taille du bouton (ex: 200x50)
+
+5. Créer le Panel de fin de tutoriel :
    - Canvas → Panel (nommé `FinalStepPanel`)
    - Image Component :
      - Color: Noir (0, 0, 0, 200) pour 80% transparence
@@ -59,7 +76,7 @@ Ce système de tutoriel guide les joueurs à travers les bases du gameplay via 8
      - Interactable: **DÉSACTIVÉ**
    - **Désactiver ce panel par défaut** (dans l'inspecteur, décocher la case "Active")
 
-5. Créer le texte de fin :
+6. Créer le texte de fin :
    - FinalStepPanel → TextMeshPro - Text (nommé `FinalStepText`)
    - Position: Centré (légèrement vers le haut)
    - Font Size: 48
@@ -67,7 +84,7 @@ Ce système de tutoriel guide les joueurs à travers les bases du gameplay via 8
    - Color: Blanc
    - Text: "🎉 Fin du tutoriel, à vous de jouer !"
 
-6. Créer le bouton retour au menu :
+7. Créer le bouton retour au menu :
    - FinalStepPanel → Button (nommé `ReturnToMenuButton`)
    - Position: Centré (légèrement vers le bas)
    - Text du bouton: "Retour au menu principal"
@@ -79,6 +96,7 @@ Ce système de tutoriel guide les joueurs à travers les bases du gameplay via 8
    - `Instruction Text`: Glisser le TextMeshPro `InstructionText` créé
    - `Tutorial Panel`: Glisser le Panel `TutorialPanel` créé
    - `Tutorial Canvas`: Glisser le Canvas
+   - `Skip Tutorial Button`: Glisser le Button `SkipTutorialButton` créé
    - `Final Step Panel`: Glisser le Panel `FinalStepPanel` créé
    - `Final Step Text`: Glisser le TextMeshPro `FinalStepText` créé
    - `Return To Menu Button`: Glisser le Button `ReturnToMenuButton` créé
@@ -203,6 +221,30 @@ Utilisez ces logs pour déboguer si nécessaire.
    - Décocher "Interactable"
 
 **Note** : Le TutorialManager configure automatiquement ces paramètres au démarrage du tutoriel, mais il est recommandé de les configurer manuellement dans le prefab pour éviter tout problème.
+
+### Problème : Le bouton "Passer le tutoriel" n'est pas cliquable
+
+**Symptôme** : Le bouton SkipTutorialButton est visible mais ne répond pas aux clics.
+
+**Solution** :
+1. Vérifier que le bouton est **EN DEHORS** du TutorialPanel (directement enfant du Canvas)
+2. Si le bouton est dans le TutorialPanel, le déplacer :
+   - Sélectionner le bouton dans la hiérarchie
+   - Glisser-le pour le mettre directement sous le Canvas (pas sous TutorialPanel)
+3. Vérifier que le bouton a un GraphicRaycaster (normalement automatique si dans un Canvas)
+4. Vérifier que le bouton est actif et visible
+
+### Problème : Positionner le bouton en haut à droite
+
+**Solution** :
+1. Sélectionner le bouton `SkipTutorialButton`
+2. Dans l'inspecteur, cliquer sur le **Rect Transform**
+3. **Méthode rapide** : Clic droit sur Rect Transform → **Anchor Presets** → Maintenir **Alt + Shift** → Cliquer sur **"top-right"**
+4. **Méthode manuelle** :
+   - Dans Rect Transform, cliquer sur l'icône d'ancrage (carré avec 4 petits carrés)
+   - Glisser les ancres vers le coin haut-droite
+   - Ajuster **Pos X** (négatif, ex: -20) et **Pos Y** (négatif, ex: -20) pour l'offset
+   - Ajuster **Width** et **Height** pour la taille
 
 ## 📝 Notes
 
