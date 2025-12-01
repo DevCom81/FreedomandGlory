@@ -1,0 +1,633 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using TMPro;
+
+public class TutorialManager : MonoBehaviour
+{
+    public static TutorialManager Instance { get; private set; }
+
+    [System.Serializable]
+    public class TutorialStep
+    {
+        [Header("Step Info")]
+        public string stepName;
+        public string instruction;
+        public bool autoValidate = false;
+        public float autoValidateDelay = 0f;
+
+        [Header("Events")]
+        public UnityEvent onStart;
+        public UnityEvent onValidation;
+
+        [Header("Highlight")]
+        public GameObject highlightTarget;
+        public bool highlightOnStart = true;
+    }
+
+    [Header("UI References")]
+    [SerializeField] private TextMeshProUGUI instructionText;
+    [SerializeField] private GameObject tutorialPanel;
+    [SerializeField] private Canvas tutorialCanvas;
+    
+    [Header("Final Step UI")]
+    [SerializeField] private GameObject finalStepPanel;
+    [SerializeField] private TextMeshProUGUI finalStepText;
+    [SerializeField] private UnityEngine.UI.Button returnToMenuButton;
+    
+    [Header("UI Auto-Hide Settings")]
+    [SerializeField] private bool autoHideTextDuringAction = true;
+    [SerializeField] private float hideTextDelay = 0.5f; // Delay before hiding text when action starts
+    [SerializeField] private float showTextDelay = 2f; // Delay before showing text again after action
+
+    [Header("Tutorial Steps")]
+    [SerializeField] private List<TutorialStep> steps = new List<TutorialStep>();
+
+    [Header("Settings")]
+    [SerializeField] private bool startTutorialOnAwake = true;
+    [SerializeField] private float panelFadeOutDuration = 2f;
+    
+    [Header("Incident Helper")]
+    [SerializeField] private TutorialIncidentHelper incidentHelper;
+
+    private int currentStepIndex = -1;
+    private bool tutorialActive = false;
+    private Dictionary<string, int> stepNameToIndex = new Dictionary<string, int>();
+
+    public bool TutorialActive => tutorialActive;
+    public int GetCurrentStepIndex() => currentStepIndex;
+    public string GetCurrentStepName() => (currentStepIndex >= 0 && currentStepIndex < steps.Count) ? steps[currentStepIndex].stepName : "None";
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            InitializeStepDictionary();
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void Start()
+    {
+        if (startTutorialOnAwake)
+        {
+            StartTutorial();
+        }
+    }
+
+    private void InitializeStepDictionary()
+    {
+        stepNameToIndex.Clear();
+        for (int i = 0; i < steps.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(steps[i].stepName))
+            {
+                stepNameToIndex[steps[i].stepName] = i;
+                Debug.Log($"[TutorialManager] Registered step '{steps[i].stepName}' at index {i}");
+            }
+            else
+            {
+                Debug.LogWarning($"[TutorialManager] Step at index {i} has no name!");
+            }
+        }
+        Debug.Log($"[TutorialManager] Step dictionary initialized with {stepNameToIndex.Count} steps. Available step names: {string.Join(", ", stepNameToIndex.Keys)}");
+    }
+
+    public void StartTutorial()
+    {
+        if (tutorialActive)
+        {
+            Debug.LogWarning("[TutorialManager] Tutorial already active!");
+            return;
+        }
+
+        // Validate steps list
+        if (steps == null || steps.Count == 0)
+        {
+            Debug.LogError("[TutorialManager] No tutorial steps configured! Please add steps in the inspector.");
+            return;
+        }
+
+        // Validate that all steps are not null
+        for (int i = 0; i < steps.Count; i++)
+        {
+            if (steps[i] == null)
+            {
+                Debug.LogError($"[TutorialManager] Step at index {i} is null! Please configure all steps in the inspector.");
+                return;
+            }
+        }
+
+        tutorialActive = true;
+        currentStepIndex = -1;
+        
+        // Ensure final step panel is hidden at start
+        if (finalStepPanel != null)
+        {
+            finalStepPanel.SetActive(false);
+        }
+        
+        if (tutorialPanel != null)
+        {
+            tutorialPanel.SetActive(true);
+            
+            // Configure CanvasGroup to not block raycasts (allow clicking through)
+            CanvasGroup canvasGroup = tutorialPanel.GetComponent<CanvasGroup>();
+            if (canvasGroup == null)
+            {
+                canvasGroup = tutorialPanel.AddComponent<CanvasGroup>();
+            }
+            canvasGroup.blocksRaycasts = false; // Allow clicks to pass through
+            canvasGroup.interactable = false; // Disable interaction with UI elements
+        }
+        else
+        {
+            Debug.LogWarning("[TutorialManager] tutorialPanel is null! UI may not display correctly.");
+        }
+
+        if (tutorialCanvas != null)
+            tutorialCanvas.gameObject.SetActive(true);
+        else
+        {
+            Debug.LogWarning("[TutorialManager] tutorialCanvas is null! UI may not display correctly.");
+        }
+
+        // Ensure instruction text is visible and active
+        if (instructionText != null)
+        {
+            instructionText.gameObject.SetActive(true);
+        }
+
+        Debug.Log($"[TutorialManager] Tutorial started with {steps.Count} steps!");
+        NextStep();
+    }
+
+    public void NextStep()
+    {
+        currentStepIndex++;
+        Debug.Log($"[TutorialManager] NextStep called. Current index: {currentStepIndex}, Total steps: {steps.Count}");
+
+        if (currentStepIndex >= steps.Count)
+        {
+            Debug.Log($"[TutorialManager] All steps completed! Showing final step. (currentStepIndex: {currentStepIndex}, steps.Count: {steps.Count})");
+            ShowFinalStep();
+            return;
+        }
+
+        StartStep(currentStepIndex);
+    }
+
+    public void StartStep(int index)
+    {
+        if (index < 0 || index >= steps.Count)
+        {
+            Debug.LogWarning($"[TutorialManager] Invalid step index: {index}");
+            return;
+        }
+
+        TutorialStep step = steps[index];
+        if (step == null)
+        {
+            Debug.LogError($"[TutorialManager] Step at index {index} is null!");
+            return;
+        }
+
+        string stepName = step.stepName ?? "Unnamed";
+        string instruction = step.instruction ?? "";
+        Debug.Log($"[TutorialManager] Starting step {index + 1}/{steps.Count}: {stepName} - {instruction}");
+
+        // Update UI
+        if (instructionText != null)
+        {
+            instructionText.text = instruction;
+            // Ensure text is active and visible
+            instructionText.gameObject.SetActive(true);
+            ShowInstructionText();
+        }
+        else
+        {
+            Debug.LogWarning("[TutorialManager] instructionText is null! Cannot update UI.");
+        }
+
+        // Disable previous highlights
+        DisableAllHighlights();
+
+        // Enable highlight for this step
+        if (step.highlightOnStart)
+        {
+            // Try to find highlight target if not assigned (for dynamically created objects)
+            if (step.highlightTarget == null && !string.IsNullOrEmpty(stepName))
+            {
+                step.highlightTarget = FindHighlightTargetForStep(stepName);
+            }
+            
+            // Safely check and use highlight target
+            GameObject highlightTargetObj = step.highlightTarget != null ? step.highlightTarget.gameObject : null;
+            
+            if (highlightTargetObj != null)
+            {
+                // Verify the GameObject is still valid and active
+                if (!highlightTargetObj.activeInHierarchy)
+                {
+                    Debug.LogWarning($"[TutorialManager] Highlight target {highlightTargetObj.name} is not active. Skipping highlight.");
+                }
+                else
+                {
+                    try
+                    {
+                        HighlightTarget highlight = highlightTargetObj.GetComponent<HighlightTarget>();
+                        if (highlight == null)
+                        {
+                            highlight = highlightTargetObj.AddComponent<HighlightTarget>();
+                        }
+                        
+                        if (highlight != null)
+                        {
+                            highlight.EnableHighlight();
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"[TutorialManager] Failed to create HighlightTarget component on {highlightTargetObj.name}");
+                        }
+                    }
+                    catch (System.Exception e)
+                    {
+                        Debug.LogError($"[TutorialManager] Exception while setting up highlight on {highlightTargetObj.name}: {e.Message}\n{e.StackTrace}");
+                    }
+                }
+            }
+            else if (step.highlightOnStart)
+            {
+                // Only warn if highlight was expected
+                Debug.Log($"[TutorialManager] No highlight target assigned for step '{stepName}'. Highlight will be skipped.");
+            }
+        }
+
+        // Invoke onStart event
+        step.onStart?.Invoke();
+
+        // Auto-validate if needed
+        if (step.autoValidate)
+        {
+            StartCoroutine(AutoValidateStep(step.autoValidateDelay, index));
+        }
+    }
+
+    private IEnumerator AutoValidateStep(float delay, int stepIndex)
+    {
+        yield return new WaitForSeconds(delay);
+        
+        // Only validate if we're still on this step
+        if (currentStepIndex == stepIndex)
+        {
+            ValidateCurrentStep();
+        }
+    }
+
+    public bool TryValidateStep(string stepName)
+    {
+        Debug.Log($"[TutorialManager] TryValidateStep called with stepName: '{stepName}', tutorialActive: {tutorialActive}, currentStepIndex: {currentStepIndex}, steps.Count: {steps.Count}");
+        
+        if (!tutorialActive)
+        {
+            Debug.LogWarning($"[TutorialManager] Tutorial is not active! Cannot validate step '{stepName}'.");
+            return false;
+        }
+
+        if (stepNameToIndex.TryGetValue(stepName, out int stepIndex))
+        {
+            Debug.Log($"[TutorialManager] Step '{stepName}' found in dictionary at index {stepIndex}. Current step index: {currentStepIndex}");
+            
+            if (stepIndex == currentStepIndex)
+            {
+                Debug.Log($"[TutorialManager] Step '{stepName}' matches current step! Validating...");
+                ValidateCurrentStep();
+                return true;
+            }
+            else if (stepIndex < currentStepIndex)
+            {
+                // Step already completed, ignore
+                Debug.Log($"[TutorialManager] Step '{stepName}' validation attempted, but this step (index {stepIndex}) was already completed. Current step is {currentStepIndex}");
+                return false;
+            }
+            else
+            {
+                // Trying to validate a future step - this shouldn't happen, but log it
+                string currentStepName = currentStepIndex >= 0 && currentStepIndex < steps.Count ? steps[currentStepIndex].stepName : "Unknown";
+                Debug.LogWarning($"[TutorialManager] Step '{stepName}' (index {stepIndex}) validation attempted, but current step is {currentStepIndex} (step name: '{currentStepName}'). Player may be skipping steps or triggers are being called incorrectly. Make sure to complete the current step first!");
+                return false;
+            }
+        }
+        else
+        {
+            Debug.LogError($"[TutorialManager] Step name '{stepName}' not found in dictionary! Available steps: {string.Join(", ", stepNameToIndex.Keys)}");
+            return false;
+        }
+    }
+
+    public void ValidateCurrentStep()
+    {
+        if (currentStepIndex < 0 || currentStepIndex >= steps.Count)
+        {
+            Debug.LogWarning($"[TutorialManager] ValidateCurrentStep called with invalid index: {currentStepIndex} (steps.Count: {steps.Count})");
+            return;
+        }
+
+        TutorialStep step = steps[currentStepIndex];
+        Debug.Log($"[TutorialManager] Validating step {currentStepIndex + 1}/{steps.Count}: {step.stepName}");
+
+        // Disable highlight
+        if (step.highlightTarget != null)
+        {
+            HighlightTarget highlight = step.highlightTarget.GetComponent<HighlightTarget>();
+            if (highlight != null)
+            {
+                highlight.DisableHighlight();
+            }
+        }
+
+        // Invoke onValidation event
+        step.onValidation?.Invoke();
+
+        // Move to next step
+        Debug.Log($"[TutorialManager] Moving to next step after validating step {currentStepIndex} ({step.stepName})");
+        NextStep();
+    }
+    
+    // Hide instruction text temporarily during actions
+    public void HideInstructionTextTemporarily()
+    {
+        if (!autoHideTextDuringAction || instructionText == null)
+            return;
+            
+        StartCoroutine(HideTextTemporarilyCoroutine());
+    }
+    
+    private IEnumerator HideTextTemporarilyCoroutine()
+    {
+        if (instructionText == null) yield break;
+        
+        // Wait a bit before hiding
+        yield return new WaitForSeconds(hideTextDelay);
+        
+        // Hide text
+        if (instructionText != null)
+        {
+            instructionText.gameObject.SetActive(false);
+        }
+        
+        // Wait before showing again
+        yield return new WaitForSeconds(showTextDelay);
+        
+        // Show text again
+        ShowInstructionText();
+    }
+    
+    // Show instruction text
+    public void ShowInstructionText()
+    {
+        if (instructionText != null)
+        {
+            instructionText.gameObject.SetActive(true);
+        }
+    }
+
+    private void DisableAllHighlights()
+    {
+        HighlightTarget[] allHighlights = FindObjectsOfType<HighlightTarget>();
+        foreach (var highlight in allHighlights)
+        {
+            highlight.DisableHighlight();
+        }
+    }
+
+    private void ShowFinalStep()
+    {
+        Debug.Log("[TutorialManager] ===== ShowFinalStep() called! ===== ");
+        Debug.Log($"[TutorialManager] Tutorial completed! Showing final step. (tutorialActive was: {tutorialActive})");
+        tutorialActive = false;
+
+        DisableAllHighlights();
+
+        // Hide regular tutorial panel
+        if (tutorialPanel != null)
+        {
+            tutorialPanel.SetActive(false);
+            Debug.Log("[TutorialManager] Tutorial panel hidden.");
+        }
+        else
+        {
+            Debug.LogWarning("[TutorialManager] tutorialPanel is null!");
+        }
+
+        // Show final step panel
+        if (finalStepPanel != null)
+        {
+            Debug.Log("[TutorialManager] Activating finalStepPanel...");
+            finalStepPanel.SetActive(true);
+            
+            // Setup final text
+            if (finalStepText != null)
+            {
+                finalStepText.text = "🎉 Fin du tutoriel, à vous de jouer !";
+                Debug.Log("[TutorialManager] Final step text set.");
+            }
+            else
+            {
+                Debug.LogWarning("[TutorialManager] finalStepText is null!");
+            }
+            
+            // Setup button
+            if (returnToMenuButton != null)
+            {
+                returnToMenuButton.onClick.RemoveAllListeners();
+                returnToMenuButton.onClick.AddListener(ReturnToMainMenu);
+                Debug.Log("[TutorialManager] Return to menu button configured.");
+            }
+            else
+            {
+                Debug.LogWarning("[TutorialManager] returnToMenuButton is not assigned!");
+            }
+        }
+        else
+        {
+            Debug.LogError("[TutorialManager] finalStepPanel is not assigned! Cannot show final step.");
+            // Fallback: just fade out the regular panel
+            if (tutorialPanel != null)
+            {
+                StartCoroutine(FadeOutPanel());
+            }
+        }
+    }
+    
+    private void ReturnToMainMenu()
+    {
+        Debug.Log("[TutorialManager] Returning to main menu...");
+        
+        // Use SceneLoader if available
+        try
+        {
+            SceneLoader.Load(SceneLoader.Scene.MainMenu);
+        }
+        catch (System.Exception)
+        {
+            // Fallback: use SceneManager directly
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[TutorialManager] Failed to load MainMenu scene: {e.Message}");
+            }
+        }
+    }
+    
+    private void CompleteTutorial()
+    {
+        Debug.Log("[TutorialManager] Tutorial completed!");
+        tutorialActive = false;
+
+        DisableAllHighlights();
+
+        // Fade out panel
+        if (tutorialPanel != null)
+        {
+            StartCoroutine(FadeOutPanel());
+        }
+    }
+
+    private IEnumerator FadeOutPanel()
+    {
+        CanvasGroup canvasGroup = tutorialPanel.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+        {
+            canvasGroup = tutorialPanel.AddComponent<CanvasGroup>();
+        }
+
+        // Ensure blocksRaycasts is false during fade out
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
+
+        float elapsed = 0f;
+        float startAlpha = canvasGroup.alpha;
+
+        while (elapsed < panelFadeOutDuration)
+        {
+            elapsed += Time.deltaTime;
+            canvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, elapsed / panelFadeOutDuration);
+            yield return null;
+        }
+
+        tutorialPanel.SetActive(false);
+    }
+
+    public void SkipTutorial()
+    {
+        CompleteTutorial();
+    }
+
+    // Helper method to find highlight targets for steps
+    private GameObject FindHighlightTargetForStep(string stepName)
+    {
+        switch (stepName)
+        {
+            case "RepairLeak":
+                // Find the most recent leak
+                Leak[] leaks = FindObjectsOfType<Leak>();
+                if (leaks.Length > 0)
+                {
+                    // Return the first active leak
+                    foreach (var leak in leaks)
+                    {
+                        if (leak.gameObject.activeInHierarchy && leak.Side == BoatSide.Player)
+                        {
+                            return leak.gameObject;
+                        }
+                    }
+                }
+                break;
+                
+            case "ExtinguishFire":
+                // Find the most recent fire
+                Fire[] fires = FindObjectsOfType<Fire>();
+                if (fires.Length > 0)
+                {
+                    // Return the first active fire
+                    foreach (var fire in fires)
+                    {
+                        if (fire.gameObject.activeInHierarchy && fire.Side == BoatSide.Player)
+                        {
+                            return fire.gameObject;
+                        }
+                    }
+                }
+                break;
+        }
+        return null;
+    }
+
+    // Public method to update highlight target for current step (useful for dynamically created objects)
+    public void UpdateCurrentStepHighlightTarget(GameObject newTarget)
+    {
+        if (currentStepIndex >= 0 && currentStepIndex < steps.Count)
+        {
+            steps[currentStepIndex].highlightTarget = newTarget;
+            
+            // Re-enable highlight with new target
+            if (steps[currentStepIndex].highlightOnStart && newTarget != null)
+            {
+                HighlightTarget highlight = newTarget.GetComponent<HighlightTarget>();
+                if (highlight == null)
+                {
+                    highlight = newTarget.AddComponent<HighlightTarget>();
+                }
+                highlight.EnableHighlight();
+            }
+        }
+    }
+
+    // Public method to check if a specific action should be blocked
+    public bool ShouldBlockAction(string actionName)
+    {
+        if (!tutorialActive)
+            return false;
+
+        // Define which actions are allowed at each step
+        if (currentStepIndex < 0 || currentStepIndex >= steps.Count)
+            return true;
+
+        TutorialStep currentStep = steps[currentStepIndex];
+        
+        // Allow actions based on current step
+        switch (currentStep.stepName)
+        {
+            case "SelectCrew":
+                return actionName != "SelectCrew";
+            case "MoveCrew":
+                return actionName != "MoveCrew" && actionName != "SelectCrew";
+            case "PickupPlank":
+                return actionName != "PickupPlank" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "RepairLeak":
+                return actionName != "RepairLeak" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "PickupWater":
+                return actionName != "PickupWater" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "ExtinguishFire":
+                return actionName != "ExtinguishFire" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "PickupCannonball":
+                return actionName != "PickupCannonball" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "FireCannon":
+                return actionName != "FireCannon" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            default:
+                return false;
+        }
+    }
+}
+

@@ -1,0 +1,216 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5551717181668076292
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8697487459955235195}
+  - component: {fileID: 7591624555758305899}
+  - component: {fileID: 6285660987204627648}
+  - component: {fileID: 5749949051574151098}
+  m_Layer: 0
+  m_Name: TutorialSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8697487459955235195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5551717181668076292}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7591624555758305899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5551717181668076292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265e60f581fe394aaaa70e778750653, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  instructionText: {fileID: 0}
+  tutorialPanel: {fileID: 0}
+  tutorialCanvas: {fileID: 0}
+  steps:
+  - stepName: SelectCrew
+    instruction: Clique sur un matelot
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: MoveCrew
+    instruction: "D\xE9place le matelot en cliquant \xE0 un autre endroit"
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 0
+  - stepName: PickupPlank
+    instruction: Prends des planches
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: PickupPlank
+    instruction: Prends des planches
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: RepairLeak
+    instruction: "Une fuite vient d'appara\xEEtre ! Clique dessus pour la r\xE9parer."
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5749949051574151098}
+          m_TargetAssemblyTypeName: TutorialIncidentHelper, PI
+          m_MethodName: SpawnLeak
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: PickupWater
+    instruction: Prends un sceau d'eau
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: ExtinguishFire
+    instruction: "Un incendie vient de se d\xE9clarer. Clique dessus pour l'\xE9teindre"
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5749949051574151098}
+          m_TargetAssemblyTypeName: TutorialIncidentHelper, PI
+          m_MethodName: SpawnFire
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: PickupCannonball
+    instruction: Prends un boulet
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  - stepName: FireCanon
+    instruction: Charge le canon et tire !
+    autoValidate: 0
+    autoValidateDelay: 0
+    onStart:
+      m_PersistentCalls:
+        m_Calls: []
+    onValidation:
+      m_PersistentCalls:
+        m_Calls: []
+    highlightTarget: {fileID: 0}
+    highlightOnStart: 1
+  startTutorialOnAwake: 1
+  panelFadeOutDuration: 2
+  incidentHelper: {fileID: 5749949051574151098}
+--- !u!114 &6285660987204627648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5551717181668076292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65d50f5ca7a391b488af12567cf2f314, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &5749949051574151098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5551717181668076292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c79d04a7543dbc34fabdec27d0dbf0e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  leakPrefab: {fileID: 0}
+  firePrefab: {fileID: 0}
+  leakSpawnPosition: {x: 0, y: 0, z: 0}
+  fireSpawnPosition: {x: 0, y: 0, z: 0}
+  spawnParent: {fileID: 0}

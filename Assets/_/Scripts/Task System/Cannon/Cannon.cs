@@ -175,6 +175,12 @@ public class Cannon : MonoBehaviour
         
         // Créer des incidents (feu/fuite) selon les statistiques
         CreateIncidents();
+        
+        // Tutorial trigger
+        if (StepTriggers.Instance != null)
+        {
+            StepTriggers.Instance.OnCannonFired();
+        }
     }
     
     private void ApplyDamage()
