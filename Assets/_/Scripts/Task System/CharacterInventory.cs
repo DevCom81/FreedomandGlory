@@ -24,6 +24,23 @@ public class CharacterInventory
         CharacterResourceUI ui = GameObject.Instantiate(Resources.Load<CharacterResourceUI>(RESOURCE_UI_PATH), transform);
         ui.Initialize(this);
     }
+    
+    /// <summary>
+    /// Met à jour le TeamAffiliation de l'inventaire.
+    /// Utile lorsque le TeamAffiliation est configuré après l'initialisation.
+    /// </summary>
+    public void UpdateTeamAffiliation(TeamAffiliation newTeam)
+    {
+        // Si on change d'équipe et qu'on a une ressource en main, la retourner à la bonne pool
+        if (heldType != ResourceType.None && teamAffiliation != newTeam)
+        {
+            ResourceManager.Instance.Return(heldType, teamAffiliation);
+            heldType = ResourceType.None;
+            OnResourceChanged?.Invoke(heldType);
+        }
+        
+        teamAffiliation = newTeam;
+    }
 
     // Attempts to acquire the specified resource type
     public bool Acquire(ResourceType type)

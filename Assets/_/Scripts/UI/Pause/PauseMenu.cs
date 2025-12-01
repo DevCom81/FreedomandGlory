@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -14,15 +15,25 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private ConfirmationUI mainMenuConfirmation;
     [SerializeField] private ConfirmationUI quitConfirmation;
 
+    [Header("Options")]
+    [SerializeField] private PauseMenuOptionsUI optionsMenu;
+
+    [SerializeField] private AudioMixerSnapshot paused;
+    [SerializeField] private AudioMixerSnapshot unpaused;
+
     private void Start()
     {
         pauseMenu.Hide();
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
+        optionsMenu.Hide();
         pauseMenu.OnResumeClicked += Resume;
 
+        pauseMenu.OnOptionsClicked += () => optionsMenu.Show();
         pauseMenu.OnMainMenuClicked += () => mainMenuConfirmation.Show();
         pauseMenu.OnQuitClicked += () => quitConfirmation.Show();
+
+        optionsMenu.OnBackClicked += () => optionsMenu.Hide();
 
         mainMenuConfirmation.OnYesClicked += MainMenu;
         mainMenuConfirmation.OnNoClicked += () => mainMenuConfirmation.Hide();
@@ -39,6 +50,7 @@ public class PauseMenu : MonoBehaviour
                 Resume();
             else
                 Pause();
+            Lowpass();
         }
     }
 
@@ -53,9 +65,11 @@ public class PauseMenu : MonoBehaviour
     {
         pause = false;
         Time.timeScale = 1.0f;
+
         pauseMenu.Hide();
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
+        optionsMenu.Hide();
     }
 
     private void MainMenu()
@@ -70,5 +84,17 @@ public class PauseMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private void Lowpass()
+    {
+        if (pause)
+        {
+            paused.TransitionTo(.001f);
+        }
+        else
+        {
+            unpaused.TransitionTo(.001f);
+        }
     }
 }

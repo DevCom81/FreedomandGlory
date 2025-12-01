@@ -25,6 +25,7 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private SO_NarrationData sO_NarrationData;
     [SerializeField] private SO_ChapterData sO_ChapterData;
 
+
     private BoatStateManager _boatManager;
     private ResourceManager _resourceManager;
 

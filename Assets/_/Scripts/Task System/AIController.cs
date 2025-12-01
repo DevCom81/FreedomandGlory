@@ -41,8 +41,32 @@ public class AIController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         inventory = new CharacterInventory();
+        // Initialiser avec le teamAffiliation actuel (peut être mis à jour plus tard par EnemyCrewsManager)
         inventory.Initialize(uiTransform? uiTransform : transform, teamAffiliation);
         crewAnimation?.SwitchToIdle();
+    }
+    
+    /// <summary>
+    /// Met à jour le TeamAffiliation et synchronise l'inventaire.
+    /// Appelé par EnemyCrewsManager pour configurer les crews ennemis.
+    /// </summary>
+    public void UpdateTeamAffiliation(TeamAffiliation newAffiliation)
+    {
+        if (teamAffiliation == newAffiliation) return;
+        
+        // Utiliser la réflexion pour modifier le champ privé
+        var field = typeof(AIController).GetField("teamAffiliation", 
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (field != null)
+        {
+            field.SetValue(this, newAffiliation);
+        }
+        
+        // Mettre à jour l'inventaire
+        if (inventory != null)
+        {
+            inventory.UpdateTeamAffiliation(newAffiliation);
+        }
     }
 
     public void OnSelected()
@@ -56,15 +80,15 @@ public class AIController : MonoBehaviour
         if (isOccupied || !obj || !obj.targetPosition)
             return;
 
-        // Vérifier que le crew et la tâche appartiennent à la même équipe
-        if (obj.TeamAffiliation != teamAffiliation)
+        if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
         {
-            Debug.LogWarning($"[AIController] {gameObject.name} (Team: {teamAffiliation}) cannot use task {obj.name} (Team: {obj.TeamAffiliation})");
+            var ui = FindAnyObjectByType<ResourceMissingUI>();
+            if (ui != null)
+            {
+                ui.OnTaskStartFailed(obj);
+            }
             return;
         }
-
-        if (obj.resourceNeeded != ResourceType.None && inventory.heldType != obj.resourceNeeded)
-            return;
 
         if (currentObject != null)
         {

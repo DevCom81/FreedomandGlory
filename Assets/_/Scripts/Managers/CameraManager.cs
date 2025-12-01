@@ -28,6 +28,7 @@ public class CameraManager : SystemManager
 
     private void Update()
     {
+        if (Time.timeScale == 0) return;
         float position = Input.mousePosition.x;
         position = Mathf.Clamp(position, 0, Screen.width);
         position = Mathf.InverseLerp(0, Screen.width, position);
