@@ -147,6 +147,7 @@ public class SFXManager : MonoBehaviour
         foreach (var src in audioSources)
         {
             src.Stop();
+            src.loop = false;
         }
     }
 }
