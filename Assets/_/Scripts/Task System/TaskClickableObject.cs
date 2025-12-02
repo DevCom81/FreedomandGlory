@@ -66,6 +66,12 @@ public class TaskClickableObject : MonoBehaviour
 
     public void OnClick()
     {
+        // Hide tutorial text when clicking on a task
+        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        {
+            TutorialManager.Instance.HideInstructionTextTemporarily();
+        }
+        
         // Send order to AI Manager
         MoveLastAIAWay();
         SelectionAIManager.Instance.SendOrder(this);

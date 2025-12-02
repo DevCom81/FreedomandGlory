@@ -282,6 +282,12 @@ public class Fire : MonoBehaviour
             if (IsRoot)
             {
                 OnFireDestroyed?.Invoke(this);
+                
+                // Tutorial trigger
+                if (StepTriggers.Instance != null)
+                {
+                    StepTriggers.Instance.OnFireExtinguished();
+                }
             }
             DestroyAllChildren();
             Destroy(gameObject);

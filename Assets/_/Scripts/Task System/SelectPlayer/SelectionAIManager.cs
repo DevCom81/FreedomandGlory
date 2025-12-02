@@ -55,6 +55,12 @@ public class SelectionAIManager : MonoBehaviour
         }
 
         Debug.Log("Personnage sélectionné : " + ai.name);
+        
+        // Tutorial trigger
+        if (StepTriggers.Instance != null)
+        {
+            StepTriggers.Instance.OnCrewSelected();
+        }
     }
 
     // Sends an order to the selected AI character
@@ -91,6 +97,12 @@ public class SelectionAIManager : MonoBehaviour
             Debug.LogWarning($"[SelectionAIManager] Tentative d'ordre à un crew ennemi bloquée: {SelectedAI.name}");
             SelectedAI = null;
             return;
+        }
+
+        // Hide tutorial text when moving crew
+        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        {
+            TutorialManager.Instance.HideInstructionTextTemporarily();
         }
 
         SelectedAI.MoveTo(position);

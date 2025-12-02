@@ -126,6 +126,12 @@ public class AIController : MonoBehaviour
             StopCoroutine(moveRoutine);
         moveRoutine = StartCoroutine(CheckArrival());
         characterSFX?.PlayFootstepSFX();
+        
+        // Tutorial trigger - only for player crew movement without task target
+        if (!_hasTaskTarget && TeamAffiliation == TeamAffiliation.Player && StepTriggers.Instance != null)
+        {
+            StepTriggers.Instance.OnCrewMoved();
+        }
     }
 
     // Coroutine to check if the agent has arrived at the destination
@@ -191,6 +197,12 @@ public class AIController : MonoBehaviour
         currentObject.BeginTask();
         currentObject.OnTaskEnd += PerformAction;
         isOccupied = true;
+        
+        // Hide tutorial text during action
+        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        {
+            TutorialManager.Instance.HideInstructionTextTemporarily();
+        }
 
         if (crewAnimation)
         {
@@ -246,8 +258,20 @@ public class AIController : MonoBehaviour
         switch (obj.action)
         {
             case ObjectAction.PickCannonball:
-                if (inventory.Acquire(ResourceType.Cannonball))
+                bool acquiredCannonball = inventory.Acquire(ResourceType.Cannonball);
+                if (acquiredCannonball)
+                {
                     Debug.Log(name + " prend un boulet.");
+                }
+                else
+                {
+                    Debug.LogWarning(name + " n'a pas pu prendre un boulet (ressource non disponible).");
+                }
+                // Tutorial trigger - appelé même si l'acquisition échoue
+                if (StepTriggers.Instance != null)
+                {
+                    StepTriggers.Instance.OnCannonballPicked();
+                }
                 break;
 
             case ObjectAction.LoadCannon:
@@ -260,8 +284,24 @@ public class AIController : MonoBehaviour
                 break;
 
             case ObjectAction.PickPlank:
-                if (inventory.Acquire(ResourceType.Plank))
-                    Debug.Log(name + " prend une planche.");
+                bool acquired = inventory.Acquire(ResourceType.Plank);
+                if (acquired)
+                {
+                    Debug.Log($"[AIController] {name} prend une planche.");
+                }
+                else
+                {
+                    Debug.LogWarning($"[AIController] {name} n'a pas pu prendre une planche (ressource non disponible).");
+                }
+                // Tutorial trigger - appelé même si l'acquisition échoue (pour valider l'intention du joueur)
+                // Only trigger if tutorial is active
+                if (StepTriggers.Instance != null && TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+                {
+                    int currentStep = TutorialManager.Instance.GetCurrentStepIndex();
+                    string currentStepName = TutorialManager.Instance.GetCurrentStepName();
+                    Debug.Log($"[AIController] PickPlank action completed. Current tutorial step: {currentStep} ({currentStepName}). Calling tutorial trigger.");
+                    StepTriggers.Instance.OnPlankPicked();
+                }
                 break;
 
             case ObjectAction.RepairShip:
@@ -289,8 +329,20 @@ public class AIController : MonoBehaviour
                 break;
 
             case ObjectAction.PickWater:
-                if (inventory.Acquire(ResourceType.WaterBucket))
+                bool acquiredWater = inventory.Acquire(ResourceType.WaterBucket);
+                if (acquiredWater)
+                {
                     Debug.Log(name + " prend un seau d'eau.");
+                }
+                else
+                {
+                    Debug.LogWarning(name + " n'a pas pu prendre un seau d'eau (ressource non disponible).");
+                }
+                // Tutorial trigger - appelé même si l'acquisition échoue
+                if (StepTriggers.Instance != null)
+                {
+                    StepTriggers.Instance.OnWaterBucketPicked();
+                }
                 break;
 
             case ObjectAction.PumpWater:

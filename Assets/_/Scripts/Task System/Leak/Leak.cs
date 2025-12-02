@@ -125,6 +125,13 @@ public class Leak : MonoBehaviour
         {
             // Notify that leak is destroyed before destroying
             OnLeakDestroyed?.Invoke(this);
+            
+            // Tutorial trigger
+            if (StepTriggers.Instance != null)
+            {
+                StepTriggers.Instance.OnLeakRepaired();
+            }
+            
             Destroy(gameObject);
             return;
         }
