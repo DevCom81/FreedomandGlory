@@ -15,7 +15,7 @@ public class BetaVersionBadge : MonoBehaviour
     [SerializeField] private string badgeLabel = "Beta Version";
     [SerializeField] private Color backgroundColor = new Color(0.2f, 0.2f, 0.2f, 0.8f);
     [SerializeField] private Color textColor = Color.white;
-    [SerializeField] private int fontSize = 14;
+    [SerializeField] private int fontSize = 30;
     
     private void Start()
     {
@@ -39,21 +39,7 @@ public class BetaVersionBadge : MonoBehaviour
             backgroundImage.color = backgroundColor;
         }
         
-        // Positionner en bas à droite
-        RectTransform rectTransform = GetComponent<RectTransform>();
-        if (rectTransform != null)
-        {
-            // Ancrage en bas à droite
-            rectTransform.anchorMin = new Vector2(1f, 0f);
-            rectTransform.anchorMax = new Vector2(1f, 0f);
-            rectTransform.pivot = new Vector2(1f, 0f);
-            
-            // Position avec offset depuis le coin
-            rectTransform.anchoredPosition = new Vector2(-10f, 10f);
-            
-            // Taille du badge
-            rectTransform.sizeDelta = new Vector2(120f, 30f);
-        }
+
     }
     
     /// <summary>
