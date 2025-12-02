@@ -35,7 +35,7 @@ public class TutorialManager : MonoBehaviour
     [Header("Final Step UI")]
     [SerializeField] private GameObject finalStepPanel;
     [SerializeField] private TextMeshProUGUI finalStepText;
-    [SerializeField] private UnityEngine.UI.Button returnToMenuButton;
+    [SerializeField] private UnityEngine.UI.Button goToPlaceSceneButton;
     
     [Header("Skip Tutorial UI")]
     [SerializeField] private UnityEngine.UI.Button skipTutorialButton;
@@ -493,10 +493,10 @@ public class TutorialManager : MonoBehaviour
             }
             
             // Setup button
-            if (returnToMenuButton != null)
+            if (goToPlaceSceneButton != null)
             {
-                returnToMenuButton.onClick.RemoveAllListeners();
-                returnToMenuButton.onClick.AddListener(ReturnToMainMenu);
+                goToPlaceSceneButton.onClick.RemoveAllListeners();
+                goToPlaceSceneButton.onClick.AddListener(GoToPlaceScene);
                 Debug.Log("[TutorialManager] Return to menu button configured.");
             }
             else
@@ -539,24 +539,24 @@ public class TutorialManager : MonoBehaviour
         }
         
         // Return to main menu
-        ReturnToMainMenu();
+        GoToPlaceScene();
     }
     
-    private void ReturnToMainMenu()
+    private void GoToPlaceScene()
     {
-        Debug.Log("[TutorialManager] Returning to main menu...");
+        Debug.Log("[TutorialManager] Skiping to fight scene");
         
         // Use SceneLoader if available
         try
         {
-            SceneLoader.Load(SceneLoader.Scene.MainMenu);
+            SceneLoader.Load(SceneLoader.Scene.PlaceObject);
         }
         catch (System.Exception)
         {
             // Fallback: use SceneManager directly
             try
             {
-                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+                UnityEngine.SceneManagement.SceneManager.LoadScene("PlaceObject");
             }
             catch (System.Exception e)
             {
