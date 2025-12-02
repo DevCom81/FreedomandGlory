@@ -556,7 +556,8 @@ public class TutorialManager : MonoBehaviour
             // Setup final text
             if (finalStepText != null)
             {
-                finalStepText.text = "🎉 Fin du tutoriel, à vous de jouer !";
+                string displayText = LocalizationManager.Localize("Tutorial.FinalStep");
+                finalStepText.text = displayText;
                 Debug.Log("[TutorialManager] Final step text set.");
             }
             else
