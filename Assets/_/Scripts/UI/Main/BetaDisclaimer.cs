@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Assets.SimpleLocalization.Scripts;
 
 /// <summary>
 /// Affiche un disclaimer bêta au démarrage de la scène MainMenu.
@@ -18,6 +19,9 @@ public class BetaDisclaimer : MonoBehaviour
     [SerializeField] private bool showOnStart = true;
     [SerializeField] private float fadeInDuration = 0.5f;
     [SerializeField] private float fadeOutDuration = 0.3f;
+    
+    [Header("Localization")]
+    [SerializeField] private string disclaimerLocalizationKey = "BetaDisclaimer_Text";
     
     [Header("Main Menu Reference")]
     [SerializeField] private GameObject mainMenuContent;
@@ -37,6 +41,15 @@ public class BetaDisclaimer : MonoBehaviour
                 canvasGroup = disclaimerPanel.AddComponent<CanvasGroup>();
             }
         }
+        
+        // S'abonner aux changements de langue
+        LocalizationManager.OnLocalizationChanged += UpdateDisclaimerText;
+    }
+    
+    private void OnDestroy()
+    {
+        // Se désabonner des changements de langue
+        LocalizationManager.OnLocalizationChanged -= UpdateDisclaimerText;
     }
     
     private void Start()
@@ -87,13 +100,8 @@ public class BetaDisclaimer : MonoBehaviour
         disclaimerPanel.SetActive(true);
         isShowing = true;
         
-        // Configurer le texte
-        if (disclaimerText != null)
-        {
-            disclaimerText.text = "Ce jeu est une démo et une bêta, le développement est toujours en cours.\n\n" +
-                                  "Vos retours sont super importants pour nous ! Rejoignez notre Discord pour partager bugs et idées.\n\n" +
-                                  "Pour la note Steam, soyez indulgents : on est encore en dev et on améliore le jeu grâce à vous";
-        }
+        // Configurer le texte traduit
+        UpdateDisclaimerText();
         
         // Attendre une frame pour s'assurer que le GameObject est complètement actif
         StartCoroutine(DelayedFadeIn());
@@ -172,6 +180,30 @@ public class BetaDisclaimer : MonoBehaviour
         
         canvasGroup.alpha = 0f;
         HideDisclaimerImmediate();
+    }
+    
+    /// <summary>
+    /// Met à jour le texte du disclaimer avec la traduction actuelle
+    /// </summary>
+    private void UpdateDisclaimerText()
+    {
+        if (disclaimerText != null)
+        {
+            try
+            {
+                // Utiliser le système de traduction
+                string translatedText = LocalizationManager.Localize(disclaimerLocalizationKey);
+                disclaimerText.text = translatedText;
+            }
+            catch (System.Exception e)
+            {
+                // Si la clé n'existe pas, utiliser le texte par défaut
+                Debug.LogWarning($"[BetaDisclaimer] Clé de traduction '{disclaimerLocalizationKey}' introuvable. Utilisation du texte par défaut. Erreur: {e.Message}");
+                disclaimerText.text = "Ce jeu est une démo et une bêta, le développement est toujours en cours.\n\n" +
+                                      "Vos retours sont super importants pour nous ! Rejoignez notre Discord pour partager bugs et idées.\n\n" +
+                                      "Pour la note Steam, soyez indulgents : on est encore en dev et on améliore le jeu grâce à vous";
+            }
+        }
     }
 }
 
