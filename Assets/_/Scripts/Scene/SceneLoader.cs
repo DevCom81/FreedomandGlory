@@ -12,6 +12,7 @@ public static class SceneLoader
         Main,
         MainMenu,
         Narration,
+        Tutorial,
         PlaceObject,
         BattleTest,
         Loading

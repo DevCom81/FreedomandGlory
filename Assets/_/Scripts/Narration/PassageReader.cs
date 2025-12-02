@@ -9,6 +9,8 @@ namespace Narration
 {
     public class PassageReader : MonoBehaviour
     {
+        [SerializeField] SceneLoader.Scene MainMenuScene = SceneLoader.Scene.MainMenu;
+        [SerializeField] SceneLoader.Scene TutorialScene = SceneLoader.Scene.Tutorial;
         private NarrationManager _NarrationManager = null;
         private PassageDisplayer _PassageDisplayer = null;
 
@@ -124,7 +126,7 @@ namespace Narration
                     else
                     {
                         ReadLinks(NarrationManager.CurrentPassage.body);
-                        SceneManager.LoadScene(3); // Open Battle Scene    
+                        SceneLoader.Load(TutorialScene); // Open Tutorial Scene    
                     }
                 }
                 else if (s.Contains("e:End"))
@@ -135,7 +137,7 @@ namespace Narration
                     }
                     else if (NarrationManager.CurrentPassage.PassageID.Equals("MainMenu"))
                     {
-                        SceneManager.LoadScene(1); // Go To Main Menu
+                        SceneLoader.Load(MainMenuScene); // Go To Main Menu
                     }
                 }
             }
