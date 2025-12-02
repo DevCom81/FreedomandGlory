@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
+using Assets.SimpleLocalization.Scripts;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -14,7 +15,10 @@ public class TutorialManager : MonoBehaviour
     {
         [Header("Step Info")]
         public string stepName;
+        [Tooltip("Texte d'instruction direct (utilisé si Localization Key est vide)")]
         public string instruction;
+        [Tooltip("Clé de localisation (prioritaire sur Instruction si remplie)")]
+        public string localizationKey;
         public bool autoValidate = false;
         public float autoValidateDelay = 0f;
 
@@ -70,10 +74,33 @@ public class TutorialManager : MonoBehaviour
             Instance = this;
             DontDestroyOnLoad(gameObject);
             InitializeStepDictionary();
+            
+            // S'abonner aux changements de langue
+            LocalizationManager.OnLocalizationChanged += OnLanguageChanged;
         }
         else
         {
             Destroy(gameObject);
+        }
+    }
+    
+    private void OnDestroy()
+    {
+        // Se désabonner des changements de langue
+        if (Instance == this)
+        {
+            LocalizationManager.OnLocalizationChanged -= OnLanguageChanged;
+        }
+    }
+    
+    /// <summary>
+    /// Appelé quand la langue change - met à jour le texte de l'étape courante
+    /// </summary>
+    private void OnLanguageChanged()
+    {
+        if (tutorialActive && currentStepIndex >= 0 && currentStepIndex < steps.Count)
+        {
+            UpdateInstructionText(currentStepIndex);
         }
     }
 
@@ -242,21 +269,10 @@ public class TutorialManager : MonoBehaviour
         }
 
         string stepName = step.stepName ?? "Unnamed";
-        string instruction = step.instruction ?? "";
-        Debug.Log($"[TutorialManager] Starting step {index + 1}/{steps.Count}: {stepName} - {instruction}");
+        Debug.Log($"[TutorialManager] Starting step {index + 1}/{steps.Count}: {stepName}");
 
-        // Update UI
-        if (instructionText != null)
-        {
-            instructionText.text = instruction;
-            // Ensure text is active and visible
-            instructionText.gameObject.SetActive(true);
-            ShowInstructionText();
-        }
-        else
-        {
-            Debug.LogWarning("[TutorialManager] instructionText is null! Cannot update UI.");
-        }
+        // Update UI with localized text
+        UpdateInstructionText(index);
 
         // Disable previous highlights
         DisableAllHighlights();
@@ -439,6 +455,62 @@ public class TutorialManager : MonoBehaviour
         {
             instructionText.gameObject.SetActive(true);
         }
+    }
+    
+    /// <summary>
+    /// Met à jour le texte d'instruction avec la traduction si disponible
+    /// </summary>
+    private void UpdateInstructionText(int stepIndex)
+    {
+        if (stepIndex < 0 || stepIndex >= steps.Count)
+        {
+            Debug.LogWarning($"[TutorialManager] Invalid step index for UpdateInstructionText: {stepIndex}");
+            return;
+        }
+        
+        TutorialStep step = steps[stepIndex];
+        if (step == null)
+        {
+            Debug.LogWarning($"[TutorialManager] Step at index {stepIndex} is null!");
+            return;
+        }
+        
+        if (instructionText == null)
+        {
+            Debug.LogWarning("[TutorialManager] instructionText is null! Cannot update UI.");
+            return;
+        }
+        
+        string displayText = "";
+        
+        // Priorité à la clé de localisation si elle est définie
+        if (!string.IsNullOrEmpty(step.localizationKey))
+        {
+            try
+            {
+                displayText = LocalizationManager.Localize(step.localizationKey);
+                Debug.Log($"[TutorialManager] Using localized text for step '{step.stepName}' with key '{step.localizationKey}'");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[TutorialManager] Localization key '{step.localizationKey}' not found for step '{step.stepName}'. Using instruction text. Error: {e.Message}");
+                // Fallback sur le texte d'instruction
+                displayText = step.instruction ?? "";
+            }
+        }
+        else
+        {
+            // Utiliser le texte d'instruction direct
+            displayText = step.instruction ?? "";
+            Debug.Log($"[TutorialManager] Using direct instruction text for step '{step.stepName}'");
+        }
+        
+        instructionText.text = displayText;
+        instructionText.gameObject.SetActive(true);
+        ShowInstructionText();
+        
+        string stepName = step.stepName ?? "Unnamed";
+        Debug.Log($"[TutorialManager] Updated instruction text for step '{stepName}': {displayText}");
     }
 
     private void DisableAllHighlights()
