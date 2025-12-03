@@ -5,6 +5,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
 using Assets.SimpleLocalization.Scripts;
+using UnityEngine.Localization;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -488,7 +489,8 @@ public class TutorialManager : MonoBehaviour
         {
             try
             {
-                displayText = LocalizationManager.Localize(step.localizationKey);
+                LocalizedString s = new LocalizedString("Tutorial",step.localizationKey);
+                displayText = s.GetLocalizedString();
                 Debug.Log($"[TutorialManager] Using localized text for step '{step.stepName}' with key '{step.localizationKey}'");
             }
             catch (System.Exception e)
