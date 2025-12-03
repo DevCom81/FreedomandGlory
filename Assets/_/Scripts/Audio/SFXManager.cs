@@ -14,7 +14,7 @@ public class SFXManager : MonoBehaviour
             if (!_Instance)
             {
                 _Instance = new GameObject().AddComponent<SFXManager>();
-                _Instance.name = _Instance.GetType().ToString();
+                _Instance.name = nameof(SFXManager);
                 DontDestroyOnLoad(_Instance.gameObject);
             }
             return _Instance;
@@ -27,7 +27,7 @@ public class SFXManager : MonoBehaviour
         _ = Instance;
     }
 
-    private int poolSize = 16;
+    private const int poolSize = 16;
     private List<AudioSource> audioSources;
     private AudioMixerGroup sfxMixerGroup;
 
@@ -36,16 +36,24 @@ public class SFXManager : MonoBehaviour
 
     private void Awake()
     {
+        // Empêche les doublons
+        if (_Instance != null && _Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        _Instance = this;
         DontDestroyOnLoad(gameObject);
 
         LoadMixerGroup();
 
-        audioSources = new List<AudioSource>(poolSize);
+        // Applique le volume utilisateur si sauvegardé (sinon 1f)
+        UpdateSFXVolume(PlayerPrefs.GetFloat("vol_sfx", 1f));
 
+        audioSources = new List<AudioSource>(poolSize);
         for (int i = 0; i < poolSize; i++)
-        {
             CreateSource();
-        }
     }
 
     private void OnEnable()
@@ -58,6 +66,11 @@ public class SFXManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+
+    // ------------------------
+    // MIXER
+    // ------------------------
+
     private void LoadMixerGroup()
     {
         AudioMixer mixer = Resources.Load<AudioMixer>(mixerPath);
@@ -68,6 +81,19 @@ public class SFXManager : MonoBehaviour
                 sfxMixerGroup = groups[0];
         }
     }
+
+    public void UpdateSFXVolume(float volume)
+    {
+        if (sfxMixerGroup == null) return;
+
+        float v = Mathf.Log10(Mathf.Max(volume, 0.001f)) * 40f;
+        sfxMixerGroup.audioMixer.SetFloat("sfxVolume", v);
+    }
+
+
+    // ------------------------
+    // AUDIO SOURCES (POOL)
+    // ------------------------
 
     private AudioSource CreateSource()
     {
@@ -82,6 +108,21 @@ public class SFXManager : MonoBehaviour
         return src;
     }
 
+    private AudioSource GetAvailableAudioSource()
+    {
+        foreach (var src in audioSources)
+        {
+            if (!src.isPlaying)
+                return src;
+        }
+        return null;
+    }
+
+
+    // ------------------------
+    // PLAY LOGIC
+    // ------------------------
+
     public AudioSource PlaySFX(AudioClip clip, Transform spawnTransform = null, float volume = 1f)
     {
         if (!clip) return null;
@@ -89,7 +130,7 @@ public class SFXManager : MonoBehaviour
         AudioSource src = GetAvailableAudioSource();
         if (!src) return null;
 
-        if (spawnTransform)
+        if (spawnTransform != null)
         {
             src.transform.position = spawnTransform.position;
             src.spatialBlend = 1f;
@@ -103,14 +144,16 @@ public class SFXManager : MonoBehaviour
         src.clip = clip;
         src.volume = Mathf.Clamp01(volume);
         src.Play();
+
         return src;
     }
 
     public AudioSource PlayRandomSFX(List<AudioClip> clips, Transform spawnTransform = null, float volume = 1f)
     {
         if (clips == null || clips.Count == 0) return null;
-        int randomIndex = Random.Range(0, clips.Count);
-        return PlaySFX(clips[randomIndex], spawnTransform, volume);
+
+        int i = Random.Range(0, clips.Count);
+        return PlaySFX(clips[i], spawnTransform, volume);
     }
 
     public void PlaySFXDelayed(AudioClip clip, Transform spawnTransform, float delay, float volume = 1f)
@@ -125,19 +168,14 @@ public class SFXManager : MonoBehaviour
         PlaySFX(clip, spawnTransform, volume);
     }
 
-    private AudioSource GetAvailableAudioSource()
-    {
-        for (int i = 0; i < audioSources.Count; i++)
-        {
-            if (!audioSources[i].isPlaying)
-                return audioSources[i];
-        }
 
-        return null;
-    }
+    // ------------------------
+    // SCENE CHANGE
+    // ------------------------
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // Sécurise et évite les sons fantômes entre scènes sans casser ton pool
         ClearAudioSources();
         StopAllCoroutines();
     }

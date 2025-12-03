@@ -31,10 +31,15 @@ public class MusicManager : MonoBehaviour
     private const string mixerPath = "Audio/MainMixer";
     private const string musicGroupName = "Music";
 
+    private const string PREF_MUSIC_VOL = "music_volume";
+
+    private float currentVolume = 1f;
+
     private void Awake()
     {
         LoadMixerGroup();
         CreateSource();
+        LoadSavedVolume();
     }
 
     private void LoadMixerGroup()
@@ -59,7 +64,18 @@ public class MusicManager : MonoBehaviour
         musicSource.outputAudioMixerGroup = musicMixerGroup;
     }
 
-    public void PlayMusic(AudioClip clip, float volume = 1f, bool loop = true)
+    private void LoadSavedVolume()
+    {
+        currentVolume = PlayerPrefs.GetFloat(PREF_MUSIC_VOL, 1f);
+        ApplyVolume();
+    }
+
+    private void ApplyVolume()
+    {
+        musicSource.volume = currentVolume;
+    }
+
+    public void PlayMusic(AudioClip clip, float volume = -1f, bool loop = true)
     {
         if (clip == null) return;
 
@@ -68,7 +84,11 @@ public class MusicManager : MonoBehaviour
 
         musicSource.clip = clip;
         musicSource.loop = loop;
-        musicSource.volume = Mathf.Clamp01(volume);
+
+        if (volume >= 0)
+            currentVolume = Mathf.Clamp01(volume);
+
+        ApplyVolume();
         musicSource.Play();
     }
 
@@ -83,7 +103,12 @@ public class MusicManager : MonoBehaviour
 
     public void SetVolume(float volume)
     {
-        musicSource.volume = Mathf.Clamp01(volume);
+        currentVolume = Mathf.Clamp01(volume);
+
+        PlayerPrefs.SetFloat(PREF_MUSIC_VOL, currentVolume);
+        PlayerPrefs.Save();
+
+        ApplyVolume();
     }
 
     public bool IsPlaying()
