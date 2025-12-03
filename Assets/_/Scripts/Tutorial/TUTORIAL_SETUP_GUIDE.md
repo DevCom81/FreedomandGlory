@@ -184,7 +184,7 @@ Pour les steps 4 et 6, configurer les UnityEvents :
    - TaskPickupCannonball
    - TaskCanon
 
-## ✅ Vérifications Finales
+sc## ✅ Vérifications Finales
 
 - [ ] TutorialManager a toutes les références assignées
 - [ ] Les 8 steps sont configurées avec les bons noms
