@@ -12,8 +12,6 @@ public class BetaDisclaimer : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private GameObject disclaimerPanel;
-    [SerializeField] private TextMeshProUGUI disclaimerText;
-    [SerializeField] private Image backgroundImage;
     
     [Header("Settings")]
     [SerializeField] private bool showOnStart = true;
@@ -41,15 +39,6 @@ public class BetaDisclaimer : MonoBehaviour
                 canvasGroup = disclaimerPanel.AddComponent<CanvasGroup>();
             }
         }
-        
-        // S'abonner aux changements de langue
-        LocalizationManager.OnLocalizationChanged += UpdateDisclaimerText;
-    }
-    
-    private void OnDestroy()
-    {
-        // Se désabonner des changements de langue
-        LocalizationManager.OnLocalizationChanged -= UpdateDisclaimerText;
     }
     
     private void Start()
@@ -99,9 +88,6 @@ public class BetaDisclaimer : MonoBehaviour
         // S'assurer que le panel est actif avant de démarrer les coroutines
         disclaimerPanel.SetActive(true);
         isShowing = true;
-        
-        // Configurer le texte traduit
-        UpdateDisclaimerText();
         
         // Attendre une frame pour s'assurer que le GameObject est complètement actif
         StartCoroutine(DelayedFadeIn());
@@ -180,30 +166,6 @@ public class BetaDisclaimer : MonoBehaviour
         
         canvasGroup.alpha = 0f;
         HideDisclaimerImmediate();
-    }
-    
-    /// <summary>
-    /// Met à jour le texte du disclaimer avec la traduction actuelle
-    /// </summary>
-    private void UpdateDisclaimerText()
-    {
-        if (disclaimerText != null)
-        {
-            try
-            {
-                // Utiliser le système de traduction
-                string translatedText = LocalizationManager.Localize(disclaimerLocalizationKey);
-                disclaimerText.text = translatedText;
-            }
-            catch (System.Exception e)
-            {
-                // Si la clé n'existe pas, utiliser le texte par défaut
-                Debug.LogWarning($"[BetaDisclaimer] Clé de traduction '{disclaimerLocalizationKey}' introuvable. Utilisation du texte par défaut. Erreur: {e.Message}");
-                disclaimerText.text = "Ce jeu est une démo et une bêta, le développement est toujours en cours.\n\n" +
-                                      "Vos retours sont super importants pour nous ! Rejoignez notre Discord pour partager bugs et idées.\n\n" +
-                                      "Pour la note Steam, soyez indulgents : on est encore en dev et on améliore le jeu grâce à vous";
-            }
-        }
     }
 }
 
