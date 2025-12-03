@@ -44,3 +44,20 @@ public class SoundMixerManager : MonoBehaviour
     }
 
     public void SetMusicVolume(float volume)
+    {
+        SetVolume("musicVolume", volume);
+        PlayerPrefs.SetFloat(MUSIC_KEY, volume);
+    }
+
+    public void SetSFXVolume(float volume)
+    {
+        SetVolume("sfxVolume", volume);
+        PlayerPrefs.SetFloat(SFX_KEY, volume);
+    }
+
+    private void SetVolume(string parameterName, float volume)
+    {
+        if (audioMixer == null) return;
+        audioMixer.SetFloat(parameterName, Mathf.Log10(volume <= 0 ? 0.001f : volume) * 40f);
+    }
+}
