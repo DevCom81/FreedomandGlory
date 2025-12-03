@@ -114,10 +114,11 @@ public class TutorialManager : MonoBehaviour
     {
         if (skipTutorialButtonText != null)
         {
-            string localizedText = LocalizationManager.Localize("Tutorial.SkipTutorial");
-            if (!string.IsNullOrEmpty(localizedText) && localizedText != "Tutorial.SkipTutorial")
+            LocalizedString s = new LocalizedString("Tutorial","Tutorial.SkipTutorial");
+            string displayText = s.GetLocalizedString();
+            if (!string.IsNullOrEmpty(displayText) && displayText != "Tutorial.SkipTutorial")
             {
-                skipTutorialButtonText.text = localizedText;
+                skipTutorialButtonText.text = displayText;
             }
             else
             {
@@ -589,7 +590,8 @@ public class TutorialManager : MonoBehaviour
             // Setup final text
             if (finalStepText != null)
             {
-                string displayText = LocalizationManager.Localize("Tutorial.FinalStep");
+                LocalizedString s = new LocalizedString("Tutorial","Tutorial.FinalStep");
+                string displayText = s.GetLocalizedString();
                 finalStepText.text = displayText;
                 Debug.Log("[TutorialManager] Final step text set.");
             }
