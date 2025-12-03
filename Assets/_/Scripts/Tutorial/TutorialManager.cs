@@ -43,6 +43,7 @@ public class TutorialManager : MonoBehaviour
     
     [Header("Skip Tutorial UI")]
     [SerializeField] private UnityEngine.UI.Button skipTutorialButton;
+    [SerializeField] private TextMeshProUGUI skipTutorialButtonText;
     
     [Header("UI Auto-Hide Settings")]
     [SerializeField] private bool autoHideTextDuringAction = true;
@@ -94,13 +95,34 @@ public class TutorialManager : MonoBehaviour
     }
     
     /// <summary>
-    /// Appelé quand la langue change - met à jour le texte de l'étape courante
+    /// Appelé quand la langue change - met à jour le texte de l'étape courante et du bouton skip
     /// </summary>
     private void OnLanguageChanged()
     {
         if (tutorialActive && currentStepIndex >= 0 && currentStepIndex < steps.Count)
         {
             UpdateInstructionText(currentStepIndex);
+        }
+        UpdateSkipButtonText();
+    }
+    
+    /// <summary>
+    /// Met à jour le texte du bouton Skip avec la traduction
+    /// </summary>
+    private void UpdateSkipButtonText()
+    {
+        if (skipTutorialButtonText != null)
+        {
+            string localizedText = LocalizationManager.Localize("Tutorial.SkipTutorial");
+            if (!string.IsNullOrEmpty(localizedText) && localizedText != "Tutorial.SkipTutorial")
+            {
+                skipTutorialButtonText.text = localizedText;
+            }
+            else
+            {
+                // Fallback si la clé n'est pas trouvée
+                skipTutorialButtonText.text = "Skip Tutorial";
+            }
         }
     }
 
@@ -201,6 +223,15 @@ public class TutorialManager : MonoBehaviour
             skipTutorialButton.onClick.RemoveAllListeners();
             skipTutorialButton.onClick.AddListener(SkipTutorial);
             skipTutorialButton.gameObject.SetActive(true);
+            
+            // Trouver le TextMeshProUGUI du bouton si non assigné
+            if (skipTutorialButtonText == null)
+            {
+                skipTutorialButtonText = skipTutorialButton.GetComponentInChildren<TextMeshProUGUI>();
+            }
+            
+            // Mettre à jour le texte du bouton avec la traduction
+            UpdateSkipButtonText();
             
             // If button is inside TutorialPanel, we need to ensure it can receive clicks
             // Since TutorialPanel has blocksRaycasts = false, we need to either:
