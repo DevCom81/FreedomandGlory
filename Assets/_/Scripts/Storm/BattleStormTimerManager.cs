@@ -20,8 +20,8 @@ public class FloatUnityEvent : UnityEvent<float>
 public class BattleStormTimerManager : MonoBehaviour
 {
     [Header("Timer Settings")]
-    [Tooltip("Durée du timer en secondes")]
-    [SerializeField] private float timerDuration = 120f; // 2 minutes par défaut
+    [Tooltip("Durée du timer en secondes (ex: 120 = 2 minutes, 300 = 5 minutes)")]
+    [SerializeField] private float timerDuration = 120f; // 120 secondes = 2 minutes par défaut
     
     [Tooltip("Temps restant actuel")]
     [SerializeField] private float timeRemaining;
@@ -316,6 +316,11 @@ public class BattleStormTimerManager : MonoBehaviour
                 onTimerTick?.Invoke(timeRemaining);
                 OnTimeRemainingChanged?.Invoke(timeRemaining);
                 
+                if (debugMode && timeRemaining <= 5f)
+                {
+                    Debug.Log($"[BattleStormTimerManager] Temps restant: {timeRemaining:F1}s");
+                }
+                
                 // Mettre à jour les intervalles de spawn si le scaling est activé
                 if (enableDifficultyScaling)
                 {
@@ -333,9 +338,20 @@ public class BattleStormTimerManager : MonoBehaviour
                 // Vérifier la victoire (si le timer arrive à 0)
                 if (timeRemaining <= 0f && !gameEnded)
                 {
+                    if (debugMode)
+                        Debug.Log("[BattleStormTimerManager] Timer arrivé à 0 ! Déclenchement de la victoire...");
                     TriggerVictory();
+                    yield break; // Sortir de la coroutine
                 }
             }
+        }
+        
+        // Si on sort de la boucle et que le timer est à 0 ou moins, déclencher la victoire
+        if (isTimerRunning && timeRemaining <= 0f && !gameEnded)
+        {
+            if (debugMode)
+                Debug.Log("[BattleStormTimerManager] Timer terminé en dehors de la boucle. Déclenchement de la victoire...");
+            TriggerVictory();
         }
     }
     

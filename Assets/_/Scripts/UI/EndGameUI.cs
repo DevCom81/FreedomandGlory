@@ -47,6 +47,10 @@ namespace Fight
                 ContinueButton.onClick.AddListener(OnContinueClicked);
             }
             
+            // S'abonner aux événements de BattleStormTimerManager pour la victoire/défaite par timer
+            BattleStormTimerManager.OnGameVictory += OnTimerVictory;
+            BattleStormTimerManager.OnGameDefeat += OnTimerDefeat;
+            
             // Vérifier immédiatement si un bateau est déjà détruit (HP = 0 ou inondation pleine)
             CheckBoatStatus(BoatSide.Player);
             CheckBoatStatus(BoatSide.Enemy);
@@ -135,6 +139,52 @@ namespace Fight
             }
         }
 
+        /// <summary>
+        /// Appelé quand le joueur gagne via le timer (survit à la tempête).
+        /// </summary>
+        private void OnTimerVictory()
+        {
+            if (_gameEnded) return;
+            
+            _gameEnded = true;
+            WinGamePanel.SetActive(true);
+            Time.timeScale = 0.0f;
+            
+            if (BattleResult != null)
+            {
+                BattleResult.Result = EBattleResult.VICTORY;
+            }
+            
+            // Afficher le texte "cliquez pour sortir"
+            ClickToContinueText.text = "Cliquez pour sortir";
+            ClickToContinueText.gameObject.SetActive(true);
+            
+            Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
+        }
+        
+        /// <summary>
+        /// Appelé quand le joueur perd via le timer (bateau détruit pendant la tempête).
+        /// </summary>
+        private void OnTimerDefeat()
+        {
+            if (_gameEnded) return;
+            
+            _gameEnded = true;
+            LoseGamePanel.SetActive(true);
+            Time.timeScale = 0.0f;
+            
+            if (BattleResult != null)
+            {
+                BattleResult.Result = EBattleResult.DEFEAT;
+            }
+            
+            // Afficher le texte "cliquez pour sortir"
+            ClickToContinueText.text = "Cliquez pour sortir";
+            ClickToContinueText.gameObject.SetActive(true);
+            
+            Debug.Log("[EndGameUI] Défaite ! Le bateau a été détruit pendant la tempête.");
+        }
+        
         private void OnDestroy()
         {
             // Se désabonner des événements
@@ -143,6 +193,10 @@ namespace Fight
                 BoatStateManager.Instance.OnHPChanged -= OnHPChanged;
                 BoatStateManager.Instance.OnWaterChanged -= OnWaterChanged;
             }
+            
+            // Se désabonner des événements de BattleStormTimerManager
+            BattleStormTimerManager.OnGameVictory -= OnTimerVictory;
+            BattleStormTimerManager.OnGameDefeat -= OnTimerDefeat;
             
             if (ContinueButton != null)
             {
