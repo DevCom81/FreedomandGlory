@@ -5,6 +5,7 @@ public class HoverButtonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExit
 {
     [Header("Éléments à activer lors du hover")]
     [SerializeField] private GameObject background;
+    [SerializeField] private GameObject starBackground;
 
     [Header("Audio")]
     [SerializeField] private AudioClip hoverClip;
@@ -15,17 +16,20 @@ public class HoverButtonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExit
     private void Start()
     {
         if (background != null) background.SetActive(false);
+        if (starBackground != null) starBackground.SetActive(false);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (background != null) background.SetActive(true);
+        if (starBackground != null) starBackground.SetActive(true);
         PlayClip(hoverClip, hoverVolume);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         if (background != null) background.SetActive(false);
+        if (starBackground != null) starBackground.SetActive(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
