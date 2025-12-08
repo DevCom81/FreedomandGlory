@@ -32,7 +32,7 @@ public class OutlineSelection : MonoBehaviour
         // Highlight
         if (highlight != null)
         {
-            highlight.gameObject.GetComponent<Outline>().enabled = false;
+            highlight.gameObject.GetComponent<OutlineModel>().enabled = false;
             highlight = null;
         }
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -41,16 +41,16 @@ public class OutlineSelection : MonoBehaviour
             highlight = raycastHit.transform;
             if (highlight.CompareTag("Selectable") && highlight != selection)
             {
-                if (highlight.gameObject.GetComponent<Outline>() != null)
+                if (highlight.gameObject.GetComponent<OutlineModel>() != null)
                 {
-                    highlight.gameObject.GetComponent<Outline>().enabled = true;
+                    highlight.gameObject.GetComponent<OutlineModel>().enabled = true;
                 }
                 else
                 {
-                    Outline outline = highlight.gameObject.AddComponent<Outline>();
+                    OutlineModel outline = highlight.gameObject.AddComponent<OutlineModel>();
                     outline.enabled = true;
-                    highlight.gameObject.GetComponent<Outline>().OutlineColor = Color.magenta;
-                    highlight.gameObject.GetComponent<Outline>().OutlineWidth = 7.0f;
+                    highlight.gameObject.GetComponent<OutlineModel>().OutlineColor = Color.magenta;
+                    highlight.gameObject.GetComponent<OutlineModel>().OutlineWidth = 7.0f;
                 }
             }
             else
@@ -66,17 +66,17 @@ public class OutlineSelection : MonoBehaviour
             {
                 if (selection != null)
                 {
-                    selection.gameObject.GetComponent<Outline>().enabled = false;
+                    selection.gameObject.GetComponent<OutlineModel>().enabled = false;
                 }
                 selection = raycastHit.transform;
-                selection.gameObject.GetComponent<Outline>().enabled = true;
+                selection.gameObject.GetComponent<OutlineModel>().enabled = true;
                 highlight = null;
             }
             else
             {
                 if (selection)
                 {
-                    selection.gameObject.GetComponent<Outline>().enabled = false;
+                    selection.gameObject.GetComponent<OutlineModel>().enabled = false;
                     selection = null;
                 }
             }
