@@ -50,7 +50,6 @@ public class PauseMenu : MonoBehaviour
                 Resume();
             else
                 Pause();
-            Lowpass();
         }
     }
 
@@ -59,6 +58,8 @@ public class PauseMenu : MonoBehaviour
         pause = true;
         Time.timeScale = 0.0f;
         pauseMenu.Show();
+
+        Lowpass();
     }
 
     private void Resume()
@@ -70,6 +71,8 @@ public class PauseMenu : MonoBehaviour
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
         optionsMenu.Hide();
+
+        Lowpass();
     }
 
     private void MainMenu()

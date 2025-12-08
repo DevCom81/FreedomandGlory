@@ -9,7 +9,7 @@ public class MusicManager : MonoBehaviour
     {
         get
         {
-            if (_Instance == null)
+            if (!_Instance)
             {
                 _Instance = new GameObject().AddComponent<MusicManager>();
                 _Instance.name = _Instance.GetType().ToString();

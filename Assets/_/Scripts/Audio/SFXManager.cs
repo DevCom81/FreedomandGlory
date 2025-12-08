@@ -37,8 +37,9 @@ public class SFXManager : MonoBehaviour
     private void Awake()
     {
         // Empêche les doublons
-        if (_Instance != null && _Instance != this)
+        if (_Instance && _Instance != this)
         {
+            Debug.LogError($"SFXManager instance already exists.");
             Destroy(gameObject);
             return;
         }
