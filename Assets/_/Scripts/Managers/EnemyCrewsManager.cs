@@ -197,9 +197,7 @@ namespace Fight
         }
         
         private void InitializeManually()
-        {
-            Debug.LogWarning("[EnemyCrewsManager] Initialisation manuelle...");
-            
+        {            
             if (_timeManager == null)
             {
                 _timeManager = FindAnyObjectByType<TimeManager>();
