@@ -2628,7 +2628,7 @@ GameObject:
   - component: {fileID: 692199228}
   - component: {fileID: 692199227}
   - component: {fileID: 692199225}
-  - component: {fileID: 692199226}
+  - component: {fileID: 692199229}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -2656,13 +2656,21 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Ce jeu est une d\xE9mo et une b\xEAta, le d\xE9veloppement est toujours
-    en cours.\r\n\r\nVos retours sont super importants pour nous ! Rejoignez notre
-    Discord pour partager bugs et id\xE9es.\r\n\r\nPour la note Steam, soyez indulgents
-    : on est encore en dev et on am\xE9liore le jeu gr\xE2ce \xE0 vous"
+  m_text: 'This game is a demo and a beta version, development is still ongoing.
+
+    
+
+    Your
+    feedback is incredibly important to us ! Join our Discord server to share bugs
+    and ideas.
+
+    
+
+    Please be understanding regarding the Steam rating :
+    we''re still in development and we''re improving the game thanks to you.'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 2846cdc9f6abca54f981488fc35db396, type: 2}
-  m_sharedMaterial: {fileID: 5717782521144755526, guid: 2846cdc9f6abca54f981488fc35db396,
+  m_fontAsset: {fileID: 11400000, guid: 9346aaedecc500a45975e04b04cd07cf, type: 2}
+  m_sharedMaterial: {fileID: -7434664623592393505, guid: 9346aaedecc500a45975e04b04cd07cf,
     type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -2687,15 +2695,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 25.9
+  m_fontSizeBase: 30
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 30
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -2731,7 +2739,34 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &692199226
+--- !u!222 &692199227
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 692199224}
+  m_CullTransparentMesh: 1
+--- !u!224 &692199228
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 692199224}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1498882330}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 10, y: 0}
+  m_SizeDelta: {x: -880, y: -880}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &692199229
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2771,33 +2806,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
---- !u!222 &692199227
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 692199224}
-  m_CullTransparentMesh: 1
---- !u!224 &692199228
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 692199224}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1498882330}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.7697, y: -8.5389}
-  m_SizeDelta: {x: 1009.5393, y: 158.7441}
-  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &714710987
 GameObject:
   m_ObjectHideFlags: 0
@@ -5590,7 +5598,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1498882330
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5692,7 +5700,6 @@ MonoBehaviour:
   showOnStart: 1
   fadeInDuration: 0.5
   fadeOutDuration: 0.3
-  disclaimerLocalizationKey: BetaDisclaimer_Text
   mainMenuContent: {fileID: 1353873025}
   hideMainMenuDuringDisclaimer: 0
 --- !u!1 &1519225645

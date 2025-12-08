@@ -15,26 +15,39 @@ public class HoverButtonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private void Start()
     {
-        if (background != null) background.SetActive(false);
-        if (starBackground != null) starBackground.SetActive(false);
+        SetHoverVisual(false);
+    }
+
+    private void OnEnable()
+    {
+        SetHoverVisual(false);
+    }
+
+    private void OnDisable()
+    {
+        SetHoverVisual(false);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (background != null) background.SetActive(true);
-        if (starBackground != null) starBackground.SetActive(true);
+        SetHoverVisual(true);
         PlayClip(hoverClip, hoverVolume);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (background != null) background.SetActive(false);
-        if (starBackground != null) starBackground.SetActive(false);
+        SetHoverVisual(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
         PlayClip(clickClip, clickVolume);
+    }
+
+    private void SetHoverVisual(bool enabled)
+    {
+        if (background != null) background.SetActive(enabled);
+        if (starBackground != null) starBackground.SetActive(enabled);
     }
 
     private void PlayClip(AudioClip clip, float volume)
