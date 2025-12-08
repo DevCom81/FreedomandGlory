@@ -35,7 +35,9 @@ public class Cannon : MonoBehaviour
     [Header("Damage")]
     [SerializeField] private float damage = 1f;
     [SerializeField] private bool isPlayerCannon = true; // Si true, c'est le canon du joueur qui tire sur l'ennemi
-    
+    [Tooltip("Chance qu'un tir crée un incident (feu ou fuite) sur le bateau touché")]
+    [SerializeField] private float incidentChance = 0.3f;
+
     // Propriété publique pour accéder à isPlayerCannon depuis l'extérieur
     public bool IsPlayerCannon => isPlayerCannon;
     
@@ -208,8 +210,6 @@ public class Cannon : MonoBehaviour
         // Déterminer le côté touché
         BoatSide targetSide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
         
-        // Probabilité de créer un incident (40%)
-        float incidentChance = 0.4f;
         float roll = Random.Range(0f, 1f);
         Debug.Log($"[Cannon] Roll pour probabilité d'incident: {roll} (seuil: {incidentChance})");
         
