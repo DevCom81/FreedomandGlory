@@ -17,13 +17,6 @@ namespace Fight
         
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
         
-        // Méthode Initialize pour compatibilité avec GameUI (ne fait plus rien car on utilise BoatStateManager maintenant)
-        public void Initialize(Fight.Boat boatPlayer, Fight.Boat boatEnnemy)
-        {
-            // Cette méthode est conservée pour la compatibilité mais ne fait plus rien
-            // L'initialisation se fait maintenant dans Start() avec BoatStateManager
-        }
-        
         private void Start()
         {
             // S'abonner aux événements de BoatStateManager

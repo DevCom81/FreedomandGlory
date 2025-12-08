@@ -20,7 +20,7 @@ public class SystemGameManager : BaseManager<GameData>
 
         ManagersInstances = GetInstanceManagers();
 
-        GameState = new GameState(this);
+        GameState = new GameState();
 
         foreach (var manager in Managers)
         {
