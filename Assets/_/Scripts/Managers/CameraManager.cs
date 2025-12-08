@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class CameraManager : SystemManager
+public class CameraManager : MonoBehaviour
 {
     public Camera Camera;
 
@@ -39,11 +39,6 @@ public class CameraManager : SystemManager
             bShake = false;
             CameraShake(Length, Intensity, Frequency);
         }
-    }
-
-    public override void Initialize(SystemGameManager gameManager)
-    {
-        base.Initialize(gameManager);
     }
 
     public void MoveCamera(float value)

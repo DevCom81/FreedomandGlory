@@ -65,7 +65,7 @@ namespace Fight
         Cannon  // Tir au canon
     }
 
-    public class EnemyCrewsManager : SystemManager
+    public class EnemyCrewsManager : MonoBehaviour
     {
         [Header("Crew Assignment")]
         [Tooltip("Assignez ici vos CrewSlot avec leurs rôles. Les AIController seront récupérés automatiquement depuis les enfants de ces slots.")]
@@ -152,7 +152,7 @@ namespace Fight
             // Initialisation de secours si Initialize n'a pas été appelé
             if (!_isInitialized)
             {
-                InitializeManually();
+                Initialize();
             }
         }
         
@@ -170,43 +170,8 @@ namespace Fight
             }
         }
         
-        public override void Initialize(SystemGameManager gameManager)
-        {
-            base.Initialize(gameManager);
-            Instance = this;
-            
-            Debug.Log("[EnemyCrewsManager] Initialisation en cours...");
-
-            // Trouver EnemyShip
-            _enemyShip = FindEnemyShip();
-            if (_enemyShip == null)
-            {
-                Debug.LogError("[EnemyCrewsManager] EnemyShip non trouvé !");
-                return;
-            }
-            
-            // Récupérer TimeManager
-            _timeManager = gameManager.GetManager<TimeManager>();
-            if (_timeManager != null)
-            {
-                _timeManager.TimeUpdated += OnTimeUpdated;
-            }
-
-            // Initialiser le système
-            InitializeSystem();
-        }
-        
-        private void InitializeManually()
+        private void Initialize()
         {            
-            if (_timeManager == null)
-            {
-                _timeManager = FindAnyObjectByType<TimeManager>();
-                if (_timeManager != null)
-                {
-                    _timeManager.TimeUpdated += OnTimeUpdated;
-                }
-            }
-            
             if (_enemyShip == null)
             {
                 _enemyShip = FindEnemyShip();
@@ -247,11 +212,6 @@ namespace Fight
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
             #endif
-        }
-        
-        private void OnTimeUpdated(float deltaTime)
-        {
-            // Le planificateur utilise Update() maintenant, mais on garde ça pour compatibilité
         }
         
         /// <summary>

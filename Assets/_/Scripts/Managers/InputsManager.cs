@@ -148,6 +148,5 @@ public class InputManager : SystemManager
         float position = Input.mousePosition.x;
         position = Mathf.Clamp(position, 0, Screen.width);
         position = Mathf.InverseLerp(0, Screen.width, position);
-        GameManager.GetManager<CameraManager>().MoveCamera(position);
     }
 }
