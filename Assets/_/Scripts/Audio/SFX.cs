@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SFX : MonoBehaviour
@@ -10,6 +11,7 @@ public class SFX : MonoBehaviour
     }
 
     [SerializeField] private AudioClip audioClip;
+    [SerializeField] private List<AudioClip> alternateClips;
     [SerializeField][Range(0f, 1f)] private float volume = 1f;
     [SerializeField] private PlayMode playMode;
     [SerializeField] private bool playOnAwake = false;
@@ -47,10 +49,13 @@ public class SFX : MonoBehaviour
     {
         scheduled = false;
 
-        if (!audioClip)
+        if (!audioClip && alternateClips.Count == 0)
             return;
 
-        audioSource = SFXManager.Instance.PlaySFX(audioClip, transform, volume);
+        if (alternateClips.Count == 0)
+            audioSource = SFXManager.Instance.PlaySFX(audioClip, transform, volume);
+        else
+            audioSource = SFXManager.Instance.PlayRandomSFX(alternateClips, transform, volume);
 
         if (playMode == PlayMode.Loop)
             audioSource.loop = true;
