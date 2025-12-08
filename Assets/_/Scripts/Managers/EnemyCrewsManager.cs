@@ -131,7 +131,6 @@ namespace Fight
         //[SerializeField] private bool _debugInitialized = false;
         
         private GameObject _enemyShip;
-        private TimeManager _timeManager;
         private bool _isInitialized = false;
 
         /// <summary>
