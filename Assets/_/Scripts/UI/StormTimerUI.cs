@@ -8,7 +8,7 @@ public class StormTimerUI_Simple : MonoBehaviour
 
     private void Start()
     {
-        timerManager = FindObjectOfType<BattleStormTimerManager>();
+        timerManager = FindAnyObjectByType<BattleStormTimerManager>();
 
         if (timerManager == null)
         {

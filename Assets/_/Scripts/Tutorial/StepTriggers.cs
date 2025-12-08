@@ -19,7 +19,7 @@ public class StepTriggers : MonoBehaviour
     public void OnCrewSelected()
     {
         Debug.Log("[StepTriggers] OnCrewSelected called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("SelectCrew");
@@ -29,7 +29,7 @@ public class StepTriggers : MonoBehaviour
     public void OnCrewMoved()
     {
         Debug.Log("[StepTriggers] OnCrewMoved called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("MoveCrew");
@@ -39,7 +39,7 @@ public class StepTriggers : MonoBehaviour
     public void OnPlankPicked()
     {
         Debug.Log("[StepTriggers] OnPlankPicked called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("PickupPlank");
@@ -49,7 +49,7 @@ public class StepTriggers : MonoBehaviour
     public void OnLeakRepaired()
     {
         Debug.Log("[StepTriggers] OnLeakRepaired called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("RepairLeak");
@@ -59,7 +59,7 @@ public class StepTriggers : MonoBehaviour
     public void OnWaterBucketPicked()
     {
         Debug.Log("[StepTriggers] OnWaterBucketPicked called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("PickupWater");
@@ -69,7 +69,7 @@ public class StepTriggers : MonoBehaviour
     public void OnFireExtinguished()
     {
         Debug.Log("[StepTriggers] OnFireExtinguished called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("ExtinguishFire");
@@ -79,7 +79,7 @@ public class StepTriggers : MonoBehaviour
     public void OnCannonballPicked()
     {
         Debug.Log("[StepTriggers] OnCannonballPicked called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("PickupCannonball");
@@ -89,7 +89,7 @@ public class StepTriggers : MonoBehaviour
     public void OnCannonFired()
     {
         Debug.Log("[StepTriggers] OnCannonFired called");
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null)
         {
             tutorialManager.TryValidateStep("FireCannon");

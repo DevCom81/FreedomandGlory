@@ -13,8 +13,6 @@ namespace Fight
         public CrewComponent CrewAssigned { get; set; }
         public SystemGameManager SystemGameManager { get; private set; }
         public Boat BoatOponent { get; private set; }
-        private bool _hasReducedFloodForThisInteraction = false;
-
 
         public virtual void Initialize(Task task, Second second, SystemGameManager gameManager, Boat boat)
         {
@@ -108,7 +106,6 @@ namespace Fight
             {
                 // Pour la TaskPump, on permet plusieurs réductions pendant le combat
                 // Le flag est réinitialisé à chaque démarrage de tâche (nouveau système)
-                _hasReducedFloodForThisInteraction = false;
                 
                 if (SystemGameManager != null && SystemGameManager.GameState != null)
                 {
@@ -217,7 +214,6 @@ namespace Fight
                 CrewAssigned = null;
             }
             // Réinitialise le flag pour permettre une nouvelle réduction lors de la prochaine interaction
-            _hasReducedFloodForThisInteraction = false;
         }
 
         public void LookAtAnchor()

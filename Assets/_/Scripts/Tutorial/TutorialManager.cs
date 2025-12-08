@@ -535,7 +535,7 @@ public class TutorialManager : MonoBehaviour
 
     private void DisableAllHighlights()
     {
-        HighlightTarget[] allHighlights = FindObjectsOfType<HighlightTarget>();
+        HighlightTarget[] allHighlights = FindObjectsByType<HighlightTarget>(FindObjectsSortMode.None);
         foreach (var highlight in allHighlights)
         {
             highlight.DisableHighlight();
@@ -705,7 +705,7 @@ public class TutorialManager : MonoBehaviour
         {
             case "RepairLeak":
                 // Find the most recent leak
-                Leak[] leaks = FindObjectsOfType<Leak>();
+                Leak[] leaks = FindObjectsByType<Leak>(FindObjectsSortMode.None);
                 if (leaks.Length > 0)
                 {
                     // Return the first active leak
@@ -721,7 +721,7 @@ public class TutorialManager : MonoBehaviour
                 
             case "ExtinguishFire":
                 // Find the most recent fire
-                Fire[] fires = FindObjectsOfType<Fire>();
+                Fire[] fires = FindObjectsByType<Fire>(FindObjectsSortMode.None);
                 if (fires.Length > 0)
                 {
                     // Return the first active fire

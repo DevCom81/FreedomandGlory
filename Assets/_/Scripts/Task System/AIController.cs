@@ -13,9 +13,9 @@ public class AIController : MonoBehaviour
 
     [Header("Team Affiliation")]
     [Tooltip("Indique si ce membre d'équipage appartient au joueur ou à l'ennemi.")]
-    [SerializeField] private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
     
-    public TeamAffiliation TeamAffiliation => teamAffiliation;
+    public BoatSide TeamAffiliation => teamAffiliation;
 
     [Header("Navigation")]
     private NavMeshAgent agent;
@@ -50,7 +50,7 @@ public class AIController : MonoBehaviour
     /// Met à jour le TeamAffiliation et synchronise l'inventaire.
     /// Appelé par EnemyCrewsManager pour configurer les crews ennemis.
     /// </summary>
-    public void UpdateTeamAffiliation(TeamAffiliation newAffiliation)
+    public void UpdateTeamAffiliation(BoatSide newAffiliation)
     {
         if (teamAffiliation == newAffiliation) return;
         
@@ -128,7 +128,7 @@ public class AIController : MonoBehaviour
         characterSFX?.PlayFootstepSFX();
         
         // Tutorial trigger - only for player crew movement without task target
-        if (!_hasTaskTarget && TeamAffiliation == TeamAffiliation.Player && StepTriggers.Instance != null)
+        if (!_hasTaskTarget && TeamAffiliation == BoatSide.Player && StepTriggers.Instance != null)
         {
             StepTriggers.Instance.OnCrewMoved();
         }
@@ -199,7 +199,7 @@ public class AIController : MonoBehaviour
         isOccupied = true;
         
         // Hide tutorial text during action
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.HideInstructionTextTemporarily();
@@ -293,7 +293,7 @@ public class AIController : MonoBehaviour
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue (pour valider l'intention du joueur)
                 // Only trigger if tutorial is active
-                TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+                TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
                 if (StepTriggers.Instance != null && tutorialManager != null && tutorialManager.TutorialActive)
                 {
                     int currentStep = tutorialManager.GetCurrentStepIndex();

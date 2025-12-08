@@ -31,14 +31,14 @@ public static class SceneLoader
             return;
         }
 
-        isLoading = true;
+        //isLoading = true;
 
-        onLoaderCallback = () =>
-        {
-            SceneManager.LoadScene(scene.ToString());
-        };
+        //onLoaderCallback = () =>
+        //{
+        //    SceneManager.LoadScene(scene.ToString());
+        //};
 
-        SceneManager.LoadScene(Scene.Loading.ToString());
+        //SceneManager.LoadScene(Scene.Loading.ToString());
     }
 
     public static void LoaderCallback()

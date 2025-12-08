@@ -17,7 +17,7 @@ public class CrewSlot : MonoBehaviour
 
     [Header("Team Affiliation")]
     [Tooltip("Indique si ce slot d'équipage appartient au joueur ou à l'ennemi.")]
-    public TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    public BoatSide teamAffiliation = BoatSide.Player;
 
 #if UNITY_EDITOR
     private bool _pendingRefresh = false;

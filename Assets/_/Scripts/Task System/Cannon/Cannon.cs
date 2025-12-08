@@ -229,7 +229,7 @@ public class Cannon : MonoBehaviour
         if (createFire)
         {
             // Trouver le FireSpawner correspondant au côté touché
-            FireSpawner[] spawners = FindObjectsOfType<FireSpawner>();
+            FireSpawner[] spawners = FindObjectsByType<FireSpawner>(FindObjectsSortMode.None);
             Debug.Log($"[Cannon] FireSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)
@@ -255,7 +255,7 @@ public class Cannon : MonoBehaviour
         else
         {
             // Trouver le LeakSpawner correspondant au côté touché
-            LeakSpawner[] spawners = FindObjectsOfType<LeakSpawner>();
+            LeakSpawner[] spawners = FindObjectsByType<LeakSpawner>(FindObjectsSortMode.None);
             Debug.Log($"[Cannon] LeakSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)

@@ -15,10 +15,10 @@ public class CharacterInventory
     private const string RESOURCE_UI_PATH = "UI/CharacterResourceUI";
 
     // Team affiliation for this inventory (determines which resource pool to use)
-    private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    private BoatSide teamAffiliation = BoatSide.Player;
 
     // Initializes the character's resource UI
-    public void Initialize(Transform transform, TeamAffiliation team = TeamAffiliation.Player)
+    public void Initialize(Transform transform, BoatSide team = BoatSide.Player)
     {
         teamAffiliation = team;
         CharacterResourceUI ui = GameObject.Instantiate(Resources.Load<CharacterResourceUI>(RESOURCE_UI_PATH), transform);
@@ -29,7 +29,7 @@ public class CharacterInventory
     /// Met à jour le TeamAffiliation de l'inventaire.
     /// Utile lorsque le TeamAffiliation est configuré après l'initialisation.
     /// </summary>
-    public void UpdateTeamAffiliation(TeamAffiliation newTeam)
+    public void UpdateTeamAffiliation(BoatSide newTeam)
     {
         // Si on change d'équipe et qu'on a une ressource en main, la retourner à la bonne pool
         if (heldType != ResourceType.None && teamAffiliation != newTeam)

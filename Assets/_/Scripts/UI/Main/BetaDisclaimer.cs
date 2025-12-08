@@ -18,8 +18,8 @@ public class BetaDisclaimer : MonoBehaviour
     [SerializeField] private float fadeInDuration = 0.5f;
     [SerializeField] private float fadeOutDuration = 0.3f;
     
-    [Header("Localization")]
-    [SerializeField] private string disclaimerLocalizationKey = "BetaDisclaimer_Text";
+    //[Header("Localization")]
+    //[SerializeField] private string disclaimerLocalizationKey = "BetaDisclaimer_Text";
     
     [Header("Main Menu Reference")]
     [SerializeField] private GameObject mainMenuContent;

@@ -47,12 +47,12 @@ public class ResourceManager : MonoBehaviour
     }
 
     // Tries to take a resource of the specified type from the boat's stock
-    public bool TryTake(ResourceType type, TeamAffiliation team = TeamAffiliation.Player)
+    public bool TryTake(ResourceType type, BoatSide team = BoatSide.Player)
     {
         switch (type)
         {
             case ResourceType.Cannonball:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                 {
                     if (boatCannonballs <= 0) return false;
                     boatCannonballs--;
@@ -64,7 +64,7 @@ public class ResourceManager : MonoBehaviour
                 }
                 return true;
             case ResourceType.Plank:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                 {
                     if (boatPlanks <= 0) return false;
                     boatPlanks--;
@@ -76,7 +76,7 @@ public class ResourceManager : MonoBehaviour
                 }
                 return true;
             case ResourceType.WaterBucket:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                 {
                     if (boatWaterBuckets <= 0) return false;
                     boatWaterBuckets--;
@@ -92,24 +92,24 @@ public class ResourceManager : MonoBehaviour
     }
 
     // Returns a resource of the specified type back to the boat's stock
-    public void Return(ResourceType type, TeamAffiliation team = TeamAffiliation.Player)
+    public void Return(ResourceType type, BoatSide team = BoatSide.Player)
     {
         switch (type)
         {
             case ResourceType.Cannonball:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                     boatCannonballs++;
                 else
                     enemyBoatCannonballs++;
                 break;
             case ResourceType.Plank:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                     boatPlanks++;
                 else
                     enemyBoatPlanks++;
                 break;
             case ResourceType.WaterBucket:
-                if (team == TeamAffiliation.Player)
+                if (team == BoatSide.Player)
                     AddWaterBuckets(1);
                 else
                     AddEnemyWaterBuckets(1);
@@ -158,11 +158,11 @@ public class ResourceManager : MonoBehaviour
     }
 
     // Add water ressource to the water stock for the pump (Player)
-    public void AddWaterBuckets(int amount, TeamAffiliation team = TeamAffiliation.Player)
+    public void AddWaterBuckets(int amount, BoatSide team = BoatSide.Player)
     {
         if (amount <= 0) return;
 
-        if (team == TeamAffiliation.Player)
+        if (team == BoatSide.Player)
         {
             boatWaterBuckets = Mathf.Min(maxWaterBuckets, boatWaterBuckets + amount);
         }

@@ -23,7 +23,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         Vector3 spawnPos = spawnParent != null ? spawnParent.TransformPoint(leakSpawnPosition) : leakSpawnPosition;
         
         // Try to use LeakSpawner if available (preferred method)
-        LeakSpawner[] spawners = FindObjectsOfType<LeakSpawner>();
+        LeakSpawner[] spawners = FindObjectsByType<LeakSpawner>(FindObjectsSortMode.None);
         LeakSpawner playerSpawner = System.Array.Find(spawners, s => s != null && s.Side == BoatSide.Player);
         
         if (playerSpawner != null)
@@ -63,7 +63,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         Debug.Log($"[TutorialIncidentHelper] Leak spawned at {spawnPos}");
         
         // Update tutorial highlight target if tutorial is active
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
@@ -76,7 +76,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         yield return null;
         
         // Find the most recent leak on the player side
-        Leak[] leaks = FindObjectsOfType<Leak>();
+        Leak[] leaks = FindObjectsByType<Leak>(FindObjectsSortMode.None);
         Leak playerLeak = null;
         
         foreach (var leak in leaks)
@@ -98,7 +98,7 @@ public class TutorialIncidentHelper : MonoBehaviour
             currentLeak = playerLeak.gameObject;
             
             // Update tutorial highlight target if tutorial is active
-            TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
             if (tutorialManager != null && tutorialManager.TutorialActive)
             {
                 tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
@@ -116,7 +116,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         Vector3 spawnPos = spawnParent != null ? spawnParent.TransformPoint(fireSpawnPosition) : fireSpawnPosition;
         
         // Try to use FireSpawner if available (preferred method)
-        FireSpawner[] spawners = FindObjectsOfType<FireSpawner>();
+        FireSpawner[] spawners = FindObjectsByType<FireSpawner>(FindObjectsSortMode.None);
         FireSpawner playerSpawner = System.Array.Find(spawners, s => s != null && s.Side == BoatSide.Player);
         
         if (playerSpawner != null)
@@ -156,7 +156,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         Debug.Log($"[TutorialIncidentHelper] Fire spawned at {spawnPos}");
         
         // Update tutorial highlight target if tutorial is active
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);
@@ -169,7 +169,7 @@ public class TutorialIncidentHelper : MonoBehaviour
         yield return null;
         
         // Find the most recent fire on the player side
-        Fire[] fires = FindObjectsOfType<Fire>();
+        Fire[] fires = FindObjectsByType<Fire>(FindObjectsSortMode.None);
         Fire playerFire = null;
         
         foreach (var fire in fires)
@@ -191,7 +191,7 @@ public class TutorialIncidentHelper : MonoBehaviour
             currentFire = playerFire.gameObject;
             
             // Update tutorial highlight target if tutorial is active
-            TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
             if (tutorialManager != null && tutorialManager.TutorialActive)
             {
                 tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);

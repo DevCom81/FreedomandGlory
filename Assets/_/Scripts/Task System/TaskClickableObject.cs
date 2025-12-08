@@ -15,9 +15,9 @@ public class TaskClickableObject : MonoBehaviour
 
     [Header("Team Affiliation")]
     [Tooltip("Indique si cette tâche/objet cliquable appartient au joueur ou à l'ennemi.")]
-    [SerializeField] private TeamAffiliation teamAffiliation = TeamAffiliation.Player;
+    [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
     
-    public TeamAffiliation TeamAffiliation => teamAffiliation;
+    public BoatSide TeamAffiliation => teamAffiliation;
 
     [Header("Hover")]
     [SerializeField] private GameObject hoverSphere;
@@ -67,7 +67,7 @@ public class TaskClickableObject : MonoBehaviour
     public void OnClick()
     {
         // Hide tutorial text when clicking on a task
-        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.HideInstructionTextTemporarily();

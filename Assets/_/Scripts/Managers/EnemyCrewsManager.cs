@@ -128,7 +128,7 @@ namespace Fight
         [Header("Debug Info")]
         [SerializeField] private int _debugCrewsCount = 0;
         [SerializeField] private int _debugCannonsCount = 0;
-        [SerializeField] private bool _debugInitialized = false;
+        //[SerializeField] private bool _debugInitialized = false;
         
         private GameObject _enemyShip;
         private TimeManager _timeManager;
@@ -235,7 +235,7 @@ namespace Fight
             // Mettre à jour les champs de debug
             _debugCrewsCount = _crewRoles.Count;
             _debugCannonsCount = GetActiveCannons().Length;
-            _debugInitialized = true;
+            //_debugInitialized = true;
             _isInitialized = true;
             
             Debug.Log($"[EnemyCrewsManager] === INITIALISATION TERMINÉE ===\n" +
@@ -348,9 +348,9 @@ namespace Fight
                 if (taskClickable.action != ObjectAction.ExtinguishFire) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (taskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                if (taskClickable.TeamAffiliation != BoatSide.Enemy)
                 {
-                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
                 // Trouver un crew disponible avec rôle Fire
@@ -373,9 +373,9 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
                     {
-                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -418,9 +418,9 @@ namespace Fight
                 if (taskClickable.action != ObjectAction.RepairShip) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (taskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                if (taskClickable.TeamAffiliation != BoatSide.Enemy)
                 {
-                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
                 // Trouver un crew disponible avec rôle Leak
@@ -443,9 +443,9 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
                     {
-                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -487,9 +487,9 @@ namespace Fight
                 if (cannonTaskClickable.isOccupied) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (cannonTaskClickable.TeamAffiliation != TeamAffiliation.Enemy)
+                if (cannonTaskClickable.TeamAffiliation != BoatSide.Enemy)
                 {
-                    SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, BoatSide.Enemy);
                 }
                 
                 // Trouver un crew disponible avec rôle Cannon
@@ -512,9 +512,9 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != TeamAffiliation.Enemy)
+                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
                     {
-                        SetTeamAffiliationOnTaskClickableObject(pickupTask, TeamAffiliation.Enemy);
+                        SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
                     
                     if (pickupTask != null && !pickupTask.isOccupied)
@@ -769,16 +769,16 @@ namespace Fight
                     if (!IsChildOfEnemyShip(crewSlotRole.slot.transform)) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
-                    SetTeamAffiliationOnCrewSlot(crewSlotRole.slot, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnCrewSlot(crewSlotRole.slot, BoatSide.Enemy);
                     
                     AIController crew = crewSlotRole.slot.GetComponentInChildren<AIController>(true);
                     if (crew == null) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
-                    SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnAIController(crew, BoatSide.Enemy);
                     
                     // Mettre à jour l'inventaire avec le bon TeamAffiliation
-                    UpdateAIControllerInventory(crew, TeamAffiliation.Enemy);
+                    UpdateAIControllerInventory(crew, BoatSide.Enemy);
                     
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = crewSlotRole.role;
@@ -802,16 +802,16 @@ namespace Fight
                     if (slot == null) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
-                    SetTeamAffiliationOnCrewSlot(slot, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnCrewSlot(slot, BoatSide.Enemy);
                     
                     AIController crew = slot.GetComponentInChildren<AIController>(true);
                     if (crew == null) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
-                    SetTeamAffiliationOnAIController(crew, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnAIController(crew, BoatSide.Enemy);
                     
                     // Mettre à jour l'inventaire avec le bon TeamAffiliation
-                    UpdateAIControllerInventory(crew, TeamAffiliation.Enemy);
+                    UpdateAIControllerInventory(crew, BoatSide.Enemy);
                     
                     DisableCrewSelection(crew);
                     _crewRoles[crew] = defaultRoles[i];
@@ -868,7 +868,7 @@ namespace Fight
             // Configurer automatiquement TeamAffiliation.Enemy sur PickupWaterTask
             if (PickupWaterTask != null)
             {
-                SetTeamAffiliationOnTaskClickableObject(PickupWaterTask, TeamAffiliation.Enemy);
+                SetTeamAffiliationOnTaskClickableObject(PickupWaterTask, BoatSide.Enemy);
             }
             
             if (PickupPlankTask == null)
@@ -881,7 +881,7 @@ namespace Fight
             // Configurer automatiquement TeamAffiliation.Enemy sur PickupPlankTask
             if (PickupPlankTask != null)
             {
-                SetTeamAffiliationOnTaskClickableObject(PickupPlankTask, TeamAffiliation.Enemy);
+                SetTeamAffiliationOnTaskClickableObject(PickupPlankTask, BoatSide.Enemy);
             }
             
             if (PickupCannonballTask == null)
@@ -894,7 +894,7 @@ namespace Fight
             // Configurer automatiquement TeamAffiliation.Enemy sur PickupCannonballTask
             if (PickupCannonballTask != null)
             {
-                SetTeamAffiliationOnTaskClickableObject(PickupCannonballTask, TeamAffiliation.Enemy);
+                SetTeamAffiliationOnTaskClickableObject(PickupCannonballTask, BoatSide.Enemy);
             }
         }
         
@@ -956,7 +956,7 @@ namespace Fight
                 if (cannon != null && taskClickable != null && taskClickable.action == ObjectAction.LoadCannon)
                 {
                     // Configurer automatiquement TeamAffiliation.Enemy sur le TaskClickableObject du canon
-                    SetTeamAffiliationOnTaskClickableObject(taskClickable, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                     
                     // Créer une nouvelle entrée de canon active par défaut
                     enemyCannons.Add(new CannonEntry
@@ -1058,7 +1058,7 @@ namespace Fight
         /// <summary>
         /// Configure automatiquement TeamAffiliation sur un AIController et met à jour son inventaire.
         /// </summary>
-        private void SetTeamAffiliationOnAIController(AIController aiController, TeamAffiliation affiliation)
+        private void SetTeamAffiliationOnAIController(AIController aiController, BoatSide affiliation)
         {
             if (aiController == null) return;
             
@@ -1093,7 +1093,7 @@ namespace Fight
         /// <summary>
         /// Met à jour l'inventaire d'un AIController avec le bon TeamAffiliation.
         /// </summary>
-        private void UpdateAIControllerInventory(AIController aiController, TeamAffiliation affiliation)
+        private void UpdateAIControllerInventory(AIController aiController, BoatSide affiliation)
         {
             if (aiController == null) return;
             
@@ -1123,7 +1123,7 @@ namespace Fight
         /// <summary>
         /// Configure automatiquement TeamAffiliation sur un CrewSlot en utilisant la réflexion pour accéder au champ public.
         /// </summary>
-        private void SetTeamAffiliationOnCrewSlot(CrewSlot crewSlot, TeamAffiliation affiliation)
+        private void SetTeamAffiliationOnCrewSlot(CrewSlot crewSlot, BoatSide affiliation)
         {
             if (crewSlot == null) return;
             
@@ -1138,7 +1138,7 @@ namespace Fight
         /// <summary>
         /// Configure automatiquement TeamAffiliation sur un TaskClickableObject en utilisant la réflexion pour accéder au champ privé.
         /// </summary>
-        private void SetTeamAffiliationOnTaskClickableObject(TaskClickableObject taskClickable, TeamAffiliation affiliation)
+        private void SetTeamAffiliationOnTaskClickableObject(TaskClickableObject taskClickable, BoatSide affiliation)
         {
             if (taskClickable == null) return;
             
@@ -1179,9 +1179,9 @@ namespace Fight
             int configuredCount = 0;
             foreach (var task in enemyShipTasks)
             {
-                if (task != null && task.TeamAffiliation != TeamAffiliation.Enemy)
+                if (task != null && task.TeamAffiliation != BoatSide.Enemy)
                 {
-                    SetTeamAffiliationOnTaskClickableObject(task, TeamAffiliation.Enemy);
+                    SetTeamAffiliationOnTaskClickableObject(task, BoatSide.Enemy);
                     configuredCount++;
                 }
             }

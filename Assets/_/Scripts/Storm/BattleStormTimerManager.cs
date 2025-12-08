@@ -112,7 +112,7 @@ public class BattleStormTimerManager : MonoBehaviour
         // IMPORTANT: Filtrer par BoatSide.Player pour éviter de prendre le spawner ennemi
         if (leakSpawner == null)
         {
-            LeakSpawner[] allLeakSpawners = FindObjectsOfType<LeakSpawner>();
+            LeakSpawner[] allLeakSpawners = FindObjectsByType<LeakSpawner>(FindObjectsSortMode.None);
             leakSpawner = System.Array.Find(allLeakSpawners, s => s != null && s.Side == BoatSide.Player);
             
             if (leakSpawner == null)
@@ -132,7 +132,7 @@ public class BattleStormTimerManager : MonoBehaviour
         
         if (fireSpawner == null)
         {
-            FireSpawner[] allFireSpawners = FindObjectsOfType<FireSpawner>();
+            FireSpawner[] allFireSpawners = FindObjectsByType<FireSpawner>(FindObjectsSortMode.None);
             fireSpawner = System.Array.Find(allFireSpawners, s => s != null && s.Side == BoatSide.Player);
             
             if (fireSpawner == null)
