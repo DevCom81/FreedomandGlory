@@ -202,7 +202,7 @@ namespace Fight
             
             if (_timeManager == null)
             {
-                _timeManager = FindObjectOfType<TimeManager>();
+                _timeManager = FindAnyObjectByType<TimeManager>();
                 if (_timeManager != null)
                 {
                     _timeManager.TimeUpdated += OnTimeUpdated;
@@ -331,7 +331,7 @@ namespace Fight
             if (availableCrews == null || availableCrews.Length == 0) return;
             
             // Trouver tous les feux actifs du côté ennemi
-            var activeFires = FindObjectsOfType<Fire>(true)
+            var activeFires = FindObjectsByType<Fire>(FindObjectsSortMode.None)
                 .Where(f => f != null && 
                            f.gameObject.activeInHierarchy && 
                            f.Side == BoatSide.Enemy &&
@@ -401,7 +401,7 @@ namespace Fight
             if (availableCrews == null || availableCrews.Length == 0) return;
             
             // Trouver toutes les fuites actives du côté ennemi
-            var activeLeaks = FindObjectsOfType<Leak>(true)
+            var activeLeaks = FindObjectsByType<Leak>(FindObjectsSortMode.None)
                 .Where(l => l != null && 
                            l.gameObject.activeInHierarchy && 
                            l.Side == BoatSide.Enemy &&
@@ -723,7 +723,7 @@ namespace Fight
             found = GameObject.Find("Enemy Ship");
             if (found != null) return found;
             
-            var allObjects = FindObjectsOfType<GameObject>(true);
+            var allObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
             found = allObjects.FirstOrDefault(obj => 
                 obj.name.Contains("EnemyShip") || 
                 obj.name.Contains("Enemy Ship") ||
@@ -789,7 +789,7 @@ namespace Fight
             // Si aucun crew trouvé, chercher automatiquement
             if (foundCrews.Count == 0 && _enemyShip != null)
             {
-                CrewSlot[] allCrewSlots = FindObjectsOfType<CrewSlot>(true);
+                CrewSlot[] allCrewSlots = FindObjectsByType<CrewSlot>(FindObjectsSortMode.None);
                 var enemyCrewSlots = allCrewSlots.Where(slot => 
                     slot != null && IsChildOfEnemyShip(slot.transform))
                     .ToArray();
@@ -853,7 +853,7 @@ namespace Fight
             if (_enemyShip == null) _enemyShip = FindEnemyShip();
             if (_enemyShip == null) return;
             
-            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            var allTasks = FindObjectsByType<TaskClickableObject>(FindObjectsSortMode.None);
             var enemyShipTasks = allTasks.Where(t => 
                 t != null && IsChildOfEnemyShip(t.transform))
                 .ToList();
@@ -918,7 +918,7 @@ namespace Fight
         
         private TaskClickableObject FindPickupTaskByName(params string[] names)
         {
-            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            var allTasks = FindObjectsByType<TaskClickableObject>(FindObjectsSortMode.None);
             
             foreach (var name in names)
             {
@@ -939,7 +939,7 @@ namespace Fight
         {
             List<CannonEntry> enemyCannons = new List<CannonEntry>();
             
-            var allGameObjects = FindObjectsOfType<GameObject>(true);
+            var allGameObjects = FindObjectsByType<GameObject>(FindObjectsSortMode.None);
             var taskCanonObjects = allGameObjects.Where(go => 
                 go != null && 
                 (go.name == "TaskCanon" || go.name.Contains("TaskCanon")))
@@ -1171,7 +1171,7 @@ namespace Fight
                 return;
             }
             
-            var allTasks = FindObjectsOfType<TaskClickableObject>(true);
+            var allTasks = FindObjectsByType<TaskClickableObject>(FindObjectsSortMode.None);
             var enemyShipTasks = allTasks.Where(t => 
                 t != null && IsChildOfEnemyShip(t.transform))
                 .ToList();
