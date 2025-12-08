@@ -236,11 +236,11 @@ public class AIController : MonoBehaviour
     // Performs the action associated with the current object
     private void PerformAction()
     {
-        // Capture local pour �viter les courses si currentObject change pendant l'ex�cution
+        // Capture local pour eviter les courses si currentObject change pendant l'execution
         var obj = currentObject;
 
-        // Idempotence et garde stricte si l'objet est d�j� nul ou d�truit
-        if (obj == null)
+        // Idempotence et garde stricte si l'objet est deja nul ou detruit
+        if (!obj)
         {
             isOccupied = false;
             crewAnimation?.SwitchToIdle();
@@ -249,27 +249,24 @@ public class AIController : MonoBehaviour
             return;
         }
 
-        // D�sabonner en s�curit�
+        // Desabonner en securite
         obj.OnTaskEnd -= PerformAction;
 
-        isOccupied = false;
-        crewAnimation?.SwitchToIdle();
-
-        // Ex�cuter l'action tant que l'objet est valide
+        // Executer l'action tant que l objet est valide
         switch (obj.action)
         {
             case ObjectAction.PickCannonball:
                 bool acquiredCannonball = inventory.Acquire(ResourceType.Cannonball);
                 if (acquiredCannonball)
                 {
-                    Debug.Log(name + " prend un boulet.");
+                    //Debug.Log(name + " prend un boulet.");
                 }
                 else
                 {
                     Debug.LogWarning(name + " n'a pas pu prendre un boulet (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance != null)
+                if (StepTriggers.Instance)
                 {
                     StepTriggers.Instance.OnCannonballPicked();
                 }
@@ -278,9 +275,9 @@ public class AIController : MonoBehaviour
             case ObjectAction.LoadCannon:
                 if (inventory.Use(ResourceType.Cannonball))
                 {
-                    Debug.Log(name + " charge un canon.");
+                    //Debug.Log(name + " charge un canon.");
                     var cannon = obj.GetComponent<Cannon>();
-                    if (cannon != null) cannon.Fire();
+                    if (cannon) cannon.Fire();
                 }
                 break;
 
@@ -288,7 +285,7 @@ public class AIController : MonoBehaviour
                 bool acquired = inventory.Acquire(ResourceType.Plank);
                 if (acquired)
                 {
-                    Debug.Log($"[AIController] {name} prend une planche.");
+                    //Debug.Log($"[AIController] {name} prend une planche.");
                 }
                 else
                 {
@@ -313,7 +310,7 @@ public class AIController : MonoBehaviour
                     if (leak != null)
                     {
                         leak.Repair();
-                        Debug.Log(name + " r�pare une fuite.");
+                        //Debug.Log(name + " repare une fuite.");
                     }
                 }
                 break;
@@ -325,7 +322,7 @@ public class AIController : MonoBehaviour
                     if (fire != null)
                     {
                         fire.ExtinguishOneTier();
-                        Debug.Log(name + " �teint un feu (1 tier).");
+                        //Debug.Log(name + " eteint un feu (1 tier).");
                     }
                 }
                 break;
@@ -341,7 +338,7 @@ public class AIController : MonoBehaviour
                     Debug.LogWarning(name + " n'a pas pu prendre un seau d'eau (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance != null)
+                if (StepTriggers.Instance)
                 {
                     StepTriggers.Instance.OnWaterBucketPicked();
                 }
@@ -349,19 +346,28 @@ public class AIController : MonoBehaviour
 
             case ObjectAction.PumpWater:
                 var pump = obj.GetComponent<Pump>();
-                if (pump != null && BoatStateManager.Instance != null)
+                if (pump)
                 {
-                    float drained = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
-                    Debug.Log($"{name} pompe {drained:0.#} unit�s d'eau du bateau {pump.Side}.");
+                    BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
+
+                    ResourceManager.Instance.AddWaterBuckets(pump.waterBucketsReward, teamAffiliation);
+
+                    if (BoatStateManager.Instance.GetBoat(pump.Side).waterAmount > pump.minPumpRestart)
+                    {
+                        StartAction(); // Recommencer l'action de pompage
+                        return;
+                    }
                 }
                 break;
         }
 
-        // Associer l�AI tant que l�objet est encore valide
+        // Associer l IA tant que l objet est encore valide
         obj.SetLastAI(this);
 
-        // Nettoyage d��tat
+        // Nettoyage d etat
         currentObject = null;
         _hasTaskTarget = false;
+        isOccupied = false;
+        crewAnimation?.SwitchToIdle();
     }
 }
