@@ -67,7 +67,7 @@ public class TaskClickableObject : MonoBehaviour
     public void OnClick()
     {
         // Hide tutorial text when clicking on a task
-        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        if (TutorialManager.Instance && TutorialManager.Instance.TutorialActive)
         {
             TutorialManager.Instance.HideInstructionTextTemporarily();
         }
@@ -103,7 +103,7 @@ public class TaskClickableObject : MonoBehaviour
     // Sets the hover sphere active state
     private void SetHover(bool active)
     {
-        if (hoverSphere != null) hoverSphere.SetActive(active);
+        if (hoverSphere) hoverSphere.SetActive(active);
     }
 
     public void SetLastAI(AIController controller)
@@ -117,9 +117,9 @@ public class TaskClickableObject : MonoBehaviour
 
     private void CheckDistance(Vector3 newPos)
     {
-        // Gardes: lastAIController ou targetPosition peuvent �tre d�truits
-        if (lastAIController == null) return;
-        if (targetPosition == null) { FreeLastAI(); return; }
+        // Gardes: lastAIController ou targetPosition peuvent etre detruits
+        if (!lastAIController) return;
+        if (!targetPosition) { FreeLastAI(); return; }
 
         float d = Vector3.Distance(newPos, targetPosition.position);
         if (d > freeRadius)
@@ -139,7 +139,7 @@ public class TaskClickableObject : MonoBehaviour
     private void MoveLastAIAWay()
     {
         if (!lastAIController) return;
-        if (targetPosition == null) { FreeLastAI(); return; }
+        if (!targetPosition) { FreeLastAI(); return; }
 
         Vector3 direction = (targetPosition.position - transform.position).normalized;
         Vector3 newTarget = lastAIController.transform.position + direction * moveDistance;
@@ -151,7 +151,7 @@ public class TaskClickableObject : MonoBehaviour
     // Ensures the hover sphere exists
     private void EnsureHoverSphere()
     {
-        if (hoverSphere == null)
+        if (!hoverSphere)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "HoverSphere";
@@ -164,7 +164,7 @@ public class TaskClickableObject : MonoBehaviour
             go.layer = LayerMask.NameToLayer("Ignore Raycast");
 
             var renderer = go.GetComponent<Renderer>();
-            if (renderer != null)
+            if (renderer)
             {
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
