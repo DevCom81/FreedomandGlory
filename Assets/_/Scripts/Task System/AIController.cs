@@ -199,9 +199,10 @@ public class AIController : MonoBehaviour
         isOccupied = true;
         
         // Hide tutorial text during action
-        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        if (tutorialManager != null && tutorialManager.TutorialActive)
         {
-            TutorialManager.Instance.HideInstructionTextTemporarily();
+            tutorialManager.HideInstructionTextTemporarily();
         }
 
         if (crewAnimation)
@@ -295,10 +296,11 @@ public class AIController : MonoBehaviour
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue (pour valider l'intention du joueur)
                 // Only trigger if tutorial is active
-                if (StepTriggers.Instance != null && TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+                TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+                if (StepTriggers.Instance != null && tutorialManager != null && tutorialManager.TutorialActive)
                 {
-                    int currentStep = TutorialManager.Instance.GetCurrentStepIndex();
-                    string currentStepName = TutorialManager.Instance.GetCurrentStepName();
+                    int currentStep = tutorialManager.GetCurrentStepIndex();
+                    string currentStepName = tutorialManager.GetCurrentStepName();
                     Debug.Log($"[AIController] PickPlank action completed. Current tutorial step: {currentStep} ({currentStepName}). Calling tutorial trigger.");
                     StepTriggers.Instance.OnPlankPicked();
                 }

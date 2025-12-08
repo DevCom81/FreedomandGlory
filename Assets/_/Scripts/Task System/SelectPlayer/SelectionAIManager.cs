@@ -100,9 +100,10 @@ public class SelectionAIManager : MonoBehaviour
         }
 
         // Hide tutorial text when moving crew
-        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        if (tutorialManager != null && tutorialManager.TutorialActive)
         {
-            TutorialManager.Instance.HideInstructionTextTemporarily();
+            tutorialManager.HideInstructionTextTemporarily();
         }
 
         SelectedAI.MoveTo(position);

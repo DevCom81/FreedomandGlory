@@ -9,8 +9,6 @@ using UnityEngine.Localization;
 
 public class TutorialManager : MonoBehaviour
 {
-    public static TutorialManager Instance { get; private set; }
-
     [System.Serializable]
     public class TutorialStep
     {
@@ -71,28 +69,16 @@ public class TutorialManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-            InitializeStepDictionary();
-            
-            // S'abonner aux changements de langue
-            LocalizationManager.OnLocalizationChanged += OnLanguageChanged;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        InitializeStepDictionary();
+        
+        // S'abonner aux changements de langue
+        LocalizationManager.OnLocalizationChanged += OnLanguageChanged;
     }
     
     private void OnDestroy()
     {
         // Se désabonner des changements de langue
-        if (Instance == this)
-        {
-            LocalizationManager.OnLocalizationChanged -= OnLanguageChanged;
-        }
+        LocalizationManager.OnLocalizationChanged -= OnLanguageChanged;
     }
     
     /// <summary>

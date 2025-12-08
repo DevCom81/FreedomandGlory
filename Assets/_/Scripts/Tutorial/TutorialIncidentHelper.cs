@@ -63,9 +63,10 @@ public class TutorialIncidentHelper : MonoBehaviour
         Debug.Log($"[TutorialIncidentHelper] Leak spawned at {spawnPos}");
         
         // Update tutorial highlight target if tutorial is active
-        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        if (tutorialManager != null && tutorialManager.TutorialActive)
         {
-            TutorialManager.Instance.UpdateCurrentStepHighlightTarget(currentLeak);
+            tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
         }
     }
     
@@ -97,9 +98,10 @@ public class TutorialIncidentHelper : MonoBehaviour
             currentLeak = playerLeak.gameObject;
             
             // Update tutorial highlight target if tutorial is active
-            if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+            TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+            if (tutorialManager != null && tutorialManager.TutorialActive)
             {
-                TutorialManager.Instance.UpdateCurrentStepHighlightTarget(currentLeak);
+                tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
             }
         }
         else
@@ -154,9 +156,10 @@ public class TutorialIncidentHelper : MonoBehaviour
         Debug.Log($"[TutorialIncidentHelper] Fire spawned at {spawnPos}");
         
         // Update tutorial highlight target if tutorial is active
-        if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+        TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+        if (tutorialManager != null && tutorialManager.TutorialActive)
         {
-            TutorialManager.Instance.UpdateCurrentStepHighlightTarget(currentFire);
+            tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);
         }
     }
     
@@ -188,9 +191,10 @@ public class TutorialIncidentHelper : MonoBehaviour
             currentFire = playerFire.gameObject;
             
             // Update tutorial highlight target if tutorial is active
-            if (TutorialManager.Instance != null && TutorialManager.Instance.TutorialActive)
+            TutorialManager tutorialManager = FindObjectOfType<TutorialManager>();
+            if (tutorialManager != null && tutorialManager.TutorialActive)
             {
-                TutorialManager.Instance.UpdateCurrentStepHighlightTarget(currentFire);
+                tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);
             }
         }
         else
