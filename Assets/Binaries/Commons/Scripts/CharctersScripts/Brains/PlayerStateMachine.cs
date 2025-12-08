@@ -18,7 +18,6 @@ namespace Player
         bool _isRunning;
         Vector3 _dir;
         PlayerState _currentState;
-        Managers.InputManager _inputManager;
 
         //PUBLICS
         public bool Death { get => _death; set => _death = value; }
@@ -48,7 +47,6 @@ namespace Player
         // Start is called before the first frame update
         void Start()
         {
-            _inputManager = Managers.InputManager.Instance;
             _currentState = PlayerState.IDLE;
         }
 
@@ -96,7 +94,6 @@ namespace Player
         }
         void OnStateUpdate()
         {
-            _dir = _inputManager.GetPlayerMovement();
             switch (_currentState)
             {
                 case PlayerState.IDLE: //Base statement

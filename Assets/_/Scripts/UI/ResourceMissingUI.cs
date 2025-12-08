@@ -1,6 +1,4 @@
-﻿using BattleShip;
-using Fight;
-using System.Security.AccessControl;
+﻿using Fight;
 using TMPro;
 using UnityEngine;
 
@@ -29,46 +27,6 @@ public class ResourceMissingUI : MonoBehaviour
         {
             MissingResourceText.gameObject.SetActive(false);
         }
-    }
-
-    public void Initialize(Zone[] zones, TimeManager timeManager, CrewComponent[] crews)
-    {
-        MissingResourceText.gameObject.SetActive(false);
-
-        foreach (var zone in zones)
-        {
-            foreach (var task in zone.Tasks)
-            {
-                task.TaskStartFailed += () => OnTaskStartFailed(task);
-            }
-        }
-
-        foreach (var crew in crews)
-        {
-            crew.TaskAssignFailed += tc => OnTaskStartFailed(tc.Task);
-        }
-
-        // TODO : The animation should be replace by a real animation system
-        timeManager.TimeUpdated += deltaTime =>
-        {
-            CurrentTime += deltaTime;
-            MissingResourceText.gameObject.SetActive(CurrentTime < DurationVisible);
-        };
-        MissingResourceText.text = "";
-    }
-
-    public void OnTaskStartFailed(Task task)
-    {
-        if (task.Requirement != null)
-        {
-            MissingResourceText.text = $"Besoin de <u>{task.Requirement.Name}</u> pour la tache <u>{task.Name}</u>";
-            MissingResourceText.gameObject.SetActive(true);
-        }
-        else
-        {
-            MissingResourceText.gameObject.SetActive(false);
-        }
-        CurrentTime = 0f;
     }
 
     public void OnTaskStartFailed(TaskClickableObject clickable)

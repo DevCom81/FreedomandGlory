@@ -7,7 +7,6 @@ namespace Player
         #region Champs
         //INSPECTOR
         //PRIVATES
-        Managers.InputManager _inputManager;
         GameObject _selectObject;
         //PUBLICS
         public GameObject SelectObject { get => _selectObject; set => _selectObject = value; }
