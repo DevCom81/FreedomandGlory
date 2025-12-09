@@ -3189,6 +3189,53 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scaleFactor: 1.1
+--- !u!1 &312378614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 312378616}
+  - component: {fileID: 312378615}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &312378615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 312378614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dcc81832623f7e4c9360eb4aa480210, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  music: {fileID: 8300000, guid: 908c902514df0834fbf976771a69e869, type: 3}
+  volume: 0.541
+  stopOnDestroy: 1
+--- !u!4 &312378616
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 312378614}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &327467341
 GameObject:
   m_ObjectHideFlags: 0
@@ -5443,7 +5490,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20.15
+  m_fontSize: 20.8
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -11460,6 +11507,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1583834676}
   - component: {fileID: 1583834677}
+  - component: {fileID: 1583834678}
   m_Layer: 5
   m_Name: Slider SFX
   m_TagString: Untagged
@@ -11552,6 +11600,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1583834678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583834675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7d94d8fb31e4e7458495f8c136ee043, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  testClips:
+  - {fileID: 8300000, guid: e7cd5ca2ebd496841b713bcc0d5cf4c9, type: 3}
+  - {fileID: 8300000, guid: bc91d271c5e3d384da0c5cd8862772c6, type: 3}
+  - {fileID: 8300000, guid: bbc92f04db7de294f97def1977395a07, type: 3}
+  - {fileID: 8300000, guid: c5d051c5806627f4cb88c8eea7bcfa8f, type: 3}
 --- !u!1 &1625412695
 GameObject:
   m_ObjectHideFlags: 0
@@ -14456,6 +14521,58 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!1 &2014796597
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2014796598}
+  - component: {fileID: 2014796599}
+  m_Layer: 0
+  m_Name: SFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2014796598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2014796597}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2014796599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2014796597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb39079c326f7834abdb54b34a334a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 9e66ea3a74fefb44ba73f6c4b9a0dfc7, type: 3}
+  - {fileID: 8300000, guid: 5c112831e0237a642be184cab139ee2d, type: 3}
+  - {fileID: 8300000, guid: dea0e936b2052e74b8d48bd757a8e8f8, type: 3}
+  volume: 0.337
+  playMode: 2
+  minDelay: 4
+  maxDelay: 6
 --- !u!1 &2015000157
 GameObject:
   m_ObjectHideFlags: 0
@@ -15450,3 +15567,5 @@ SceneRoots:
   - {fileID: 1231512365}
   - {fileID: 600902032}
   - {fileID: 1966793662}
+  - {fileID: 312378616}
+  - {fileID: 2014796598}
