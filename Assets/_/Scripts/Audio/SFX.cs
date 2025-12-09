@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,21 +11,19 @@ public class SFX : MonoBehaviour
         Repeat
     }
 
-    [SerializeField] private AudioClip audioClip;
-    [SerializeField] private List<AudioClip> alternateClips;
+    [SerializeField] private List<AudioClip> clips;
     [SerializeField][Range(0f, 1f)] private float volume = 1f;
     [SerializeField] private PlayMode playMode;
-    [SerializeField] private bool playOnAwake = false;
     [SerializeField] private float minDelay = 0f;
     [SerializeField] private float maxDelay = 0f;
 
     private AudioSource audioSource;
     private bool scheduled;
+    private Coroutine playRoutine;
 
     private void Start()
     {
-        if (playOnAwake)
-            SchedulePlay();
+        SchedulePlay();
     }
 
     private void Update()
@@ -42,50 +41,53 @@ public class SFX : MonoBehaviour
     {
         scheduled = true;
         float delay = Random.Range(minDelay, maxDelay);
-        Invoke(nameof(Play), delay);
+        playRoutine = StartCoroutine(DelayedPlay(delay));
+    }
+
+    private IEnumerator DelayedPlay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        Play();
     }
 
     public void Play()
     {
         scheduled = false;
 
-        if (!audioClip && alternateClips.Count == 0)
+        if (clips == null || clips.Count == 0)
             return;
 
-        if (alternateClips.Count == 0)
-            audioSource = SFXManager.Instance.PlaySFX(audioClip, transform, volume);
-        else
-            audioSource = SFXManager.Instance.PlayRandomSFX(alternateClips, transform, volume);
+        audioSource = SFXManager.Instance.PlayRandomSFX(clips, transform, volume);
 
-        if (playMode == PlayMode.Loop)
-            audioSource.loop = true;
-        else
-            audioSource.loop = false;
+        if (!audioSource)
+            return;
+
+        audioSource.loop = playMode == PlayMode.Loop;
 
         if (playMode == PlayMode.Once)
-            Invoke(nameof(ClearPlaying), audioClip.length);
+            StartCoroutine(ClearAfterPlay(audioSource.clip.length));
     }
 
-    private void ClearPlaying()
+    private IEnumerator ClearAfterPlay(float length)
     {
-        if (playMode != PlayMode.Loop)
-            audioSource = null;
+        yield return new WaitForSeconds(length);
+        audioSource = null;
     }
 
     public void Stop()
     {
         scheduled = false;
-        CancelInvoke();
+
+        if (playRoutine != null)
+        {
+            StopCoroutine(playRoutine);
+            playRoutine = null;
+        }
 
         if (audioSource)
         {
             audioSource.Stop();
             audioSource = null;
         }
-    }
-
-    private void OnDestroy()
-    {
-        Stop();
     }
 }
