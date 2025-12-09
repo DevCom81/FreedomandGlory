@@ -6,6 +6,7 @@ public class PauseMenuUI : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private DirectionalTransition directionalTransition;
+    [SerializeField] private FadeImage background;
 
     [Header("Buttons")]
     [SerializeField] private Button resumeButton;
@@ -41,23 +42,26 @@ public class PauseMenuUI : MonoBehaviour
         canvasGroup.alpha = 1f;
         canvasGroup.interactable = true;
         canvasGroup.blocksRaycasts = true;
+        background.FadeIn();
 
         if (directionalTransition != null)
             directionalTransition.PlayEnter();
     }
 
-    public void Hide()
+    public void Hide(bool hideImmediatly = false)
     {
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
-        if (directionalTransition)
+        if (directionalTransition && !hideImmediatly)
         {
             directionalTransition.PlayExit();
+            background.FadeOut();
         }
         else
         {
             canvasGroup.alpha = 0f;
+            background.SetAlpha(0f);
         }
     }
 
