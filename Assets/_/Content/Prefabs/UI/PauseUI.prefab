@@ -5262,6 +5262,7 @@ GameObject:
   - component: {fileID: 1961192987999401603}
   - component: {fileID: 5800914073749022201}
   - component: {fileID: 3871463544914501455}
+  - component: {fileID: 1326461260919912758}
   m_Layer: 5
   m_Name: PausePanel
   m_TagString: Untagged
@@ -5352,12 +5353,35 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   canvasGroup: {fileID: 5800914073749022201}
+  directionalTransition: {fileID: 1326461260919912758}
   resumeButton: {fileID: 6594749247053979653}
   loadButton: {fileID: 8433445931155210553}
   saveButton: {fileID: 2956051866868161767}
   optionsButton: {fileID: 3211433649088319024}
   mainMenuButton: {fileID: 7976574338619888133}
   quitButton: {fileID: 6880287266962806296}
+--- !u!114 &1326461260919912758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6669059801264587080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e6e9cad1880c047ba8ed096aae2ce8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 779298958283738650}
+  enterDirection: 2
+  exitDirection: 2
+  customEnterOffset: {x: 500, y: 1000, z: 0}
+  customExitOffset: {x: 500, y: 1000, z: 0}
+  distance: 1100
+  duration: 0.5
+  ease: 9
+  playOnEnable: 0
+  useUnscaledTime: 1
 --- !u!1 &6679913127496775460
 GameObject:
   m_ObjectHideFlags: 0
