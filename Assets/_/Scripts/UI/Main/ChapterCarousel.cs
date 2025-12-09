@@ -6,29 +6,30 @@ using UnityEngine.UI;
 public class ChapterCarousel : MonoBehaviour
 {
     [Header("Chapitres (auto detected si vide)")]
-    public List<ChapterItem> chapters = new List<ChapterItem>();
+    [SerializeField] private List<ChapterItem> chapters = new List<ChapterItem>();
 
     [Header("Positions pré définies")]
-    public RectTransform prePrevious;  // nouvelle position pour chapitre avant previous
-    public RectTransform posPrevious;
-    public RectTransform posCenter;
-    public RectTransform posNext;
-    public RectTransform nextNext;     // nouvelle position pour chapitre après next
+    [SerializeField] private RectTransform prePrevious;
+    [SerializeField] private RectTransform posPrevious;
+    [SerializeField] private RectTransform posCenter;
+    [SerializeField] private RectTransform posNext;
+    [SerializeField] private RectTransform nextNext;
 
     [Header("Boutons")]
-    public Button buttonPrev;
-    public Button buttonNext;
-    public Button buttonPlay;
+    [SerializeField] private Button buttonPrev;
+    [SerializeField] private Button buttonNext;
+    [SerializeField] private Button buttonPlay;
 
     [Header("Animation")]
-    public float moveSpeed = 10f;
-    public bool animated = true;
+    [SerializeField] private float moveSpeed = 10f;
+    [SerializeField] private bool animated = true;
 
     [Header("Taille des chapitres")]
-    public float sideScaleFactor = 1.5f;
+    [SerializeField] private float sideScaleFactor = 1.5f;
 
     private int currentIndex = 0;
 
+    // Initialize the carousel
     void Start()
     {
         if (chapters.Count == 0)
@@ -51,12 +52,25 @@ public class ChapterCarousel : MonoBehaviour
             UpdateChapterPositions(false);
     }
 
+    // Update the visibility of navigation and play buttons
     void UpdateButtons()
     {
         buttonPrev.gameObject.SetActive(currentIndex > 0);
         buttonNext.gameObject.SetActive(currentIndex < chapters.Count - 1);
+
+        if (chapters.Count > 0 && currentIndex >= 0 && currentIndex < chapters.Count)
+        {
+            ChapterItem current = chapters[currentIndex];
+            bool canPlay = !current.locked && !string.IsNullOrEmpty(current.sceneName);
+            buttonPlay.gameObject.SetActive(canPlay);
+        }
+        else
+        {
+            buttonPlay.gameObject.SetActive(false);
+        }
     }
 
+    // Update chapter positions based on the current index
     void UpdateChapterPositions(bool instant)
     {
         for (int i = 0; i < chapters.Count; i++)
@@ -64,39 +78,44 @@ public class ChapterCarousel : MonoBehaviour
             ChapterItem item = chapters[i];
             item.gameObject.SetActive(false);
 
-            // Chapitre central
+            item.UpdateLockedIndicator();
+
+            // Current Chapter
             if (i == currentIndex)
             {
                 item.gameObject.SetActive(true);
                 MoveToPosition(item, posCenter, instant, 1f);
             }
-            // Chapitre précédent
+            // Previous Chapter
             else if (i == currentIndex - 1 && currentIndex - 1 >= 0)
             {
                 item.gameObject.SetActive(true);
                 MoveToPosition(item, posPrevious, instant, 1f / sideScaleFactor);
             }
-            // Chapitre suivant
+            // Next Chapter
             else if (i == currentIndex + 1 && currentIndex + 1 < chapters.Count)
             {
                 item.gameObject.SetActive(true);
                 MoveToPosition(item, posNext, instant, 1f / sideScaleFactor);
             }
-            // Chapitre avant previous
+            // Before previous Chapter
             else if (i == currentIndex - 2 && currentIndex - 2 >= 0 && prePrevious != null)
             {
                 item.gameObject.SetActive(true);
                 MoveToPosition(item, prePrevious, instant, 1f / (sideScaleFactor * 1.2f));
             }
-            // Chapitre après next
+            // After next Chapter
             else if (i == currentIndex + 2 && currentIndex + 2 < chapters.Count && nextNext != null)
             {
                 item.gameObject.SetActive(true);
                 MoveToPosition(item, nextNext, instant, 1f / (sideScaleFactor * 1.2f));
             }
         }
+
+        UpdateButtons();
     }
 
+    // Move a chapter item to a target position, rotation, and scale
     void MoveToPosition(ChapterItem item, RectTransform target, bool instant, float scale)
     {
         Vector3 targetScale = Vector3.one * scale;
@@ -126,7 +145,8 @@ public class ChapterCarousel : MonoBehaviour
         }
     }
 
-    public void NextChapter()
+    // Navigate to the next chapter
+    private void NextChapter()
     {
         if (currentIndex < chapters.Count - 1)
             currentIndex++;
@@ -135,7 +155,8 @@ public class ChapterCarousel : MonoBehaviour
         UpdateButtons();
     }
 
-    public void PreviousChapter()
+    // Navigate to the previous chapter
+    private void PreviousChapter()
     {
         if (currentIndex > 0)
             currentIndex--;
@@ -144,9 +165,13 @@ public class ChapterCarousel : MonoBehaviour
         UpdateButtons();
     }
 
-    public void Play()
+    // Play the currently selected chapter
+    private void Play()
     {
-        string scene = chapters[currentIndex].sceneName;
+        ChapterItem current = chapters[currentIndex];
+        if (current.locked) return;
+
+        string scene = current.sceneName;
         if (!string.IsNullOrEmpty(scene))
             SceneManager.LoadScene(scene);
     }
