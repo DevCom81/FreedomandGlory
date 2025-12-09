@@ -1,20 +1,117 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PauseMenuOptionsUI : MonoBehaviour
-{
+{   
     [SerializeField] private CanvasGroup canvasGroup;
 
+    [SerializeField] private GameObject soundOptionsPanel;
+    [SerializeField] private GameObject controlsOptionsPanel;
+
+    [SerializeField] private TMPro.TMP_Text tabTitleText;
+
+    [Header("Buttons")]
+    [SerializeField] private Button prevTabButton;
+    [SerializeField] private Button nextTabButton;
     [SerializeField] private Button backButton;
 
+    [Header("Keybinding")]
+    [SerializeField] private CrewKeybindings crewKeybindings;
+    [SerializeField] private Transform crewKeybindingsContainer;
+    [SerializeField] private CrewKeybindingRowUI crewKeybindingRowPrefab;
+
     public event Action OnBackClicked;
+
+    private OptionsTab _currentTab = OptionsTab.Sound;
+    private enum OptionsTab { Sound = 0, Controls = 1 }
+
+    private readonly List<CrewKeybindingRowUI> _rows = new List<CrewKeybindingRowUI>();
+
+    private bool _isListeningForKey = false;
+    public bool IsOpen => canvasGroup != null && canvasGroup.interactable;
+
+    private int _rebindingIndex = -1;
 
     private void Awake()
     {
         backButton.onClick.AddListener(() => OnBackClicked?.Invoke());
+
+        if (prevTabButton != null)
+        {
+            prevTabButton.onClick.RemoveAllListeners();
+            prevTabButton.onClick.AddListener(SwitchToPreviousTab);
+        }
+
+        if (nextTabButton != null)
+        {
+            nextTabButton.onClick.RemoveAllListeners();
+            nextTabButton.onClick.AddListener(SwitchToNextTab);
+        }
+
+        LoadKeybindingsFromPrefs();
+
+        BuildKeybindingRows();
+
+        SetTab(OptionsTab.Sound);
+        Hide();
+    }
+
+    private void Update()
+    {
+        if (!_isListeningForKey)
+            return;
+
+        if (!Input.anyKeyDown)
+            return;
+
+        string input = Input.inputString;
+        if (!string.IsNullOrEmpty(input))
+        {
+            char c = input[0];
+            if (char.IsLetterOrDigit(c))
+            {
+                KeyCode keyFromChar = CharToKeyCode(c);
+                if (keyFromChar != KeyCode.None)
+                {
+                    HandleKeyChosen(keyFromChar);
+                    return;
+                }
+            }
+        }
+        foreach (KeyCode key in Enum.GetValues(typeof(KeyCode)))
+        {
+            if (Input.GetKeyDown(key))
+            {
+                HandleKeyChosen(key);
+                break;
+            }
+        }
+    }
+
+    private void BuildKeybindingRows()
+    {
+        if (crewKeybindings == null || crewKeybindingRowPrefab == null || crewKeybindingsContainer == null)
+        {
+            UnityEngine.Debug.LogWarning($"{nameof(PauseMenuOptionsUI)}: Missing references for keybinding UI.");
+            return;
+        }
+
+        foreach (Transform child in crewKeybindingsContainer)
+            Destroy(child.gameObject);
+
+        _rows.Clear();
+
+        var keys = crewKeybindings.CrewSelectionKeys;
+        for (int i = 0; i < keys.Count; i++)
+        {
+            var row = Instantiate(crewKeybindingRowPrefab, crewKeybindingsContainer);
+            row.Initialize(i, crewKeybindings.GetKeyForCrewIndex(i), StartRebindingForIndex);
+            _rows.Add(row);
+        }
     }
 
     public void Show()
@@ -29,5 +126,161 @@ public class PauseMenuOptionsUI : MonoBehaviour
         canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+    }
+
+    private void SwitchToPreviousTab()
+    {
+        if (_currentTab == OptionsTab.Sound)
+            _currentTab = OptionsTab.Controls;
+        else
+            _currentTab = OptionsTab.Sound;
+
+        SetTab(_currentTab);
+    }
+
+    private void SwitchToNextTab()
+    {
+        if (_currentTab == OptionsTab.Sound)
+            _currentTab = OptionsTab.Controls;
+        else
+            _currentTab = OptionsTab.Sound;
+
+        SetTab(_currentTab);
+    }
+
+    private void SetTab(OptionsTab tab)
+    {
+        _currentTab = tab;
+
+        if (soundOptionsPanel != null)
+            soundOptionsPanel.SetActive(tab == OptionsTab.Sound);
+
+        if (controlsOptionsPanel != null)
+            controlsOptionsPanel.SetActive(tab == OptionsTab.Controls);
+
+        if (tabTitleText != null)
+        {
+            tabTitleText.text = tab == OptionsTab.Sound ? "Sound" : "Controls";
+        }
+    }
+
+    private void StartRebindingForIndex(int index)
+    {
+        if (index < 0 || index >= _rows.Count)
+            return;
+
+        if (_isListeningForKey && _rebindingIndex >= 0 && _rebindingIndex < _rows.Count)
+        {
+            var oldKey = crewKeybindings.GetKeyForCrewIndex(_rebindingIndex);
+            _rows[_rebindingIndex].SetKeyDisplay(oldKey);
+        }
+
+        _rebindingIndex = index;
+        _isListeningForKey = true;
+
+        _rows[index].SetListeningDisplay();
+    }
+
+    private void HandleKeyChosen(KeyCode key)
+    {
+        if (key == KeyCode.Escape)
+        {
+            CancelRebinding();
+            return;
+        }
+
+        if (_rebindingIndex < 0 || _rebindingIndex >= _rows.Count)
+        {
+            CancelRebinding();
+            return;
+        }
+
+        int existingIndex = -1;
+        var keys = crewKeybindings.CrewSelectionKeys;
+
+        for (int i = 0; i < keys.Count; i++)
+        {
+            if (i == _rebindingIndex)
+                continue;
+
+            if (keys[i] == key)
+            {
+                existingIndex = i;
+                break;
+            }
+        }
+        if (existingIndex != -1)
+        {
+            KeyCode oldKeyForThis = crewKeybindings.GetKeyForCrewIndex(_rebindingIndex);
+
+            crewKeybindings.SetKeyForCrewIndex(existingIndex, oldKeyForThis);
+            _rows[existingIndex].SetKeyDisplay(oldKeyForThis);
+
+            string otherPrefKey = $"CrewKey_{existingIndex}";
+            PlayerPrefs.SetInt(otherPrefKey, (int)oldKeyForThis);
+        }
+
+        crewKeybindings.SetKeyForCrewIndex(_rebindingIndex, key);
+
+        string prefKey = $"CrewKey_{_rebindingIndex}";
+        PlayerPrefs.SetInt(prefKey, (int)key);
+        PlayerPrefs.Save();
+
+        _rows[_rebindingIndex].SetKeyDisplay(key);
+
+        _isListeningForKey = false;
+        _rebindingIndex = -1;
+    }
+
+    private void CancelRebinding()
+    {
+        if (_rebindingIndex >= 0 && _rebindingIndex < _rows.Count)
+        {
+            var currentKey = crewKeybindings.GetKeyForCrewIndex(_rebindingIndex);
+            _rows[_rebindingIndex].SetKeyDisplay(currentKey);
+        }
+
+        _isListeningForKey = false;
+        _rebindingIndex = -1;
+    }
+
+    private void LoadKeybindingsFromPrefs()
+    {
+        if (crewKeybindings == null)
+            return;
+
+        var keys = crewKeybindings.CrewSelectionKeys;
+
+        for (int i = 0; i < keys.Count; i++)
+        {
+            string prefKey = $"CrewKey_{i}";
+
+            if (!PlayerPrefs.HasKey(prefKey))
+                continue;
+
+            int storedValue = PlayerPrefs.GetInt(prefKey);
+            KeyCode storedKey = (KeyCode)storedValue;
+
+            crewKeybindings.SetKeyForCrewIndex(i, storedKey);
+        }
+    }
+
+    private KeyCode CharToKeyCode(char c)
+    {
+        c = char.ToUpperInvariant(c);
+
+        if (c >= '0' && c <= '9')
+        {
+            int digit = c - '0';
+            return KeyCode.Alpha0 + digit;
+        }
+
+        if (c >= 'A' && c <= 'Z')
+        {
+            int offset = c - 'A';
+            return KeyCode.A + offset;
+        }
+
+        return KeyCode.None;
     }
 }

@@ -16,7 +16,7 @@ public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         {
             currentTween.Kill();
             hovered = true;
-            currentTween = transform.DOScale(scaleFactor, 0.2f).SetEase(Ease.OutBack);
+            currentTween = transform.DOScale(scaleFactor, 0.2f).SetEase(Ease.OutBack).SetUpdate(true);
         }
     }
 
@@ -26,7 +26,7 @@ public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         {
             currentTween.Kill();
             hovered = false;
-            currentTween = transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack);
+            currentTween = transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack).SetUpdate(true);
         }
     }
 }

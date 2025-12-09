@@ -23,7 +23,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Start()
     {
-        pauseMenu.Hide();
+        pauseMenu.Hide(true);
         mainMenuConfirmation.Hide();
         quitConfirmation.Hide();
         optionsMenu.Hide();

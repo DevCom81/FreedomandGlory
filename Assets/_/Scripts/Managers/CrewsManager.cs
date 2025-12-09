@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Fight;
 using System.Linq;
+using System.Diagnostics;
 
 public class CrewsManager : MonoBehaviour
 {
@@ -9,6 +10,10 @@ public class CrewsManager : MonoBehaviour
 
     [field: SerializeField] private KeyCode _nextCrewKey = KeyCode.RightArrow;
     [field: SerializeField] private KeyCode _previousCrewKey = KeyCode.LeftArrow;
+    [field: SerializeField] private PauseMenuOptionsUI _optionsMenu;
+
+    [Header("Keybindings")]
+    [field: SerializeField] private CrewKeybindings _crewKeybindings;
 
     private int _currentCrewIndex = -1;
 
@@ -19,20 +24,21 @@ public class CrewsManager : MonoBehaviour
 
     private void HandleNumberSelectionInput()
     {
-        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0) return;
+        if (_optionsMenu != null && _optionsMenu.IsOpen)
+            return;
 
-        KeyCode[] keys =
-        {
-        KeyCode.Alpha1, KeyCode.Alpha2,
-        KeyCode.Alpha3, KeyCode.Alpha4,
-        KeyCode.Alpha5, KeyCode.Alpha6,
-        KeyCode.Alpha7, KeyCode.Alpha8,
-        KeyCode.Alpha9, KeyCode.Alpha0,
-    };
+        if (_playerCrewSlots == null || _playerCrewSlots.Length == 0)
+            return;
 
-        for (int i = 0; i < keys.Length && i < _playerCrewSlots.Length; i++)
+        int maxSlots = Mathf.Min(_playerCrewSlots.Length, _crewKeybindings.CrewSelectionKeys.Count);
+
+        for (int i = 0; i < maxSlots; i++)
         {
-            if (Input.GetKeyDown(keys[i]))
+            KeyCode key = _crewKeybindings.GetKeyForCrewIndex(i);
+            if (key == KeyCode.None)
+                continue;
+
+            if (Input.GetKeyDown(key))
             {
                 SelectCrew(i);
                 break;
@@ -86,33 +92,42 @@ public class CrewsManager : MonoBehaviour
         CrewSlot slot = _playerCrewSlots[_currentCrewIndex];
         if (slot == null)
         {
-            Debug.LogWarning($"{nameof(CrewsManager)}: _playerCrewSlots[{_currentCrewIndex}] is null");
+            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: _playerCrewSlots[{_currentCrewIndex}] is null");
             return;
         }
 
-        // Find the SelectableCharacter inside this slot
         var characterToSelect = slot.GetComponentInChildren<SelectableCharacter>();
         if (characterToSelect == null)
         {
-            Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableCharacter found in slot {slot.name}");
+            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableCharacter found in slot {slot.name}");
             return;
         }
 
-        // Same logic as your SelectableCharacter.OnMouseDown
         var ai = characterToSelect.GetComponent<AIController>();
         if (ai == null)
         {
-            Debug.LogWarning($"{nameof(CrewsManager)}: No AIController on {characterToSelect.name}");
+            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: No AIController on {characterToSelect.name}");
             return;
         }
 
         if (!SelectionAIManager.Instance)
         {
-            Debug.LogError($"{nameof(CrewsManager)}: SelectionAIManager.Instance is null – missing manager in scene?");
+            UnityEngine.Debug.LogError($"{nameof(CrewsManager)}: SelectionAIManager.Instance is null – missing manager in scene?");
             return;
         }
 
-        Debug.Log($"{nameof(CrewsManager)}: Selecting crew index {_currentCrewIndex} ({characterToSelect.name}) via keyboard");
+        UnityEngine.Debug.Log($"{nameof(CrewsManager)}: Selecting crew index {_currentCrewIndex} ({characterToSelect.name}) via keyboard");
         SelectionAIManager.Instance.SelectCharacter(ai);
+    }
+
+    public KeyCode GetCrewSelectionKey(int crewIndex)
+    {
+        if (_crewKeybindings == null)
+        {
+            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: _crewKeybindings is not assigned.");
+            return KeyCode.None;
+        }
+
+        return _crewKeybindings.GetKeyForCrewIndex(crewIndex);
     }
 }

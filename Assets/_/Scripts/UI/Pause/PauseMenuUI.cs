@@ -1,12 +1,12 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PauseMenuUI : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private DirectionalTransition directionalTransition;
+    [SerializeField] private FadeImage background;
 
     [Header("Buttons")]
     [SerializeField] private Button resumeButton;
@@ -26,6 +26,15 @@ public class PauseMenuUI : MonoBehaviour
         optionsButton.onClick.AddListener(() => OnOptionsClicked?.Invoke());
         mainMenuButton.onClick.AddListener(() => OnMainMenuClicked?.Invoke());
         quitButton.onClick.AddListener(() => OnQuitClicked?.Invoke());
+
+        if (directionalTransition != null)
+            directionalTransition.OnExitComplete += OnTransitionExitComplete;
+    }
+
+    private void OnDestroy()
+    {
+        if (directionalTransition != null)
+            directionalTransition.OnExitComplete -= OnTransitionExitComplete;
     }
 
     public void Show()
@@ -33,12 +42,31 @@ public class PauseMenuUI : MonoBehaviour
         canvasGroup.alpha = 1f;
         canvasGroup.interactable = true;
         canvasGroup.blocksRaycasts = true;
+        background.FadeIn();
+
+        if (directionalTransition != null)
+            directionalTransition.PlayEnter();
     }
 
-    public void Hide()
+    public void Hide(bool hideImmediatly = false)
     {
-        canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+
+        if (directionalTransition && !hideImmediatly)
+        {
+            directionalTransition.PlayExit();
+            background.FadeOut();
+        }
+        else
+        {
+            canvasGroup.alpha = 0f;
+            background.SetAlpha(0f);
+        }
+    }
+
+    private void OnTransitionExitComplete()
+    {
+        canvasGroup.alpha = 0f;
     }
 }

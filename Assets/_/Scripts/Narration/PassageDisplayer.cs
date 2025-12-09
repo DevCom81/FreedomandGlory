@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 namespace Narration
 {
@@ -18,8 +19,21 @@ namespace Narration
         [field: SerializeField] private GameObject ChoicePrefab;
         [field: SerializeField] public Button NextPassagButton;
 
+        [Header("Speaker Highlight Settings")]
+        [field: SerializeField] private float speakerAlpha = 1f;
+        [field: SerializeField] private float speakerScale = 1.05f;
+
+        [Header("Speaker Highlight Settings")]
+        [field: SerializeField] private float listenerAlpha = 0.5f;
+        [field: SerializeField] private float listenerScale = 1f;
+
+        [Header("Highlight Settings")]
+        [field: SerializeField] private float highlightDuration = 0.25f;
+        [field: SerializeField] private Ease highlightEase = Ease.OutQuad;
+
         private List<GameObject> Choices = new List<GameObject>();
 
+        [Header("Manager")]
         public NarrationManager NarrationManager;
 
         public void ResetChoices()
@@ -104,11 +118,60 @@ namespace Narration
         {
             NameLeftCharacter.gameObject.SetActive(isLeftCharacter);
             NameRightCharacter.gameObject.SetActive(!isLeftCharacter);
+
+            if (isLeftCharacter)
+            {
+                AnimateCharacter(ImageLeftCharacter, NameLeftCharacter, speakerAlpha, speakerScale);
+                AnimateCharacter(ImageRightCharacter, NameRightCharacter, listenerAlpha, listenerScale);
+            }
+            else
+            {
+                AnimateCharacter(ImageLeftCharacter, NameLeftCharacter, listenerAlpha, listenerScale);
+                AnimateCharacter(ImageRightCharacter, NameRightCharacter, speakerAlpha, speakerScale);
+            }
         }
         public void SetBody(string passageBody)
         {
             PassageBody.text = passageBody;
         }
-    }
+        private void AnimateCharacter(Image image, TMP_Text name, float targetAlpha, float targetScale)
+        {
+            if (image != null)
+            {
+                float startAlpha = image.color.a;
 
+                DOTween.To(
+                    () => startAlpha,
+                    a =>
+                    {
+                        Color c = image.color;
+                        c.a = a;
+                        image.color = c;
+                    },
+                    targetAlpha,
+                    highlightDuration
+                );
+
+                image.transform.DOScale(targetScale, highlightDuration)
+                    .SetEase(highlightEase);
+            }
+
+            if (name != null)
+            {
+                float startAlpha = name.color.a;
+
+                DOTween.To(
+                    () => startAlpha,
+                    a =>
+                    {
+                        Color c = name.color;
+                        c.a = a;
+                        name.color = c;
+                    },
+                    targetAlpha,
+                    highlightDuration
+                );
+            }
+        }
+    }
 }
