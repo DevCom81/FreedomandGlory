@@ -101,10 +101,17 @@ To add to your problems, the sky darkens, rain begins to fall on the ship's deck
 The storm is inevitable, and you prepare to face it.
 [[Next|C1_S1_Defeat8]] 
 
-:: C1_S1_Defeat8 [c:narrator c2:none s:l] {"position":"1150,2400","size":"100,100"}
-Torrential rain pours down on you as your entire crew scrambles to bail out the ship and keep it on course as best they can.
-A long battle against the elements ensues before the horizon clears, signaling the end of the storm
-[[Next|C1_S1_Defeat9]] 
+:: C1_S1_Defeat8 [e:Tempest c:narrator c2:none s:l] {"position":"1150,2225","size":"100,100"}
+[[Victory|C1_S1_Defeat9]]
+[[Defeat|C1_S1_TempestDefeat]]
+
+:: C1_S1_TempestDefeat [c:narrator c2:none s:l]
+With a loud crash, drowned out by the raging waves, the mast cracks and collapses. Your sailors do what they can, but their efforts are in vain.
+The ship takes on water quickly, and with it sink your hopes of adventure.
+[[Go to main menu|MainMenu]]
+[[Try again|C1_S1_Defeat7]]
+
+:: MainMenu [e:End] {"position":"900,1825","size":"100,100"}
 
 :: C1_S1_Defeat9 [l:atSea c:narrator c2:none s:l] {"position":"1150,2525","size":"100,100"}
 You let out a sigh of relief as your crew begins to sing, as if to show the sea that it will take more than this to defeat your ship.

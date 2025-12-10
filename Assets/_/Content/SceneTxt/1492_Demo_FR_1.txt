@@ -370,10 +370,17 @@ Pour ajouter à vos problème le ciel s'assombrit, la pluie se met à tomber sur
 La tempête est inévitable, vous vous préparez à l'affronter.
 [[Suite|C1_S1_Defeat8]]
 
-:: C1_S1_Defeat8 [c:narrator c2:none s:l] {"position":"1150,2225","size":"100,100"}
-Une pluie torrencielle s'abbat sur vous alors que tous votre équipage s'active à écoper le navire et garder comme ils peuvent sa direction.
-Un long moment de combat contre les éléments passe avant que l'horizon s'éclairisse, signe de la fin de la tempête.
-[[Suite|C1_S1_Defeat9]]
+:: C1_S1_Defeat8 [e:Tempest c:narrator c2:none s:l] {"position":"1150,2225","size":"100,100"}
+[[Victoire|C1_S1_Defeat9]]
+[[Défaite|C1_S1_TempestDefeat]]
+
+:: C1_S1_TempestDefeat [c:narrator c2:none s:l]
+Dans un bruit sourd, couvert par les flots enragés. Le mat craque et s'effondre. Vos matelots font ce qu'ils peuvent mais leurs efforts sont vains.
+Le navire percé prend rapidement l'eau et avec lui coule vos espoirs d'aventure.
+[[Retourner au menu principal|MainMenu]]
+[[Réessayer|C1_S1_Defeat7]]
+
+:: MainMenu [e:End] {"position":"900,1825","size":"100,100"}
 
 :: C1_S1_Defeat9 [l:atSea c:narrator c2:none s:l] {"position":"1150,2350","size":"100,100"}
 Vous laissez échapper un soupir de soulagement alors que votre équipage entame un chant comme pour montrer à la mer qu'ils en faudra plus pour venir à bout de votre navire.
