@@ -10,9 +10,9 @@ public class CreditsScroller : MonoBehaviour
 
     private RectTransform _rect;
     private Vector2 _initialAnchoredPosition;
+    private Vector3 _initialLocalPosition;
     private bool _wasActive;
 
-    // Start is called before the first frame update
     private void Awake()
     {
         _rect = GetComponent<RectTransform>();
@@ -20,15 +20,32 @@ public class CreditsScroller : MonoBehaviour
         {
             _initialAnchoredPosition = _rect.anchoredPosition;
         }
+        else
+        {
+            _initialLocalPosition = transform.localPosition;
+        }
 
         _wasActive = creditsCanvas != null && creditsCanvas.activeInHierarchy;
     }
 
-    void Update()
+    private void OnEnable()
+    {
+        if (_rect != null)
+        {
+            _rect.anchoredPosition = _initialAnchoredPosition;
+        }
+        else
+        {
+            transform.localPosition = _initialLocalPosition;
+        }
+
+        _wasActive = creditsCanvas == null ? true : creditsCanvas.activeInHierarchy;
+    }
+
+    private void Update()
     {
         HandleCreditsScroll();
     }
-
 
     // Handle the scrolling of the credits
     private void HandleCreditsScroll()
@@ -43,7 +60,7 @@ public class CreditsScroller : MonoBehaviour
             }
             else
             {
-                transform.position = Vector3.zero;
+                transform.localPosition = _initialLocalPosition;
             }
         }
 
@@ -51,7 +68,14 @@ public class CreditsScroller : MonoBehaviour
 
         if (isActive)
         {
-            transform.Translate(Vector3.up * scrollspeed * Time.deltaTime);
+            if (_rect != null)
+            {
+                _rect.anchoredPosition += Vector2.up * (scrollspeed * Time.deltaTime);
+            }
+            else
+            {
+                transform.localPosition += Vector3.up * (scrollspeed * Time.deltaTime);
+            }
         }
     }
 }
