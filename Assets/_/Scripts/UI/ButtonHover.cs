@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,6 +5,11 @@ using UnityEngine.EventSystems;
 public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private float scaleFactor = 1.1f;
+
+    [Header("Hover Sound (optionnel)")]
+    [SerializeField] private AudioClip hoverClip;
+    [SerializeField] [Range(0f, 1f)] private float hoverVolume = 0.5f;
+
     private bool hovered = false;
     private Tween currentTween;
 
@@ -17,6 +20,11 @@ public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             currentTween.Kill();
             hovered = true;
             currentTween = transform.DOScale(scaleFactor, 0.2f).SetEase(Ease.OutBack).SetUpdate(true);
+
+            if (hoverClip != null)
+            {
+                PlayClip(hoverClip, hoverVolume);
+            }
         }
     }
 
@@ -28,5 +36,11 @@ public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             hovered = false;
             currentTween = transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack).SetUpdate(true);
         }
+    }
+    
+    private void PlayClip(AudioClip clip, float volume)
+    {
+        if (clip == null) return;
+        SFXManager.Instance.PlaySFX(clip, null, Mathf.Clamp01(volume));
     }
 }
