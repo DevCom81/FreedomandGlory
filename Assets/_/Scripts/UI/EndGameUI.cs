@@ -128,7 +128,7 @@ namespace Fight
             if (_gameEnded)
             {
                 Time.timeScale = 1.0f;
-                SceneManager.LoadScene(2); // Scene Dialogue
+                SceneLoader.Load(SceneLoader.Scene.Narration); // Scene Dialogue
             }
         }
 

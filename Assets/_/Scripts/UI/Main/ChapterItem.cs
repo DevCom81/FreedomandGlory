@@ -3,7 +3,8 @@ using UnityEngine;
 [RequireComponent(typeof(RectTransform))]
 public class ChapterItem : MonoBehaviour
 {
-    public string sceneName;
+    [field : SerializeField] public SceneLoader.Scene scene { get; private set; }
+    [field : SerializeField] public string chapterID { get; private set; }
 
     [Header("Verrouillage")]
     public bool locked = false;

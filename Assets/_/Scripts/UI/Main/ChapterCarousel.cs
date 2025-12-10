@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Narration;
 
 public class ChapterCarousel : MonoBehaviour
 {
@@ -26,6 +27,9 @@ public class ChapterCarousel : MonoBehaviour
 
     [Header("Taille des chapitres")]
     [SerializeField] private float sideScaleFactor = 1.5f;
+
+    [Header("NarrationData")]
+    [SerializeField] private SO_NarrationData narrationData;
 
     private int currentIndex = 0;
 
@@ -61,7 +65,7 @@ public class ChapterCarousel : MonoBehaviour
         if (chapters.Count > 0 && currentIndex >= 0 && currentIndex < chapters.Count)
         {
             ChapterItem current = chapters[currentIndex];
-            bool canPlay = !current.locked && !string.IsNullOrEmpty(current.sceneName);
+            bool canPlay = !current.locked;
             buttonPlay.gameObject.SetActive(canPlay);
         }
         else
@@ -171,8 +175,8 @@ public class ChapterCarousel : MonoBehaviour
         ChapterItem current = chapters[currentIndex];
         if (current.locked) return;
 
-        string scene = current.sceneName;
-        if (!string.IsNullOrEmpty(scene))
-            SceneManager.LoadScene(scene);
+        narrationData.CurrentSceneID = current.chapterID;
+        narrationData.CurrentPassageID = string.Empty;
+        SceneLoader.Load(current.scene);
     }
 }
