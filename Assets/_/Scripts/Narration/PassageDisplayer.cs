@@ -130,6 +130,30 @@ namespace Narration
                 AnimateCharacter(ImageRightCharacter, NameRightCharacter, speakerAlpha, speakerScale);
             }
         }
+        public void SetNoCharacterTalking(bool isOffscreenSpeaker = false)
+        {
+            AnimateCharacter(ImageLeftCharacter, null, listenerAlpha, listenerScale);
+            AnimateCharacter(ImageRightCharacter, null, listenerAlpha, listenerScale);
+
+            if (isOffscreenSpeaker)
+            {
+                if (NameLeftCharacter != null)
+                {
+                    NameLeftCharacter.gameObject.SetActive(true);
+                    AnimateName(NameLeftCharacter, speakerAlpha);
+                }
+
+                if (NameRightCharacter != null)
+                    NameRightCharacter.gameObject.SetActive(false);
+            }
+            else
+            {
+                if (NameLeftCharacter != null)
+                    NameLeftCharacter.gameObject.SetActive(false);
+                if (NameRightCharacter != null)
+                    NameRightCharacter.gameObject.SetActive(false);
+            }
+        }
         public void SetBody(string passageBody)
         {
             PassageBody.text = passageBody;
@@ -172,6 +196,25 @@ namespace Narration
                     highlightDuration
                 );
             }
+        }
+        private void AnimateName(TMP_Text name, float targetAlpha)
+        {
+            if (name == null)
+                return;
+
+            float startAlpha = name.color.a;
+
+            DOTween.To(
+                () => startAlpha,
+                a =>
+                {
+                    Color c = name.color;
+                    c.a = a;
+                    name.color = c;
+                },
+                targetAlpha,
+                highlightDuration
+            );
         }
     }
 }

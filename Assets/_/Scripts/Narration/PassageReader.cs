@@ -31,6 +31,14 @@ namespace Narration
         }
         private void ReadTags(string tags)
         {
+            if (string.IsNullOrWhiteSpace(tags))
+                return;
+
+            bool offscreenSpeakerLine =
+               tags.Contains("c:narrator") ||
+               tags.Contains("c:captain");
+
+            PassageDisplayer.SetNoCharacterTalking(offscreenSpeakerLine);
             string[] _tags = tags.Trim().Split(' ');
             foreach (string s in _tags)
             {
@@ -47,11 +55,13 @@ namespace Narration
                     char _poseChar = _characterName.Last();
                     int _poseInt = 0;
 
-                    if (System.Char.IsDigit(_poseChar))
+                    if (char.IsDigit(_poseChar))
                     {
                         _poseInt = int.Parse(_poseChar.ToString());
-                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                        _characterName = _characterName
+                            .TrimEnd(_characterName[_characterName.Length - 1]);
                     }
+
                     PassageDisplayer.SetCharacter(_characterName, _poseInt, true, true);
                 }
                 else if (s.Contains("c2:"))
@@ -67,11 +77,13 @@ namespace Narration
                     char _poseChar = _characterName.Last();
                     int _poseInt = 0;
 
-                    if (System.Char.IsDigit(_poseChar))
+                    if (char.IsDigit(_poseChar))
                     {
                         _poseInt = int.Parse(_poseChar.ToString());
-                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                        _characterName = _characterName
+                            .TrimEnd(_characterName[_characterName.Length - 1]);
                     }
+
                     PassageDisplayer.SetCharacter(_characterName, _poseInt, false, true);
                 }
                 else if (s.Contains("c3:"))
@@ -87,20 +99,24 @@ namespace Narration
                     char _poseChar = _characterName.Last();
                     int _poseInt = 0;
 
-                    if (System.Char.IsDigit(_poseChar))
+                    if (char.IsDigit(_poseChar))
                     {
                         _poseInt = int.Parse(_poseChar.ToString());
-                        _characterName = _characterName.TrimEnd(_characterName[_characterName.Length - 1]);
+                        _characterName = _characterName
+                            .TrimEnd(_characterName[_characterName.Length - 1]);
                     }
+
                     PassageDisplayer.SetCharacter(_characterName, _poseInt, true, false);
                 }
                 else if (s.Contains("s:l"))
                 {
-                    PassageDisplayer.SetCharacterTalking(true);
+                    if (!offscreenSpeakerLine)
+                        PassageDisplayer.SetCharacterTalking(true);
                 }
                 else if (s.Contains("s:r"))
                 {
-                    PassageDisplayer.SetCharacterTalking(false);
+                    if (!offscreenSpeakerLine)
+                        PassageDisplayer.SetCharacterTalking(false);
                 }
                 else if (s.Contains("l:"))
                 {
@@ -114,6 +130,7 @@ namespace Narration
                 else if (s.Contains("e:Battle"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
+
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
@@ -133,6 +150,7 @@ namespace Narration
                 else if (s.Contains("e:Tempest"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
+
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
@@ -151,13 +169,13 @@ namespace Narration
                 }
                 else if (s.Contains("e:End"))
                 {
-                    if(NarrationManager.CurrentChapter.Scenes.Contains(NarrationManager.CurrentPassage.PassageID))
+                    if (NarrationManager.CurrentChapter.Scenes.Contains(NarrationManager.CurrentPassage.PassageID))
                     {
                         NarrationManager.ReadStory(NarrationManager.CurrentPassage.PassageID);
                     }
                     else if (NarrationManager.CurrentPassage.PassageID.Equals("MainMenu"))
                     {
-                        SceneLoader.Load(MainMenuScene); // Go To Main Menu
+                        SceneLoader.Load(MainMenuScene);
                     }
                 }
             }

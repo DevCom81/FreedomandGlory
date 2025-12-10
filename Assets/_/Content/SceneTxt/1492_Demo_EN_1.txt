@@ -1,4 +1,4 @@
-:: C1_S1_Start1 [l:atSea c:narrator c2:none s:l] {"position":"875,400","size":"100,100"}
+:: C1_S1_Start1 [l:atSea c:narrator c2:none] {"position":"875,400","size":"100,100"}
 After a few lucrative days at sea off the shore of Spain, you headed for the coastal town of Palos.
 At the helm, you listen to the sounds of the waves hitting the hull of your ship when a cry from the lookout catches your attention.
 "Merchant galley sighted on the starboard side, Captain."
@@ -12,21 +12,21 @@ Well, a little adventure to end this trip won't hurt us. Load the cannons, raise
 [[Victory|C1_S1_Victory1]]
 [[Defeat|C1_S1_Defeat1]]
 
-:: C1_S1_Victory1 [l:atSea c:narrator c2:none s:l] {"position":"625,775","size":"100,100"}
+:: C1_S1_Victory1 [l:atSea c:narrator c2:none] {"position":"625,775","size":"100,100"}
 After an intense exchange of gunfire, the merchant galley finally gives in and accepts defeat.
 Immediately, your first mate, Javier, and a handful of men board the ship to search the hold and recover the cargo.
 [[Next|C1_S1_Victory2]]
 
-:: C1_S1_Defeat1 [l:atSea c:narrator c2:none s:l] {"position":"1150,775","size":"100,100"}
+:: C1_S1_Defeat1 [l:atSea c:narrator c2:none] {"position":"1150,775","size":"100,100"}
 The galley take advantage of the damage to your ship to pull away. The clamor of the battle gives way to an awkward silence.
 You regain your senses and begin assessing the damage. Javier goes to take stock of the available ressources while you check the harm to the hull.
 [[Next|C1_S1_Defeat2]]
 
-:: C1_S1_Defeat2 [c:narrator c2:none s:l] {"position":"1150,900","size":"100,100"}
+:: C1_S1_Defeat2 [c:narrator c2:none] {"position":"1150,900","size":"100,100"}
 Luckily, you should reach Palos' port by tomorrow afternoon. If you take care of the most important damage, you're confident you'll reach dry land in one piece.
 [[Next|C1_S1_Defeat3]] 
 
-:: C1_S1_Defeat3 [c:narrator c2:none s:l] {"position":"1150,1025","size":"100,100"}
+:: C1_S1_Defeat3 [c:narrator c2:none] {"position":"1150,1025","size":"100,100"}
 Night falls, and after after taking note of the condition of the vessel, you join Javier to discuss how to proceed.
 
 He comes into your cabin and smiles at you, his unfailing optimism warming your heart.
@@ -58,7 +58,7 @@ Roger that ! I'll go and tell the crew.
 You should rest now, we're going to need you at you best tomorrow.
 [[See you in the morning Javier|C1_S1_Defeat6]]
 
-:: C1_S1_Defeat6 [c:narrator c2:none s:l] {"position":"1150,1650","size":"100,100"}
+:: C1_S1_Defeat6 [c:narrator c2:none] {"position":"1150,1650","size":"100,100"}
 The morning comes and you go to the bridge to supervise the repairs. The crew is working as hard as they can.
 You notice that several of them are wearing bandages and grimacing in pain with every effort.
 [[Next|C1_S1_Defeat_Wounded]]
@@ -82,30 +82,30 @@ Tell them they will rest soon and on dry land.
 Thank you cap'tain, the men will appreciate it. Glad to have a cap'tain who cares about us.
 [[Next|C1_S1_Wounded_Rest3]]
 
-:: C1_S1_Wounded_Rest3 [c:narrator c2:none s:l] {"position":"1075,2150","size":"100,100"}
+:: C1_S1_Wounded_Rest3 [c:narrator c2:none] {"position":"1075,2150","size":"100,100"}
 The day is exhausting, and with your reduced crew, you are unable to make as much progress as you had hoped. You will not reach the port of Palos until the following day.
 [[Next|C1_S1_Defeat7]]
 
-:: C1_S1_Wounded_NoRest2 [c:narrator c2:none s:l] {"position":"1225,2025","size":"100,100"}
+:: C1_S1_Wounded_NoRest2 [c:narrator c2:none] {"position":"1225,2025","size":"100,100"}
 The sailor is disappointed by your response but nods in acceptance and returns to his post.
 A few seconds later, you feel the heavy gaze of the injured sailors as they painstakingly continue their repairs.
 [[Next|C1_S1_Wounded_NoRest3]]
 
-:: C1_S1_Wounded_NoRest3 [c:narrator c2:none s:l] {"position":"1225,2150","size":"100,100"}
+:: C1_S1_Wounded_NoRest3 [c:narrator c2:none] {"position":"1225,2150","size":"100,100"}
 The day is grueling, but you are making good progress and have a good chance of reaching Palos before nightfall.
 For the crew, however, morale is low and the men are exhausted.
 [[Next|C1_S1_Defeat7]] 
 
-:: C1_S1_Defeat7 [l:atSeaTempest c:narrator c2:none s:l] {"position":"1150,2275","size":"100,100"}
+:: C1_S1_Defeat7 [l:atSeaTempest c:narrator c2:none] {"position":"1150,2275","size":"100,100"}
 To add to your problems, the sky darkens, rain begins to fall on the ship's decks, and the waves grow larger.
 The storm is inevitable, and you prepare to face it.
 [[Next|C1_S1_Defeat8]] 
 
-:: C1_S1_Defeat8 [e:Tempest c:narrator c2:none s:l] {"position":"1150,2225","size":"100,100"}
+:: C1_S1_Defeat8 [e:Tempest c:narrator c2:none] {"position":"1150,2225","size":"100,100"}
 [[Victory|C1_S1_Defeat9]]
 [[Defeat|C1_S1_TempestDefeat]]
 
-:: C1_S1_TempestDefeat [c:narrator c2:none s:l]
+:: C1_S1_TempestDefeat [c:narrator c2:none]
 With a loud crash, drowned out by the raging waves, the mast cracks and collapses. Your sailors do what they can, but their efforts are in vain.
 The ship takes on water quickly, and with it sink your hopes of adventure.
 [[Go to main menu|MainMenu]]
@@ -113,37 +113,37 @@ The ship takes on water quickly, and with it sink your hopes of adventure.
 
 :: MainMenu [e:End] {"position":"900,1825","size":"100,100"}
 
-:: C1_S1_Defeat9 [l:atSea c:narrator c2:none s:l] {"position":"1150,2525","size":"100,100"}
+:: C1_S1_Defeat9 [l:atSea c:narrator c2:none] {"position":"1150,2525","size":"100,100"}
 You let out a sigh of relief as your crew begins to sing, as if to show the sea that it will take more than this to defeat your ship.
 [[Next|HasHappened:C1_S1_Defeat_Wounded,C1_S1_Wounded_Rest1|C1_S1_Defeat_OneMoreNight]]
 [[Next|HasHappened:C1_S1_Defeat_Wounded,C1_S1_Wounded_NoRest1|C1_S1_Defeat_LandInSight_Night]]
 
-:: C1_S1_Defeat_OneMoreNight [c:narrator c2:none s:l] {"position":"1225,2675","size":"100,100"}
+:: C1_S1_Defeat_OneMoreNight [c:narrator c2:none] {"position":"1225,2675","size":"100,100"}
 Palos is not far away, but as you feared, you will have to spend one last night at sea.
 [[Next|HasHappened:C1_S1_Defeat_Ration,C1_S1_Ration_Agree|C1_S1_OneMoreNight_EnoughFood]]
 [[Next|HasHappened:C1_S1_Defeat_Ration,C1_S1_Ration_Disagree|C1_S1_OneMoreNight_NotEnoughFood]]
 
-:: C1_S1_Defeat_LandInSight_Night [l:PalosDocks c:narrator c2:none s:l] {"position":"1050,2925","size":"100,100"}
+:: C1_S1_Defeat_LandInSight_Night [l:PalosDocks c:narrator c2:none] {"position":"1050,2925","size":"100,100"}
 As the sun begins to set, a cry from the lookout announces “Land ho!” You take your spyglass and confirm the news: your journey is finally coming to an end.
 The harbor is calm, and you moor the ship before letting your sailors disembark.
 [[Next|C1_S1_Palos]]
 
-:: C1_S1_Palos [l:PalosDocks c:narrator c2:none s:l] {"position":"1100,4575","size":"100,100"}
+:: C1_S1_Palos [l:PalosDocks c:narrator c2:none] {"position":"1100,4575","size":"100,100"}
 With solid ground beneath your feet, you rest for a few hours before turning your attention to the next chapter of your story.
 You need supplies and sailors to be able to set sail again.
 [[Look for sailors at the tavern|HasHappened:C1_S1_Start_Battle,C1_S1_Defeat1|1492_Demo_3]]
 [[Leave the ship|HasHappened:C1_S1_Start_Battle,C1_S1_Victory1|1492_Demo_2]]
 
-:: C1_S1_OneMoreNight_EnoughFood [c:narrator c2:none s:l] {"position":"1150,2800","size":"100,100"}
+:: C1_S1_OneMoreNight_EnoughFood [c:narrator c2:none] {"position":"1150,2800","size":"100,100"}
 You congratulate yourself on your decision to ration food. The sailors can enjoy a sufficient meal and the crew's morale improves. You even agree to open one of the barrels of rum to reward your men, and the night passes in a general atmosphere of good cheer.
 [[Next|C1_S1_Defeat_LandInSight_Morning]]
 
-:: C1_S1_OneMoreNight_NotEnoughFood [c:narrator c2:none s:l] {"position":"1300,2800","size":"100,100"}
+:: C1_S1_OneMoreNight_NotEnoughFood [c:narrator c2:none {"position":"1300,2800","size":"100,100"}
 Your decision not to ration food comes back to punish your overconfidence.
 There isn't enough to go around for everyone, and even if they don't show it, the crew is turning against you and morale is falling.
 [[Suite|C1_S1_Defeat_LandInSight_Morning]]
 
-:: C1_S1_Defeat_LandInSight_Morning [l:PalosDocks c:narrator c2:none s:l] {"position":"1225,2925","size":"100,100"}
+:: C1_S1_Defeat_LandInSight_Morning [l:PalosDocks c:narrator c2:none] {"position":"1225,2925","size":"100,100"}
 You finally see land; Palos comes into view in the first light of day.
 After this eventful end to the voyage, you finally moor in the port.
 
@@ -161,7 +161,7 @@ Captain! We found a woman in the hold. You should take a look.
 [[Bring me to her|C1_S1_Victory3]]
 
 
-:: C1_S1_Victory3 [c:narrator c2:none s:l] {"position":"625,1025","size":"100,100"}
+:: C1_S1_Victory3 [c:narrator c2:none] {"position":"625,1025","size":"100,100"}
 You cross the bridge and board the merchant galley, following Javier.
 You wonder. He seemed as frightened and impressed as he was curious about the captive.
 You understand why when you go down into the hold and set eyes on the impressive build of the bound woman. Your eyes meet and you are surprised to see annoyance rather than fear.
@@ -177,7 +177,7 @@ My name is Valka. I had planned to see a bit of the country, but these fools got
 I'd be much more useful on a bridge... And without these bonds.
 [[Next|C1_S1_UntieValka_Untie]]
 
-:: C1_S1_Victory4 [c:narrator c2:javier c3:valka s:l] {"position":"625,1450","size":"100,100"}
+:: C1_S1_Victory4 [c:narrator c2:javier c3:valka] {"position":"625,1450","size":"100,100"}
 Javier complies and unties the woman, who gets up and takes the time to stretch before turning to you.
 Now that you see her standing, you realize how tall she is. She towers over you.
 [[Next|HasHappened:C1_S1_Victory_UntieValka,C1_S1_UntieValka_KeptTied|C1_S1_Victory5_Tied]]
@@ -194,19 +194,19 @@ I can make myself useful on board if you have a place for me. You got me out of 
 [[That's fine by me. Welcome to the crew|C1_S1_Victory_Recrute]]
 [[I'll think about it|C1_S1_Victory_Wait]]
 
-:: C1_S1_UntieValka_Untie [c:narrator c2:javier c3:valka s:l] {"position":"550,1325","size":"100,100"}
+:: C1_S1_UntieValka_Untie [c:narrator c2:javier c3:valka] {"position":"550,1325","size":"100,100"}
 With a sign of the head you tell Javier to go and untie the captive.
 [[Next|C1_S1_Victory4]]
 
-:: C1_S1_Victory_Recrute [c:narrator c2:none s:l] {"position":"425,1700","size":"100,100"}
+:: C1_S1_Victory_Recrute [c:narrator c2:none] {"position":"425,1700","size":"100,100"}
 You return to your ship with Javier and Valka. Your men finish loading the resources found in the hold, a fine haul, and you set sail again for Palos.
 [[Next|C1_S1_Recrute1]]
 
-:: C1_S1_Victory_Wait [c:narrator c2:none s:l] {"position":"825,1700","size":"100,100"}
+:: C1_S1_Victory_Wait [c:narrator c2:none] {"position":"825,1700","size":"100,100"}
 You return to your ship with Javier and Valka. Your men finish loading the resources found in the hold, a fine haul, and you set sail again for Palos as night falls.
 [[Next|C1_S1_Wait1]]
 
-:: C1_S1_Recrute1 [c:narrator c2:none s:l] {"position":"425,1825","size":"100,100"}
+:: C1_S1_Recrute1 [c:narrator c2:none] {"position":"425,1825","size":"100,100"}
 The sun disappears behind the horizon as Javier joins you in your cabin, accompanied by your new recruit.
 You let him to show her around the ship and test her skills while you took notes on the resources acquired.
 [[Next|C1_S1_Recrute2]] 
@@ -242,19 +242,19 @@ Not really, but my family have been seafolks for generation. I learned from watc
 I'd love to continue this discussion but we have a big day upon us. You two should get some rest.
 [[Next|C1_S1_Recrute9]] 
 
-:: C1_S1_Recrute9 [c:narrator c2:none s:l] {"position":"425,2825","size":"100,100"}
+:: C1_S1_Recrute9 [c:narrator c2:none] {"position":"425,2825","size":"100,100"}
 Javier and Valka leave your cabin, and you take the opportunity to jot down a few notes in your journal before going to bed yourself.
 [[Next|C1_S1_Recrute10]] 
 
-:: C1_S1_Recrute10 [c:narrator c2:none s:l] {"position":"425,2950","size":"100,100"}
+:: C1_S1_Recrute10 [c:narrator c2:none] {"position":"425,2950","size":"100,100"}
 The rays of the rising sun wake you up, and you get up to begin what should be the last day of your journey, according to your calculations.
 [[Next|C1_S1_Recrute11]] 
 
-:: C1_S1_Recrute11 [c:narrator c2:none s:l] {"position":"425,3075","size":"100,100"}
+:: C1_S1_Recrute11 [c:narrator c2:none] {"position":"425,3075","size":"100,100"}
 You step out of your cabin and gaze at the vast ocean for a few seconds before turning your attention to the deck.
 [[Next|C1_S1_Recrute12]] 
 
-:: C1_S1_Recrute12 [c:narrator c2:none s:l] {"position":"425,3200","size":"100,100"}
+:: C1_S1_Recrute12 [c:narrator c2:none] {"position":"425,3200","size":"100,100"}
 Much of the crew is already busy adjusting the sails and checking the condition of the hull after yesterday's battle.
 
 Your attention is drawn to the shouting of a sailor nearby.
@@ -265,13 +265,13 @@ Your attention is drawn to the shouting of a sailor nearby.
 [[Get closer|C1_S1_Recrute_Approach]]
 [[Observe from afar|C1_S1_Recrute_StandBack]]
 
-:: C1_S1_Recrute_Approach [c:narrator c2:valka c3:crewmate s:l] {"position":"250,3450","size":"100,100"}
+:: C1_S1_Recrute_Approach [c:narrator c2:valka c3:crewmate] {"position":"250,3450","size":"100,100"}
 You approach and all eyes turn to you, but the sailor doesn't seem to have noticed you and continues to shout at Valka.
 
 He pauses in his insults when Valka turns and icyly glares at him before calling out to you.
 [[Next|C1_S1_Approach1]]
 
-:: C1_S1_Recrute_StandBack [c:narrator c2:valka c3:crewmate s:l] {"position":"625,3450","size":"100,100"}
+:: C1_S1_Recrute_StandBack [c:narrator c2:valka c3:crewmate] {"position":"625,3450","size":"100,100"}
 You keep your distance, preferring to wait for Valka's reaction before intervening.
 
 The Scandinavian woman sighs, then slowly turns her head toward the sailor. She sizes him up with a cold stare and a predatory smile appears at the corner of her lips.
@@ -283,11 +283,11 @@ Do you mind if I knock out a few of his teeth?
 [[No need for that, he will be punished|C1_S1_Approach_Punishement]]
 [[Get back to your tasks|C1_S1_Approach_NotPunished]]
 
-:: C1_S1_Approach_Punch [c:narrator c2:valka c3:crewmate s:l] {"position":"0,3700","size":"100,100"}
+:: C1_S1_Approach_Punch [c:narrator c2:valka c3:crewmate] {"position":"0,3700","size":"100,100"}
 A smile spreads across Valka's face. Facing her, the sailor gulps and takes a step back. Around him, the rest of the sailors have stopped and turned their attention to the scene.
 [[Next|C1_S1_Punch1]]
 
-:: C1_S1_Approach_Punishement [c:narrator c2:valka c3:crewmate s:l] {"position":"250,3700","size":"100,100"}
+:: C1_S1_Approach_Punishement [c:narrator c2:valka c3:crewmate] {"position":"250,3700","size":"100,100"}
 Valka seems disappointed that she can't vent her frustration, but she nods and lets you decide the sailor's fate.
 
 He turns to you, almost frightened, and begins to offer lame excuses and explanations in an attempt to escape your punishment.
@@ -296,36 +296,36 @@ He turns to you, almost frightened, and begins to offer lame excuses and explana
 [[Lock him up in the hold|C1_S1_Punishement_Harsh1]]
 
 
-:: C1_S1_Approach_NotPunished [c:narrator c2:valka c3:crewmate s:l] {"position":"500,3700","size":"100,100"}
+:: C1_S1_Approach_NotPunished [c:narrator c2:valka c3:crewmate] {"position":"500,3700","size":"100,100"}
 Valka does not appreciate your decision and struggles to contain her anger. She stares at you and turns on her heel. The sailor takes the opportunity to whisper one last insult before returning to his post.
 
 You leave too, glad that the matter has been settled.
 [[Next|C1_S1_Victory5]] 
 
-:: C1_S1_Punishement_Salary [c:narrator c2:valka c3:crewmate s:l] {"position":"375,3825","size":"100,100"}
+:: C1_S1_Punishement_Salary [c:narrator c2:valka c3:crewmate] {"position":"375,3825","size":"100,100"}
 You ignore the sailor's pleas and order the rest to return to their posts.
 The sailor mutters a few curses and finally follows the march.
 [[Next|C1_S1_Victory5]] 
 
-:: C1_S1_Punishement_Nothing [c:narrator c2:valka c3:crewmate s:l] {"position":"250,3825","size":"100,100"}
+:: C1_S1_Punishement_Nothing [c:narrator c2:valka c3:crewmate] {"position":"250,3825","size":"100,100"}
 The sailor thanks you and promises to behave, visibly relieved by your decision. Valka, meanwhile, silently seethes, as she had hoped for more concrete disciplinary action.
 
 Gradually, the sailors disperse and return to their duties.
 [[Next|C1_S1_Victory5]] 
 
-:: C1_S1_Punishement_Harsh1 [c:narrator c2:valka c3:crewmate s:l] {"position":"125,3825","size":"100,100"}
+:: C1_S1_Punishement_Harsh1 [c:narrator c2:valka c3:crewmate] {"position":"125,3825","size":"100,100"}
 A surprised silence falls, and the sailor stares at you, eyes wide. Even Valka herself did not expect such a severe punishment, but she thanks you with a nod.
 [[Next|C1_S1_Punishement_Harsh2]] 
 
-:: C1_S1_Victory5 [c:narrator c2:none s:l] {"position":"625,4200","size":"100,100"}
+:: C1_S1_Victory5 [c:narrator c2:none] {"position":"625,4200","size":"100,100"}
 The rest of the day passes without incident, and you make good progress, carried along by the wind, which is picking up speed. You fear the possibility of a storm, but you hope to reach the port of Palos before it breaks.
 [[Next|C1_S1_Victory6]]
 
-:: C1_S1_Punishement_Harsh2 [c:narrator c2:valka c3:crewmate s:l] {"position":"125,3950","size":"100,100"}
+:: C1_S1_Punishement_Harsh2 [c:narrator c2:valka c3:crewmate] {"position":"125,3950","size":"100,100"}
 Around you, the other sailors exchange whispers before disappearing, afraid of incurring your wrath. Two of them approach and lead the sailor to the hold without daring to meet your gaze.
 [[Next|C1_S1_Victory5]] 
 
-:: C1_S1_Punch1 [c:narrator c2:valka c3:crewmate s:l] {"position":"0,3825","size":"100,100"}
+:: C1_S1_Punch1 [c:narrator c2:valka c3:crewmate] {"position":"0,3825","size":"100,100"}
 Pushed by pride, the sailor pulls himself together and tries to hide his concern. He doesn't have time to get ready for action before a fist hits him in the jaw.
 [[Next|C1_S1_Punch2]]
 
@@ -333,7 +333,7 @@ Pushed by pride, the sailor pulls himself together and tries to hide his concern
 Anyone else here want to teach me “my place”?
 [[Next|C1_S1_Punch3]] 
 
-:: C1_S1_Punch3 [c:narrator c2:valka c3:crewmate s:l] {"position":"0,4075","size":"100,100"}
+:: C1_S1_Punch3 [c:narrator c2:valka c3:crewmate] {"position":"0,4075","size":"100,100"}
 Silence is her only response, and Valka continues on her way, satisfied with her demonstration.
 The sailor, stunned, struggles to his feet and tries in vain to slip away without attracting the mockery of his peers. He holds his jaw in his hands as if it were about to fall off.
 [[Next|C1_S1_Victory5]] 
@@ -342,30 +342,30 @@ The sailor, stunned, struggles to his feet and tries in vain to slip away withou
 You'd better get out of my sight if you value your teeth.
 [[Next|C1_S1_StandBack2]]
 
-:: C1_S1_StandBack2 [c:narrator c2:valka c3:crewmate s:l] {"position":"625,3700","size":"100,100"}
+:: C1_S1_StandBack2 [c:narrator c2:valka c3:crewmate] {"position":"625,3700","size":"100,100"}
 His ego stung and spurred on by the intrigued glances of the other sailors, the man lunges at Valka.
 You are about to intervene, but before you can open your mouth, the sailor is already on the ground, clutching his jaw and moaning in pain.
 [[Next|C1_S1_StandBack3]] 
 
-:: C1_S1_StandBack3 [c:narrator c2:valka s:l] {"position":"625,3825","size":"100,100"}
+:: C1_S1_StandBack3 [c:narrator c2:valka] {"position":"625,3825","size":"100,100"}
 Valka sees you and shrugs her shoulders before continuing on her way, paying no attention to the stunned looks of the sailors who witnessed the scene.
 [[Next|C1_S1_Victory5]] 
 
-:: C1_S1_Victory6 [l:atSeaTempest c:narrator c2:none s:l] {"position":"625,4325","size":"100,100"}
+:: C1_S1_Victory6 [l:atSeaTempest c:narrator c2:none] {"position":"625,4325","size":"100,100"}
 Your fears are confirmed in the middle of the afternoon when thunder rumbles and heavy rain pours down. Accompanied by waves high enough to flood the deck and rock the ship.
 [[Next|C1_S1_Victory7]]
 
-:: C1_S1_Victory7 [c:narrator c2:none s:l] {"position":"625,4450","size":"100,100"}
+:: C1_S1_Victory7 [c:narrator c2:none] {"position":"625,4450","size":"100,100"}
 Fortunately, you know how to deal with these elements, and your crew busies itself bailing water and maintaining course until the lookout announces that land is near.
 [[Next|C1_S1_Palos]]
 
-:: C1_S1_Wait1 [c:narrator c2:none s:l] {"position":"825,1825","size":"100,100"}
+:: C1_S1_Wait1 [c:narrator c2:none] {"position":"825,1825","size":"100,100"}
 The night is quiet, and you take advantage of the calm to catch up on the sleep you lost during the trip.
 
 In the morning, you are awakened by screams coming from the deck. You leave your cabin to investigate.
 [[Next|C1_S1_Wait2]]
 
-:: C1_S1_Wait2 [c:narrator c2:crewmate1 c3:crewmate s:l] {"position":"825,1950","size":"100,100"}
+:: C1_S1_Wait2 [c:narrator c2:crewmate1 c3:crewmate] {"position":"825,1950","size":"100,100"}
 When you emerge from your quarters, you are confronted by two sailors.
 The two men have taken Javier hostage, and the rest of the sailors have gathered around them, curious to see what will happen next.
 [[Next|C1_S1_Wait3]]
@@ -408,15 +408,15 @@ Half the barrels? That'll complicate our resupply, but I can't let you hurt my s
 You want half the rum? I hope that's a bad joke. What on earth do you want with that much alcohol?
 [[Next|C1_S1_Wait8]] 
 
-:: C1_S1_Wait8 [c:narrator c2:none s:l] {"position":"825,2825","size":"100,100"}
+:: C1_S1_Wait8 [c:narrator c2:none] {"position":"825,2825","size":"100,100"}
 The mutineers are about to answer you when the creaking of a door interrupts them.
 [[Next|C1_S1_Wait9]] 
 
-:: C1_S1_Wait9 [c:narrator c2:valka s:l] {"position":"825,2950","size":"100,100"}
+:: C1_S1_Wait9 [c:narrator c2:valka] {"position":"825,2950","size":"100,100"}
 All eyes turn to Valka as she walks toward the bridge. You can see the confidence of the two sailors waver at the sight of the imposing Scandinavian woman.
 [[Next|C1_S1_Wait10]]
 
-:: C1_S1_Wait10 [c:narrator c2:valka s:r] {"position":"825,3075","size":"100,100"}
+:: C1_S1_Wait10 [c:narrator c2:valka] {"position":"825,3075","size":"100,100"}
 Got a pest problem, Captain? Need some help getting rid of them?
 [[Next|C1_S1_Wait11]]
 
@@ -424,42 +424,42 @@ Got a pest problem, Captain? Need some help getting rid of them?
 Stay out of this, woman! You have no business on this ship anyway.
 [[Next|C1_S1_Wait12]]
 
-:: C1_S1_Wait12 [c:narrator c2:valka c3:crewmate s:l] {"position":"825,3325","size":"100,100"}
+:: C1_S1_Wait12 [c:narrator c2:valka c3:crewmate] {"position":"825,3325","size":"100,100"}
 The smile on Valka's face gave way to anger. The woman, fired up, began to cross the bridge.
 [[Next|C1_S1_Wait13]] 
 
-:: C1_S1_Wait13 [c:narrator c2:valka c3:crewmate1 s:l] {"position":"825,3450","size":"100,100"}
+:: C1_S1_Wait13 [c:narrator c2:valka c3:crewmate1] {"position":"825,3450","size":"100,100"}
 Valka continues to advance toward the mutineers, the smaller one takes a few steps back, keeping the tip of his blade on Javier's neck.
 The larger one steps between Valka and Javier, cracks his knuckles, and prepares to defend his accomplice.
 [[Next|C1_S1_Wait14]] 
 
-:: C1_S1_Wait14 [c:narrator c2:valka s:l] {"position":"825,3575","size":"100,100"}
+:: C1_S1_Wait14 [c:narrator c2:valka] {"position":"825,3575","size":"100,100"}
 A feeling of terror takes hold of the smaller mutineer at the sight of his accomplice being incapacitated by a well-placed punch. He looks up and his gaze meets a glacier. Cold, intimidating, advancing inexorably to bury him.
 
 He wonders how the situation could have gotten out of hand so quickly.
 [[Next|C1_S1_Wait15]] 
 
-:: C1_S1_Wait15 [c:narrator c2:none s:l] {"position":"825,3700","size":"100,100"}
+:: C1_S1_Wait15 [c:narrator c2:none] {"position":"825,3700","size":"100,100"}
 Javier, sensing the opportunity, takes advantage of the mutineer's moment of hesitation to push him away and free himself.
 
 The mutineer reacts too late and realizes that he is now out of options. He begins to stutter apologies as he backs away.
 [[Next|C1_S1_Wait16]] 
 
-:: C1_S1_Wait16 [c:narrator c2:none s:l] {"position":"825,3825","size":"100,100"}
+:: C1_S1_Wait16 [c:narrator c2:none] {"position":"825,3825","size":"100,100"}
 He quickly reaches the railing, his back to the sea. He begs Valka to spare him.
 The woman turns to you, waiting for your advice before acting.
 [[Let him go, I feel like he learned his lesson|C1_S1_Wait16_NoPunishement]]
 [[Lock them up in the holds|C1_S1_Wait16_Prison]]
 
-:: C1_S1_Wait16_NoPunishement [c:narrator c2:none s:l] {"position":"750,3950","size":"100,100"}
+:: C1_S1_Wait16_NoPunishement [c:narrator c2:none] {"position":"750,3950","size":"100,100"}
 Valka looks annoyed by your decision, but she takes a step back and let the mutineer move away. He thanks you and quickly go to help his unconscious accomplice.
 [[Next|C1_S1_Wait17]]
 
-:: C1_S1_Wait16_Prison [c:narrator c2:none s:l] {"position":"900,3950","size":"100,100"}
+:: C1_S1_Wait16_Prison [c:narrator c2:none] {"position":"900,3950","size":"100,100"}
 The mutineer doesn't even try to defend himself and allows himself to be led to the hold. Still unconscious, the other mutineer is dragged along with his accomplice. The other sailors discuss among themselves and eventually return to their duties.
 [[Next|C1_S1_Wait17]]
 
-:: C1_S1_Wait17 [c:narrator c2:none s:l] {"position":"825,4075","size":"100,100"}
+:: C1_S1_Wait17 [c:narrator c2:none] {"position":"825,4075","size":"100,100"}
 After seeing her save Javier and half of your rum, you join Valka to ask her to officially join your crew. She nods in agreement and goes to help the topmen set the sails.
 [[Next|C1_S1_Victory5]] 
 
