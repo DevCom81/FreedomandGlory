@@ -14,6 +14,9 @@ namespace ResourcePlacement
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private Collider barrelCollider;
 
+        [SerializeField] private AudioClip placeSFX;
+        [SerializeField][Range(0f, 1f)] private float placeSFXVolume = 1f;
+
         void Start()
         {
             originalPosition = transform.position;
@@ -63,6 +66,11 @@ namespace ResourcePlacement
                 transform.position = currentHolder.transform.position;
                 transform.parent = currentHolder.transform;
                 currentHolder.SetBarrel(this);
+
+                if (placeSFX != null)
+                {
+                    SFXManager.Instance.PlaySFX(placeSFX, transform, placeSFXVolume);
+                }
                 return;
             }
 
