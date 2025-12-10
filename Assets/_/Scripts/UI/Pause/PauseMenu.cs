@@ -21,6 +21,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private AudioMixerSnapshot paused;
     [SerializeField] private AudioMixerSnapshot unpaused;
 
+    public bool IsPaused => pause;
+
     private void Start()
     {
         pauseMenu.Hide(true);

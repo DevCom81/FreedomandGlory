@@ -11,6 +11,7 @@ public class CrewsManager : MonoBehaviour
     [field: SerializeField] private KeyCode _nextCrewKey = KeyCode.RightArrow;
     [field: SerializeField] private KeyCode _previousCrewKey = KeyCode.LeftArrow;
     [field: SerializeField] private PauseMenuOptionsUI _optionsMenu;
+    [field: SerializeField] private PauseMenu _pauseMenu;
 
     [Header("Keybindings")]
     [field: SerializeField] private CrewKeybindings _crewKeybindings;
@@ -24,7 +25,7 @@ public class CrewsManager : MonoBehaviour
 
     private void HandleNumberSelectionInput()
     {
-        if (_optionsMenu != null && _optionsMenu.IsOpen)
+        if (_pauseMenu != null && _pauseMenu.IsPaused)
             return;
 
         if (_playerCrewSlots == null || _playerCrewSlots.Length == 0)
@@ -90,44 +91,11 @@ public class CrewsManager : MonoBehaviour
         _currentCrewIndex = index;
 
         CrewSlot slot = _playerCrewSlots[_currentCrewIndex];
-        if (slot == null)
-        {
-            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: _playerCrewSlots[{_currentCrewIndex}] is null");
-            return;
-        }
+
 
         var characterToSelect = slot.GetComponentInChildren<SelectableCharacter>();
-        if (characterToSelect == null)
-        {
-            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: No SelectableCharacter found in slot {slot.name}");
-            return;
-        }
 
         var ai = characterToSelect.GetComponent<AIController>();
-        if (ai == null)
-        {
-            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: No AIController on {characterToSelect.name}");
-            return;
-        }
-
-        if (!SelectionAIManager.Instance)
-        {
-            UnityEngine.Debug.LogError($"{nameof(CrewsManager)}: SelectionAIManager.Instance is null – missing manager in scene?");
-            return;
-        }
-
-        UnityEngine.Debug.Log($"{nameof(CrewsManager)}: Selecting crew index {_currentCrewIndex} ({characterToSelect.name}) via keyboard");
         SelectionAIManager.Instance.SelectCharacter(ai);
-    }
-
-    public KeyCode GetCrewSelectionKey(int crewIndex)
-    {
-        if (_crewKeybindings == null)
-        {
-            UnityEngine.Debug.LogWarning($"{nameof(CrewsManager)}: _crewKeybindings is not assigned.");
-            return KeyCode.None;
-        }
-
-        return _crewKeybindings.GetKeyForCrewIndex(crewIndex);
     }
 }

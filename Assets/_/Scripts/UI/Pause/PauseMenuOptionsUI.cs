@@ -18,6 +18,7 @@ public class PauseMenuOptionsUI : MonoBehaviour
     [SerializeField] private Button prevTabButton;
     [SerializeField] private Button nextTabButton;
     [SerializeField] private Button backButton;
+    [SerializeField] private Button resetKeybindingsButton;
 
     [Header("Keybinding")]
     [SerializeField] private CrewKeybindings crewKeybindings;
@@ -52,10 +53,14 @@ public class PauseMenuOptionsUI : MonoBehaviour
             nextTabButton.onClick.AddListener(SwitchToNextTab);
         }
 
+        if (resetKeybindingsButton != null)
+        {
+            resetKeybindingsButton.onClick.RemoveAllListeners();
+            resetKeybindingsButton.onClick.AddListener(ResetKeybindingsToDefaults);
+        }
+
         LoadKeybindingsFromPrefs();
-
         BuildKeybindingRows();
-
         SetTab(OptionsTab.Sound);
         Hide();
     }
@@ -68,20 +73,6 @@ public class PauseMenuOptionsUI : MonoBehaviour
         if (!Input.anyKeyDown)
             return;
 
-        string input = Input.inputString;
-        if (!string.IsNullOrEmpty(input))
-        {
-            char c = input[0];
-            if (char.IsLetterOrDigit(c))
-            {
-                KeyCode keyFromChar = CharToKeyCode(c);
-                if (keyFromChar != KeyCode.None)
-                {
-                    HandleKeyChosen(keyFromChar);
-                    return;
-                }
-            }
-        }
         foreach (KeyCode key in Enum.GetValues(typeof(KeyCode)))
         {
             if (Input.GetKeyDown(key))
@@ -94,12 +85,6 @@ public class PauseMenuOptionsUI : MonoBehaviour
 
     private void BuildKeybindingRows()
     {
-        if (crewKeybindings == null || crewKeybindingRowPrefab == null || crewKeybindingsContainer == null)
-        {
-            UnityEngine.Debug.LogWarning($"{nameof(PauseMenuOptionsUI)}: Missing references for keybinding UI.");
-            return;
-        }
-
         foreach (Transform child in crewKeybindingsContainer)
             Destroy(child.gameObject);
 
@@ -226,7 +211,8 @@ public class PauseMenuOptionsUI : MonoBehaviour
         PlayerPrefs.SetInt(prefKey, (int)key);
         PlayerPrefs.Save();
 
-        _rows[_rebindingIndex].SetKeyDisplay(key);
+        string typed = Input.inputString;
+        _rows[_rebindingIndex].SetKeyDisplayLabel(typed, key);
 
         _isListeningForKey = false;
         _rebindingIndex = -1;
@@ -265,21 +251,37 @@ public class PauseMenuOptionsUI : MonoBehaviour
         }
     }
 
-    private KeyCode CharToKeyCode(char c)
+    private void ResetKeybindingsToDefaults()
     {
-        c = char.ToUpperInvariant(c);
+        if (crewKeybindings == null)
+            return;
 
-        if (c >= '0' && c <= '9')
+        var keys = crewKeybindings.CrewSelectionKeys;
+        int count = keys.Count;
+
+        for (int i = 0; i < count; i++)
         {
-            int digit = c - '0';
-            return KeyCode.Alpha0 + digit;
+            KeyCode key = GetDefaultKeyForIndex(i);
+
+            crewKeybindings.SetKeyForCrewIndex(i, key);
+
+            if (i < _rows.Count)
+                _rows[i].SetKeyDisplay(key);
+
+            string prefKey = $"CrewKey_{i}";
+            PlayerPrefs.SetInt(prefKey, (int)key);
         }
 
-        if (c >= 'A' && c <= 'Z')
-        {
-            int offset = c - 'A';
-            return KeyCode.A + offset;
-        }
+        PlayerPrefs.Save();
+    }
+
+    private KeyCode GetDefaultKeyForIndex(int index)
+    {
+        if (index == 9)
+            return KeyCode.Alpha0;
+
+        if (index >= 0 && index < 9)
+            return KeyCode.Alpha1 + index;
 
         return KeyCode.None;
     }

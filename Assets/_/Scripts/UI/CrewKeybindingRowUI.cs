@@ -75,4 +75,19 @@ public class CrewKeybindingRowUI : MonoBehaviour
 
         return key.ToString();
     }
+
+    public void SetKeyDisplayLabel(string label, KeyCode fallbackKey)
+    {
+        if (keyText == null)
+            return;
+
+        if (!string.IsNullOrEmpty(label))
+        {
+            keyText.text = label.ToUpperInvariant();
+        }
+        else
+        {
+            keyText.text = KeyCodeToFriendlyString(fallbackKey);
+        }
+    }
 }
