@@ -14,7 +14,7 @@ public class FireSpawner : MonoBehaviour
     [System.Serializable]
     public class ZoneGroup
     {
-        [Tooltip("Zone principale o� un feu peut appara�tre initialement.")]
+        [Tooltip("Zone principale o� un feu peut apparaitre initialement.")]
         public BoxCollider mainZone;
         [Tooltip("Zones annexes reli�es � cette zone. Utilis�es lors de la propagation (tier 5).")]
         public List<BoxCollider> annexZones = new List<BoxCollider>();
@@ -32,9 +32,9 @@ public class FireSpawner : MonoBehaviour
     [SerializeField] private float localSpreadRadius = 2.5f;
 
     [Header("Anti-chevauchement")]
-    [Tooltip("Couches d'objets/personnages � �viter au spawn.")]
+    [Tooltip("Couches d'objets/personnages à éviter au spawn.")]
     [SerializeField] private LayerMask spawnBlockLayers = ~0;
-    [Tooltip("Rayon de v�rification de d�gagement autour du point de spawn.")]
+    [Tooltip("Rayon de vérification de dégagement autour du point de spawn.")]
     [SerializeField] private float spawnClearRadius = 0.35f;
     [Tooltip("Nombre max d'essais pour trouver un point libre dans une zone.")]
     [SerializeField] private int maxClearPointAttempts = 12;
@@ -57,7 +57,7 @@ public class FireSpawner : MonoBehaviour
 
     private void Awake()
     {
-        // Ne d�truit plus les duplicatas; conserve la premi�re instance pour compatibilit� �ventuelle
+        // Ne détruit plus les duplicatas; conserve la première instance pour compatibilité éventuelle
         if (Instance == null) Instance = this;
     }
 
