@@ -15,6 +15,7 @@ public static class SceneLoader
         Tutorial,
         PlaceObject,
         BattleTest,
+        Battlestorm,
         Loading
     }
 

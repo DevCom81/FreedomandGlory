@@ -11,6 +11,7 @@ namespace Narration
     {
         [SerializeField] SceneLoader.Scene MainMenuScene = SceneLoader.Scene.MainMenu;
         [SerializeField] SceneLoader.Scene TutorialScene = SceneLoader.Scene.Tutorial;
+        [SerializeField] SceneLoader.Scene TempestScene = SceneLoader.Scene.BattleTest;
         private NarrationManager _NarrationManager = null;
         private PassageDisplayer _PassageDisplayer = null;
 
@@ -129,6 +130,25 @@ namespace Narration
                         SceneLoader.Load(TutorialScene); // Open Tutorial Scene    
                     }
                 }
+                else if (s.Contains("e:Tempest"))
+                {
+                    NarrationManager.CurrentPassageIsChoice = true;
+                    if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
+                    {
+                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
+                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.DefeatPassageID);
+                    }
+                    else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
+                    {
+                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
+                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.VictoryPassageID);
+                    }
+                    else
+                    {
+                        ReadLinks(NarrationManager.CurrentPassage.body);
+                        SceneLoader.Load(TempestScene); // Open Tempest Scene    
+                    }
+                }
                 else if (s.Contains("e:End"))
                 {
                     if(NarrationManager.CurrentChapter.Scenes.Contains(NarrationManager.CurrentPassage.PassageID))
@@ -185,7 +205,7 @@ namespace Narration
                     _buffer.AppendLine(lines[i]);
                 }
             }
-            if (NarrationManager.CurrentPassage.tags.Contains("e:Battle"))
+            if (NarrationManager.CurrentPassage.tags.Contains("e:Battle")||NarrationManager.CurrentPassage.tags.Contains("e:Tempest"))
             {
                 NarrationManager.NextPassageID = null;
                 NarrationManager.NarrationData.BattleResult.VictoryPassageID = _links.First().Value;
