@@ -215,6 +215,12 @@ public class Fire : MonoBehaviour
         Vector3 newPos = transform.position + new Vector3(circle.x, subFireHeightOffset, circle.y);
 
         GameObject clone = Instantiate(gameObject, newPos, transform.rotation);
+
+        if (transform.parent != null)
+        {
+            clone.transform.SetParent(transform.parent, true);
+        }
+
         var fire = clone.GetComponent<Fire>();
         if (fire != null)
         {
