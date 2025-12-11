@@ -8365,6 +8365,7 @@ GameObject:
   - component: {fileID: 913967633}
   - component: {fileID: 913967632}
   - component: {fileID: 913967635}
+  - component: {fileID: 913967636}
   m_Layer: 5
   m_Name: Play
   m_TagString: Untagged
@@ -8435,7 +8436,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 913967633}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 913967636}
+        m_TargetAssemblyTypeName: LoadNarrationSceneOnClick, PI
+        m_MethodName: OnClick
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &913967633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8489,6 +8502,20 @@ MonoBehaviour:
   scaleFactor: 1.1
   hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
   hoverVolume: 1
+--- !u!114 &913967636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 913967630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3bec72a3675ae24490d40d6f27cb302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sO_NarrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
+  scene: 2
 --- !u!1 &927312735
 GameObject:
   m_ObjectHideFlags: 0
