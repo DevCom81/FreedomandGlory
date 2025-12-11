@@ -6,6 +6,10 @@ using Fight;
 
 public class AIController : MonoBehaviour
 {
+    [SerializeField] private Character character;
+    private Levels levels;
+    private float currentActionSpeed = 1f;
+
     public event Action<Vector3> OnMoveToPosition;
 
     [Header("State")]
@@ -45,7 +49,13 @@ public class AIController : MonoBehaviour
         inventory.Initialize(uiTransform? uiTransform : transform, teamAffiliation);
         crewAnimation?.SwitchToIdle();
     }
-    
+
+    private void Start()
+    {
+        if (character != Character.None)
+            levels = StatsManager.GetLevels(character);
+    }
+
     /// <summary>
     /// Met à jour le TeamAffiliation et synchronise l'inventaire.
     /// Appelé par EnemyCrewsManager pour configurer les crews ennemis.
@@ -194,7 +204,9 @@ public class AIController : MonoBehaviour
         if (currentObject.forceRotate && currentObject.targetPosition)
             transform.rotation = currentObject.targetPosition.rotation;
 
-        currentObject.BeginTask();
+        if (levels != null)
+            CalculateSpeed(currentObject);
+        currentObject.BeginTask(currentActionSpeed);
         currentObject.OnTaskEnd += PerformAction;
         isOccupied = true;
         
@@ -216,14 +228,14 @@ public class AIController : MonoBehaviour
                     crewAnimation.SwitchToTaskCollect();
                     break;
                 case ObjectAction.LoadCannon:
-                    crewAnimation.SwitchToTaskCanon();
+                    crewAnimation.SwitchToTaskCanon(currentActionSpeed);
                     break;
                 case ObjectAction.RepairShip:
-                    crewAnimation.SwitchToTaskRepair();
+                    crewAnimation.SwitchToTaskRepair(currentActionSpeed);
                     characterSFX?.PlayRepairSFX();
                     break;
                 case ObjectAction.ExtinguishFire:
-                    crewAnimation.SwitchToTaskWater();
+                    crewAnimation.SwitchToTaskWater(currentActionSpeed);
                     break;
                 case ObjectAction.PumpWater:
                 default:
@@ -298,7 +310,6 @@ public class AIController : MonoBehaviour
                 {
                     int currentStep = tutorialManager.GetCurrentStepIndex();
                     string currentStepName = tutorialManager.GetCurrentStepName();
-                    Debug.Log($"[AIController] PickPlank action completed. Current tutorial step: {currentStep} ({currentStepName}). Calling tutorial trigger.");
                     StepTriggers.Instance.OnPlankPicked();
                 }
                 break;
@@ -331,7 +342,6 @@ public class AIController : MonoBehaviour
                 bool acquiredWater = inventory.Acquire(ResourceType.WaterBucket);
                 if (acquiredWater)
                 {
-                    Debug.Log(name + " prend un seau d'eau.");
                 }
                 else
                 {
@@ -361,13 +371,35 @@ public class AIController : MonoBehaviour
                 break;
         }
 
-        // Associer l IA tant que l objet est encore valide
-        obj.SetLastAI(this);
+        if (levels != null)
+            AddExperience(obj);
+
+            // Associer l IA tant que l objet est encore valide
+            obj.SetLastAI(this);
 
         // Nettoyage d etat
         currentObject = null;
         _hasTaskTarget = false;
         isOccupied = false;
         crewAnimation?.SwitchToIdle();
+    }
+
+    private void CalculateSpeed(TaskClickableObject obj)
+    {
+        currentActionSpeed = 1f;
+        foreach (var stat in obj.relevantStats)
+        {
+            var level = levels.GetStatLevel(stat);
+            float speedMultiplier = 1f + (level * 0.2f);
+            currentActionSpeed *= speedMultiplier;
+        }
+    }
+
+    private void AddExperience(TaskClickableObject obj)
+    {
+        foreach (var stat in obj.relevantStats)
+        {
+            levels.AddExperience(stat, 100);
+        }
     }
 }

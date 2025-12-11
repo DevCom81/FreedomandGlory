@@ -72,14 +72,12 @@ public class Cannon : MonoBehaviour
             {
                 isPlayerCannon = false;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via nom '{currentName}')");
                 return;
             }
             else if (currentName.Contains("Player Ship") || currentName.Contains("PlayerShip") || currentName.Contains("Ship Player"))
             {
                 isPlayerCannon = true;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via nom '{currentName}')");
                 return;
             }
             
@@ -88,7 +86,6 @@ public class Cannon : MonoBehaviour
             {
                 isPlayerCannon = !current.CompareTag("Enemy");
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: {(isPlayerCannon ? "Player" : "Enemy")} (via tag sur {currentName})");
                 return;
             }
             
@@ -97,14 +94,12 @@ public class Cannon : MonoBehaviour
             {
                 isPlayerCannon = true;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Player (via layer sur {currentName})");
                 return;
             }
             else if (current.gameObject.layer == LayerMask.NameToLayer("Enemy"))
             {
                 isPlayerCannon = false;
                 _isPlayerCannonDetected = true;
-                Debug.Log($"[Cannon] Côté détecté automatiquement: Enemy (via layer sur {currentName})");
                 return;
             }
             
@@ -136,8 +131,6 @@ public class Cannon : MonoBehaviour
     // Method to fire the cannon
     public void Fire()
     {
-        Debug.Log("Tir du canon");
-
         GameObject projectile = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
 
         Rigidbody rb = projectile.GetComponent<Rigidbody>();
@@ -199,10 +192,8 @@ public class Cannon : MonoBehaviour
         int damageAmount = Mathf.RoundToInt(damage);
         int hpBefore = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
         
-        Debug.Log($"[Cannon] === TIR EFFECTUÉ === Dégâts: {damageAmount} sur {enemySide}. HP avant: {hpBefore}");
         BoatStateManager.Instance.Damage(enemySide, damageAmount);
         int hpAfter = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
-        Debug.Log($"[Cannon] HP après: {hpAfter} (différence: {hpBefore - hpAfter})");
     }
     
     private void CreateIncidents()
@@ -211,17 +202,14 @@ public class Cannon : MonoBehaviour
         BoatSide targetSide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
         
         float roll = Random.Range(0f, 1f);
-        Debug.Log($"[Cannon] Roll pour probabilité d'incident: {roll} (seuil: {incidentChance})");
         
         if (roll > incidentChance)
         {
-            Debug.Log($"[Cannon] Pas d'incident cette fois (probabilité: {incidentChance}, roll: {roll})");
             return;
         }
         
         // Choisir aléatoirement entre feu et fuite
         bool createFire = Random.Range(0f, 1f) < 0.5f;
-        Debug.Log($"[Cannon] Type d'incident choisi: {(createFire ? "Feu" : "Fuite")}");
         
         // Trouver une position sur le bateau ennemi (utiliser le target ou une position aléatoire)
         Vector3 incidentPosition = target != null ? target.position : Vector3.zero;
@@ -230,13 +218,11 @@ public class Cannon : MonoBehaviour
         {
             // Trouver le FireSpawner correspondant au côté touché
             FireSpawner[] spawners = FindObjectsByType<FireSpawner>(FindObjectsSortMode.None);
-            Debug.Log($"[Cannon] FireSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)
             {
                 if (s != null)
                 {
-                    Debug.Log($"[Cannon] FireSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
                 }
             }
             
@@ -244,7 +230,6 @@ public class Cannon : MonoBehaviour
             
             if (targetSpawner != null)
             {
-                Debug.Log($"[Cannon] Création d'un feu sur {targetSide} à la position {incidentPosition}");
                 targetSpawner.SpawnFireAtPosition(incidentPosition);
             }
             else
@@ -256,13 +241,11 @@ public class Cannon : MonoBehaviour
         {
             // Trouver le LeakSpawner correspondant au côté touché
             LeakSpawner[] spawners = FindObjectsByType<LeakSpawner>(FindObjectsSortMode.None);
-            Debug.Log($"[Cannon] LeakSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)
             {
                 if (s != null)
                 {
-                    Debug.Log($"[Cannon] LeakSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
                 }
             }
             
@@ -270,7 +253,6 @@ public class Cannon : MonoBehaviour
             
             if (targetSpawner != null)
             {
-                Debug.Log($"[Cannon] Création d'une fuite sur {targetSide} à la position {incidentPosition}");
                 targetSpawner.SpawnLeakAtPosition(incidentPosition);
             }
             else

@@ -2,8 +2,13 @@ using System.Collections.Generic;
 
 public enum Character
 {
+    None,
     Javier,
-    Valka
+    Valka,
+    Matelot1,
+    Matelot2,
+    Matelot3,
+    Florian
 }
 
 public static class StatsManager
@@ -14,7 +19,7 @@ public static class StatsManager
     {
         if (!characterLevels.ContainsKey(character))
         {
-            characterLevels[character] = new Levels();
+            characterLevels[character] = new Levels(StatsUtils.GetStats(character));
         }
         return characterLevels[character];
     }

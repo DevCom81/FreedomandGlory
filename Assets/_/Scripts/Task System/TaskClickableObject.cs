@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using Fight;
+using System.Collections.Generic;
 
 public class TaskClickableObject : MonoBehaviour
 {
@@ -8,6 +9,8 @@ public class TaskClickableObject : MonoBehaviour
     [field : SerializeField] public Transform targetPosition { get; private set; }
 
     [field : SerializeField] public ObjectAction action { get; private set; }
+
+    [field : SerializeField] public List<Stats> relevantStats { get; private set; } = new List<Stats>();
 
     [field : SerializeField] public bool forceRotate { get; private set; } = false;
 
@@ -26,6 +29,7 @@ public class TaskClickableObject : MonoBehaviour
     [SerializeField] private float taskTime;
 
     private float timer = 0f;
+    private float speed = 1f;
     public event Action ObjectDisabled;
     public bool isOccupied { get; private set; } = false;
 
@@ -56,7 +60,7 @@ public class TaskClickableObject : MonoBehaviour
     {
         if (isOccupied)
         {
-            timer += Time.deltaTime;
+            timer += Time.deltaTime * speed;
             if (timer >= taskTime)
             {
                 EndTask();
@@ -88,9 +92,10 @@ public class TaskClickableObject : MonoBehaviour
         SetHover(false);
     }
 
-    public void BeginTask()
+    public void BeginTask(float speed = 1f)
     {
         timer = 0f;
+        this.speed = speed;
         isOccupied = true;
     }
 
