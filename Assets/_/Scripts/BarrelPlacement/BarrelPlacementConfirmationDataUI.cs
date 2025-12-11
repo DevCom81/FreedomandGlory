@@ -15,9 +15,9 @@ public class BarrelPlacementConfirmationDataUI : MonoBehaviour
 
     public void SetBarrelValue(int wood, int cannonball, int water)
     {
-        woodText.text = wood.ToString();
-        cannonballText.text = cannonball.ToString();
-        waterText.text = water.ToString();
+        woodText.text = FormatCount(wood);
+        cannonballText.text = FormatCount(cannonball);
+        waterText.text = FormatCount(water);
     }
 
     public void ShowEmptySlotText()
@@ -29,4 +29,6 @@ public class BarrelPlacementConfirmationDataUI : MonoBehaviour
     {
         emptySlotsText.SetActive(false);
     }
+
+    private static string FormatCount(int count) => $"x{count}";
 }
