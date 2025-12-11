@@ -49,6 +49,9 @@ public class CrewsManager : MonoBehaviour
 
     private void HandleCrewSelectionInput()
     {
+        if (_pauseMenu != null && _pauseMenu.IsPaused)
+            return;
+
         if (Input.GetKeyDown(_nextCrewKey))
         {
             SelectNextCrew();

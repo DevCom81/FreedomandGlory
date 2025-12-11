@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Linq;
 
 public class PauseMenuOptionsUI : MonoBehaviour
 {   
@@ -168,7 +169,7 @@ public class PauseMenuOptionsUI : MonoBehaviour
 
     private void HandleKeyChosen(KeyCode key)
     {
-        if (key == KeyCode.Escape)
+        if (crewKeybindings.ForbiddenKeys.Any(k => k == key))
         {
             CancelRebinding();
             return;
