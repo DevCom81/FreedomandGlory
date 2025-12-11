@@ -32,28 +32,28 @@ Night falls, and after after taking note of the condition of the vessel, you joi
 He comes into your cabin and smiles at you, his unfailing optimism warming your heart.
 [[Next|C1_S1_Defeat4]]
 
-:: C1_S1_Defeat4 [c:captain c2:javier s:l] {"position":"1150,1150","size":"100,100"}
+:: C1_S1_Defeat4 [c:captain c2:javier] {"position":"1150,1150","size":"100,100"}
 The ship is in poor condition, but if we repair the main leaks, we will arrive in Palos as planned.
 What about supplies? Do we have enough food and planks?
 [[Next|C1_S1_Defeat_Ration]]
 
-:: C1_S1_Defeat_Ration [e:Choice c:captain c2:javier s:r] {"position":"1150,1275","size":"100,100"}
+:: C1_S1_Defeat_Ration [e:Choice c:none c2:javier s:r] {"position":"1150,1275","size":"100,100"}
 The planks shouldn't be a problem; I think we have enough in stock.
 As for food... We don't have much left. Certainly not enough for two days. We need to reach Palos tomorrow and ration what we have left. The crew won't be happy, but it will ensure we don't run out if the journey takes longer than expected.
 [[You're right we should ration the food|C1_S1_Ration_Agree]]
 [[Don't worry, we'll reach Palos tomorrow|C1_S1_Ration_Disagree]]
 
-:: C1_S1_Ration_Disagree [c:captain c2:javier s:l] {"position":"1225,1400","size":"100,100"}
+:: C1_S1_Ration_Disagree [c:captain c2:javier] {"position":"1225,1400","size":"100,100"}
 Don't worry, we'll reach Palos tomorrow as planned, the moral must be pretty low so a good meal will help. Rationing would only worsen the crew's morale.
 [[C1_S1_Defeat5]] 
 
-:: C1_S1_Ration_Agree [c:captain c2:javier s:l] {"position":"1075,1400","size":"100,100"}
+:: C1_S1_Ration_Agree [c:captain c2:javier] {"position":"1075,1400","size":"100,100"}
 You're right we should ration the food, we don't know what lies ahead, better be safe than having to deal with a hungry crew.
 This will not improve their moral but we have to do it.
 [[C1_S1_Defeat5]] 
 
 
-:: C1_S1_Defeat5 [c:captain c2:javier s:r] {"position":"1150,1525","size":"100,100"}
+:: C1_S1_Defeat5 [c:none c2:javier s:r] {"position":"1150,1525","size":"100,100"}
 Roger that ! I'll go and tell the crew. 
 You should rest now, we're going to need you at you best tomorrow.
 [[See you in the morning Javier|C1_S1_Defeat6]]
@@ -63,22 +63,22 @@ The morning comes and you go to the bridge to supervise the repairs. The crew is
 You notice that several of them are wearing bandages and grimacing in pain with every effort.
 [[Next|C1_S1_Defeat_Wounded]]
 
-:: C1_S1_Defeat_Wounded [e:Choice c:captain c2:crewmate1 s:r] {"position":"1150,1775","size":"100,100"}
+:: C1_S1_Defeat_Wounded [e:Choice c:none c2:crewmate1 s:r] {"position":"1150,1775","size":"100,100"}
 Ahoy cap'tain, I know we need to repair the ship as quickly as possible but some of the men can barely stand up. They need rest.
 [[Tell them they can rest|C1_S1_Wounded_Rest1]]
 [[We need everyone on their task|C1_S1_Wounded_NoRest1]]
 
 
-:: C1_S1_Wounded_Rest1 [c:captain c2:crewmate1 s:l] {"position":"1075,1900","size":"100,100"}
+:: C1_S1_Wounded_Rest1 [c:captain c2:crewmate1] {"position":"1075,1900","size":"100,100"}
 It'll slow us down, but you're right. Tell the wounded they can rest. We'll reach Palos later but the crew's health comes first
 [[Next|C1_S1_Wounded_Rest2]]
 
-:: C1_S1_Wounded_NoRest1 [c:captain c2:crewmate1 s:l] {"position":"1225,1900","size":"100,100"}
+:: C1_S1_Wounded_NoRest1 [c:captain c2:crewmate1] {"position":"1225,1900","size":"100,100"}
 Sorry but we have to reach a port as soon a possible, we need everyone on their task.
 Tell them they will rest soon and on dry land.
 [[Next|C1_S1_Wounded_NoRest2]]
 
-:: C1_S1_Wounded_Rest2 [c:captain c2:crewmate1 s:r] {"position":"1075,2025","size":"100,100"}
+:: C1_S1_Wounded_Rest2 [c:none c2:crewmate1 s:r] {"position":"1075,2025","size":"100,100"}
 Thank you cap'tain, the men will appreciate it. Glad to have a cap'tain who cares about us.
 [[Next|C1_S1_Wounded_Rest3]]
 
@@ -156,7 +156,7 @@ Some sailors disembark immediately to enjoy dry land before the next voyage. The
 :: 1492_Demo_2 [e:End] {"position":"1025,4700","size":"100,100"}
 
 
-:: C1_S1_Victory2 [c:captain c2:javier s:r] {"position":"625,900","size":"100,100"}
+:: C1_S1_Victory2 [c:none c2:javier s:r] {"position":"625,900","size":"100,100"}
 Captain! We found a woman in the hold. You should take a look.
 [[Bring me to her|C1_S1_Victory3]]
 
@@ -220,7 +220,7 @@ It doesn't seem to be a problem for you! I've rarely seen anyone hoist a sail so
 It's good to have you on the crew, despite what some sailors might say.
 [[Next|S1_C1_Recrute4]]
 
-:: S1_C1_Recrute4 [c:captain c2:valka c3:javier s:l] {"position":"425,2200","size":"100,100"}
+:: S1_C1_Recrute4 [c:captain c2:valka c3:javier] {"position":"425,2200","size":"100,100"}
 These old sailors will get used to it. Tell me, Valka, you have a certain accent. You're from the north, aren't you? Why venture so far from home?
 [[Next|C1_S1_Recrute5]]
 
@@ -238,7 +238,7 @@ Not really, but my family have been seafolks for generation. I learned from watc
 [[Next|C1_S1_Recrute8]] 
 
 
-:: C1_S1_Recrute8 [c:captain c2:valka c3:javier s:l] {"position":"425,2700","size":"100,100"}
+:: C1_S1_Recrute8 [c:captain c2:valka c3:javier] {"position":"425,2700","size":"100,100"}
 I'd love to continue this discussion but we have a big day upon us. You two should get some rest.
 [[Next|C1_S1_Recrute9]] 
 
@@ -379,7 +379,7 @@ Yeah! The holds are full and our pockets are empty, we want a bigger share!
 And less work! We're breaking our backs to keep this old tub afloat.
 [[Next|C1_S1_Wait5]] 
 
-:: C1_S1_Wait5 [c:captain c2:crewmate1 c3:crewmate s:l] {"position":"825,2325","size":"100,100"}
+:: C1_S1_Wait5 [c:captain c2:crewmate1 c3:crewmate] {"position":"825,2325","size":"100,100"}
 Now, now. There's no need to hurt this brave Javier. I'm sure we can come to an agreement.
 This trip has indeed been fruitful. How about a raise in your pay?
 [[Next|C1_S1_Wait6]] 

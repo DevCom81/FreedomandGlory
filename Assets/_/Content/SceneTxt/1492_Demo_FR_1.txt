@@ -14,7 +14,7 @@ Après un intense échange de coups de feu, la galère marchand finit par céder
 Aussitôt, votre second, Javier, et une poignée d'hommes abordent le navire pour fouiller la cale et récupérer le cargo.
 [[Suite|C1_S1_Victory2]]
 
-:: C1_S1_Wounded_Rest1 [c:captain c2:crewmate1 s:l] {"position":"1075,1700","size":"100,100"}
+:: C1_S1_Wounded_Rest1 [c:captain c2:crewmate1] {"position":"1075,1700","size":"100,100"}
 Ça va nous ralentir mais tu as raison, va dire aux blessés qu'il peuvent se reposer. Nous atteindrons Palos plus tard la santé de l'équipage passe avant.
 [[Suite|C1_S1_Wounded_Rest2]]
 
@@ -38,7 +38,7 @@ C'est vous le capitaine ? Pouvez-vous demander à vos hommes de me détacher ?
 [[Dit moi d'abord qui tu es|C1_S1_UntieValka_KeptTied]]
 
 :: C1_S1_Victory5_Tied [c2:valka1 c:javier s:r] {"position":"825,1375","size":"100,100"}
-Merci. Je n'ai pas grand chose à offrir mais je sais me rendre utile. Vous m'avez sorti de se trou, je peux vous aidez en retour.
+Merci. Je n'ai pas grand chose à offrir mais je sais me rendre utile. Vous m'avez sortie de ce trou, je peux vous aider en retour.
 [[Je dois y refléchir|C1_S1_Victory_Wait]]
 [[C'est d'accord, bienvenue à bord|C1_S1_Victory_Recrute]]
 
@@ -50,11 +50,11 @@ Au matin, vous êtes réveillé par des cris venant du pont. Vous sortez de votr
 
 :: C1_S1_Wait2 [c:narrator c2:crewmate1 c3:crewmate] {"position":"825,1750","size":"100,100"}
 Lorsque vous émergez de vos quartiers, vous faites face à deux matelots.
-Les deux hommes ont pris en otage Javier, le reste des matelots se sont attroupés autour d'eux, curieux de ce qui allait se passer.
+Les deux hommes ont pris en otage Javier, le reste des matelots s'est attroupé autour d'eux, curieux de ce qui allait se passer.
 [[Suite|C1_S1_Wait3]]
 
 :: C1_S1_Wait3 [c:crewmate c2:crewmate1 s:l] {"position":"825,1875","size":"100,100"}
-Cap'taine ! On as vot' gars et si vous voulez qu'il reste en un seul morceau va falloir nous donner c'qu'on veut !
+Cap'taine ! On a vot' gars et si vous voulez qu'il reste en un seul morceau va falloir nous donner c'qu'on veut !
 [[Suite|C1_S1_Wait4]]
 
 
@@ -65,18 +65,18 @@ Et moins de travail ! On se casse le dos pour garder ce rafiot à flot.
 
 :: 1492_Demo_2 [e:End] {"position":"800,4375","size":"100,100"}
 
-:: C1_S1_Start2 [c:captain c2:none s:l] {"position":"875,325","size":"100,100"}
+:: C1_S1_Start2 [c:captain c2:none] {"position":"875,325","size":"100,100"}
 Hé bien, un peu d'aventure pour terminer ce voyage ne nous fera pas de mal. Chargez les canons, hissez le drapeau et préparez-vous au combat !
 [[A l'abordage !|C1_S1_Start_Battle]]
 
 :: C1_S1_Victory3 [c:narrator c2:none] {"position":"600,825","size":"100,100"}
-Vous traverser le pont et monter à bord de la galère marchande en suivant Javier.
+Vous traversez le pont et montez à bord de la galère marchande en suivant Javier.
 Vous vous interrogez. Il avait l'air d'être autant effrayé, impressionné que curieux à l'égard de la captive.
-Vous le comprenez en décendant dans la cale, et en posant vos yeux sur l'impresionnante carrure de la femme ligotté. Vos regard se croisent et vous êtes supris d'y voir de l'agacement plutôt que de la peur.
+Vous le comprenez en descendant dans la cale, et en posant vos yeux sur l'impresionnante carrure de la femme ligottée. Vos regard se croisent et vous êtes supris d'y voir de l'agacement plutôt que de la peur.
 [[Suite|C1_S1_Victory_UntieValka]]
 
-:: C1_S1_Victory2 [c:captain c2:javier s:r] {"position":"600,700","size":"100,100"}
-Capitaine ! On à trouvé une femme dans la cale, vous devriez y jeter un oeil.
+:: C1_S1_Victory2 [c:none c2:javier s:r] {"position":"600,700","size":"100,100"}
+Capitaine ! On a trouvé une femme dans la cale, vous devriez y jeter un oeil.
 [[Je te suis|C1_S1_Victory3]]
 
 :: C1_S1_Victory4 [c:narrator c2:javier c3:valka] {"position":"625,1250","size":"100,100"}
@@ -91,7 +91,7 @@ Je serais bien plus utile sur un pont... Et sans ces liens.
 [[Je vois, détachez la|C1_S1_UntieValka_Untie]]
 
 :: C1_S1_Victory5_Untied [c:valka c2:javier s:l] {"position":"425,1375","size":"100,100"}
-Merci. Je m'appelle Valka, je viens du nord. J'avais prévu de voir un peu du pays mais ces imbéciles ont pris peur et m'ont ligotté ici.
+Merci. Je m'appelle Valka, je viens du nord. J'avais prévu de voir un peu du pays mais ces imbéciles ont pris peur et m'ont ligottée ici.
 Je sais me rendre utile à bord si vous avez une place pour moi. Vous m'avez sorti de se trou, je peux vous aidez en retour.
 [[Je dois y refléchir|C1_S1_Victory_Wait]]
 [[C'est d'accord, bienvenue à bord|C1_S1_Victory_Recrute]]
@@ -102,7 +102,7 @@ Vous retournez sur votre navire en compagnie de Javier et Valka. Vos hommes fini
 
 :: C1_S1_Recrute1 [c:narrator c2:none] {"position":"425,1625","size":"100,100"}
 Le soleil disparait derrière l'horizon alors que Javier vous rejoint dans votre cabine, accompagné de votre nouvelle recrue.
-Il s'est chargé de lui faire visiter le navire et de tester ses compétences pendant que vous preniez notes des ressources acquisent.
+Il s'est chargé de lui faire visiter le navire et de tester ses compétences pendant que vous preniez note des ressources acquisent.
 [[Suite|C1_S1_Recrute2]] 
 
 :: C1_S1_Recrute2 [c:javier c2:valka s:r] {"position":"425,1750","size":"100,100"}
@@ -114,12 +114,12 @@ C'est un beau navire que vous avez. Différent de ceux que je connais.
 C'est une bonne chose de t'avoir dans l'équipage, n'en deplaise à certains matelots.
 [[Suite|S1_C1_Recrute4]] 
 
-:: S1_C1_Recrute4 [c:captain c2:valka c3:javier s:l] {"position":"425,2000","size":"100,100"}
+:: S1_C1_Recrute4 [c:captain c2:valka c3:javier] {"position":"425,2000","size":"100,100"}
 Ces vieux marins s'y feront. Dit-moi Valka, tu as un certain accent, tu viens du nord n'est-ce pas ? Pourquoi s'aventurer si loin de chez toi ?
 [[Suite|C1_S1_Recrute5]] 
 
 :: C1_S1_Recrute5 [c:javier c2:valka s:r] {"position":"425,2125","size":"100,100"}
-Pour l'aventure justement. Ma vie dans l'union de Kalmar semblait destiné à être lente et inintéressante. J'ai préféré prendre le large et voir ce que le monde avait à offrir.
+Pour l'aventure justement. Ma vie dans l'union de Kalmar semblait destinée à être lente et inintéressante. J'ai préféré prendre le large et voir ce que le monde avait à offrir.
 [[Suite|C1_S1_Recrute6]]
 
 :: C1_S1_Recrute9 [c:narrator c2:none] {"position":"425,2625","size":"100,100"}
@@ -137,7 +137,7 @@ Votre regard est attiré par le braillement d'un matelot non loin.
 [[Suite|C1_S1_Recrute13]]
 
 :: C1_S1_Recrute13 [c:crewmate c2:valka s:l] {"position":"425,3125","size":"100,100"}
-... Arrêtes de m'ignorer je sais que tu m'entends ! Je me fous de ce que pense le capitaine une femme à bord ça porte malheurs et on à pas besoin de toi ici et il est temps que quelqu'un t'apprennes ta place.
+... Arrêtes de m'ignorer je sais que tu m'entends ! Je me fous de ce que pense le capitaine une femme à bord ça porte malheur et on à pas besoin de toi ici et il est temps que quelqu'un t'apprenne ta place.
 [[S'approcher|C1_S1_Recrute_Approach]]
 [[Regarder de loin|C1_S1_Recrute_StandBack]]
 
@@ -177,7 +177,7 @@ La suite de la journée se passe sans encombre, vous avancer à bonne allure por
 [[Retournez à vos poste|C1_S1_Approach_NotPunished]]
 
 :: C1_S1_Approach_Punch [c2:valka1 c:narrator] {"position":"0,3500","size":"100,100"}
-Un sourire se dessine sur le visage de Valka, face à elle le marin déglutit et fait un pas en arrière. Autour de lui, le reste des matelots se sont arrêtés et ont tourné leur attention vers la scène.
+Un sourire se dessine sur le visage de Valka, face à elle le marin déglutit et fait un pas en arrière. Autour de lui, le reste des matelots s'est arrêté et à tourné leur attention vers la scène.
 [[Suite|C1_S1_Punch1]] 
 
 :: C1_S1_Approach_Punishement [c:narrator c2:valka c3:crewmate] {"position":"250,3500","size":"100,100"}
@@ -229,7 +229,7 @@ Heureusement, vous savez faire face à ces éléments et votre équipage s'affè
 Vous retournez sur votre navire en compagnie de Javier et Valka. Vos hommes finissent de transporter les ressources trouvées dans la cale, une belle prise, et vous reprenez le large en direction de Palos alors que la nuit tombe.
 [[Suite|C1_S1_Wait1]]
 
-:: C1_S1_Wait5 [c:captain c2:crewmate1 c3:crewmate s:l] {"position":"825,2125","size":"100,100"}
+:: C1_S1_Wait5 [c:captain c2:crewmate1 c3:crewmate] {"position":"825,2125","size":"100,100"}
 Voyons, voyons. Nul besoin de blesser ce brave Javier, je suis sûr que nous pouvons trouver un arrangement.
 Ce voyage a effectivement été fructueux, que dites-vous d'une augmentation de votre paie ?
 [[Suite|C1_S1_Wait6]]
@@ -239,22 +239,22 @@ Les chiffres, c'est pas mon truc, moi je veux une part de rhum, la galère d'hie
 [[Suite|Negociation3]]
 
 :: Negociation3 [c:crewmate c2:crewmate1 s:r] {"position":"825,2375","size":"100,100"}
-Ouais ! On veut du rhum, vous garder tout pour vous ou pour les marchands, c'est pas juste.
+Ouais ! On veut du rhum, vous gardez tout pour vous ou pour les marchands, c'est pas juste.
 Donnez-nous la moitié des barils et on laisse Javier tranquille.
 [[Est-ce une blague ?!|C1_S1_Wait7_Joke]]
 [[Trouvons un compromis|C1_S1_Wait7_Compromise]]
 [[C'est d'accord|C1_S1_Wait7_Agree]]
 
-:: C1_S1_Wait7_Joke [c:captain c2:crewmate1 c3:crewmate s:l] {"position":"700,2500","size":"100,100"}
+:: C1_S1_Wait7_Joke [c:captain c2:crewmate1 c3:crewmate] {"position":"700,2500","size":"100,100"}
 Vous voulez la moitié du rhum ? J'espère que c'est une mauvaise blague. Qu'est-ce que vous pouvez bien vouloir faire d'autant d'alcool ?
 [[Suite|C1_S1_Wait8]]
 
-:: C1_S1_Wait7_Compromise [c:captain c2:crewmate1 c3:crewmate s:l] {"position":"825,2500","size":"100,100"}
+:: C1_S1_Wait7_Compromise [c:captain c2:crewmate1 c3:crewmate] {"position":"825,2500","size":"100,100"}
 Je ne peux pas vous donner la moitié du rhum, on a besoin de le vendre pour préparer notre prochaine sortie et s'assurer d'avoir un navire qui flotte et des canons en bon état.
 Je peux vous donner deux ou trois barils si vous le voulez, ça sera plus que suffisant pour vous saouler pendant des jours.
 [[Suite|C1_S1_Wait8]]
 
-:: C1_S1_Wait7_Agree [c:captain c2:crewmate1 c3:crewmate s:l] {"position":"950,2500","size":"100,100"}
+:: C1_S1_Wait7_Agree [c:captain c2:crewmate1 c3:crewmate] {"position":"950,2500","size":"100,100"}
 La moitié des barils ? Ça va compliquer notre ravitaillement mais je ne peux pas vous laisser faire de mal à mon second...
 [[Suite|C1_S1_Wait8]]
 
@@ -326,12 +326,12 @@ La nuit tombe et après avoir pris note de l'état du navire, vous rejoignez Jav
 Il arrive dans votre cabine et vous souris, son optimisme à toute épreuve vous rechauffe.
 [[Suite|C1_S1_Defeat4]]
 
-:: C1_S1_Defeat4 [c:captain c2:javier s:l] {"position":"1150,950","size":"100,100"}
+:: C1_S1_Defeat4 [c:captain c2:javier] {"position":"1150,950","size":"100,100"}
 Le navire est mal en point mais si on répare les principaux rsique d'infiltration on arrivera à Palos comme prévu. 
 Quand est-il des ressouces ? A-t-on assez de vivres et de planches ?
 [[Suite|C1_S1_Defeat_Ration]]
 
-:: C1_S1_Defeat_Ration [e:Choice c:captain c2:javier s:r] {"position":"1150,1075","size":"100,100"}
+:: C1_S1_Defeat_Ration [e:Choice c:none c2:javier s:r] {"position":"1150,1075","size":"100,100"}
 Les planches ne devraient pas poser de problème, le stock est suffisant je pense.
 Pour les vivres... Il ne nous en reste plus beaucoup. Certainement pas pour deux jours, il faut qu'on atteigne Palos demain, on que l'on rationne ce qu'il nous reste. Ça ne fera pas plaisir à l'équipage, mais ça nous assurera de ne pas en manquer si le voyage est plus long que prévu.
 [[Tu as raison, nous devrions rationner la nourriture|C1_S1_Ration_Agree]]
@@ -341,17 +341,17 @@ Pour les vivres... Il ne nous en reste plus beaucoup. Certainement pas pour deux
 Ne t'inquiète pas, nous arriverons à Palos demain comme prévu. Le moral doit être au plus bas, un bon repas fera du bien. Le rationnement ne ferait qu'aggraver le moral de l'équipage.
 [[Suite|C1_S1_Defeat5]]
 
-:: C1_S1_Ration_Agree [c:captain c2:javier s:l] {"position":"1075,1200","size":"100,100"}
+:: C1_S1_Ration_Agree [c:captain c2:javier] {"position":"1075,1200","size":"100,100"}
 Tu as raison, nous devrions rationner la nourriture, nous ne savons pas ce qui nous attend, mieux vaut être prudent que d'avoir à gérer un équipage affamé.
 Cela n'améliorera pas leur moral, mais nous devons le faire.
 [[Suite|C1_S1_Defeat5]]
 
-:: C1_S1_Defeat5 [c:captain c2:javier s:r] {"position":"1150,1325","size":"100,100"}
+:: C1_S1_Defeat5 [c:none c2:javier s:r] {"position":"1150,1325","size":"100,100"}
 Bien reçu ! Je vais prévenir l'équipage. 
 Repose-toi bien, nous aurons besoin de toi au meilleur de ta forme demain.
 [[A demain Javier|C1_S1_Defeat6]]
 
-:: C1_S1_Defeat_Wounded [e:Choice c:captain c2:crewmate1 s:r] {"position":"1150,1575","size":"100,100"}
+:: C1_S1_Defeat_Wounded [e:Choice c:none c2:crewmate1 s:r] {"position":"1150,1575","size":"100,100"}
 Hey capitaine, je sais qu'il faut faire ses réparations au plus vite mais certains des gars tiennent à peine debout. Il ont besoin de repos.
 [[Dites leur de se reposer|C1_S1_Wounded_Rest1]]
 [[On as besoin de tous le monde|C1_S1_Wounded_NoRest1]]
@@ -419,11 +419,11 @@ Le jour se lève et vous vous rendez sur le pont pour superviser les réparation
 Vous remarquez que plusieurs membres portent des bandages et grimacent de douleur à chaque effort.
 [[Suite|C1_S1_Defeat_Wounded]]
 
-:: C1_S1_Wounded_Rest2 [c:captain c2:crewmate1 s:r] {"position":"1075,1825","size":"100,100"}
+:: C1_S1_Wounded_Rest2 [c:none c2:crewmate1 s:r] {"position":"1075,1825","size":"100,100"}
 Merci capitaine, les hommes vous en seront reconnaissants. Bien content d'avoir un capitaine qui se soucie de nous.
 [[Suite|C1_S1_Wounded_Rest3]]
 
-:: C1_S1_Wounded_NoRest1 [c:captain c2:crewmate1 s:l] {"position":"1225,1700","size":"100,100"}
+:: C1_S1_Wounded_NoRest1 [c:captain c2:crewmate1] {"position":"1225,1700","size":"100,100"}
 Désolé, mais nous devons atteindre un port dès que possible, on as besoin de tout le monde a son poste.
 Dites-leur qu'ils pourront bientôt se reposer sur la terre ferme.
 [[Suite|C1_S1_Wounded_NoRest2]]
@@ -440,7 +440,7 @@ Est-ce commun chez toi de savoir travailler sur un navire ?
 Pas vraiment, mais ma famille est issue de marins depuis des générations. J'ai appris en observant mon père.
 [[Suite|C1_S1_Recrute8]] 
 
-:: C1_S1_Recrute8 [c:captain c2:valka c3:javier s:l] {"position":"425,2500","size":"100,100"}
+:: C1_S1_Recrute8 [c:captain c2:valka c3:javier] {"position":"425,2500","size":"100,100"}
 J'aimerais beaucoup poursuivre cette discussion, mais une journée importante nous attend. Vous devriez vous reposer un peu.
 [[Next|C1_S1_Recrute9]] 
 
