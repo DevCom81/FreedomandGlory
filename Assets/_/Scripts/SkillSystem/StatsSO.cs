@@ -20,6 +20,7 @@ public class StatsSO : ScriptableObject
     public class StatEntry
     {
         public Stats type;
+        [Range(1, StatEntry.MAX_LEVEL)]
         public int multiplier;
         public const int MAX_LEVEL = 5;
     }
