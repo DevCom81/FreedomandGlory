@@ -116,6 +116,16 @@ public class AIController : MonoBehaviour
     // Initiates movement to the specified position
     private void StartMove(Vector3 position)
     {
+        if (!_hasTaskTarget && TeamAffiliation == BoatSide.Player)
+        {
+            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
+            if (tutorialManager != null && tutorialManager.TutorialActive && tutorialManager.ShouldBlockAction("MoveCrew"))
+            {
+                tutorialManager.ReactNotFollowingInstructions("MoveCrew");
+                return;
+            }
+        }
+
         OnMoveToPosition?.Invoke(position);
 
         crewAnimation?.SwitchToWalk();
@@ -266,7 +276,7 @@ public class AIController : MonoBehaviour
                     Debug.LogWarning(name + " n'a pas pu prendre un boulet (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupCannonball"))
                 {
                     StepTriggers.Instance.OnCannonballPicked();
                 }
@@ -293,12 +303,8 @@ public class AIController : MonoBehaviour
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue (pour valider l'intention du joueur)
                 // Only trigger if tutorial is active
-                TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-                if (StepTriggers.Instance != null && tutorialManager != null && tutorialManager.TutorialActive)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupPlank"))
                 {
-                    int currentStep = tutorialManager.GetCurrentStepIndex();
-                    string currentStepName = tutorialManager.GetCurrentStepName();
-                    Debug.Log($"[AIController] PickPlank action completed. Current tutorial step: {currentStep} ({currentStepName}). Calling tutorial trigger.");
                     StepTriggers.Instance.OnPlankPicked();
                 }
                 break;
@@ -338,7 +344,7 @@ public class AIController : MonoBehaviour
                     Debug.LogWarning(name + " n'a pas pu prendre un seau d'eau (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupWater"))
                 {
                     StepTriggers.Instance.OnWaterBucketPicked();
                 }
@@ -369,5 +375,11 @@ public class AIController : MonoBehaviour
         _hasTaskTarget = false;
         isOccupied = false;
         crewAnimation?.SwitchToIdle();
+    }
+
+    private bool CanTriggerTutorialStep(string stepName)
+    {
+        TutorialManager tm = FindAnyObjectByType<TutorialManager>();
+        return tm != null && tm.TutorialActive && !tm.ShouldBlockAction(stepName);
     }
 }
