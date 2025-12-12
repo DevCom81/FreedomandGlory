@@ -10,7 +10,6 @@ namespace Fight
     {
         [field: SerializeField] public GameObject WinGamePanel { get; private set; }
         [field: SerializeField] public GameObject LoseGamePanel { get; private set; }
-        [field: SerializeField] public TextMeshProUGUI ClickToContinueText { get; private set; }
         [field: SerializeField] public Button ContinueButton { get; private set; }
         
         private bool _gameEnded = false;
@@ -32,7 +31,6 @@ namespace Fight
 
             WinGamePanel.SetActive(false);
             LoseGamePanel.SetActive(false);
-            ClickToContinueText.gameObject.SetActive(false);
             _gameEnded = false;
 
             if (ContinueButton != null)
@@ -108,19 +106,6 @@ namespace Fight
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
             }
-
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
-        }
-
-        private void Update()
-        {
-            // Permet de cliquer n'importe où pour continuer
-            if (_gameEnded && Input.GetMouseButtonDown(0))
-            {
-                OnContinueClicked();
-            }
         }
 
         private void OnContinueClicked()
@@ -148,10 +133,6 @@ namespace Fight
                 BattleResult.Result = EBattleResult.VICTORY;
             }
             
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
-            
             Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
         
@@ -170,10 +151,6 @@ namespace Fight
             {
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
-            
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
             
             Debug.Log("[EndGameUI] Défaite ! Le bateau a été détruit pendant la tempête.");
         }
