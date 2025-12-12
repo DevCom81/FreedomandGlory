@@ -5,7 +5,7 @@ public class Levels
 {
     private readonly Dictionary<Stats, int> statsLevel = new ();
     private readonly Dictionary<Stats, int> statsExperience = new ();
-    private readonly Dictionary<Stats, float> statMap = new();
+    private readonly Dictionary<Stats, int> statMap = new();
 
     private readonly StatsSO stats;
 
@@ -30,9 +30,19 @@ public class Levels
         return statsLevel[stat];
     }
 
+    public int GetStatExperience(Stats stat)
+    {
+        return statsExperience[stat];
+    }
+
+    public int GetStatMultiplier(Stats stat)
+    {
+        return statMap.ContainsKey(stat) ? statMap[stat] : 1;
+    }
+
     public void AddExperience(Stats stat, int experience)
     {
-        float multiplier = statMap.ContainsKey(stat) ? statMap[stat] : 1f;
+        int multiplier = statMap.ContainsKey(stat) ? statMap[stat] : 1;
         int value = (int)(experience * multiplier);
         statsExperience[stat] += value;
 

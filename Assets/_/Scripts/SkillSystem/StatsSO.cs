@@ -5,19 +5,23 @@ public enum Stats
 {
     Gunner,
     Firefighter,
-    Carpenter
+    Carpenter,
+    Helmsman,
+    Plumber
 }
 
 [CreateAssetMenu(fileName = "New Stats", menuName = "Skill System/Stats")]
 public class StatsSO : ScriptableObject
 {
     public Character character;
+    public Sprite characterSprite;
 
     [System.Serializable]
     public class StatEntry
     {
         public Stats type;
         public int multiplier;
+        public const int MAX_LEVEL = 5;
     }
 
     public List<StatEntry> statEntries;
