@@ -108,15 +108,6 @@ namespace Fight
             }
         }
 
-        private void Update()
-        {
-            // Permet de cliquer n'importe où pour continuer
-            if (_gameEnded && Input.GetMouseButtonDown(0))
-            {
-                OnContinueClicked();
-            }
-        }
-
         private void OnContinueClicked()
         {
             if (_gameEnded)
