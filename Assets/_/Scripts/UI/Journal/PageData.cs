@@ -1,18 +1,17 @@
-[System.Serializable]
+// Assets/_Scripts/UI/Journal/PageData.cs
+using System;
+
+[Serializable]
 public class PageData
 {
-    public enum PageType
-    {
-        ShipStats,
-        Inventory,
-        Officer,
-        NarrationSummary,
-        CombatSummary
-    }
+    // Champ attendu par JournalPageManager : "type"
+    public PageType type;
 
-    public PageType Type;
-    public string Title;
-    public string Description;
+    public string title;
+    public string description;
 
-    public object Payload; // Contenu spécifique selon la page
+    // Champs spécifiques utilisés par JournalPageManager
+    public OfficerData officer;        // pour PageType.Officer
+    public NarrationEvent narrEvent;   // pour PageType.LogNarration
+    public CombatResult combat;        // pour PageType.LogCombat
 }

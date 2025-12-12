@@ -1,18 +1,18 @@
+using UnityEngine;
+
 [System.Serializable]
 public class OfficerData
 {
-    public string OfficerName;
+    [Header("Identity")]
+    public string officerName;
+    public Sprite portrait;
 
-    // Stats principales
-    public int Strength;
-    public int Agility;
-    public int Intelligence;
-    public int Charisma;
+    [Header("Stats")]
+    public float strength;
+    public float agility;
+    public float accuracy;
+    public float intelligence;
 
-    // Talent passif de l’officier
-    public string PassiveSkillName;
-    public string PassiveSkillDescription;
-
-    // Optionnel : portrait ou 3D preview
-    public UnityEngine.Sprite Portrait;
+    [Header("Mood (0–10)")]
+    public float mood = 5f; // utilisé pour la MoodBar dans le journal
 }
