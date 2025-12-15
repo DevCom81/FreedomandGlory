@@ -130,14 +130,12 @@ public class TutorialManager : MonoBehaviour
             if (!string.IsNullOrEmpty(steps[i].stepName))
             {
                 stepNameToIndex[steps[i].stepName] = i;
-                Debug.Log($"[TutorialManager] Registered step '{steps[i].stepName}' at index {i}");
             }
             else
             {
                 Debug.LogWarning($"[TutorialManager] Step at index {i} has no name!");
             }
         }
-        Debug.Log($"[TutorialManager] Step dictionary initialized with {stepNameToIndex.Count} steps. Available step names: {string.Join(", ", stepNameToIndex.Keys)}");
     }
 
     public void StartTutorial()
@@ -253,18 +251,15 @@ public class TutorialManager : MonoBehaviour
             }
         }
 
-        Debug.Log($"[TutorialManager] Tutorial started with {steps.Count} steps!");
         NextStep();
     }
 
     public void NextStep()
     {
         currentStepIndex++;
-        Debug.Log($"[TutorialManager] NextStep called. Current index: {currentStepIndex}, Total steps: {steps.Count}");
 
         if (currentStepIndex >= steps.Count)
         {
-            Debug.Log($"[TutorialManager] All steps completed! Showing final step. (currentStepIndex: {currentStepIndex}, steps.Count: {steps.Count})");
             ShowFinalStep();
             return;
         }
@@ -288,7 +283,6 @@ public class TutorialManager : MonoBehaviour
         }
 
         string stepName = step.stepName ?? "Unnamed";
-        Debug.Log($"[TutorialManager] Starting step {index + 1}/{steps.Count}: {stepName}");
 
         // Update UI with localized text
         UpdateInstructionText(index);
@@ -343,7 +337,6 @@ public class TutorialManager : MonoBehaviour
             else if (step.highlightOnStart)
             {
                 // Only warn if highlight was expected
-                Debug.Log($"[TutorialManager] No highlight target assigned for step '{stepName}'. Highlight will be skipped.");
             }
         }
 
@@ -370,7 +363,6 @@ public class TutorialManager : MonoBehaviour
 
     public bool TryValidateStep(string stepName)
     {
-        Debug.Log($"[TutorialManager] TryValidateStep called with stepName: '{stepName}', tutorialActive: {tutorialActive}, currentStepIndex: {currentStepIndex}, steps.Count: {steps.Count}");
         
         if (!tutorialActive)
         {
@@ -379,19 +371,15 @@ public class TutorialManager : MonoBehaviour
         }
 
         if (stepNameToIndex.TryGetValue(stepName, out int stepIndex))
-        {
-            Debug.Log($"[TutorialManager] Step '{stepName}' found in dictionary at index {stepIndex}. Current step index: {currentStepIndex}");
-            
+        {            
             if (stepIndex == currentStepIndex)
             {
-                Debug.Log($"[TutorialManager] Step '{stepName}' matches current step! Validating...");
                 ValidateCurrentStep();
                 return true;
             }
             else if (stepIndex < currentStepIndex)
             {
                 // Step already completed, ignore
-                Debug.Log($"[TutorialManager] Step '{stepName}' validation attempted, but this step (index {stepIndex}) was already completed. Current step is {currentStepIndex}");
                 return false;
             }
             else
@@ -418,7 +406,6 @@ public class TutorialManager : MonoBehaviour
         }
 
         TutorialStep step = steps[currentStepIndex];
-        Debug.Log($"[TutorialManager] Validating step {currentStepIndex + 1}/{steps.Count}: {step.stepName}");
 
         // Disable highlight
         if (step.highlightTarget != null)
@@ -434,7 +421,6 @@ public class TutorialManager : MonoBehaviour
         step.onValidation?.Invoke();
 
         // Move to next step
-        Debug.Log($"[TutorialManager] Moving to next step after validating step {currentStepIndex} ({step.stepName})");
         NextStep();
     }
     
@@ -509,7 +495,6 @@ public class TutorialManager : MonoBehaviour
             {
                 LocalizedString s = new LocalizedString("Tutorial",step.localizationKey);
                 displayText = s.GetLocalizedString();
-                Debug.Log($"[TutorialManager] Using localized text for step '{step.stepName}' with key '{step.localizationKey}'");
             }
             catch (System.Exception e)
             {
@@ -522,7 +507,6 @@ public class TutorialManager : MonoBehaviour
         {
             // Utiliser le texte d'instruction direct
             displayText = step.instruction ?? "";
-            Debug.Log($"[TutorialManager] Using direct instruction text for step '{step.stepName}'");
         }
         
         instructionText.text = displayText;
@@ -530,7 +514,6 @@ public class TutorialManager : MonoBehaviour
         ShowInstructionText();
         
         string stepName = step.stepName ?? "Unnamed";
-        Debug.Log($"[TutorialManager] Updated instruction text for step '{stepName}': {displayText}");
     }
 
     private void DisableAllHighlights()
@@ -544,8 +527,6 @@ public class TutorialManager : MonoBehaviour
 
     private void ShowFinalStep()
     {
-        Debug.Log("[TutorialManager] ===== ShowFinalStep() called! ===== ");
-        Debug.Log($"[TutorialManager] Tutorial completed! Showing final step. (tutorialActive was: {tutorialActive})");
         tutorialActive = false;
 
         DisableAllHighlights();
@@ -554,7 +535,6 @@ public class TutorialManager : MonoBehaviour
         if (tutorialPanel != null)
         {
             tutorialPanel.SetActive(false);
-            Debug.Log("[TutorialManager] Tutorial panel hidden.");
         }
         else
         {
@@ -570,7 +550,6 @@ public class TutorialManager : MonoBehaviour
         // Show final step panel
         if (finalStepPanel != null)
         {
-            Debug.Log("[TutorialManager] Activating finalStepPanel...");
             finalStepPanel.SetActive(true);
             
             // Setup final text
@@ -579,7 +558,6 @@ public class TutorialManager : MonoBehaviour
                 LocalizedString s = new LocalizedString("Tutorial","Tutorial.FinalStep");
                 string displayText = s.GetLocalizedString();
                 finalStepText.text = displayText;
-                Debug.Log("[TutorialManager] Final step text set.");
             }
             else
             {
@@ -611,7 +589,6 @@ public class TutorialManager : MonoBehaviour
     
     public void SkipTutorial()
     {
-        Debug.Log("[TutorialManager] Tutorial skipped by user.");
         tutorialActive = false;
         
         DisableAllHighlights();
@@ -637,9 +614,7 @@ public class TutorialManager : MonoBehaviour
     }
     
     private void GoToPlaceScene()
-    {
-        Debug.Log("[TutorialManager] Skiping to fight scene");
-        
+    {        
         // Use SceneLoader if available
         try
         {
@@ -661,7 +636,6 @@ public class TutorialManager : MonoBehaviour
     
     private void CompleteTutorial()
     {
-        Debug.Log("[TutorialManager] Tutorial completed!");
         tutorialActive = false;
 
         DisableAllHighlights();

@@ -79,28 +79,29 @@ public class CrewAnimation : MonoBehaviour
         SwitchToAnimation(_animationCollectHash);
     }
 
-    public void SwitchToTaskCanon()
+    public void SwitchToTaskCanon(float speed = 1f)
     {
         ToWalk = false;
         ToIdle = false;
         
-        SwitchToAnimation(_animationCanonHash);
+        Debug.Log(speed);
+        SwitchToAnimation(_animationCanonHash, speed);
     }
 
-    public void SwitchToTaskRepair()
+    public void SwitchToTaskRepair(float speed = 1f)
     {
         ToWalk = false;
         ToIdle = false;
 
-        SwitchToAnimation(_animationRepairHash);
+        SwitchToAnimation(_animationRepairHash, speed);
     }
 
-    public void SwitchToTaskWater()
+    public void SwitchToTaskWater(float speed = 1f)
     {
         ToWalk = false;
         ToIdle = false;
 
-        SwitchToAnimation(_animationWaterHash);
+        SwitchToAnimation(_animationWaterHash, speed);
     }
 
     public void InstantiateWaterBucket()
@@ -122,7 +123,7 @@ public class CrewAnimation : MonoBehaviour
         }
     }
 
-    public void SwitchToAnimation(int animationHash)
+    public void SwitchToAnimation(int animationHash, float speed = 1f)
     {
         // ============================================================================================
         // MODIFICATION : Ajout de protection contre les erreurs d'animation manquantes
@@ -141,6 +142,7 @@ public class CrewAnimation : MonoBehaviour
             {
                 _currentAnimationHash = animationHash;
                 Animator.CrossFadeInFixedTime(animationHash, .5f);
+                Animator.speed = speed;
             }
             catch (System.Exception e)
             {
