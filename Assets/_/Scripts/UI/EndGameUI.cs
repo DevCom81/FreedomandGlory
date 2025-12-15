@@ -11,7 +11,15 @@ namespace Fight
         [field: SerializeField] public GameObject WinGamePanel { get; private set; }
         [field: SerializeField] public GameObject LoseGamePanel { get; private set; }
         [field: SerializeField] public Button ContinueButton { get; private set; }
-        
+
+        [Header("Victory Rewards")]
+        [SerializeField] private SO_TreasureDatabase treasureDatabase;
+        [SerializeField] private Transform treasureContent;
+        [SerializeField] private GameObject treasureItemPrefab;
+
+        [SerializeField] private int minTreasure = 3;
+        [SerializeField] private int maxTreasure = 6;
+
         private bool _gameEnded = false;
         
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
@@ -105,6 +113,8 @@ namespace Fight
                 WinGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
+
+                GenerateVictoryTreasures();
             }
         }
 
@@ -132,7 +142,9 @@ namespace Fight
             {
                 BattleResult.Result = EBattleResult.VICTORY;
             }
-            
+
+            GenerateVictoryTreasures();
+
             Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
         
@@ -171,6 +183,24 @@ namespace Fight
             if (ContinueButton != null)
             {
                 ContinueButton.onClick.RemoveListener(OnContinueClicked);
+            }
+        }
+
+        private void GenerateVictoryTreasures()
+        {
+            foreach (Transform child in treasureContent)
+                Destroy(child.gameObject);
+
+            int count = Random.Range(minTreasure, maxTreasure + 1);
+
+            for (int i = 0; i < count; i++)
+            {
+                SO_Treasure treasure = treasureDatabase.GetRandomTreasure();
+                if (treasure == null) continue;
+
+                GameObject go = Instantiate(treasureItemPrefab, treasureContent);
+                TreasureItemUI ui = go.GetComponent<TreasureItemUI>();
+                ui.Init(treasure);
             }
         }
     }
