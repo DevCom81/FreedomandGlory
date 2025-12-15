@@ -66,13 +66,22 @@ public class TaskClickableObject : MonoBehaviour
 
     public void OnClick()
     {
-        // Hide tutorial text when clicking on a task
         TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.HideInstructionTextTemporarily();
+
+            // Convert this object's action into the tutorial "actionName"
+            string actionName = GetTutorialActionName(action);
+
+            // If this click is not allowed for the current step, react + BLOCK the order
+            if (string.IsNullOrEmpty(actionName) || tutorialManager.ShouldBlockAction(actionName))
+            {
+                tutorialManager.ReactNotFollowingInstructions(actionName);
+                return; // ✅ important: prevents softlock by preventing wrong orders
+            }
         }
-        
+
         // Send order to AI Manager
         MoveLastAIAWay();
         SelectionAIManager.Instance.SendOrder(this);
@@ -173,6 +182,20 @@ public class TaskClickableObject : MonoBehaviour
 
             hoverSphere = go;
             hoverSphere.SetActive(false);
+        }
+    }
+
+    private string GetTutorialActionName(ObjectAction a)
+    {
+        switch (a)
+        {
+            case ObjectAction.PickPlank: return "PickupPlank";
+            case ObjectAction.RepairShip: return "RepairLeak";
+            case ObjectAction.PickWater: return "PickupWater";
+            case ObjectAction.ExtinguishFire: return "ExtinguishFire";
+            case ObjectAction.PickCannonball: return "PickupCannonball";
+            case ObjectAction.LoadCannon: return "FireCannon";
+            default: return null;
         }
     }
 }

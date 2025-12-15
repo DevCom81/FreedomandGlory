@@ -177,11 +177,15 @@ public class Cannon : MonoBehaviour
         
         // Créer des incidents (feu/fuite) selon les statistiques
         CreateIncidents();
-        
+
         // Tutorial trigger
-        if (StepTriggers.Instance != null)
+        if (isPlayerCannon && StepTriggers.Instance != null)
         {
-            StepTriggers.Instance.OnCannonFired();
+            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
+            if (tutorialManager == null || !tutorialManager.TutorialActive || !tutorialManager.ShouldBlockAction("FireCannon"))
+            {
+                StepTriggers.Instance.OnCannonFired();
+            }
         }
     }
     
