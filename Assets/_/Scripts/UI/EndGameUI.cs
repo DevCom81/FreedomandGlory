@@ -11,6 +11,7 @@ namespace Fight
         [field: SerializeField] public GameObject WinGamePanel { get; private set; }
         [field: SerializeField] public GameObject LoseGamePanel { get; private set; }
         [field: SerializeField] public Button ContinueButton { get; private set; }
+        [SerializeField] private Inventory playerInventory;
 
         [Header("Victory Rewards")]
         [SerializeField] private SO_TreasureDatabase treasureDatabase;
@@ -201,7 +202,11 @@ namespace Fight
                 GameObject go = Instantiate(treasureItemPrefab, treasureContent);
                 TreasureItemUI ui = go.GetComponent<TreasureItemUI>();
                 ui.Init(treasure);
+
+                playerInventory.AddItem(treasure.id);
             }
+
+            playerInventory.Save();
         }
     }
 }
