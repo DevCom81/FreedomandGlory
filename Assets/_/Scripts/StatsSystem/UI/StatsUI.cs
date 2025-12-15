@@ -34,7 +34,7 @@ public class StatsUI : MonoBehaviour
     {
         StatsSO stats = StatsUtils.GetStats(character);
         Levels levels = StatsManager.GetLevels(character);
-        characterUI.Setup(stats.characterSprite, character.ToString());
+        characterUI.Setup(stats.characterSprite, character.ToString(), stats.description);
         radarChartUI.SetStats(levels);
     }
 
