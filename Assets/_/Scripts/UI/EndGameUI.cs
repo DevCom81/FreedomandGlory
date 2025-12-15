@@ -203,10 +203,8 @@ namespace Fight
                 TreasureItemUI ui = go.GetComponent<TreasureItemUI>();
                 ui.Init(treasure);
 
-                playerInventory.AddItem(treasure.id);
+                InventoryManager.Instance.AddItem(treasure.id);
             }
-
-            playerInventory.Save();
         }
     }
 }
