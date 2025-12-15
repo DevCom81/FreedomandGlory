@@ -13,6 +13,8 @@ public class TaskClickableObject : MonoBehaviour
 
     [field : SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
 
+    [field: SerializeField] public bool nonBlockingTask { get; private set; } = false;
+
     [Header("Team Affiliation")]
     [Tooltip("Indique si cette tâche/objet cliquable appartient au joueur ou à l'ennemi.")]
     [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
@@ -210,5 +212,6 @@ public enum ObjectAction
     RepairShip,
     PickWater,
     ExtinguishFire,
-    PumpWater
+    PumpWater,
+    UseRudder
 }

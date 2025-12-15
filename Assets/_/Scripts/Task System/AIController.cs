@@ -77,6 +77,8 @@ public class AIController : MonoBehaviour
     // Moves the agent to the specified TaskClickableObject
     public void MoveTo(TaskClickableObject obj)
     {
+        ReleaseNonBlockingTaskIfAny();
+
         if (isOccupied || !obj || !obj.targetPosition)
             return;
 
@@ -106,6 +108,8 @@ public class AIController : MonoBehaviour
     // Moves the agent to the specified position without a task
     public void MoveTo(Vector3 position)
     {
+        ReleaseNonBlockingTaskIfAny();
+
         if (isOccupied)
             return;
 
@@ -203,6 +207,22 @@ public class AIController : MonoBehaviour
 
         if (currentObject.forceRotate && currentObject.targetPosition)
             transform.rotation = currentObject.targetPosition.rotation;
+
+        if (currentObject.nonBlockingTask)
+        {
+            currentObject.BeginTask();
+            currentObject.SetLastAI(this);
+
+            // DO NOT lock the crew
+            isOccupied = false;
+            _hasTaskTarget = false;
+
+            // Optional: idle animation or a special “rudder” anim later
+            crewAnimation?.SwitchToIdle();
+
+            // We keep currentObject so we can release it when moving away
+            return;
+        }
 
         currentObject.BeginTask();
         currentObject.OnTaskEnd += PerformAction;
@@ -381,5 +401,15 @@ public class AIController : MonoBehaviour
     {
         TutorialManager tm = FindAnyObjectByType<TutorialManager>();
         return tm != null && tm.TutorialActive && !tm.ShouldBlockAction(stepName);
+    }
+
+    private void ReleaseNonBlockingTaskIfAny()
+    {
+        if (currentObject && currentObject.nonBlockingTask)
+        {
+            currentObject.EndTask();
+            currentObject.ObjectDisabled -= CancelAction;
+            currentObject = null;
+        }
     }
 }

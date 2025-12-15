@@ -16,6 +16,9 @@ public class Cannonball : MonoBehaviour
     [Tooltip("Si true, ce boulet vient du canon du joueur (tire sur l'ennemi)")]
     public bool isPlayerCannonball = true;
 
+    [Tooltip("Si cela est true, le tir a été esquivé et ne devrait pas provoquer d'incidents à l'impact.")]
+    public bool shotDodged = false;
+
     private Vector3 _lastPos;
     private bool _hasHit = false; // Pour éviter de créer plusieurs incidents
 
@@ -29,26 +32,23 @@ public class Cannonball : MonoBehaviour
     {
         if (target == null) return;
 
-        if ((transform.position - target.position).sqrMagnitude <= hitRadius * hitRadius)
-        {
-            Debug.Log($"[Cannonball] FixedUpdate: Distance au target <= hitRadius, destruction du boulet. Position: {transform.position}, Target: {target.position}, _hasHit: {_hasHit}");
-            if (!_hasHit)
-            {
-                _hasHit = true;
-                CreateIncidentOnPosition(transform.position, isPlayerCannonball ? BoatSide.Enemy : BoatSide.Player);
-            }
-            Destroy(gameObject);
-            return;
-        }
+        bool hitByRadius = (transform.position - target.position).sqrMagnitude <= hitRadius * hitRadius;
+        bool hitBySegment = SegmentIntersectsSphere(_lastPos, transform.position, target.position, hitRadius);
 
-        if (SegmentIntersectsSphere(_lastPos, transform.position, target.position, hitRadius))
+        if (hitByRadius || hitBySegment)
         {
-            Debug.Log($"[Cannonball] FixedUpdate: Segment intersecte la sphère du target, destruction du boulet. Position: {transform.position}, _hasHit: {_hasHit}");
+            string hitType = hitByRadius ? "Distance <= hitRadius" : "Segment intersects sphere";
+
             if (!_hasHit)
             {
                 _hasHit = true;
-                CreateIncidentOnPosition(transform.position, isPlayerCannonball ? BoatSide.Enemy : BoatSide.Player);
+
+                if (!shotDodged)
+                {
+                    CreateIncidentOnPosition(transform.position, isPlayerCannonball ? BoatSide.Enemy : BoatSide.Player);
+                }
             }
+
             Destroy(gameObject);
             return;
         }
@@ -68,36 +68,40 @@ public class Cannonball : MonoBehaviour
         return (closest - center).sqrMagnitude <= radius * radius;
     }
 
-    // Handle collision with the target
     private void OnCollisionEnter(Collision collision)
     {
-        Debug.Log($"[Cannonball] OnCollisionEnter appelé ! Collision avec: {collision.collider.name}, _hasHit: {_hasHit}");
-        
+        Debug.Log($"[Cannonball] OnCollisionEnter with: {collision.gameObject.name}, _hasHit: {_hasHit}, shotDodged: {shotDodged}");
+
+        if (shotDodged)
+        {
+            Debug.Log("[Cannonball] Shot was dodged -> ignoring collision effects and destroying cannonball.");
+            Destroy(gameObject);
+            return;
+        }
+
         if (_hasHit)
         {
             Debug.Log("[Cannonball] Déjà touché, ignoré.");
-            return; // Éviter de traiter plusieurs collisions
+            return;
         }
-        
-        // Ignorer les collisions avec le target (qui est géré par FixedUpdate)
+
         if (target != null && collision.transform == target)
         {
             Debug.Log("[Cannonball] Collision avec le target, destruction du boulet.");
             Destroy(gameObject);
             return;
         }
-        
-        // Déterminer le côté touché
+
         BoatSide targetSide = isPlayerCannonball ? BoatSide.Enemy : BoatSide.Player;
         Debug.Log($"[Cannonball] Côté touché: {targetSide} (isPlayerCannonball: {isPlayerCannonball})");
-        
-        // Créer un incident à la position d'impact
+
         _hasHit = true;
         Debug.Log($"[Cannonball] Appel de CreateIncidentOnPosition à la position {transform.position}");
         CreateIncidentOnPosition(transform.position, targetSide);
+
         Destroy(gameObject);
     }
-    
+
     private void CreateIncidentOnPosition(Vector3 position, BoatSide targetSide)
     {
         Debug.Log($"[Cannonball] CreateIncidentOnPosition appelé. Position: {position}, Côté: {targetSide}");

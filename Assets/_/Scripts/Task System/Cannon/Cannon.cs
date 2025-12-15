@@ -171,12 +171,10 @@ public class Cannon : MonoBehaviour
 
         PlayFireSFX();
         PlayMuzzleVFX();
-        
+
         // Appliquer les dégâts immédiatement via BoatStateManager
         ApplyDamage();
-        
-        // Créer des incidents (feu/fuite) selon les statistiques
-        CreateIncidents();
+        cannonball.shotDodged = _lastShotDodged;
 
         // Tutorial trigger
         if (isPlayerCannon && StepTriggers.Instance != null)
@@ -188,27 +186,40 @@ public class Cannon : MonoBehaviour
             }
         }
     }
-    
+
+    private bool _lastShotDodged = false;
+
     private void ApplyDamage()
     {
+        _lastShotDodged = false;
+
         if (BoatStateManager.Instance == null)
         {
             Debug.LogWarning("[Cannon] BoatStateManager.Instance est null ! Les dégâts ne peuvent pas être appliqués.");
             return;
         }
-        
-        // Déterminer le côté ennemi : si c'est le canon du joueur, on touche l'ennemi, sinon le joueur
-        BoatSide enemySide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
-        
+
+        // Boat being targeted by this cannon
+        BoatSide targetSide = isPlayerCannon ? BoatSide.Enemy : BoatSide.Player;
+
+        // ✅ Roll dodge BEFORE damage
+        if (BoatStateManager.Instance.RollDodge(targetSide))
+        {
+            _lastShotDodged = true;
+            float chance = BoatStateManager.Instance.GetDodgeChance(targetSide);
+            Debug.Log($"[Cannon] ✅ {targetSide} DODGED the cannon shot! (chance={chance:0.00})");
+            return;
+        }
+
         int damageAmount = Mathf.RoundToInt(damage);
-        int hpBefore = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
-        
-        Debug.Log($"[Cannon] === TIR EFFECTUÉ === Dégâts: {damageAmount} sur {enemySide}. HP avant: {hpBefore}");
-        BoatStateManager.Instance.Damage(enemySide, damageAmount);
-        int hpAfter = BoatStateManager.Instance.GetBoat(enemySide).currentHP;
+        int hpBefore = BoatStateManager.Instance.GetBoat(targetSide).currentHP;
+
+        Debug.Log($"[Cannon] === TIR EFFECTUÉ === Dégâts: {damageAmount} sur {targetSide}. HP avant: {hpBefore}");
+        BoatStateManager.Instance.Damage(targetSide, damageAmount);
+        int hpAfter = BoatStateManager.Instance.GetBoat(targetSide).currentHP;
         Debug.Log($"[Cannon] HP après: {hpAfter} (différence: {hpBefore - hpAfter})");
     }
-    
+
     private void CreateIncidents()
     {
         // Déterminer le côté touché
