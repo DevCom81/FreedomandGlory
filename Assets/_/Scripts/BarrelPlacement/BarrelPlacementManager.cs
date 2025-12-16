@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Narration;
 using UnityEngine;
+using UnityEngine.Playables;
+using MyNameSpace;
 
 public enum BarrelType
 {
@@ -36,6 +38,11 @@ namespace ResourcePlacement
         [SerializeField] private SO_ChapterData sO_ChapterData;
         [SerializeField] private SO_BattleResult sO_BattleResult;
 
+        [SerializeField] private PlayableDirector playableDirector;
+
+        [SerializeField] private SFX yarrrr;
+        [SerializeField] private Music prrrr;
+
         private const string DebugMessageBarrelMissing = "Missing barrel of type: ";
 
         void Awake()
@@ -48,7 +55,7 @@ namespace ResourcePlacement
             placementUI.Show();
             confirmationUI.Hide();
             placementUI.OnSaveClicked += Save;
-            confirmationUI.OnYesClicked += () => { LaunchScene(); };
+            confirmationUI.OnYesClicked += () => { PlayCutscene(); };
             confirmationUI.OnNoClicked += () => { confirmationUI.Hide(); inputEnabled = true; placementUI.Show(); };
         }
 
@@ -133,9 +140,31 @@ namespace ResourcePlacement
             }
         }
 
-        private void LaunchScene()
+        private void PlayCutscene()
+        {
+            placementUI.Hide();
+            confirmationUI.Hide();
+            if (playableDirector)
+            {
+                playableDirector.Play();
+            }
+            else
+            {
+                LaunchScene();
+            }
+        }
+
+        public void LaunchScene()
         {
             SceneLoader.Load(battleScene);
+        }
+
+        public void PlayAudio()
+        {
+            if (yarrrr)
+                yarrrr.enabled = true;
+            if (prrrr)
+                prrrr.PlayMusic();
         }
     }
 }

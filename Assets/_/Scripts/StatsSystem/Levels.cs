@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Levels
 {
+    public const int MAX_LEVEL = 10;
+
     private readonly Dictionary<Stats, int> statsLevel = new ();
     private readonly Dictionary<Stats, int> statsExperience = new ();
     private readonly Dictionary<Stats, int> statMap = new();
@@ -20,7 +22,7 @@ public class Levels
         {
             var entry = stats.statEntries[i];
             statMap[entry.type] = entry.multiplier;
-            statsLevel[entry.type] = 0;
+            statsLevel[entry.type] = 1;
             statsExperience[entry.type] = 0;
         }
     }
@@ -40,10 +42,18 @@ public class Levels
         return statMap.ContainsKey(stat) ? statMap[stat] : 1;
     }
 
-    public void AddExperience(Stats stat, int experience)
+    public void AddExperience(Stats stat, int experience, bool raw = false)
     {
-        int multiplier = statMap.ContainsKey(stat) ? statMap[stat] : 1;
-        int value = (int)(experience * multiplier);
+        if (statsLevel[stat] >= MAX_LEVEL)
+            return;
+        int value = experience;
+
+        if (!raw)
+        {
+            int multiplier = statMap.ContainsKey(stat) ? statMap[stat] : 1;
+            value = (int)(experience * multiplier);
+        }
+
         statsExperience[stat] += value;
 
         while (statsExperience[stat] >= 100)
