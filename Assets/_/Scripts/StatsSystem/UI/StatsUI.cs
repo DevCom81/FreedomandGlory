@@ -7,19 +7,10 @@ public class StatsUI : MonoBehaviour
     [SerializeField] private StatsCharacterUI characterUI;
     [SerializeField] private StatsRadarChartUI radarChartUI;
     [SerializeField] private StatsGeneralUI generalUI;
+    [SerializeField] private SkillLevelUI[] skillLevelUI;
 
     private List<Character> characters = new();
     private int currentCharacterIndex = 0;
-
-    private void Awake()
-    {
-        if (characterUI == null)
-            Debug.LogError("StatsUI: characterUI is not assigned in the inspector.");
-        if (radarChartUI == null)
-            Debug.LogError("StatsUI: radarChartUI is not assigned in the inspector.");
-        if (generalUI == null)
-            Debug.LogError("StatsUI: generalUI is not assigned in the inspector.");
-    }
 
     private void Start()
     {
@@ -27,7 +18,9 @@ public class StatsUI : MonoBehaviour
         generalUI.OnRightButtonClicked += ShowNextCharacter;
 
         characters = UnlockedCharacters.unlockedCharacters;
-        ShowCharacter(characters[currentCharacterIndex]);
+
+        if (characters.Count > 0)
+            ShowCharacter(characters[currentCharacterIndex]);
     }
 
     public void ShowCharacter(Character character)
@@ -36,6 +29,11 @@ public class StatsUI : MonoBehaviour
         Levels levels = StatsManager.GetLevels(character);
         characterUI.Setup(stats.characterSprite, character.ToString(), stats.description);
         radarChartUI.SetStats(levels);
+
+        foreach (var skillUI in skillLevelUI)
+        {
+            skillUI.SetCharacter(character);
+        }
     }
 
     public void ShowNextCharacter()
