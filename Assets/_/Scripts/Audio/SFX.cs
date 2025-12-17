@@ -16,6 +16,7 @@ public class SFX : MonoBehaviour
     [SerializeField] private PlayMode playMode;
     [SerializeField] private float minDelay = 0f;
     [SerializeField] private float maxDelay = 0f;
+    [SerializeField] private bool waitForPrevious = true;
 
     private AudioSource audioSource;
     private bool scheduled;
@@ -31,7 +32,7 @@ public class SFX : MonoBehaviour
         if (playMode != PlayMode.Repeat)
             return;
 
-        if (scheduled || (audioSource && audioSource.isPlaying))
+        if (scheduled || (waitForPrevious && audioSource && audioSource.isPlaying))
             return;
 
         SchedulePlay();

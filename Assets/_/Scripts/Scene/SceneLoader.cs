@@ -6,6 +6,7 @@ public static class SceneLoader
 {
     private const bool UseLoadingScene = false;
     private static bool isLoading;
+    public static AsyncOperation asyncOperation { get; private set; }
 
     public enum Scene
     {
@@ -28,18 +29,19 @@ public static class SceneLoader
 
         if (!UseLoadingScene)
         {
-            SceneManager.LoadScene(scene.ToString());
+            SceneManager.LoadSceneAsync(scene.ToString());
             return;
         }
 
-        //isLoading = true;
+        isLoading = true;
 
-        //onLoaderCallback = () =>
-        //{
-        //    SceneManager.LoadScene(scene.ToString());
-        //};
+        onLoaderCallback = () =>
+        {
+            asyncOperation = SceneManager.LoadSceneAsync(scene.ToString());
+            SceneManager.SetActiveScene(SceneManager.GetSceneByName(scene.ToString()));
+        };
 
-        //SceneManager.LoadScene(Scene.Loading.ToString());
+        SceneManager.LoadScene(Scene.Loading.ToString());
     }
 
     public static void LoaderCallback()
