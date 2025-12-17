@@ -185,8 +185,12 @@ public class Fire : MonoBehaviour
     {
         if (currentTier >= 5) return;
 
+        // 🚫 Prevent fire escalation during tutorial
+        if (FindAnyObjectByType<TutorialManager>() != null)
+            return;
+
         currentTier++;
-        
+
         // Notify tier change
         if (IsRoot)
         {

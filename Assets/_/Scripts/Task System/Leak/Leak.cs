@@ -99,10 +99,13 @@ public class Leak : MonoBehaviour
     private void UpgradeTier()
     {
         if (currentTier >= 3) return;
+
+        // 🚫 Prevent fire escalation during tutorial
+        if (FindAnyObjectByType<TutorialManager>() != null)
+            return;
+
         currentTier++;
         transform.localScale *= tierScaleMultiplier;
-        
-        // Notify tier change
         OnLeakTierChanged?.Invoke(this, currentTier);
     }
 

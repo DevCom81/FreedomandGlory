@@ -38,6 +38,9 @@ public class BoatStateManager : MonoBehaviour
     [Range(0f, 1f)][SerializeField] private float baseDodgeChanceEnemy = 0.05f;
     [Range(0f, 1f)][SerializeField] private float rudderDodgeBonus = 0.15f;
 
+    [Header("Tutorial Water Cap")]
+    [SerializeField] private float tutorialMaxWater = 60f;
+
     private bool _playerRudderManned = false;
     private bool _enemyRudderManned = false;
 
@@ -55,9 +58,17 @@ public class BoatStateManager : MonoBehaviour
     public void AddWater(BoatSide side, float amount)
     {
         if (amount <= 0f) return;
+
         var boat = GetBoat(side);
         float before = boat.waterAmount;
-        boat.waterAmount = Mathf.Min(boat.maxWater, boat.waterAmount + amount);
+
+        float cap = boat.maxWater;
+
+        if (FindAnyObjectByType<TutorialManager>() != null)
+            cap = Mathf.Min(cap, tutorialMaxWater);
+
+        boat.waterAmount = Mathf.Min(cap, boat.waterAmount + amount);
+
         if (boat.waterAmount != before)
             OnWaterChanged?.Invoke(side, boat.waterAmount);
     }

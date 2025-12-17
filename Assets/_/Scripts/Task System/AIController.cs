@@ -374,13 +374,21 @@ public class AIController : MonoBehaviour
                 var pump = obj.GetComponent<Pump>();
                 if (pump)
                 {
-                    BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
+                    float removed = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
 
-                    ResourceManager.Instance.AddWaterBuckets(pump.waterBucketsReward, teamAffiliation);
+                    if (removed > 0f)
+                    {
+                        ResourceManager.Instance.AddWaterBuckets(pump.waterBucketsReward, teamAffiliation);
+
+                        if (StepTriggers.Instance && CanTriggerTutorialStep("PumpWater"))
+                        {
+                            StepTriggers.Instance.OnPumpUsed();
+                        }
+                    }
 
                     if (BoatStateManager.Instance.GetBoat(pump.Side).waterAmount > pump.minPumpRestart)
                     {
-                        StartAction(); // Recommencer l'action de pompage
+                        StartAction();
                         return;
                     }
                 }

@@ -73,6 +73,7 @@ public class TutorialManager : MonoBehaviour
 
     public bool TutorialActive => tutorialActive;
     public int GetCurrentStepIndex() => currentStepIndex;
+    public static bool IsTutorialActive { get; private set; }
     public string GetCurrentStepName() => (currentStepIndex >= 0 && currentStepIndex < steps.Count) ? steps[currentStepIndex].stepName : "None";
 
     private void Awake()
@@ -82,13 +83,14 @@ public class TutorialManager : MonoBehaviour
         // S'abonner aux changements de langue
         LocalizationManager.OnLocalizationChanged += OnLanguageChanged;
     }
-    
+
     private void OnDestroy()
     {
         // Se désabonner des changements de langue
         LocalizationManager.OnLocalizationChanged -= OnLanguageChanged;
+        IsTutorialActive = false;
     }
-    
+
     /// <summary>
     /// Appelé quand la langue change - met à jour le texte de l'étape courante et du bouton skip
     /// </summary>
@@ -148,6 +150,8 @@ public class TutorialManager : MonoBehaviour
 
     public void StartTutorial()
     {
+        IsTutorialActive = true;
+
         if (tutorialActive)
         {
             Debug.LogWarning("[TutorialManager] Tutorial already active!");
@@ -830,6 +834,8 @@ public class TutorialManager : MonoBehaviour
                 return actionName != "PickupPlank" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "RepairLeak":
                 return actionName != "RepairLeak" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "PumpWater":
+                return actionName != "PumpWater" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "PickupWater":
                 return actionName != "PickupWater" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "ExtinguishFire":
@@ -838,6 +844,8 @@ public class TutorialManager : MonoBehaviour
                 return actionName != "PickupCannonball" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "FireCannon":
                 return actionName != "FireCannon" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "UseRudder":
+                return actionName != "UseRudder" && actionName != "SelectCrew" && actionName != "MoveCrew";
             default:
                 return false;
         }

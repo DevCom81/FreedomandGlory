@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 [RequireComponent(typeof(TaskClickableObject))]
 public class RudderStation : MonoBehaviour
@@ -22,6 +22,17 @@ public class RudderStation : MonoBehaviour
         if (occupied != _lastOccupied)
         {
             BoatStateManager.Instance.SetRudderManned(side, occupied);
+
+            // ✅ Tutorial trigger when someone gets on the rudder
+            if (occupied && side == BoatSide.Player && StepTriggers.Instance != null)
+            {
+                TutorialManager tm = FindAnyObjectByType<TutorialManager>();
+                if (tm != null && tm.TutorialActive && !tm.ShouldBlockAction("UseRudder"))
+                {
+                    StepTriggers.Instance.OnRudderManned();
+                }
+            }
+
             _lastOccupied = occupied;
         }
     }

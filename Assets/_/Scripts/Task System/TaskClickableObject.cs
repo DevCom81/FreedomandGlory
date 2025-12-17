@@ -198,10 +198,12 @@ public class TaskClickableObject : MonoBehaviour
         {
             case ObjectAction.PickPlank: return "PickupPlank";
             case ObjectAction.RepairShip: return "RepairLeak";
+            case ObjectAction.PumpWater: return "PumpWater";
             case ObjectAction.PickWater: return "PickupWater";
             case ObjectAction.ExtinguishFire: return "ExtinguishFire";
             case ObjectAction.PickCannonball: return "PickupCannonball";
             case ObjectAction.LoadCannon: return "FireCannon";
+            case ObjectAction.UseRudder: return "UseRudder";
             default: return null;
         }
     }
