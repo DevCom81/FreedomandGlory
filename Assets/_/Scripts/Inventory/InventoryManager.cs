@@ -77,4 +77,14 @@ public class InventoryManager : MonoBehaviour
         PlayerInventory = JsonUtility.FromJson<Inventory>(json);
         Debug.Log("[InventoryManager] Inventory loaded");
     }
+
+    public void ClearSave()
+    {
+        PlayerInventory = new Inventory();
+
+        if (File.Exists(SavePath)) File.Delete(SavePath);
+
+        OnInventoryChanged?.Invoke();
+    }
+
 }
