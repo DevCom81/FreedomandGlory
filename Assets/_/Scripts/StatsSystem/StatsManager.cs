@@ -8,7 +8,8 @@ public enum Character
     Matelot1,
     Matelot2,
     Matelot3,
-    Florian
+    Florian,
+    Twin
 }
 
 public static class StatsManager
