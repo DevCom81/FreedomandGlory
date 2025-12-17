@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Levels
 {
-    public const int MAX_LEVEL = 10;
+    public const int MAX_LEVEL = 5;
 
     private readonly Dictionary<Stats, int> statsLevel = new ();
     private readonly Dictionary<Stats, int> statsExperience = new ();

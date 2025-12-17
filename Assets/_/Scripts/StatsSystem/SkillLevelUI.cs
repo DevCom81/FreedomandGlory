@@ -14,34 +14,51 @@ public class SkillLevelUI : MonoBehaviour
     [SerializeField] private Sprite coloredIcon;
     [SerializeField] private Sprite greyedIcon;
 
-    private Character currentCharacter;
+    [Header("Initialisation")]
+    [SerializeField] private Character initialCharacter = Character.None;
 
+    private Character currentCharacter = Character.None;
+
+    // Called when the object becomes enabled and active
+    private void OnEnable()
+    {
+        if (currentCharacter == Character.None && initialCharacter != Character.None)
+        {
+            SetCharacter(initialCharacter);
+        }
+        else
+        {
+            Refresh();
+        }
+    }
+
+    // Sets the character whose skill level is to be displayed
     public void SetCharacter(Character character)
     {
         currentCharacter = character;
         Refresh();
     }
 
+    // Refreshes the UI to reflect the current skill level
     private void Refresh()
     {
-        StatsSO statsSO = StatsUtils.GetStats(currentCharacter);
-
-        if (statsSO == null)
+        var levels = StatsManager.GetLevels(currentCharacter);
+        if (levels == null)
         {
             SetIcons(0);
             return;
         }
 
-        var stat = statsSO.statEntries
-            .FirstOrDefault(s => s.type == statType);
-
-        int level = stat != null ? stat.multiplier : 0;
+        int level = levels.GetStatLevel(statType);
         SetIcons(level);
     }
 
+    // Updates the icons based on the skill level
     private void SetIcons(int level)
     {
-        level = Mathf.Clamp(level, 0, StatsSO.StatEntry.MAX_LEVEL);
+        if (icons == null || icons.Length == 0) return;
+
+        level = Mathf.Clamp(level, 0, Levels.MAX_LEVEL);
 
         for (int i = 0; i < icons.Length; i++)
         {
