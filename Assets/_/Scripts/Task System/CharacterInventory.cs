@@ -34,7 +34,7 @@ public class CharacterInventory
         // Si on change d'équipe et qu'on a une ressource en main, la retourner à la bonne pool
         if (heldType != ResourceType.None && teamAffiliation != newTeam)
         {
-            ResourceManager.Instance.Return(heldType, teamAffiliation);
+            ResourceManager.Instance.AddResource(heldType, 1, teamAffiliation);
             heldType = ResourceType.None;
             OnResourceChanged?.Invoke(heldType);
         }
@@ -50,7 +50,7 @@ public class CharacterInventory
 
         if (heldType != ResourceType.None)
         {
-            ResourceManager.Instance.Return(heldType, teamAffiliation);
+            ResourceManager.Instance.AddResource(heldType, 1, teamAffiliation);
             heldType = ResourceType.None;
             OnResourceChanged?.Invoke(heldType);
         }
@@ -77,7 +77,7 @@ public class CharacterInventory
     public void DropToBoat()
     {
         if (heldType == ResourceType.None) return;
-        ResourceManager.Instance.Return(heldType, teamAffiliation);
+        ResourceManager.Instance.AddResource(heldType, 1, teamAffiliation);
         heldType = ResourceType.None;
         OnResourceChanged?.Invoke(heldType);
     }
