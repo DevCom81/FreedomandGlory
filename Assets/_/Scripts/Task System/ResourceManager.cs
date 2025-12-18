@@ -204,60 +204,25 @@ public class ResourceManager : MonoBehaviour
             totalWaterBuckets = totalWaterBuckets
         };
 
-        try
-        {
-            string json = JsonUtility.ToJson(data, true);
-            File.WriteAllText(SavePath, json);
-#if UNITY_EDITOR
-            Debug.Log($"[ResourceManager] Player resources saved: {SavePath}");
-#endif
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[ResourceManager] Failed to save player resources: {e}");
-        }
+        string json = JsonUtility.ToJson(data, true);
+        File.WriteAllText(SavePath, json);
     }
 
     private void LoadPlayerResources()
     {
-        try
-        {
-            if (!File.Exists(SavePath))
-            {
-#if UNITY_EDITOR
-                Debug.Log("[ResourceManager] No player resources save found, using defaults");
-#endif
-                return;
-            }
+        if (!File.Exists(SavePath)) return;
 
-            string json = File.ReadAllText(SavePath);
-            var data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
+        string json = File.ReadAllText(SavePath);
+        var data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
 
-            totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, maxResourcePerType);
-            totalPlanks = Mathf.Clamp(data.totalPlanks, 0, maxResourcePerType);
-            totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, maxResourcePerType);
-#if UNITY_EDITOR
-            Debug.Log("[ResourceManager] Player resources loaded");
-#endif
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[ResourceManager] Failed to load player resources, using defaults. Error: {e}");
-        }
+        totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, maxResourcePerType);
+        totalPlanks = Mathf.Clamp(data.totalPlanks, 0, maxResourcePerType);
+        totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, maxResourcePerType);
     }
 
-    // Suppression du JSON même si aucune instance n'est présente (utile pour les scènes sans ResourceManager)
     public static void DeletePlayerSaveFile()
     {
-        try
-        {
-            if (File.Exists(SavePath))
-                File.Delete(SavePath);
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[ResourceManager] Failed to delete player resources save: {e}");
-        }
+        if (File.Exists(SavePath)) File.Delete(SavePath);
     }
 
     public void ClearSave()
