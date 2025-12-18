@@ -128,11 +128,11 @@ public class PlayerUI : MonoBehaviour
         if (_resourceManager == null) return;
 
         if (cannonballText != null)
-            cannonballText.text = _resourceManager.boatCannonballs.ToString();
+            cannonballText.text = _resourceManager.usableCannonballs.ToString();
         if (plankText != null)
-            plankText.text = _resourceManager.boatPlanks.ToString();
+            plankText.text = _resourceManager.usablePlanks.ToString();
         if (waterText != null)
-            waterText.text = _resourceManager.boatWaterBuckets.ToString();
+            waterText.text = _resourceManager.usableWaterBuckets.ToString();
     }
 
     // ---------------- Slider Feu ----------------

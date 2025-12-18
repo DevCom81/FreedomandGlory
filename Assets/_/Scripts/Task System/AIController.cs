@@ -378,7 +378,7 @@ public class AIController : MonoBehaviour
 
                     if (removed > 0f)
                     {
-                        ResourceManager.Instance.AddWaterBuckets(pump.waterBucketsReward, teamAffiliation);
+                        ResourceManager.Instance.AddResource(ResourceType.WaterBucket, 1, pump.Side);
 
                         if (StepTriggers.Instance && CanTriggerTutorialStep("PumpWater"))
                         {
