@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using UnityEngine;
 using ResourcePlacement;
 
@@ -12,6 +14,9 @@ public enum ResourceType
 public class ResourceManager : MonoBehaviour
 {
     public static ResourceManager Instance;
+    
+    [Header("Data")]
+    public Resources PlayerResources = new Resources();
 
     [Header("Stock total bateau Player")]
     public int totalCannonballs;
@@ -19,9 +24,9 @@ public class ResourceManager : MonoBehaviour
     public int totalWaterBuckets;
 
     [Header("Stock total bateau Enemy")]
-    public int enemyTotalCannonballs = 10;
-    public int enemyTotalPlanks = 10;
-    public int enemyTotalWaterBuckets = 10;
+    public int enemyTotalCannonballs = 999;
+    public int enemyTotalPlanks = 999;
+    public int enemyTotalWaterBuckets = 999;
 
     [Header("Stock utilisable en bataille Player")]
     public int usableCannonballs;
@@ -39,17 +44,37 @@ public class ResourceManager : MonoBehaviour
     [Header("Barrel Settings")]
     [SerializeField] private int resourcePerBarrel = 10;
 
+    private bool _suppressSaveOnQuit;
+
+    [Serializable]
+    private struct PlayerResourceSaveData
+    {
+        public int totalCannonballs;
+        public int totalPlanks;
+        public int totalWaterBuckets;
+    }
+
+    // RENDU STATIQUE pour permettre la suppression du JSON sans instance
+    private static string SavePath => Path.Combine(Application.persistentDataPath, "player_resources.json");
+
     private void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
+            LoadPlayerResources();
             ApplyBarrelBonuses();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    private void OnApplicationQuit()
+    {
+        if (!_suppressSaveOnQuit)
+            SavePlayerResources();
     }
 
     public void ApplyBarrelBonuses()
@@ -89,17 +114,20 @@ public class ResourceManager : MonoBehaviour
                 case ResourceType.Cannonball:
                     if (usableCannonballs <= 0) return false;
                     usableCannonballs--;
-                    totalCannonballs--;
+                    totalCannonballs = Mathf.Max(0, totalCannonballs - 1);
+                    SavePlayerResources();
                     return true;
                 case ResourceType.Plank:
                     if (usablePlanks <= 0) return false;
                     usablePlanks--;
-                    totalPlanks--;
+                    totalPlanks = Mathf.Max(0, totalPlanks - 1);
+                    SavePlayerResources();
                     return true;
                 case ResourceType.WaterBucket:
                     if (usableWaterBuckets <= 0) return false;
                     usableWaterBuckets--;
-                    totalWaterBuckets--;
+                    totalWaterBuckets = Mathf.Max(0, totalWaterBuckets - 1);
+                    SavePlayerResources();
                     return true;
             }
         }
@@ -110,17 +138,17 @@ public class ResourceManager : MonoBehaviour
                 case ResourceType.Cannonball:
                     if (enemyUsableCannonballs <= 0) return false;
                     enemyUsableCannonballs--;
-                    enemyTotalCannonballs--;
+                    enemyTotalCannonballs = Mathf.Max(0, enemyTotalCannonballs - 1);
                     return true;
                 case ResourceType.Plank:
                     if (enemyUsablePlanks <= 0) return false;
                     enemyUsablePlanks--;
-                    enemyTotalPlanks--;
+                    enemyTotalPlanks = Mathf.Max(0, enemyTotalPlanks - 1);
                     return true;
                 case ResourceType.WaterBucket:
                     if (enemyUsableWaterBuckets <= 0) return false;
                     enemyUsableWaterBuckets--;
-                    enemyTotalWaterBuckets--;
+                    enemyTotalWaterBuckets = Mathf.Max(0, enemyTotalWaterBuckets - 1);
                     return true;
             }
         }
@@ -129,7 +157,6 @@ public class ResourceManager : MonoBehaviour
 
     public void AddResource(ResourceType type, int amount, BoatSide team = BoatSide.Player)
     {
-        // Utilise BoatSide pour dÃ©terminer la rÃ©serve cible
         if (team == BoatSide.Player)
         {
             switch (type)
@@ -144,6 +171,7 @@ public class ResourceManager : MonoBehaviour
                     totalWaterBuckets = Mathf.Min(maxResourcePerType, totalWaterBuckets + amount);
                     break;
             }
+            SavePlayerResources();
         }
         else if (team == BoatSide.Enemy)
         {
@@ -166,4 +194,83 @@ public class ResourceManager : MonoBehaviour
     {
         ApplyBarrelBonuses();
     }
+
+    private void SavePlayerResources()
+    {
+        var data = new PlayerResourceSaveData
+        {
+            totalCannonballs = totalCannonballs,
+            totalPlanks = totalPlanks,
+            totalWaterBuckets = totalWaterBuckets
+        };
+
+        try
+        {
+            string json = JsonUtility.ToJson(data, true);
+            File.WriteAllText(SavePath, json);
+#if UNITY_EDITOR
+            Debug.Log($"[ResourceManager] Player resources saved: {SavePath}");
+#endif
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[ResourceManager] Failed to save player resources: {e}");
+        }
+    }
+
+    private void LoadPlayerResources()
+    {
+        try
+        {
+            if (!File.Exists(SavePath))
+            {
+#if UNITY_EDITOR
+                Debug.Log("[ResourceManager] No player resources save found, using defaults");
+#endif
+                return;
+            }
+
+            string json = File.ReadAllText(SavePath);
+            var data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
+
+            totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, maxResourcePerType);
+            totalPlanks = Mathf.Clamp(data.totalPlanks, 0, maxResourcePerType);
+            totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, maxResourcePerType);
+#if UNITY_EDITOR
+            Debug.Log("[ResourceManager] Player resources loaded");
+#endif
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[ResourceManager] Failed to load player resources, using defaults. Error: {e}");
+        }
+    }
+
+    // Suppression du JSON même si aucune instance n'est présente (utile pour les scènes sans ResourceManager)
+    public static void DeletePlayerSaveFile()
+    {
+        try
+        {
+            if (File.Exists(SavePath))
+                File.Delete(SavePath);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[ResourceManager] Failed to delete player resources save: {e}");
+        }
+    }
+
+    public void ClearSave()
+    {
+        totalCannonballs = 0;
+        totalPlanks = 0;
+        totalWaterBuckets = 0;
+
+        PlayerResources = new Resources();
+
+        DeletePlayerSaveFile();
+
+        _suppressSaveOnQuit = true;
+    }
+
 }
