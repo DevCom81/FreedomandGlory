@@ -9,40 +9,25 @@ public class StatsRadarChartUI : MonoBehaviour
     [SerializeField] private Material material;
     [SerializeField] private float radarRadius = 148f;
 
-    [SerializeField] private Color level1;
-    [SerializeField] private Color level2;
-    [SerializeField] private Color level3;
+    [Header("Initialisation")]
+    [SerializeField] private Character initialCharacter = Character.None;
 
-    [SerializeField] private TMP_Text gunnerText;
-    [SerializeField] private TMP_Text carpenterText;
-    [SerializeField] private TMP_Text plumberText;
-    [SerializeField] private TMP_Text helmsmanText;
-    [SerializeField] private TMP_Text firefighterText;
-
-    private Dictionary<int, Color> levelColors;
-
-    private void Awake()
+    private void OnEnable()
     {
-        CreateDictionary();
-    }
-
-    private void OnValidate()
-    {
-        CreateDictionary();
-    }
-
-    private void CreateDictionary()
-    {
-        levelColors = new Dictionary<int, Color>
+        // Initialise avec le personnage de base si défini
+        if (initialCharacter != Character.None)
         {
-            { 1, level1 },
-            { 2, level2 },
-            { 3, level3 }
-        };
+            var levels = StatsManager.GetLevels(initialCharacter);
+            if (levels != null)
+            {
+                UpdateStatsVisual(levels);
+            }
+        }
     }
 
     public void SetStats(Levels stats)
     {
+        if (stats == null) return;
         UpdateStatsVisual(stats);
     }
 
@@ -54,23 +39,27 @@ public class StatsRadarChartUI : MonoBehaviour
         int[] triangles = new int[3 * 5];
 
         float angleStep = 360f / 5f;
-        int maxLevel = Levels.MAX_LEVEL;
 
-        gunnerText.color = levelColors[stats.GetStatMultiplier(Stats.Gunner)];
-        carpenterText.color = levelColors[stats.GetStatMultiplier(Stats.Carpenter)];
-        plumberText.color = levelColors[stats.GetStatMultiplier(Stats.Plumber)];
-        helmsmanText.color = levelColors[stats.GetStatMultiplier(Stats.Helmsman)];
-        firefighterText.color = levelColors[stats.GetStatMultiplier(Stats.Firefighter)];
+        // Utilise la borne max des multipliers (3). Autorise 0 pour le perso de base.
+        int maxMultiplier = 3;
 
-        Vector3 gunnerVertex = Quaternion.Euler(0, 0, -angleStep * 0) * Vector3.up * radarRadius * Mathf.Clamp01((float)stats.GetStatLevel(Stats.Gunner) / maxLevel);
+        // Récupère et clamp les multipliers dans [0..maxMultiplier]
+        int gunnerMult = Mathf.Clamp(stats.GetStatMultiplier(Stats.Gunner), 0, maxMultiplier);
+        int carpenterMult = Mathf.Clamp(stats.GetStatMultiplier(Stats.Carpenter), 0, maxMultiplier);
+        int plumberMult = Mathf.Clamp(stats.GetStatMultiplier(Stats.Plumber), 0, maxMultiplier);
+        int helmsmanMult = Mathf.Clamp(stats.GetStatMultiplier(Stats.Helmsman), 0, maxMultiplier);
+        int firefighterMult = Mathf.Clamp(stats.GetStatMultiplier(Stats.Firefighter), 0, maxMultiplier);
+
+        // Rayon basé sur le multiplier normalisé (0..1)
+        Vector3 gunnerVertex = Quaternion.Euler(0, 0, -angleStep * 0) * Vector3.up * radarRadius * (gunnerMult / (float)maxMultiplier);
         int gunnerVertexIndex = 1;
-        Vector3 carpenterVertex = Quaternion.Euler(0, 0, -angleStep * 1) * Vector3.up * radarRadius * Mathf.Clamp01((float)stats.GetStatLevel(Stats.Carpenter) / maxLevel);
+        Vector3 carpenterVertex = Quaternion.Euler(0, 0, -angleStep * 1) * Vector3.up * radarRadius * (carpenterMult / (float)maxMultiplier);
         int carpenterVertexIndex = 2;
-        Vector3 plumberVertex = Quaternion.Euler(0, 0, -angleStep * 2) * Vector3.up * radarRadius * Mathf.Clamp01((float)stats.GetStatLevel(Stats.Plumber) / maxLevel);
+        Vector3 plumberVertex = Quaternion.Euler(0, 0, -angleStep * 2) * Vector3.up * radarRadius * (plumberMult / (float)maxMultiplier);
         int plumberVertexIndex = 3;
-        Vector3 helmsmanVertex = Quaternion.Euler(0, 0, -angleStep * 3) * Vector3.up * radarRadius * Mathf.Clamp01((float)stats.GetStatLevel(Stats.Helmsman) / maxLevel);
+        Vector3 helmsmanVertex = Quaternion.Euler(0, 0, -angleStep * 3) * Vector3.up * radarRadius * (helmsmanMult / (float)maxMultiplier);
         int helmsmanVertexIndex = 4;
-        Vector3 firefighterVertex = Quaternion.Euler(0, 0, -angleStep * 4) * Vector3.up * radarRadius * Mathf.Clamp01((float)stats.GetStatLevel(Stats.Firefighter) / maxLevel);
+        Vector3 firefighterVertex = Quaternion.Euler(0, 0, -angleStep * 4) * Vector3.up * radarRadius * (firefighterMult / (float)maxMultiplier);
         int firefighterVertexIndex = 5;
 
         vertices[0] = new Vector3(0, 0, 0);
@@ -112,6 +101,7 @@ public class StatsRadarChartUI : MonoBehaviour
         mesh.triangles = triangles;
 
         canvasRenderer.SetMesh(mesh);
-        canvasRenderer.SetMaterial(material, null);
+        if (material != null)
+            canvasRenderer.SetMaterial(material, null);
     }
 }
