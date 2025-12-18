@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using CrewManagement;
 
 namespace Fight
 {
@@ -101,12 +102,24 @@ namespace Fight
                 LoseGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.DEFEAT;
+                
+                // Finaliser le tracking des récompenses (défaite)
+                if (CombatRewardTracker.Instance != null)
+                {
+                    CombatRewardTracker.Instance.EndCombatTracking(false);
+                }
             }
             else if (side == BoatSide.Enemy)
             {
                 WinGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
+                
+                // Finaliser le tracking des récompenses (victoire)
+                if (CombatRewardTracker.Instance != null)
+                {
+                    CombatRewardTracker.Instance.EndCombatTracking(true);
+                }
             }
 
             // Afficher le texte "cliquez pour sortir"
@@ -148,6 +161,12 @@ namespace Fight
                 BattleResult.Result = EBattleResult.VICTORY;
             }
             
+            // Finaliser le tracking des récompenses (victoire)
+            if (CombatRewardTracker.Instance != null)
+            {
+                CombatRewardTracker.Instance.EndCombatTracking(true);
+            }
+            
             // Afficher le texte "cliquez pour sortir"
             ClickToContinueText.text = "Cliquez pour sortir";
             ClickToContinueText.gameObject.SetActive(true);
@@ -169,6 +188,12 @@ namespace Fight
             if (BattleResult != null)
             {
                 BattleResult.Result = EBattleResult.DEFEAT;
+            }
+            
+            // Finaliser le tracking des récompenses (défaite)
+            if (CombatRewardTracker.Instance != null)
+            {
+                CombatRewardTracker.Instance.EndCombatTracking(false);
             }
             
             // Afficher le texte "cliquez pour sortir"

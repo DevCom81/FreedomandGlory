@@ -71,6 +71,13 @@ namespace Managers
             base.StartInitialize();
             InitializeEnemyHealth();
             isVictory = false;
+            
+            // Démarrer le tracking des récompenses de combat
+            string enemyName = enemyCrew != null ? enemyCrew.data.shipName : "Enemy";
+            if (CombatRewardTracker.Instance != null)
+            {
+                CombatRewardTracker.Instance.StartCombatTracking(enemyName);
+            }
         }
 
         private void Update()
@@ -158,12 +165,28 @@ namespace Managers
         private void HandleVictory()
         {
             //Debug.Log("Victory! The enemy boat has been destroyed.");
+            isVictory = true;
+            
+            // Finaliser le tracking des récompenses (victoire)
+            if (CombatRewardTracker.Instance != null)
+            {
+                CombatRewardTracker.Instance.EndCombatTracking(true);
+            }
+            
             endScreen.ShowEndScreen(true);
         }
 
         public void HandleDefeat()
         {
             //Debug.Log("Defeat! Your boat has been destroyed.");
+            isVictory = false;
+            
+            // Finaliser le tracking des récompenses (défaite - ne pas sauvegarder)
+            if (CombatRewardTracker.Instance != null)
+            {
+                CombatRewardTracker.Instance.EndCombatTracking(false);
+            }
+            
             endScreen.ShowEndScreen(false);
         }
 

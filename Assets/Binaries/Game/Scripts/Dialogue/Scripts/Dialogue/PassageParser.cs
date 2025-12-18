@@ -499,7 +499,14 @@ namespace MyNameSpace
                     break;
                     case "AddItem" :
                         string[] itemParams = effectValue.Split(',');
-                        crew.inventory.AddItemToInventory(itemParams[0],int.Parse(itemParams[1]));
+                        int itemQuantity = int.Parse(itemParams[1]);
+                        crew.inventory.AddItemToInventory(itemParams[0], itemQuantity);
+                        
+                        // Tracker les objets reçus si on est dans un contexte de victoire
+                        if (CombatRewardTracker.Instance != null)
+                        {
+                            CombatRewardTracker.Instance.AddRewardItem(itemParams[0], itemQuantity);
+                        }
                     break;
                     //Quest
                     case "UnlockQuest":
