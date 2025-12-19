@@ -32,7 +32,7 @@ public static class BoatStatsUtils
         if (level < 0 || level >= stat.levels.Count)
             return 0;
 
-        return stat.levels[level].value;
+        return stat.levels[level].level;
     }
 
     public static int GetCost(BoatStatType type, int level)

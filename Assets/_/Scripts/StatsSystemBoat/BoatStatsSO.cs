@@ -3,12 +3,12 @@ using UnityEngine;
 
 public enum BoatStatType
 {
-    MaxHealth,
-    MaxWater,
-    Damage,
-    Speed,
-    Aim,
-    BarrelSize
+    Hull,
+    FloodControl,
+    Artillery,
+    Maneuvering,
+    FireControl,
+    Cargo
 }
 
 [CreateAssetMenu(fileName = "BoatStatsSO", menuName = "Stats System/Boat Stats SO", order = 1)]
@@ -29,6 +29,6 @@ public class BoatStat
 [System.Serializable]
 public class BoatLevelStat
 {
-    public int value;
+    public int level;
     public int cost;
 }
