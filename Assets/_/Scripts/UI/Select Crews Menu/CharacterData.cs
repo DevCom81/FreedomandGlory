@@ -7,4 +7,7 @@ public class CharacterData : ScriptableObject
     public GameObject prefab;
     public Sprite portrait;
     public string displayName;
+
+    [TextArea]
+    public string specialAbilityDescription;
 }
