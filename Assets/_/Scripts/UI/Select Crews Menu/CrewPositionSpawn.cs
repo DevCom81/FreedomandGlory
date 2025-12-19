@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CrewPositionSpawn : MonoBehaviour
 {
-    private Transform spawnPoint;
+    [SerializeField] private Transform spawnPoint;
 
     public void Spawn(GameObject prefab)
     {

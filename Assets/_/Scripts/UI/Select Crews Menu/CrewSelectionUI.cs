@@ -20,13 +20,10 @@ public class CrewSelectionUI : MonoBehaviour
     {
         if (selectedSlot == null)
             return;
-
-        // Empêche les doublons
-        if (CrewManager.Instance.IsCharacterSelected(character))
+        if (CrewManagerSelection.Instance.IsCharacterSelected(character))
             return;
 
-        CrewManager.Instance.AssignCharacter(selectedSlot.slotIndex, character);
-
+        CrewManagerSelection.Instance.AssignCharacter(selectedSlot.slotIndex, character);
         selectedSlot.Refresh();
         CharacterScrollView.Instance.Refresh();
     }

@@ -6,20 +6,14 @@ public class CrewSpawner : MonoBehaviour
 
     void Start()
     {
-        var manager = CrewManager.Instance;
-        if (manager == null || crewPositionSpawns == null) return;
+        var crew = CrewManagerSelection.Instance.selectedCrew;
 
-        var crew = manager.selectedCrew;
-        if (crew == null) return;
-
-        int count = Mathf.Min(crew.Length, crewPositionSpawns.Length);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < crewPositionSpawns.Length; i++)
         {
-            var data = crew[i];
-            if (data != null && data.prefab != null)
-            {
-                crewPositionSpawns[i].Spawn(data.prefab);
-            }
+            if (crew[i] == null)
+                continue;
+
+            crewPositionSpawns[i].Spawn(crew[i].prefab);
         }
     }
 }

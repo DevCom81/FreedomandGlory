@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class CrewManager : MonoBehaviour
+public class CrewManagerSelection : MonoBehaviour
 {
-    public static CrewManager Instance;
+    public static CrewManagerSelection Instance;
 
-    public int crewSize = 4;
+    [SerializeField] private int crewSize = 4;
     public CharacterData[] selectedCrew;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -12,7 +12,7 @@ public class CrewManager : MonoBehaviour
     {
         if (Instance != null) return;
 
-        var existing = FindFirstObjectByType<CrewManager>();
+        var existing = FindFirstObjectByType<CrewManagerSelection>();
         if (existing != null)
         {
             Instance = existing;
@@ -21,7 +21,7 @@ public class CrewManager : MonoBehaviour
         }
 
         var go = new GameObject("CrewManager");
-        Instance = go.AddComponent<CrewManager>();
+        Instance = go.AddComponent<CrewManagerSelection>();
         DontDestroyOnLoad(go);
     }
 

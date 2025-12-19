@@ -26,7 +26,7 @@ public class CharacterScrollView : MonoBehaviour
 
         foreach (var character in allCharacters)
         {
-            if (CrewManager.Instance.IsCharacterSelected(character))
+            if (CrewManagerSelection.Instance.IsCharacterSelected(character))
                 continue;
 
             var item = Instantiate(itemPrefab, content);

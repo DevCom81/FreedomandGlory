@@ -6,9 +6,9 @@ public class CrewSlotUI : MonoBehaviour
 {
     public int slotIndex;
 
-    public Image portraitImage;
-    public TextMeshProUGUI nameText;
-    public Button button;
+    [SerializeField] private Image portraitImage;
+    [SerializeField] private TextMeshProUGUI nameText;
+    [SerializeField] private Button button;
 
     void Start()
     {
@@ -45,7 +45,7 @@ public class CrewSlotUI : MonoBehaviour
 
     public void Refresh()
     {
-        var manager = CrewManager.Instance;
+        var manager = CrewManagerSelection.Instance;
         var crew = manager != null ? manager.selectedCrew : null;
 
         if (crew == null || slotIndex < 0 || slotIndex >= crew.Length)
