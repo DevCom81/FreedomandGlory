@@ -2,9 +2,15 @@ using System;
 
 public static class Money
 {
+    private const int initialMoney = 12000;
     private static int currentMoney;
 
     public static event Action<int> OnMoneyChanged;
+
+    static Money()
+    {
+        currentMoney = initialMoney;
+    }
 
     public static int GetMoney()
     {

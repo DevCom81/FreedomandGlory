@@ -1,0 +1,1 @@
+using TMPro;using UnityEngine;public class ShopMoneyUI:MonoBehaviour{[SerializeField]TMP_Text moneyText;void Start(){Money.OnMoneyChanged+=UpdateText;UpdateText(Money.GetMoney());}void UpdateText(int amount){moneyText.text=amount.ToString("N0");}}

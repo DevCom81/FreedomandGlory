@@ -1387,6 +1387,7 @@ GameObject:
   - component: {fileID: 570847134}
   - component: {fileID: 570847136}
   - component: {fileID: 570847135}
+  - component: {fileID: 570847137}
   m_Layer: 5
   m_Name: Money
   m_TagString: Untagged
@@ -1452,6 +1453,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 570847133}
   m_CullTransparentMesh: 1
+--- !u!114 &570847137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 570847133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ca235fe4403cee48938f0fb01e225ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moneyText: {fileID: 187653164}
 --- !u!1 &682452416
 GameObject:
   m_ObjectHideFlags: 0
@@ -2636,7 +2650,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c41c3a47f881d32488ccc9604a9a997b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shopData: {fileID: 11400000, guid: da7bf88b33c38c44fac9381683b5d173, type: 2}
+  shopData: {fileID: 11400000, guid: 20d52d8faa900ad4c8c50248b1757827, type: 2}
   shopGeneralUI: {fileID: 1350749268}
   shopUpgradeUI: {fileID: 293750643}
   shopMainButtonsUI: {fileID: 1969769405}
