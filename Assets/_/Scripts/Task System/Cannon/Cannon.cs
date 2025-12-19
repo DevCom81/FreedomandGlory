@@ -31,6 +31,8 @@ public class Cannon : MonoBehaviour
     [SerializeField] private AudioClip woodSmashSFX;
     [SerializeField][Range(0, 1)] private float woodSmashSFXVolume;
     [SerializeField] private float explosionSFXDelay;
+    [SerializeField] private AudioClip missSplashSfx;
+    [SerializeField][Range(0, 1)] private float missSplashSFXVolume;
 
     [Header("Damage")]
     [SerializeField] private float damage = 1f;
@@ -169,12 +171,16 @@ public class Cannon : MonoBehaviour
 
         rb.velocity = velocity;
 
-        PlayFireSFX();
+        PlayShotSFX();
         PlayMuzzleVFX();
 
-        // Appliquer les dégâts immédiatement via BoatStateManager
         ApplyDamage();
         cannonball.shotDodged = _lastShotDodged;
+
+        if (_lastShotDodged)
+            PlayMissSFX();
+        else
+            PlayHitSFX();
 
         // Tutorial trigger
         if (isPlayerCannon && StepTriggers.Instance != null)
@@ -372,21 +378,24 @@ public class Cannon : MonoBehaviour
         _vfxDisableRoutine = null;
     }
 
-    private void PlayFireSFX()
+    private void PlayShotSFX()
     {
         if (fireSfx)
-        {
             SFXManager.Instance.PlaySFX(fireSfx, firePoint, fireSFXVolume);
-        }
+    }
 
+    private void PlayHitSFX()
+    {
         if (explosionSfx)
-        {
             SFXManager.Instance.PlaySFXDelayed(explosionSfx, firePoint, explosionSFXDelay, explosionSFXVolume);
-        }
 
         if (woodSmashSFX)
-        {
             SFXManager.Instance.PlaySFXDelayed(woodSmashSFX, firePoint, explosionSFXDelay, woodSmashSFXVolume);
-        }
+    }
+
+    private void PlayMissSFX()
+    {
+        if (missSplashSfx)
+            SFXManager.Instance.PlaySFXDelayed(missSplashSfx, firePoint, explosionSFXDelay, missSplashSFXVolume);
     }
 }
