@@ -4,43 +4,49 @@ using Fight;
 [RequireComponent(typeof(TaskClickableObject))]
 public class Pump : MonoBehaviour
 {
-    [Header("Pompe")]
+    [Header("Pump Settings")]
     [SerializeField] private BoatSide side = BoatSide.Player;
+
     [SerializeField] private float pumpedAmount = 15f;
+
+    [SerializeField] private float pumpTickSeconds = 0.25f;
+
     [field: SerializeField] public float minPumpRestart { get; private set; } = 10f;
-
-    [Header("Reward")]
     [field: SerializeField] public int waterBucketsReward { get; private set; } = 1;
-
-    [Header("Continuous")]
-    [SerializeField] private float pumpInterval = 0.5f;
 
     public BoatSide Side => side;
     public float PumpedAmount => pumpedAmount;
 
     private TaskClickableObject _task;
-    private float _timer;
+    private float _accumulated;
 
     private void Awake()
     {
         _task = GetComponent<TaskClickableObject>();
+        if (pumpTickSeconds <= 0f) pumpTickSeconds = 0.1f;
     }
 
     private void Update()
     {
         if (BoatStateManager.Instance == null) return;
-        if (!_task.isOccupied) { _timer = 0f; return; }
+
+        if (!_task.isOccupied)
+        {
+            _accumulated = 0f;
+            return;
+        }
 
         if (BoatStateManager.Instance.GetBoat(side).waterAmount <= minPumpRestart) return;
 
-        _timer += Time.deltaTime;
-        if (_timer < pumpInterval) return;
-        _timer = 0f;
+        _accumulated += Time.deltaTime;
 
-        float removed = BoatStateManager.Instance.PumpWater(side, pumpedAmount);
-
-        if (removed > 0f)
+        while (_accumulated >= pumpTickSeconds)
         {
+            _accumulated -= pumpTickSeconds;
+
+            float removed = BoatStateManager.Instance.PumpWater(side, pumpedAmount);
+            if (removed <= 0f) break;
+
             ResourceManager.Instance.AddResource(ResourceType.WaterBucket, waterBucketsReward, side);
 
             if (side == BoatSide.Player && StepTriggers.Instance != null)
@@ -56,6 +62,6 @@ public class Pump : MonoBehaviour
 
     private void OnDisable()
     {
-        _timer = 0f;
+        _accumulated = 0f;
     }
 }
