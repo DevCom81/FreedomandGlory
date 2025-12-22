@@ -28,7 +28,7 @@ public static class Money
 
     public static bool TryRemoveMoney(int amount)
     {
-        if (amount <= 0)
+        if (amount < 0)
             return false;
 
         if (currentMoney < amount)

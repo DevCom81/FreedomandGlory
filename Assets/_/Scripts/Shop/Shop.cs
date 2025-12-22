@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -12,38 +11,135 @@ public class Shop : MonoBehaviour
     [SerializeField] private ShopGeneralUI shopGeneralUI;
     [SerializeField] private ShopUpgradeUI shopUpgradeUI;
     [SerializeField] private ShopMainButtonsUI shopMainButtonsUI;
+    [SerializeField] private ShopUpgradeBoxUI shopUpgradeBoxUI;
 
-    [Header("Runtime State")]
-    private Dictionary<BoatStatType, int> statLevels;
-    private bool open = false;
+    [Header("Colours")]
+    [SerializeField] private Color defaultUpgradeColor;
+    [SerializeField] private List<StatButtonColors> statButtonColors;
+
+    [System.Serializable]
+    struct StatButtonColors
+    {
+        public int level;
+        public Color colour;
+    }
+
+    private Dictionary<BoatStatType, int> maxShopLevels;
+    private Dictionary<int, Color> levelColors;
+
+    private BoatStatType selectedStat;
+    private bool hasSelection;
+    private bool open;
 
     public bool IsOpen => open;
-    public Dictionary<BoatStatType, int> StatLevels => statLevels;
 
-    private void Awake()
+    private void OnEnable()
     {
         shopMainButtonsUI.OnBuyButtonClicked += OpenShop;
         shopMainButtonsUI.OnBackButtonClicked += Quit;
 
         shopUpgradeUI.OnBackButtonClicked += CloseShop;
-        shopUpgradeUI.OnStatsButtonClicked += (BoatStatType statType) =>
-        {
-            Debug.Log(
-                statLevels.ContainsKey(statType)
-                ? $"Stat button clicked: {statType} | Max upgrade: {statLevels[statType]}"
-                : $"Stat button clicked: {statType} | Stat can't be upgraded in this shop"
-            );
-        };
+        shopUpgradeUI.OnStatsButtonClicked += SelectStat;
 
-        InitializeDictionary();
+        shopUpgradeBoxUI.OnBuyClicked += ConfirmPurchase;
+    }
+
+    private void OnDisable()
+    {
+        shopMainButtonsUI.OnBuyButtonClicked -= OpenShop;
+        shopMainButtonsUI.OnBackButtonClicked -= Quit;
+
+        shopUpgradeUI.OnBackButtonClicked -= CloseShop;
+        shopUpgradeUI.OnStatsButtonClicked -= SelectStat;
+
+        shopUpgradeBoxUI.OnBuyClicked -= ConfirmPurchase;
+    }
+
+    private void Awake()
+    {
+        InitializeDictionaries();
+        ClearSelection();
     }
 
     private void Start()
     {
         shopUpgradeUI.Hide(true);
+        shopUpgradeBoxUI.Hide();
         shopMainButtonsUI.Show(true);
-        shopUpgradeUI.SetAvailableButtons(StatLevels);
         shopGeneralUI.SetShopData(shopData);
+        RefreshButtons();
+    }
+
+    private void SelectStat(BoatStatType stat)
+    {
+        if (!IsStatUpgradeable(stat))
+            return;
+
+        selectedStat = stat;
+        hasSelection = true;
+
+        RefreshSelectedStat();
+    }
+
+    private void RefreshSelectedStat()
+    {
+        if (!hasSelection)
+            return;
+
+        int level = BoatStatsManager.GetLevel(selectedStat);
+
+        string name = BoatStatsUtils.GetName(selectedStat, level);
+        string description = BoatStatsUtils.GetDescription(selectedStat, level);
+        int cost = BoatStatsUtils.GetCost(selectedStat, level);
+        Color colour = GetColorForLevel(level);
+
+        shopUpgradeBoxUI.Setup(name, description, cost, colour);
+        shopUpgradeBoxUI.Show();
+    }
+
+    private void ConfirmPurchase()
+    {
+        if (!hasSelection)
+            return;
+
+        int level = BoatStatsManager.GetLevel(selectedStat);
+        int cost = BoatStatsUtils.GetCost(selectedStat, level);
+
+        if (!Money.TryRemoveMoney(cost))
+            return;
+
+        BoatStatsManager.Upgrade(selectedStat);
+
+        if (!IsStatUpgradeable(selectedStat))
+        {
+            ClearSelection();
+            shopUpgradeBoxUI.Hide();
+        }
+        else
+        {
+            RefreshSelectedStat();
+        }
+
+        RefreshButtons();
+    }
+
+    private bool IsStatUpgradeable(BoatStatType stat)
+    {
+        if (!maxShopLevels.TryGetValue(stat, out var maxLevel))
+            return false;
+
+        int level = BoatStatsManager.GetLevel(stat);
+        return level < maxLevel;
+    }
+
+    private void RefreshButtons()
+    {
+        shopUpgradeUI.SetAvailableButtons(maxShopLevels, BoatStatsManager.GetAllLevels());
+    }
+
+    private void ClearSelection()
+    {
+        hasSelection = false;
     }
 
     private void OpenShop()
@@ -57,6 +153,8 @@ public class Shop : MonoBehaviour
     {
         shopMainButtonsUI.Show();
         shopUpgradeUI.Hide();
+        shopUpgradeBoxUI.Hide();
+        ClearSelection();
         open = false;
     }
 
@@ -69,20 +167,28 @@ public class Shop : MonoBehaviour
 #endif
     }
 
-    private void InitializeDictionary()
+    private void InitializeDictionaries()
     {
-        statLevels = new Dictionary<BoatStatType, int>();
-
+        maxShopLevels = new Dictionary<BoatStatType, int>();
         foreach (var item in shopData.shopItems)
         {
-            if (!statLevels.ContainsKey(item.statType))
-            {
-                statLevels.Add(item.statType, item.level);
-            }
-            else if (item.level > statLevels[item.statType])
-            {
-                statLevels[item.statType] = item.level;
-            }
+            if (!maxShopLevels.ContainsKey(item.statType))
+                maxShopLevels.Add(item.statType, item.level);
         }
+
+        levelColors = new Dictionary<int, Color>();
+        foreach (var entry in statButtonColors)
+        {
+            if (!levelColors.ContainsKey(entry.level))
+                levelColors.Add(entry.level, entry.colour);
+        }
+    }
+
+    private Color GetColorForLevel(int level)
+    {
+        if (levelColors.TryGetValue(level, out var color))
+            return color;
+
+        return defaultUpgradeColor;
     }
 }

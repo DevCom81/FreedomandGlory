@@ -73,14 +73,14 @@ public class ShopUpgradeUI : MonoBehaviour
         }
     }
 
-    public void SetAvailableButtons(Dictionary<BoatStatType, int> statLevels)
+    public void SetAvailableButtons(Dictionary<BoatStatType, int> statLevels, Dictionary<BoatStatType, int> levels)
     {
-        SetButton(hullButton, statLevels.ContainsKey(BoatStatType.Hull));
-        SetButton(floodButton, statLevels.ContainsKey(BoatStatType.FloodControl));
-        SetButton(artilleryButton, statLevels.ContainsKey(BoatStatType.Artillery));
-        SetButton(maneuveringButton, statLevels.ContainsKey(BoatStatType.Maneuvering));
-        SetButton(fireButton, statLevels.ContainsKey(BoatStatType.FireControl));
-        SetButton(cargoButton, statLevels.ContainsKey(BoatStatType.Cargo));
+        SetButton(hullButton, statLevels.ContainsKey(BoatStatType.Hull) ? statLevels[BoatStatType.Hull] > levels[BoatStatType.Hull] : false);
+        SetButton(floodButton, statLevels.ContainsKey(BoatStatType.FloodControl) ? statLevels[BoatStatType.FloodControl] > levels[BoatStatType.FloodControl] : false);
+        SetButton(artilleryButton, statLevels.ContainsKey(BoatStatType.Artillery) ? statLevels[BoatStatType.Artillery] > levels[BoatStatType.Artillery] : false);
+        SetButton(maneuveringButton, statLevels.ContainsKey(BoatStatType.Maneuvering) ? statLevels[BoatStatType.Maneuvering] > levels[BoatStatType.Maneuvering] : false);
+        SetButton(fireButton, statLevels.ContainsKey(BoatStatType.FireControl) ? statLevels[BoatStatType.FireControl] > levels[BoatStatType.FireControl] : false);
+        SetButton(cargoButton, statLevels.ContainsKey(BoatStatType.Cargo) ? statLevels[BoatStatType.Cargo] > levels[BoatStatType.Cargo] : false);
     }
 
     private void SetButton(Button button, bool available)
