@@ -16,6 +16,8 @@ public class TaskClickableObject : MonoBehaviour
 
     [field : SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
 
+    [field: SerializeField] public bool nonBlockingTask { get; private set; } = false;
+
     [Header("Team Affiliation")]
     [Tooltip("Indique si cette tâche/objet cliquable appartient au joueur ou à l'ennemi.")]
     [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
@@ -58,7 +60,7 @@ public class TaskClickableObject : MonoBehaviour
 
     private void Update()
     {
-        if (isOccupied)
+        if (isOccupied && !nonBlockingTask)
         {
             timer += Time.deltaTime * speed;
             if (timer >= taskTime)
@@ -70,13 +72,22 @@ public class TaskClickableObject : MonoBehaviour
 
     public void OnClick()
     {
-        // Hide tutorial text when clicking on a task
         TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {
             tutorialManager.HideInstructionTextTemporarily();
+
+            // Convert this object's action into the tutorial "actionName"
+            string actionName = GetTutorialActionName(action);
+
+            // If this click is not allowed for the current step, react + BLOCK the order
+            if (string.IsNullOrEmpty(actionName) || tutorialManager.ShouldBlockAction(actionName))
+            {
+                tutorialManager.ReactNotFollowingInstructions(actionName);
+                return; // ✅ important: prevents softlock by preventing wrong orders
+            }
         }
-        
+
         // Send order to AI Manager
         MoveLastAIAWay();
         SelectionAIManager.Instance.SendOrder(this);
@@ -180,6 +191,22 @@ public class TaskClickableObject : MonoBehaviour
             hoverSphere.SetActive(false);
         }
     }
+
+    private string GetTutorialActionName(ObjectAction a)
+    {
+        switch (a)
+        {
+            case ObjectAction.PickPlank: return "PickupPlank";
+            case ObjectAction.RepairShip: return "RepairLeak";
+            case ObjectAction.PumpWater: return "PumpWater";
+            case ObjectAction.PickWater: return "PickupWater";
+            case ObjectAction.ExtinguishFire: return "ExtinguishFire";
+            case ObjectAction.PickCannonball: return "PickupCannonball";
+            case ObjectAction.LoadCannon: return "FireCannon";
+            case ObjectAction.UseRudder: return "UseRudder";
+            default: return null;
+        }
+    }
 }
 
 // Enum defining possible actions on clickable objects
@@ -192,5 +219,6 @@ public enum ObjectAction
     RepairShip,
     PickWater,
     ExtinguishFire,
-    PumpWater
+    PumpWater,
+    UseRudder
 }

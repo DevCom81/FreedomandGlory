@@ -11,9 +11,17 @@ namespace Fight
     {
         [field: SerializeField] public GameObject WinGamePanel { get; private set; }
         [field: SerializeField] public GameObject LoseGamePanel { get; private set; }
-        [field: SerializeField] public TextMeshProUGUI ClickToContinueText { get; private set; }
         [field: SerializeField] public Button ContinueButton { get; private set; }
-        
+        [SerializeField] private Inventory playerInventory;
+
+        [Header("Victory Rewards")]
+        [SerializeField] private SO_TreasureDatabase treasureDatabase;
+        [SerializeField] private Transform treasureContent;
+        [SerializeField] private GameObject treasureItemPrefab;
+
+        [SerializeField] private int minTreasure = 3;
+        [SerializeField] private int maxTreasure = 6;
+
         private bool _gameEnded = false;
         
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
@@ -33,7 +41,6 @@ namespace Fight
 
             WinGamePanel.SetActive(false);
             LoseGamePanel.SetActive(false);
-            ClickToContinueText.gameObject.SetActive(false);
             _gameEnded = false;
 
             if (ContinueButton != null)
@@ -114,25 +121,8 @@ namespace Fight
                 WinGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
-                
-                // Finaliser le tracking des récompenses (victoire)
-                if (CombatRewardTracker.Instance != null)
-                {
-                    CombatRewardTracker.Instance.EndCombatTracking(true);
-                }
-            }
 
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
-        }
-
-        private void Update()
-        {
-            // Permet de cliquer n'importe où pour continuer
-            if (_gameEnded && Input.GetMouseButtonDown(0))
-            {
-                OnContinueClicked();
+                GenerateVictoryTreasures();
             }
         }
 
@@ -160,17 +150,9 @@ namespace Fight
             {
                 BattleResult.Result = EBattleResult.VICTORY;
             }
-            
-            // Finaliser le tracking des récompenses (victoire)
-            if (CombatRewardTracker.Instance != null)
-            {
-                CombatRewardTracker.Instance.EndCombatTracking(true);
-            }
-            
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
-            
+
+            GenerateVictoryTreasures();
+
             Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
         
@@ -189,17 +171,7 @@ namespace Fight
             {
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
-            
-            // Finaliser le tracking des récompenses (défaite)
-            if (CombatRewardTracker.Instance != null)
-            {
-                CombatRewardTracker.Instance.EndCombatTracking(false);
-            }
-            
-            // Afficher le texte "cliquez pour sortir"
-            ClickToContinueText.text = "Cliquez pour sortir";
-            ClickToContinueText.gameObject.SetActive(true);
-            
+
             Debug.Log("[EndGameUI] Défaite ! Le bateau a été détruit pendant la tempête.");
         }
         
@@ -219,6 +191,26 @@ namespace Fight
             if (ContinueButton != null)
             {
                 ContinueButton.onClick.RemoveListener(OnContinueClicked);
+            }
+        }
+
+        private void GenerateVictoryTreasures()
+        {
+            foreach (Transform child in treasureContent)
+                Destroy(child.gameObject);
+
+            int count = Random.Range(minTreasure, maxTreasure + 1);
+
+            for (int i = 0; i < count; i++)
+            {
+                SO_Treasure treasure = treasureDatabase.GetRandomTreasure();
+                if (treasure == null) continue;
+
+                GameObject go = Instantiate(treasureItemPrefab, treasureContent);
+                TreasureItemUI ui = go.GetComponent<TreasureItemUI>();
+                ui.Init(treasure);
+
+                InventoryManager.Instance.AddItem(treasure.id);
             }
         }
     }

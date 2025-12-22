@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public class TutorialIncidentHelper : MonoBehaviour
@@ -19,6 +19,13 @@ public class TutorialIncidentHelper : MonoBehaviour
 
     public void SpawnLeak()
     {
+        TutorialManager tm = FindAnyObjectByType<TutorialManager>();
+        if (tm != null && tm.TutorialActive && tm.GetCurrentStepName() != "RepairLeak")
+        {
+            Debug.LogWarning($"[TutorialIncidentHelper] SpawnLeak blocked because current step is '{tm.GetCurrentStepName()}'");
+            return;
+        }
+
         // Calculate spawn position once
         Vector3 spawnPos = spawnParent != null ? spawnParent.TransformPoint(leakSpawnPosition) : leakSpawnPosition;
         
@@ -112,6 +119,13 @@ public class TutorialIncidentHelper : MonoBehaviour
 
     public void SpawnFire()
     {
+        TutorialManager tm = FindAnyObjectByType<TutorialManager>();
+        if (tm != null && tm.TutorialActive && tm.GetCurrentStepName() != "ExtinguishFire")
+        {
+            Debug.LogWarning($"[TutorialIncidentHelper] SpawnFire blocked because current step is '{tm.GetCurrentStepName()}'");
+            return;
+        }
+
         // Calculate spawn position once
         Vector3 spawnPos = spawnParent != null ? spawnParent.TransformPoint(fireSpawnPosition) : fireSpawnPosition;
         

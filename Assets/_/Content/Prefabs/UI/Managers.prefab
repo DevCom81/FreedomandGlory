@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5965238740779369135}
   - component: {fileID: 5748092641711340831}
   - component: {fileID: 1813223655917599806}
+  - component: {fileID: 3959215177345859803}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -53,15 +54,11 @@ MonoBehaviour:
     currentHP: 100
     maxWater: 100
     waterAmount: 0
-    waterOverflowDamageInterval: 2
-    overflowDamage: 1
   enemyBoat:
     maxHP: 100
     currentHP: 100
     maxWater: 100
     waterAmount: 0
-    waterOverflowDamageInterval: 2
-    overflowDamage: 1
 --- !u!114 &7851581916889572855
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112,6 +109,12 @@ MonoBehaviour:
   boatCannonballs: 10
   boatPlanks: 10
   boatWaterBuckets: 10
+  enemyBoatCannonballs: 10
+  enemyBoatPlanks: 10
+  enemyBoatWaterBuckets: 10
+  maxWaterBuckets: 10
+  enemyMaxWaterBuckets: 10
+  resourcePerBarrel: 10
 --- !u!114 &1813223655917599806
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -124,11 +127,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e8b20d0ee347b94eb877d311ac3b98e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <Crews>k__BackingField:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  <CrewEnemyPrefab>k__BackingField: {fileID: 0}
-  <EnemyCrewsParent>k__BackingField: {fileID: 0}
+  _playerCrewSlots: []
   _nextCrewKey: 275
   _previousCrewKey: 276
+  _optionsMenu: {fileID: 0}
+  _pauseMenu: {fileID: 0}
+  _crewKeybindings: {fileID: 0}
+--- !u!114 &3959215177345859803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769408404649647436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71cae89c56c6ab74daa035b98bd984c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageDealed: 50

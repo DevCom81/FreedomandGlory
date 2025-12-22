@@ -52,6 +52,11 @@ public class TutorialManager : MonoBehaviour
     [Header("Tutorial Steps")]
     [SerializeField] private List<TutorialStep> steps = new List<TutorialStep>();
 
+    [Header("Krabouille Reaction")]
+    [SerializeField] private TextMeshProUGUI krabouilleReactionText;
+    [SerializeField] private float krabouilleReactionDuration = 2.5f;
+    [SerializeField] private float krabouilleReactionCooldown = 1.5f;
+
     [Header("Settings")]
     [SerializeField] private bool startTutorialOnAwake = true;
     [SerializeField] private float panelFadeOutDuration = 2f;
@@ -63,8 +68,12 @@ public class TutorialManager : MonoBehaviour
     private bool tutorialActive = false;
     private Dictionary<string, int> stepNameToIndex = new Dictionary<string, int>();
 
+    private float nextKrabouilleReactionTime = 0f;
+    private Coroutine krabouilleRoutine;
+
     public bool TutorialActive => tutorialActive;
     public int GetCurrentStepIndex() => currentStepIndex;
+    public static bool IsTutorialActive { get; private set; }
     public string GetCurrentStepName() => (currentStepIndex >= 0 && currentStepIndex < steps.Count) ? steps[currentStepIndex].stepName : "None";
 
     private void Awake()
@@ -74,13 +83,14 @@ public class TutorialManager : MonoBehaviour
         // S'abonner aux changements de langue
         LocalizationManager.OnLocalizationChanged += OnLanguageChanged;
     }
-    
+
     private void OnDestroy()
     {
         // Se désabonner des changements de langue
         LocalizationManager.OnLocalizationChanged -= OnLanguageChanged;
+        IsTutorialActive = false;
     }
-    
+
     /// <summary>
     /// Appelé quand la langue change - met à jour le texte de l'étape courante et du bouton skip
     /// </summary>
@@ -140,6 +150,8 @@ public class TutorialManager : MonoBehaviour
 
     public void StartTutorial()
     {
+        IsTutorialActive = true;
+
         if (tutorialActive)
         {
             Debug.LogWarning("[TutorialManager] Tutorial already active!");
@@ -732,6 +744,73 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    public void ReactNotFollowingInstructions(string attemptedAction)
+    {
+        if (!tutorialActive) return;
+        if (Time.time < nextKrabouilleReactionTime) return;
+
+        nextKrabouilleReactionTime = Time.time + krabouilleReactionCooldown;
+
+        string currentStep = GetCurrentStepName();
+        string stepKey = $"Krabouille.WrongAction.{currentStep}";
+        string genericKey = "Krabouille.WrongAction.Generic";
+
+        string msg = GetLocalizedOrFallback(stepKey, null);
+        if (string.IsNullOrEmpty(msg))
+            msg = GetLocalizedOrFallback(genericKey, "Follow the current instruction.");
+
+        ShowKrabouilleMessage(msg);
+    }
+
+    private void ShowKrabouilleMessage(string message)
+    {
+        if (krabouilleReactionText == null) return;
+        TextMeshProUGUI target = krabouilleReactionText;
+
+        if (target == null) return;
+
+        if (krabouilleRoutine != null)
+            StopCoroutine(krabouilleRoutine);
+
+        krabouilleRoutine = StartCoroutine(KrabouilleMessageCoroutine(target, message));
+    }
+
+    private IEnumerator KrabouilleMessageCoroutine(TextMeshProUGUI target, string message)
+    {
+        target.gameObject.SetActive(true);
+        target.text = message;
+
+        yield return new WaitForSeconds(krabouilleReactionDuration);
+
+        if (target == krabouilleReactionText)
+        {
+            target.gameObject.SetActive(false);
+        }
+
+        // Restore the current tutorial instruction
+        ShowInstructionText();
+
+        krabouilleRoutine = null;
+    }
+
+    private string GetLocalizedOrFallback(string key, string fallback)
+    {
+        try
+        {
+            LocalizedString s = new LocalizedString("Tutorial", key);
+            string v = s.GetLocalizedString();
+
+            if (string.IsNullOrEmpty(v) || v == key || v == key.Replace("Tutorial.", ""))
+                return fallback;
+
+            return v;
+        }
+        catch
+        {
+            return fallback;
+        }
+    }
+
     // Public method to check if a specific action should be blocked
     public bool ShouldBlockAction(string actionName)
     {
@@ -755,6 +834,8 @@ public class TutorialManager : MonoBehaviour
                 return actionName != "PickupPlank" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "RepairLeak":
                 return actionName != "RepairLeak" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "PumpWater":
+                return actionName != "PumpWater" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "PickupWater":
                 return actionName != "PickupWater" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "ExtinguishFire":
@@ -763,9 +844,10 @@ public class TutorialManager : MonoBehaviour
                 return actionName != "PickupCannonball" && actionName != "SelectCrew" && actionName != "MoveCrew";
             case "FireCannon":
                 return actionName != "FireCannon" && actionName != "SelectCrew" && actionName != "MoveCrew";
+            case "UseRudder":
+                return actionName != "UseRudder" && actionName != "SelectCrew" && actionName != "MoveCrew";
             default:
                 return false;
         }
     }
 }
-

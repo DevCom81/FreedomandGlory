@@ -6,10 +6,6 @@ using Fight;
 
 public class AIController : MonoBehaviour
 {
-    [SerializeField] private Character character;
-    private Levels levels;
-    private float currentActionSpeed = 1f;
-
     public event Action<Vector3> OnMoveToPosition;
 
     [Header("State")]
@@ -49,13 +45,7 @@ public class AIController : MonoBehaviour
         inventory.Initialize(uiTransform? uiTransform : transform, teamAffiliation);
         crewAnimation?.SwitchToIdle();
     }
-
-    private void Start()
-    {
-        if (character != Character.None)
-            levels = StatsManager.GetLevels(character);
-    }
-
+    
     /// <summary>
     /// Met à jour le TeamAffiliation et synchronise l'inventaire.
     /// Appelé par EnemyCrewsManager pour configurer les crews ennemis.
@@ -87,6 +77,8 @@ public class AIController : MonoBehaviour
     // Moves the agent to the specified TaskClickableObject
     public void MoveTo(TaskClickableObject obj)
     {
+        ReleaseNonBlockingTaskIfAny();
+
         if (isOccupied || !obj || !obj.targetPosition)
             return;
 
@@ -116,6 +108,8 @@ public class AIController : MonoBehaviour
     // Moves the agent to the specified position without a task
     public void MoveTo(Vector3 position)
     {
+        ReleaseNonBlockingTaskIfAny();
+
         if (isOccupied)
             return;
 
@@ -126,6 +120,16 @@ public class AIController : MonoBehaviour
     // Initiates movement to the specified position
     private void StartMove(Vector3 position)
     {
+        if (!_hasTaskTarget && TeamAffiliation == BoatSide.Player)
+        {
+            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
+            if (tutorialManager != null && tutorialManager.TutorialActive && tutorialManager.ShouldBlockAction("MoveCrew"))
+            {
+                tutorialManager.ReactNotFollowingInstructions("MoveCrew");
+                return;
+            }
+        }
+
         OnMoveToPosition?.Invoke(position);
 
         crewAnimation?.SwitchToWalk();
@@ -204,9 +208,23 @@ public class AIController : MonoBehaviour
         if (currentObject.forceRotate && currentObject.targetPosition)
             transform.rotation = currentObject.targetPosition.rotation;
 
-        if (levels != null)
-            CalculateSpeed(currentObject);
-        currentObject.BeginTask(currentActionSpeed);
+        if (currentObject.nonBlockingTask)
+        {
+            currentObject.BeginTask();
+            currentObject.SetLastAI(this);
+
+            // DO NOT lock the crew
+            isOccupied = false;
+            _hasTaskTarget = false;
+
+            // Optional: idle animation or a special “rudder” anim later
+            crewAnimation?.SwitchToIdle();
+
+            // We keep currentObject so we can release it when moving away
+            return;
+        }
+
+        currentObject.BeginTask();
         currentObject.OnTaskEnd += PerformAction;
         isOccupied = true;
         
@@ -228,14 +246,14 @@ public class AIController : MonoBehaviour
                     crewAnimation.SwitchToTaskCollect();
                     break;
                 case ObjectAction.LoadCannon:
-                    crewAnimation.SwitchToTaskCanon(currentActionSpeed);
+                    crewAnimation.SwitchToTaskCanon();
                     break;
                 case ObjectAction.RepairShip:
-                    crewAnimation.SwitchToTaskRepair(currentActionSpeed);
+                    crewAnimation.SwitchToTaskRepair();
                     characterSFX?.PlayRepairSFX();
                     break;
                 case ObjectAction.ExtinguishFire:
-                    crewAnimation.SwitchToTaskWater(currentActionSpeed);
+                    crewAnimation.SwitchToTaskWater();
                     break;
                 case ObjectAction.PumpWater:
                 default:
@@ -278,7 +296,7 @@ public class AIController : MonoBehaviour
                     Debug.LogWarning(name + " n'a pas pu prendre un boulet (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupCannonball"))
                 {
                     StepTriggers.Instance.OnCannonballPicked();
                 }
@@ -305,11 +323,8 @@ public class AIController : MonoBehaviour
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue (pour valider l'intention du joueur)
                 // Only trigger if tutorial is active
-                TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-                if (StepTriggers.Instance != null && tutorialManager != null && tutorialManager.TutorialActive)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupPlank"))
                 {
-                    int currentStep = tutorialManager.GetCurrentStepIndex();
-                    string currentStepName = tutorialManager.GetCurrentStepName();
                     StepTriggers.Instance.OnPlankPicked();
                 }
                 break;
@@ -342,13 +357,14 @@ public class AIController : MonoBehaviour
                 bool acquiredWater = inventory.Acquire(ResourceType.WaterBucket);
                 if (acquiredWater)
                 {
+                    Debug.Log(name + " prend un seau d'eau.");
                 }
                 else
                 {
                     Debug.LogWarning(name + " n'a pas pu prendre un seau d'eau (ressource non disponible).");
                 }
                 // Tutorial trigger - appelé même si l'acquisition échoue
-                if (StepTriggers.Instance)
+                if (StepTriggers.Instance && CanTriggerTutorialStep("PickupWater"))
                 {
                     StepTriggers.Instance.OnWaterBucketPicked();
                 }
@@ -358,24 +374,29 @@ public class AIController : MonoBehaviour
                 var pump = obj.GetComponent<Pump>();
                 if (pump)
                 {
-                    BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
+                    float removed = BoatStateManager.Instance.PumpWater(pump.Side, pump.PumpedAmount);
 
-                    ResourceManager.Instance.AddWaterBuckets(pump.waterBucketsReward, teamAffiliation);
+                    if (removed > 0f)
+                    {
+                        ResourceManager.Instance.AddResource(ResourceType.WaterBucket, 1, pump.Side);
+
+                        if (StepTriggers.Instance && CanTriggerTutorialStep("PumpWater"))
+                        {
+                            StepTriggers.Instance.OnPumpUsed();
+                        }
+                    }
 
                     if (BoatStateManager.Instance.GetBoat(pump.Side).waterAmount > pump.minPumpRestart)
                     {
-                        StartAction(); // Recommencer l'action de pompage
+                        StartAction();
                         return;
                     }
                 }
                 break;
         }
 
-        if (levels != null)
-            AddExperience(obj);
-
-            // Associer l IA tant que l objet est encore valide
-            obj.SetLastAI(this);
+        // Associer l IA tant que l objet est encore valide
+        obj.SetLastAI(this);
 
         // Nettoyage d etat
         currentObject = null;
@@ -384,22 +405,19 @@ public class AIController : MonoBehaviour
         crewAnimation?.SwitchToIdle();
     }
 
-    private void CalculateSpeed(TaskClickableObject obj)
+    private bool CanTriggerTutorialStep(string stepName)
     {
-        currentActionSpeed = 1f;
-        foreach (var stat in obj.relevantStats)
-        {
-            var level = levels.GetStatLevel(stat);
-            float speedMultiplier = 1f + (level * 0.2f);
-            currentActionSpeed *= speedMultiplier;
-        }
+        TutorialManager tm = FindAnyObjectByType<TutorialManager>();
+        return tm != null && tm.TutorialActive && !tm.ShouldBlockAction(stepName);
     }
 
-    private void AddExperience(TaskClickableObject obj)
+    private void ReleaseNonBlockingTaskIfAny()
     {
-        foreach (var stat in obj.relevantStats)
+        if (currentObject && currentObject.nonBlockingTask)
         {
-            levels.AddExperience(stat, 100);
+            currentObject.EndTask();
+            currentObject.ObjectDisabled -= CancelAction;
+            currentObject = null;
         }
     }
 }

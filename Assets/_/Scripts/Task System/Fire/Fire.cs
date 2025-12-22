@@ -15,8 +15,6 @@ public class Fire : MonoBehaviour
     [SerializeField] private float subFireRadius = 0.6f;
     [Tooltip("D�calage vertical (�vite de clipper dans le sol).")]
     [SerializeField] private float subFireHeightOffset = 0.0f;
-    [Tooltip("Seul le feu parent cr�e des sous-feux. Les sous-feux ne cr�ent pas d'autres sous-feux.")]
-    [SerializeField] private bool spawnSubFires = true;
 
     [Header("Propagation")]
     [Tooltip("Chance (0-1) de tenter une propagation � tier 5.")]
@@ -187,8 +185,12 @@ public class Fire : MonoBehaviour
     {
         if (currentTier >= 5) return;
 
+        // 🚫 Prevent fire escalation during tutorial
+        if (FindAnyObjectByType<TutorialManager>() != null)
+            return;
+
         currentTier++;
-        
+
         // Notify tier change
         if (IsRoot)
         {
@@ -196,11 +198,6 @@ public class Fire : MonoBehaviour
         }
 
         UpdateVisualForTier();
-
-        if (spawnSubFires)
-        {
-            SpawnSubFireAdjacent();
-        }
 
         if (currentTier == 5)
         {
@@ -244,7 +241,6 @@ public class Fire : MonoBehaviour
             _upgradeRoutine = null;
         }
 
-        spawnSubFires = false;
         currentTier = 1;
 
         _root = root != null ? root : this;
