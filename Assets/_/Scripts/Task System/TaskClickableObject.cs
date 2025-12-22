@@ -60,7 +60,7 @@ public class TaskClickableObject : MonoBehaviour
 
     private void Update()
     {
-        if (isOccupied)
+        if (isOccupied && !nonBlockingTask)
         {
             timer += Time.deltaTime * speed;
             if (timer >= taskTime)
