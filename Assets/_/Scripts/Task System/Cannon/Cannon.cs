@@ -19,6 +19,10 @@ public class Cannon : MonoBehaviour
     [SerializeField] private float impactRadius = 0.6f;
     [SerializeField] private float projectileLifetime = 10f;
 
+    [Header("Miss Text")]
+    [SerializeField] private FloatingCombatText floatingTextPrefab;
+    [SerializeField] private Transform missTextSpawnPoint;
+
     [Header("VFX")]
     [SerializeField] private GameObject muzzleVfxPrefab;
     [SerializeField] private float vfxAutoDestroy = 3f;
@@ -178,9 +182,21 @@ public class Cannon : MonoBehaviour
         cannonball.shotDodged = _lastShotDodged;
 
         if (_lastShotDodged)
+        {
+
+            if (floatingTextPrefab != null)
+            {
+                Vector3 pos = missTextSpawnPoint ? missTextSpawnPoint.position : firePoint.position;
+                var txt = Instantiate(floatingTextPrefab, pos, Quaternion.identity);
+                txt.Play("MISS");
+            }
+
             PlayMissSFX();
+        }
         else
+        {
             PlayHitSFX();
+        }
 
         // Tutorial trigger
         if (isPlayerCannon && StepTriggers.Instance != null)
