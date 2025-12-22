@@ -10,6 +10,9 @@ public class CrewSlotUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private Button button;
 
+    [SerializeField] private AudioClip clickClip;
+    [SerializeField][Range(0f, 1f)] private float clickVolume = 0.5f;
+
     void Start()
     {
         if (button != null)
@@ -21,6 +24,7 @@ public class CrewSlotUI : MonoBehaviour
     void OnSlotClicked()
     {
         CrewSelectionUI.Instance.SelectSlot(this);
+        PlayClip(clickClip, clickVolume);
     }
 
     public void SetCharacter(CharacterData character)
@@ -56,5 +60,11 @@ public class CrewSlotUI : MonoBehaviour
 
         var character = crew[slotIndex];
         SetCharacter(character);
+    }
+
+    private void PlayClip(AudioClip clip, float volume)
+    {
+        if (clip == null) return;
+        SFXManager.Instance.PlaySFX(clip, null, Mathf.Clamp01(volume));
     }
 }

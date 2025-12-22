@@ -238,6 +238,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c724325d6f115c409552c518531f3a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  confirmButton: {fileID: 2119074403}
 --- !u!1 &15586315
 GameObject:
   m_ObjectHideFlags: 0
@@ -1338,6 +1339,7 @@ GameObject:
   - component: {fileID: 228759578}
   - component: {fileID: 228759577}
   - component: {fileID: 228759576}
+  - component: {fileID: 228759580}
   m_Layer: 5
   m_Name: Slot (1)
   m_TagString: Untagged
@@ -1382,6 +1384,8 @@ MonoBehaviour:
   portraitImage: {fileID: 2083580452}
   nameText: {fileID: 634388061}
   button: {fileID: 228759577}
+  clickClip: {fileID: 8300000, guid: aee9f3dad2d0a4c479b98dca2aef7721, type: 3}
+  clickVolume: 0.5
 --- !u!114 &228759577
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1464,6 +1468,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 228759574}
   m_CullTransparentMesh: 1
+--- !u!114 &228759580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228759574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2316b4609e331804f9e04a6fe00d9f7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  scaleFactor: 1.02
+  hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
+  hoverVolume: 0.5
 --- !u!1001 &264303126
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2315,7 +2334,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scaleFactor: 1.1
-  hoverClip: {fileID: 8300000, guid: d28eda45c2d3cfd458e407b13891b602, type: 3}
+  hoverClip: {fileID: 0}
   hoverVolume: 0.5
 --- !u!1001 &522677111
 PrefabInstance:
@@ -2884,7 +2903,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 660, y: 0}
-  m_SizeDelta: {x: -1320, y: 0}
+  m_SizeDelta: {x: -1340, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &643249524
 MonoBehaviour:
@@ -2899,13 +2918,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Content: {fileID: 2091154075}
-  m_Horizontal: 0
+  m_Horizontal: 1
   m_Vertical: 1
-  m_MovementType: 2
-  m_Elasticity: 0.1
+  m_MovementType: 1
+  m_Elasticity: 0.05
   m_Inertia: 1
   m_DecelerationRate: 0.135
-  m_ScrollSensitivity: 1
+  m_ScrollSensitivity: 800
   m_Viewport: {fileID: 310693652}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 0}
@@ -5209,6 +5228,7 @@ GameObject:
   - component: {fileID: 1123934501}
   - component: {fileID: 1123934505}
   - component: {fileID: 1123934506}
+  - component: {fileID: 1123934507}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -5259,7 +5279,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
@@ -5348,6 +5368,23 @@ MonoBehaviour:
   portraitImage: {fileID: 1063283475}
   nameText: {fileID: 951123134}
   button: {fileID: 1123934501}
+  clickClip: {fileID: 8300000, guid: aee9f3dad2d0a4c479b98dca2aef7721, type: 3}
+  clickVolume: 0.5
+--- !u!114 &1123934507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123934499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2316b4609e331804f9e04a6fe00d9f7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  scaleFactor: 1.02
+  hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
+  hoverVolume: 0.5
 --- !u!1 &1142389161
 GameObject:
   m_ObjectHideFlags: 0
@@ -6038,7 +6075,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scaleFactor: 1.1
-  hoverClip: {fileID: 8300000, guid: 9282560165440cb4db52129942424a87, type: 3}
+  hoverClip: {fileID: 0}
   hoverVolume: 0.5
 --- !u!1 &1255839795
 GameObject:
@@ -7611,7 +7648,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scaleFactor: 1.1
-  hoverClip: {fileID: 8300000, guid: 9282560165440cb4db52129942424a87, type: 3}
+  hoverClip: {fileID: 0}
   hoverVolume: 0.5
 --- !u!1 &1679820401
 GameObject:
@@ -8361,6 +8398,7 @@ GameObject:
   - component: {fileID: 1899704263}
   - component: {fileID: 1899704262}
   - component: {fileID: 1899704261}
+  - component: {fileID: 1899704265}
   m_Layer: 5
   m_Name: Slot (3)
   m_TagString: Untagged
@@ -8405,6 +8443,8 @@ MonoBehaviour:
   portraitImage: {fileID: 196428875}
   nameText: {fileID: 2073327131}
   button: {fileID: 1899704262}
+  clickClip: {fileID: 8300000, guid: aee9f3dad2d0a4c479b98dca2aef7721, type: 3}
+  clickVolume: 0.5
 --- !u!114 &1899704262
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8487,6 +8527,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1899704259}
   m_CullTransparentMesh: 1
+--- !u!114 &1899704265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899704259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2316b4609e331804f9e04a6fe00d9f7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  scaleFactor: 1.02
+  hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
+  hoverVolume: 0.5
 --- !u!1 &2004965842
 GameObject:
   m_ObjectHideFlags: 0
@@ -9305,6 +9360,7 @@ GameObject:
   - component: {fileID: 2100521822}
   - component: {fileID: 2100521821}
   - component: {fileID: 2100521820}
+  - component: {fileID: 2100521824}
   m_Layer: 5
   m_Name: Slot (2)
   m_TagString: Untagged
@@ -9349,6 +9405,8 @@ MonoBehaviour:
   portraitImage: {fileID: 1098451334}
   nameText: {fileID: 942781134}
   button: {fileID: 2100521821}
+  clickClip: {fileID: 8300000, guid: aee9f3dad2d0a4c479b98dca2aef7721, type: 3}
+  clickVolume: 0.5
 --- !u!114 &2100521821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9431,6 +9489,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2100521818}
   m_CullTransparentMesh: 1
+--- !u!114 &2100521824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100521818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2316b4609e331804f9e04a6fe00d9f7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  scaleFactor: 1.02
+  hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
+  hoverVolume: 0.5
 --- !u!1 &2119074398
 GameObject:
   m_ObjectHideFlags: 0
@@ -9453,7 +9526,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2119074399
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9487,7 +9560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scaleFactor: 1.1
-  hoverClip: {fileID: 8300000, guid: d28eda45c2d3cfd458e407b13891b602, type: 3}
+  hoverClip: {fileID: 0}
   hoverVolume: 0.5
 --- !u!114 &2119074401
 MonoBehaviour:
