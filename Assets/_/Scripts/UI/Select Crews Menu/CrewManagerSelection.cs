@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class CrewManagerSelection : MonoBehaviour
 {
@@ -6,6 +7,8 @@ public class CrewManagerSelection : MonoBehaviour
 
     [SerializeField] private int crewSize = 4;
     public CharacterData[] selectedCrew;
+
+    public event Action OnCrewChanged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -25,7 +28,7 @@ public class CrewManagerSelection : MonoBehaviour
         DontDestroyOnLoad(go);
     }
 
-    private void Awake()
+    void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -36,8 +39,9 @@ public class CrewManagerSelection : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-         selectedCrew = new CharacterData[crewSize];
+        selectedCrew = new CharacterData[crewSize];
     }
+
 
     public bool IsCharacterSelected(CharacterData character)
     {
@@ -52,12 +56,15 @@ public class CrewManagerSelection : MonoBehaviour
     public void AssignCharacter(int slotIndex, CharacterData character)
     {
         if (slotIndex < 0 || slotIndex >= selectedCrew.Length) return;
-        selectedCrew[slotIndex] = character;
-    }
 
+        selectedCrew[slotIndex] = character;
+        OnCrewChanged?.Invoke();
+    }
     public void RemoveCharacter(int slotIndex)
     {
         if (slotIndex < 0 || slotIndex >= selectedCrew.Length) return;
+
         selectedCrew[slotIndex] = null;
+        OnCrewChanged?.Invoke();
     }
 }

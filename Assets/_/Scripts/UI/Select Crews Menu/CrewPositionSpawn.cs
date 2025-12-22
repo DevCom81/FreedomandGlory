@@ -6,6 +6,8 @@ public class CrewPositionSpawn : MonoBehaviour
 
     public void Spawn(GameObject prefab)
     {
+        if (prefab == null || spawnPoint == null) return;
+
         Instantiate(prefab, spawnPoint.position, spawnPoint.rotation, transform);
     }
 }
