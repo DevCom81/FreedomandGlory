@@ -14,8 +14,22 @@ public class ShopSO : ScriptableObject
     public Town town;
     public Sprite background;
     public Sprite salesman;
+    [TextArea]
+    public string firstTimeMessage;
     [TextArea(3,10)] 
-    public string welcomeMessage;
+    public List<string> welcomeMessage;
+    [TextArea(3,10)]
+    public List<string> talkMessage;
+    [TextArea(3,10)]
+    public List<string> buyMessage;
+    [TextArea(3,10)]
+    public List<string> sellMessage;
+    [TextArea(3,10)]
+    public List<string> thankYouMessage;
+    [TextArea(3,10)]
+    public List<string> noMoneyMessage;
+    [TextArea(3,10)]
+    public List<string> exitMessage;
 
     public List<ShopStatLevel> shopItems;
 

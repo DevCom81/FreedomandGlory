@@ -2,7 +2,7 @@ using System;
 
 public static class Money
 {
-    private const int initialMoney = 12000;
+    private const int initialMoney = 3000;
     private static int currentMoney;
 
     public static event Action<int> OnMoneyChanged;

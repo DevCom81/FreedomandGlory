@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -9,6 +10,7 @@ public class Shop : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private ShopGeneralUI shopGeneralUI;
+    [SerializeField] private ShopTextUI shopTextUI;
     [SerializeField] private ShopUpgradeUI shopUpgradeUI;
     [SerializeField] private ShopMainButtonsUI shopMainButtonsUI;
     [SerializeField] private ShopUpgradeBoxUI shopUpgradeBoxUI;
@@ -36,6 +38,7 @@ public class Shop : MonoBehaviour
     private void OnEnable()
     {
         shopMainButtonsUI.OnBuyButtonClicked += OpenShop;
+        shopMainButtonsUI.OnSellButtonClicked += Sell;
         shopMainButtonsUI.OnBackButtonClicked += Quit;
 
         shopUpgradeUI.OnBackButtonClicked += CloseShop;
@@ -66,7 +69,8 @@ public class Shop : MonoBehaviour
         shopUpgradeUI.Hide(true);
         shopUpgradeBoxUI.Hide();
         shopMainButtonsUI.Show(true);
-        shopGeneralUI.SetShopData(shopData);
+        shopGeneralUI.SetShopData(shopData.background, shopData.salesman);
+        shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
         RefreshButtons();
     }
 
@@ -106,8 +110,12 @@ public class Shop : MonoBehaviour
         int cost = BoatStatsUtils.GetCost(selectedStat, level);
 
         if (!Money.TryRemoveMoney(cost))
+        {
+            shopTextUI.SetText(GetRandomMessage(shopData.noMoneyMessage));
             return;
+        }
 
+        shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
         BoatStatsManager.Upgrade(selectedStat);
 
         if (!IsStatUpgradeable(selectedStat))
@@ -147,6 +155,7 @@ public class Shop : MonoBehaviour
         shopMainButtonsUI.Hide();
         shopUpgradeUI.Show();
         open = true;
+        shopTextUI.SetText(GetRandomMessage(shopData.buyMessage));
     }
 
     private void CloseShop()
@@ -156,14 +165,27 @@ public class Shop : MonoBehaviour
         shopUpgradeBoxUI.Hide();
         ClearSelection();
         open = false;
+        shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
+    }
+
+    private void Sell()
+    {
+        shopTextUI.SetText(GetRandomMessage(shopData.sellMessage));
     }
 
     private void Quit()
     {
+        shopTextUI.SetText(GetRandomMessage(shopData.exitMessage));
+
+        shopMainButtonsUI.Hide();
+        shopUpgradeBoxUI.Hide();
+        shopUpgradeUI.Hide();
+        open = false;
+
 #if UNITY_EDITOR
-        EditorApplication.ExitPlaymode();
+        StartCoroutine(DelayedAction(2f, () => EditorApplication.ExitPlaymode()));
 #else
-        Application.Quit();
+        startCoroutine(DelayedAction(2f, ()=>Application.Quit()));
 #endif
     }
 
@@ -190,5 +212,19 @@ public class Shop : MonoBehaviour
             return color;
 
         return defaultUpgradeColor;
+    }
+
+    private string GetRandomMessage(List<string> messages)
+    {
+        if (messages == null || messages.Count == 0)
+            return string.Empty;
+        int index = Random.Range(0, messages.Count);
+        return messages[index];
+    }
+
+    private IEnumerator DelayedAction(float delay, System.Action action)
+    {
+        yield return new WaitForSeconds(delay);
+        action?.Invoke();
     }
 }

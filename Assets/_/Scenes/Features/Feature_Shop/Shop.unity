@@ -3170,8 +3170,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c41c3a47f881d32488ccc9604a9a997b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shopData: {fileID: 11400000, guid: da7bf88b33c38c44fac9381683b5d173, type: 2}
+  shopData: {fileID: 11400000, guid: 20d52d8faa900ad4c8c50248b1757827, type: 2}
   shopGeneralUI: {fileID: 1350749268}
+  shopTextUI: {fileID: 1697365506}
   shopUpgradeUI: {fileID: 293750643}
   shopMainButtonsUI: {fileID: 1969769405}
   shopUpgradeBoxUI: {fileID: 1915995193}
@@ -3201,7 +3202,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   background: {fileID: 1114188690}
   salesman: {fileID: 1914558618}
-  welcomeMessage: {fileID: 1586683177}
 --- !u!1 &1380623634
 GameObject:
   m_ObjectHideFlags: 0
@@ -4192,8 +4192,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Ho Ho Ho!\n\nCombien d'auriculaires d'enfant de 7 ans puis-je mettre dans
-    ma bouche en m\xEAme temps?\n\nMon record est 43!"
+  m_text: 'Ho Ho Ho!
+
+
+    Mon record est 43!'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5da9084b8d6b37b4d893ea59fe012352, type: 2}
   m_sharedMaterial: {fileID: -8554149803842341989, guid: 5da9084b8d6b37b4d893ea59fe012352,
@@ -4511,6 +4513,7 @@ GameObject:
   - component: {fileID: 1697365503}
   - component: {fileID: 1697365505}
   - component: {fileID: 1697365504}
+  - component: {fileID: 1697365506}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -4576,6 +4579,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1697365502}
   m_CullTransparentMesh: 1
+--- !u!114 &1697365506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697365502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 957ac973250af2345b26554db7fde60d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  text: {fileID: 1586683177}
 --- !u!1 &1739146926
 GameObject:
   m_ObjectHideFlags: 0
