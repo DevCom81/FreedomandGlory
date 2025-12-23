@@ -1,6 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
@@ -13,8 +14,18 @@ public class ButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private bool hovered = false;
     private Tween currentTween;
 
+    private Button button;
+
+    private void Awake()
+    {
+        button = GetComponent<Button>();
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (button && !button.interactable)
+            return;
+
         if (!hovered)
         {
             currentTween.Kill();

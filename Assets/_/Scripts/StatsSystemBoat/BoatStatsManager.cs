@@ -15,6 +15,12 @@ public static class BoatStatsManager
             levels[type] = 0;
     }
 
+    public static Dictionary<BoatStatType, int> GetAllLevels()
+    {
+        EnsureInit();
+        return new Dictionary<BoatStatType, int>(levels);
+    }
+
     public static int GetLevel(BoatStatType type)
     {
         EnsureInit();

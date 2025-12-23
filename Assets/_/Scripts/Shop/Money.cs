@@ -2,9 +2,15 @@ using System;
 
 public static class Money
 {
+    private const int initialMoney = 3000;
     private static int currentMoney;
 
     public static event Action<int> OnMoneyChanged;
+
+    static Money()
+    {
+        currentMoney = initialMoney;
+    }
 
     public static int GetMoney()
     {
@@ -22,7 +28,7 @@ public static class Money
 
     public static bool TryRemoveMoney(int amount)
     {
-        if (amount <= 0)
+        if (amount < 0)
             return false;
 
         if (currentMoney < amount)
