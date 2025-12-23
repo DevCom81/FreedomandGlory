@@ -23,7 +23,7 @@ public class CrewSelectionUI : MonoBehaviour
         selectedSlot = slot;
     }
 
-    public void SelectCharacter(CharacterData character)
+    public void SelectCharacter(StatsSO character)
     {
         if (character == null)
             return;

@@ -6,7 +6,7 @@ public class CrewManagerSelection : MonoBehaviour
     public static CrewManagerSelection Instance;
 
     [SerializeField] private int crewSize = 4;
-    public CharacterData[] selectedCrew;
+    public StatsSO[] selectedCrew;
 
     public event Action OnCrewChanged;
 
@@ -39,11 +39,11 @@ public class CrewManagerSelection : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        selectedCrew = new CharacterData[crewSize];
+        selectedCrew = new StatsSO[crewSize];
     }
 
 
-    public bool IsCharacterSelected(CharacterData character)
+    public bool IsCharacterSelected(StatsSO character)
     {
         foreach (var c in selectedCrew)
         {
@@ -53,7 +53,7 @@ public class CrewManagerSelection : MonoBehaviour
         return false;
     }
 
-    public void AssignCharacter(int slotIndex, CharacterData character)
+    public void AssignCharacter(int slotIndex, StatsSO character)
     {
         if (slotIndex < 0 || slotIndex >= selectedCrew.Length) return;
 

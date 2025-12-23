@@ -58,7 +58,7 @@ public class CrewSlotUI : MonoBehaviour
         PlayClip(clickClip, clickVolume);
     }
 
-    public void SetCharacter(CharacterData character)
+    public void SetCharacter(StatsSO character)
     {
         if (portraitImage == null || nameText == null)
             return;
@@ -73,7 +73,7 @@ public class CrewSlotUI : MonoBehaviour
         {
             portraitImage.enabled = true;
             portraitImage.preserveAspect = true;
-            portraitImage.sprite = character.portrait;
+            portraitImage.sprite = character.characterImage;
             nameText.text = character.displayName;
         }
     }
