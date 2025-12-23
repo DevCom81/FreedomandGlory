@@ -43,6 +43,7 @@ public class ResourceManager : MonoBehaviour
 
     [Header("Barrel Settings")]
     [SerializeField] private int resourcePerBarrel = 10;
+    public int ResourcePerBarrel => resourcePerBarrel;
 
     private bool _suppressSaveOnQuit;
 
