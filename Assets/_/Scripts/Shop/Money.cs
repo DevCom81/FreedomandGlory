@@ -5,7 +5,8 @@ public static class Money
     private const int initialMoney = 3000;
     private static int currentMoney;
 
-    public static event Action<int> OnMoneyChanged;
+    public static event Action<int, int> OnMoneyChanged;
+    public static event Action OnTransactionFailed;
 
     static Money()
     {
@@ -23,7 +24,7 @@ public static class Money
             return;
 
         currentMoney += amount;
-        OnMoneyChanged?.Invoke(currentMoney);
+        OnMoneyChanged?.Invoke(currentMoney, amount);
     }
 
     public static bool TryRemoveMoney(int amount)
@@ -32,16 +33,13 @@ public static class Money
             return false;
 
         if (currentMoney < amount)
+        {
+            OnTransactionFailed?.Invoke();
             return false;
+        }
 
         currentMoney -= amount;
-        OnMoneyChanged?.Invoke(currentMoney);
+        OnMoneyChanged?.Invoke(currentMoney, -amount);
         return true;
-    }
-
-    public static void SetMoney(int amount)
-    {
-        currentMoney = amount < 0 ? 0 : amount;
-        OnMoneyChanged?.Invoke(currentMoney);
     }
 }
