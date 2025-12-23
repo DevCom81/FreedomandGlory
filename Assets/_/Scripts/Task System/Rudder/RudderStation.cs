@@ -5,6 +5,9 @@ public class RudderStation : MonoBehaviour
 {
     [SerializeField] private BoatSide side = BoatSide.Player;
 
+    [Header("UI")]
+    [SerializeField] private GameObject useIcon;
+
     private TaskClickableObject _task;
     private bool _lastOccupied;
 
@@ -21,6 +24,8 @@ public class RudderStation : MonoBehaviour
         bool occupied = _task.isOccupied;
         if (occupied != _lastOccupied)
         {
+            if (useIcon) useIcon.SetActive(occupied);
+
             BoatStateManager.Instance.SetRudderManned(side, occupied);
 
             // Tutorial trigger when someone gets on the rudder
@@ -39,7 +44,10 @@ public class RudderStation : MonoBehaviour
 
     private void OnDisable()
     {
+        if (useIcon) useIcon.SetActive(false);
+
         if (BoatStateManager.Instance != null)
             BoatStateManager.Instance.SetRudderManned(side, false);
     }
+
 }
