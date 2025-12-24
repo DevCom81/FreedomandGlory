@@ -25,6 +25,8 @@ public class DirectionalTransition : MonoBehaviour
     [SerializeField] private float distance = 800f;
     [SerializeField] private float duration = 0.5f;
     [SerializeField] private Ease ease = Ease.OutCubic;
+    [SerializeField] private float durationExit = 0.5f;
+    [SerializeField] private Ease exitEase = Ease.InCubic;
     [SerializeField] private bool playOnEnable = true;
     [SerializeField] private bool useUnscaledTime = false;
 
@@ -66,8 +68,8 @@ public class DirectionalTransition : MonoBehaviour
         Vector3 exitPos = initialLocalPosition + GetOffset(exitDirection, false);
 
         currentTween = target
-            .DOLocalMove(exitPos, duration)
-            .SetEase(ease)
+            .DOLocalMove(exitPos, durationExit)
+            .SetEase(exitEase)
             .SetUpdate(useUnscaledTime)
             .OnComplete(() => OnExitComplete?.Invoke());
     }

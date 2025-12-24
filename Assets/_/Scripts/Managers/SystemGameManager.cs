@@ -6,7 +6,6 @@ using UnityEngine;
 public class SystemGameManager : BaseManager<GameData>
 {
     [field: SerializeField] public GameData GameData { get; private set; }
-    [field: SerializeField, ReadOnly] public GameState GameState { get; private set; }
     [field: SerializeField] public SystemManager[] Managers { get; private set; }
     public Dictionary<Type, SystemManager> ManagersInstances { get; private set; } = new();
 
@@ -19,8 +18,6 @@ public class SystemGameManager : BaseManager<GameData>
             throw new PillowException($"{nameof(SystemGameManager)} No {nameof(GameData)} refered. The {nameof(SystemGameManager)} need a {nameof(GameData)}");
 
         ManagersInstances = GetInstanceManagers();
-
-        GameState = new GameState();
 
         foreach (var manager in Managers)
         {
