@@ -23,18 +23,50 @@ public class CrewSelectionUI : MonoBehaviour
         selectedSlot = slot;
     }
 
-    public void SelectCharacter(CharacterData character)
+    public void SelectCharacter(StatsSO character)
     {
-        if (selectedSlot == null)
-            return;
-        if (CrewManagerSelection.Instance.IsCharacterSelected(character))
+        if (character == null)
             return;
 
-        CrewManagerSelection.Instance.AssignCharacter(selectedSlot.slotIndex, character);
-        selectedSlot.Refresh();
-        CharacterScrollView.Instance.Refresh();
+        var manager = CrewManagerSelection.Instance;
+        if (manager == null)
+            return;
 
-        UpdateConfirmButtonVisibility();
+        if (manager.IsCharacterSelected(character))
+            return;
+
+        bool assigned = false;
+
+        if (selectedSlot != null)
+        {
+            manager.AssignCharacter(selectedSlot.slotIndex, character);
+            assigned = true;
+        }
+        else
+        {
+            var crew = manager.selectedCrew;
+            if (crew != null)
+            {
+                for (int i = 0; i < crew.Length; i++)
+                {
+                    if (crew[i] == null)
+                    {
+                        manager.AssignCharacter(i, character);
+                        assigned = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (assigned)
+        {
+            if (selectedSlot != null)
+                selectedSlot.Refresh();
+
+            CharacterScrollView.Instance.Refresh();
+            UpdateConfirmButtonVisibility();
+        }
     }
 
     private void UpdateConfirmButtonVisibility()

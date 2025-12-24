@@ -14,6 +14,10 @@ public class BarrelPlacementUI : MonoBehaviour
     [SerializeField] private TMP_Text infoText;
     [SerializeField] private float autoHideDelay = 2f;
 
+    [SerializeField] private TMP_Text cannonballText;
+    [SerializeField] private TMP_Text plankText;
+    [SerializeField] private TMP_Text waterText;
+
     public event Action OnSaveClicked;
 
     private Coroutine hideRoutine;
@@ -63,5 +67,12 @@ public class BarrelPlacementUI : MonoBehaviour
         canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+    }
+
+    public void SetResourceValues(int cannonballs, int planks, int waterBuckets)
+    {
+        if (cannonballText) cannonballText.text = cannonballs.ToString();
+        if (plankText) plankText.text = planks.ToString();
+        if (waterText) waterText.text = waterBuckets.ToString();
     }
 }

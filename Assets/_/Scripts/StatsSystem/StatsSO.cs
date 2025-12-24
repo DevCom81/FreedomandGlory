@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum Stats
 {
@@ -13,10 +14,19 @@ public enum Stats
 [CreateAssetMenu(fileName = "New Stats", menuName = "Skill System/Stats")]
 public class StatsSO : ScriptableObject
 {
+    [Header("Identification")]
+    public string characterID;
     public Character character;
-    public Sprite characterSprite;
+
+    [Header("Présentation")]
+    public Sprite portrait;
+    public Sprite characterImage;
+    public string displayName;
     [TextArea(3, 10)]
-    public string description;
+    public string specialAbilityDescription;
+
+    [Header("Prefab")]
+    public GameObject prefab;
 
     [System.Serializable]
     public class StatEntry

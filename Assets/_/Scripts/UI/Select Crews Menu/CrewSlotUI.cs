@@ -21,12 +21,32 @@ public class CrewSlotUI : MonoBehaviour
         if (button != null)
             button.onClick.AddListener(OnSlotClicked);
 
+        var manager = CrewManagerSelection.Instance;
+        if (manager != null)
+            manager.OnCrewChanged += Refresh;
+
         SetHighlighted(false);
         Refresh();
     }
 
+    void OnDestroy()
+    {
+        var manager = CrewManagerSelection.Instance;
+        if (manager != null)
+            manager.OnCrewChanged -= Refresh;
+    }
+
     void OnSlotClicked()
     {
+        if (s_currentSelected == this)
+        {
+            SetHighlighted(false);
+            s_currentSelected = null;
+            CrewSelectionUI.Instance.SelectSlot(null);
+            PlayClip(clickClip, clickVolume);
+            return;
+        }
+
         if (s_currentSelected != null && s_currentSelected != this)
             s_currentSelected.SetHighlighted(false);
 
@@ -38,7 +58,7 @@ public class CrewSlotUI : MonoBehaviour
         PlayClip(clickClip, clickVolume);
     }
 
-    public void SetCharacter(CharacterData character)
+    public void SetCharacter(StatsSO character)
     {
         if (portraitImage == null || nameText == null)
             return;
@@ -53,7 +73,7 @@ public class CrewSlotUI : MonoBehaviour
         {
             portraitImage.enabled = true;
             portraitImage.preserveAspect = true;
-            portraitImage.sprite = character.portrait;
+            portraitImage.sprite = character.characterImage;
             nameText.text = character.displayName;
         }
     }

@@ -57,6 +57,7 @@ namespace ResourcePlacement
             placementUI.OnSaveClicked += Save;
             confirmationUI.OnYesClicked += () => { PlayCutscene(); };
             confirmationUI.OnNoClicked += () => { confirmationUI.Hide(); inputEnabled = true; placementUI.Show(); };
+            NotifySlotChanged();
         }
 
         void Update()
@@ -120,20 +121,27 @@ namespace ResourcePlacement
             placementUI.Hide();
             inputEnabled = false;
             confirmationUI.Show();
-            confirmationDataUI.SetBarrelValue(
-                barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0,
-                barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0,
-                barrelCheck.ContainsKey(BarrelType.Water) ? barrelCheck[BarrelType.Water] : 0
-            );
+
+            int perBarrel = ResourceManager.Instance != null
+                ? ResourceManager.Instance.ResourcePerBarrel
+                : 10;
+
+            int woodBarrels = barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0;
+            int cannonBarrels = barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0;
+            int waterBarrels = barrelCheck.ContainsKey(BarrelType.Water) ? barrelCheck[BarrelType.Water] : 0;
+
+            int woodTotal = woodBarrels * perBarrel;
+            int cannonTotal = cannonBarrels * perBarrel;
+            int waterTotal = waterBarrels * perBarrel;
+
+            confirmationDataUI.SetBarrelValue(woodTotal, cannonTotal, waterTotal);
 
             confirmationDataUI.HideEmptySlotText();
 
-            int emptySlots = 0;
             foreach (var holder in allHolders)
             {
                 if (holder.IsEmpty())
                 {
-                    emptySlots++;
                     confirmationDataUI.ShowEmptySlotText();
                     break;
                 }
@@ -165,6 +173,35 @@ namespace ResourcePlacement
                 yarrrr.enabled = true;
             if (prrrr)
                 prrrr.PlayMusic();
+        }
+
+        public void NotifySlotChanged()
+        {
+            int wood = 0, cannon = 0, water = 0;
+
+            int valuePerBarrel = ResourceManager.Instance != null
+                ? ResourceManager.Instance.ResourcePerBarrel
+                : 0;
+
+            foreach (var holder in allHolders)
+            {
+                switch (holder.CurrentType)
+                {
+                    case BarrelType.Wood:
+                        wood += valuePerBarrel;
+                        break;
+
+                    case BarrelType.Cannonball:
+                        cannon += valuePerBarrel;
+                        break;
+
+                    case BarrelType.Water:
+                        water += valuePerBarrel;
+                        break;
+                }
+            }
+
+            placementUI.SetResourceValues(cannon, wood, water);
         }
     }
 }

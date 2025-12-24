@@ -27,7 +27,7 @@ public class StatsUI : MonoBehaviour
     {
         StatsSO stats = StatsUtils.GetStats(character);
         Levels levels = StatsManager.GetLevels(character);
-        characterUI.Setup(stats.characterSprite, character.ToString(), stats.description);
+        characterUI.Setup(stats.portrait, character.ToString(), stats.specialAbilityDescription);
         radarChartUI.SetStats(levels);
 
         foreach (var skillUI in skillLevelUI)

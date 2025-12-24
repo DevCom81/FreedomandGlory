@@ -7,6 +7,10 @@ public class Pump : MonoBehaviour
     [Header("Pump Settings")]
     [SerializeField] private BoatSide side = BoatSide.Player;
 
+    [Header("UI")]
+    [SerializeField] private GameObject useIcon;
+
+    [Header("Pump Values")]
     [SerializeField] private float pumpedAmount = 15f;
 
     [SerializeField] private float pumpTickSeconds = 0.25f;
@@ -30,13 +34,18 @@ public class Pump : MonoBehaviour
     {
         if (BoatStateManager.Instance == null) return;
 
-        if (!_task.isOccupied)
+        bool occupied = _task.isOccupied;
+
+        if (useIcon) useIcon.SetActive(occupied);
+
+        if (!occupied)
         {
             _accumulated = 0f;
             return;
         }
 
-        if (BoatStateManager.Instance.GetBoat(side).waterAmount <= minPumpRestart) return;
+        if (BoatStateManager.Instance.GetBoat(side).waterAmount <= minPumpRestart)
+            return;
 
         _accumulated += Time.deltaTime;
 
@@ -45,7 +54,8 @@ public class Pump : MonoBehaviour
             _accumulated -= pumpTickSeconds;
 
             float removed = BoatStateManager.Instance.PumpWater(side, pumpedAmount);
-            if (removed <= 0f) break;
+            if (removed <= 0f)
+                break;
 
             ResourceManager.Instance.AddResource(ResourceType.WaterBucket, waterBucketsReward, side);
 
@@ -63,5 +73,6 @@ public class Pump : MonoBehaviour
     private void OnDisable()
     {
         _accumulated = 0f;
+        if (useIcon) useIcon.SetActive(false);
     }
 }

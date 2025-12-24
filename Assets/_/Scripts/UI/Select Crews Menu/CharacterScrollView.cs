@@ -7,7 +7,7 @@ public class CharacterScrollView : MonoBehaviour
 
     public Transform content;
     public CharacterScrollItem itemPrefab;
-    public List<CharacterData> allCharacters;
+    public List<StatsSO> allCharacters;
 
     void Awake()
     {

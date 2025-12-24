@@ -9,13 +9,13 @@ public class CharacterScrollItem : MonoBehaviour
     public TextMeshProUGUI abilityText;
     public Button button;
 
-    private CharacterData character;
+    private StatsSO character;
 
     [Header("Click Sound (optional)")]
     [SerializeField] private AudioClip clickClip;
     [SerializeField][Range(0f, 1f)] private float clickVolume = 0.5f;
 
-    public void Setup(CharacterData data)
+    public void Setup(StatsSO data)
     {
         character = data;
 

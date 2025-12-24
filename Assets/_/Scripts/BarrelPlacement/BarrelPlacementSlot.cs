@@ -7,6 +7,14 @@ namespace ResourcePlacement
         [field : SerializeField] public int id { get; private set; }
         private BarrelDraggable current;
 
+        private Renderer slotRenderer;
+        public BarrelType CurrentType => current ? current.type : BarrelType.None;
+
+        private void Awake()
+        {
+            slotRenderer = GetComponentInChildren<Renderer>();
+        }
+
         public bool CanPlace()
         {
             return current == null;
@@ -15,6 +23,11 @@ namespace ResourcePlacement
         public void SetBarrel(BarrelDraggable barrel)
         {
             current = barrel;
+
+            if (slotRenderer != null)
+                slotRenderer.enabled = (current == null);
+
+            BarrelPlacementManager.Instance?.NotifySlotChanged();
         }
 
         void OnMouseEnter()
