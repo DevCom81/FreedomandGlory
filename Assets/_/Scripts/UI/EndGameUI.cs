@@ -23,6 +23,12 @@ namespace Fight
         [SerializeField] private TextMeshProUGUI cannonballRewardText;
         [SerializeField] private TextMeshProUGUI goldRewardText;
 
+        [Header("Crew XP Settings")]
+        [SerializeField] private Transform crewXPContent;
+        [SerializeField] private GameObject crewXPItemPrefab;
+        [SerializeField] private int minXP = 10;
+        [SerializeField] private int maxXP = 35;
+
         private ResourceManager _resourceManager;
 
         private bool _gameEnded = false;
@@ -123,6 +129,8 @@ namespace Fight
 
                 GenerateVictoryTreasures();
                 GenerateVictoryResource();
+                GrantCrewExperience();
+                GenerateCrewXPUI();
             }
         }
 
@@ -153,6 +161,8 @@ namespace Fight
 
             GenerateVictoryTreasures();
             GenerateVictoryResource();
+            GrantCrewExperience();
+            GenerateCrewXPUI();
 
             Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
@@ -236,6 +246,40 @@ namespace Fight
                 goldRewardText.text = moneyAmount.ToString();
 
             Debug.Log($"Récompenses : +{planksAmount} planches, +{cannonballsAmount} boulets, +{moneyAmount} or.");
+        }
+
+        private void GrantCrewExperience()
+        {
+            foreach (var crewStats in CrewManagerSelection.Instance.selectedCrew)
+            {
+                if (crewStats == null) continue;
+
+                Levels levels = StatsManager.GetLevels(crewStats.character);
+
+                foreach (var entry in crewStats.statEntries)
+                {
+                    int xp = Random.Range(minXP, maxXP + 1);
+                    levels.AddExperience(entry.type, xp);
+                }
+            }
+        }
+
+        private void GenerateCrewXPUI()
+        {
+            foreach (Transform child in crewXPContent)
+                Destroy(child.gameObject);
+
+            foreach (var crewStats in CrewManagerSelection.Instance.selectedCrew)
+            {
+                if (crewStats == null) continue;
+
+                var statEntry = crewStats.statEntries[0];
+                int xpGained = Random.Range(minXP, maxXP + 1);
+
+                GameObject go = Instantiate(crewXPItemPrefab, crewXPContent);
+                CrewXPItemUI ui = go.GetComponent<CrewXPItemUI>();
+                ui.Init(crewStats, statEntry.type, xpGained);
+            }
         }
     }
 }
