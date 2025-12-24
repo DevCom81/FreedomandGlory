@@ -2,7 +2,6 @@ public class SystemManager : BaseManager<SystemGameManager>
 {
     public SystemGameManager GameManager { get; private set; }
     public GameData GameData => GameManager.GameData;
-    public GameState GameState => GameManager.GameState;
 
     public override void Initialize(SystemGameManager gameManager)
     {

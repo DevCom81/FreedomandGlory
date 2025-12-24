@@ -19,6 +19,10 @@ public class Shop : MonoBehaviour
     [SerializeField] private Color defaultUpgradeColor;
     [SerializeField] private List<StatButtonColors> statButtonColors;
 
+    [Header("SFX")]
+    [SerializeField] private AudioClip purchaseSFX;
+    [SerializeField] private AudioClip noMoneySFX;
+
     [System.Serializable]
     struct StatButtonColors
     {
@@ -60,12 +64,13 @@ public class Shop : MonoBehaviour
 
     private void Awake()
     {
-        InitializeDictionaries();
         ClearSelection();
     }
 
     private void Start()
     {
+        InitializeDictionaries();
+
         shopUpgradeUI.Hide(true);
         shopUpgradeBoxUI.Hide();
         shopMainButtonsUI.Show(true);
@@ -112,8 +117,13 @@ public class Shop : MonoBehaviour
         if (!Money.TryRemoveMoney(cost))
         {
             shopTextUI.SetText(GetRandomMessage(shopData.noMoneyMessage));
+            if (noMoneySFX)
+                SFXManager.Instance.PlaySFX(noMoneySFX);
             return;
         }
+
+        if (purchaseSFX)
+            SFXManager.Instance.PlaySFX(purchaseSFX);
 
         shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
         BoatStatsManager.Upgrade(selectedStat);
@@ -191,6 +201,11 @@ public class Shop : MonoBehaviour
 
     private void InitializeDictionaries()
     {
+        if (shopData == null)
+        {
+            shopData = ShopUtils.GetShop(GameState.CurrentTown);
+        }
+
         maxShopLevels = new Dictionary<BoatStatType, int>();
         foreach (var item in shopData.shopItems)
         {

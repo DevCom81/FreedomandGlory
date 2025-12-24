@@ -6,6 +6,7 @@ using UnityEngine;
 public class ShopTextUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text text;
+    [SerializeField] private TweenScaleBump tweenScaleBump;
 
     private void Awake()
     {
@@ -17,6 +18,7 @@ public class ShopTextUI : MonoBehaviour
     {
         if (text)
         {
+            tweenScaleBump?.Play();
             text.text = newText;
         }
         else
