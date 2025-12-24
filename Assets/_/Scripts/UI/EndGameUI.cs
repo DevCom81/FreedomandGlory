@@ -1,8 +1,6 @@
-using Dialogue;
-using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Fight
 {
@@ -21,10 +19,16 @@ namespace Fight
         [SerializeField] private int minTreasure = 3;
         [SerializeField] private int maxTreasure = 6;
 
+        [SerializeField] private TextMeshProUGUI plankRewardText;
+        [SerializeField] private TextMeshProUGUI cannonballRewardText;
+        [SerializeField] private TextMeshProUGUI goldRewardText;
+
+        private ResourceManager _resourceManager;
+
         private bool _gameEnded = false;
-        
+
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
-        
+
         private void Start()
         {
             // S'abonner aux événements de BoatStateManager
@@ -46,16 +50,18 @@ namespace Fight
             {
                 ContinueButton.onClick.AddListener(OnContinueClicked);
             }
-            
+
+            _resourceManager = ResourceManager.Instance;
+
             // S'abonner aux événements de BattleStormTimerManager pour la victoire/défaite par timer
             BattleStormTimerManager.OnGameVictory += OnTimerVictory;
             BattleStormTimerManager.OnGameDefeat += OnTimerDefeat;
-            
+
             // Vérifier immédiatement si un bateau est déjà détruit (HP = 0 ou inondation pleine)
             CheckBoatStatus(BoatSide.Player);
             CheckBoatStatus(BoatSide.Enemy);
         }
-        
+
         private void OnHPChanged(BoatSide side, int newHP)
         {
             // Vérifier si les HP sont à 0
@@ -65,7 +71,7 @@ namespace Fight
                 OnBoatDestroyed(side);
             }
         }
-        
+
         private void OnWaterChanged(BoatSide side, float newWater)
         {
             // Vérifier si l'inondation est pleine
@@ -75,20 +81,20 @@ namespace Fight
                 OnBoatDestroyed(side);
             }
         }
-        
+
         private void CheckBoatStatus(BoatSide side)
         {
             if (BoatStateManager.Instance == null) return;
-            
+
             var boat = BoatStateManager.Instance.GetBoat(side);
-            
+
             // Vérifier si les HP sont à 0
             if (boat.currentHP <= 0)
             {
                 OnBoatDestroyed(side);
                 return;
             }
-            
+
             // Vérifier si l'inondation est pleine
             if (boat.waterAmount >= boat.maxWater)
             {
@@ -116,6 +122,7 @@ namespace Fight
                 BattleResult.Result = EBattleResult.VICTORY;
 
                 GenerateVictoryTreasures();
+                GenerateVictoryResource();
             }
         }
 
@@ -134,40 +141,41 @@ namespace Fight
         private void OnTimerVictory()
         {
             if (_gameEnded) return;
-            
+
             _gameEnded = true;
             WinGamePanel.SetActive(true);
             Time.timeScale = 0.0f;
-            
+
             if (BattleResult != null)
             {
                 BattleResult.Result = EBattleResult.VICTORY;
             }
 
             GenerateVictoryTreasures();
+            GenerateVictoryResource();
 
             Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
-        
+
         /// <summary>
         /// Appelé quand le joueur perd via le timer (bateau détruit pendant la tempête).
         /// </summary>
         private void OnTimerDefeat()
         {
             if (_gameEnded) return;
-            
+
             _gameEnded = true;
             LoseGamePanel.SetActive(true);
             Time.timeScale = 0.0f;
-            
+
             if (BattleResult != null)
             {
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
-            
+
             Debug.Log("[EndGameUI] Défaite ! Le bateau a été détruit pendant la tempête.");
         }
-        
+
         private void OnDestroy()
         {
             // Se désabonner des événements
@@ -176,11 +184,11 @@ namespace Fight
                 BoatStateManager.Instance.OnHPChanged -= OnHPChanged;
                 BoatStateManager.Instance.OnWaterChanged -= OnWaterChanged;
             }
-            
+
             // Se désabonner des événements de BattleStormTimerManager
             BattleStormTimerManager.OnGameVictory -= OnTimerVictory;
             BattleStormTimerManager.OnGameDefeat -= OnTimerDefeat;
-            
+
             if (ContinueButton != null)
             {
                 ContinueButton.onClick.RemoveListener(OnContinueClicked);
@@ -205,6 +213,29 @@ namespace Fight
 
                 InventoryManager.Instance.AddItem(treasure.id);
             }
+        }
+
+        private void GenerateVictoryResource()
+        {
+            int planksAmount = Random.Range(10, 20);
+            int cannonballsAmount = Random.Range(10, 20);
+
+            _resourceManager.AddResource(ResourceType.Plank, planksAmount);
+            _resourceManager.AddResource(ResourceType.Cannonball, cannonballsAmount);
+
+            int moneyAmount = Random.Range(50, 100);
+            Money.AddMoney(moneyAmount);
+
+            if (plankRewardText != null)
+                plankRewardText.text = planksAmount.ToString();
+
+            if (cannonballRewardText != null)
+                cannonballRewardText.text = cannonballsAmount.ToString();
+
+            if (goldRewardText != null)
+                goldRewardText.text = moneyAmount.ToString();
+
+            Debug.Log($"Récompenses : +{planksAmount} planches, +{cannonballsAmount} boulets, +{moneyAmount} or.");
         }
     }
 }
