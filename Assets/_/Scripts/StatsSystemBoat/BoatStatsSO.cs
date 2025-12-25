@@ -48,6 +48,14 @@ public static class BoatStatsUtils
 
         statsSO = Resources.Load<BoatStatsSO>("StatsSO/BoatStats");
 
+        if (statsSO == null)
+        {
+            Debug.LogError("[BoatStatsUtils] BoatStatsSO non trouvé dans Resources/StatsSO/BoatStats");
+            statMap = new Dictionary<BoatStatType, BoatStat>();
+            isLoaded = true;
+            return;
+        }
+
         statMap = new Dictionary<BoatStatType, BoatStat>();
 
         for (int i = 0; i < statsSO.stats.Count; i++)

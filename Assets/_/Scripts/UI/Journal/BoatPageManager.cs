@@ -19,7 +19,18 @@ namespace CrewManagement
 
         private void OnEnable()
         {
+            Debug.Log("[BoatPageManager] OnEnable appelé");
             RefreshBoatData();
+        }
+
+        private void Start()
+        {
+            Debug.Log("[BoatPageManager] Start appelé");
+            // Vérifier que les références sont assignées
+            if (statsContainer == null)
+                Debug.LogError("[BoatPageManager] statsContainer n'est pas assigné dans l'inspecteur!");
+            if (statDisplayPrefab == null)
+                Debug.LogError("[BoatPageManager] statDisplayPrefab n'est pas assigné dans l'inspecteur!");
         }
 
         /// <summary>
@@ -64,55 +75,169 @@ namespace CrewManagement
                 return;
             }
 
+            Debug.Log($"[BoatPageManager] DisplayBoatStats - statsContainer: {statsContainer.name}, prefab: {statDisplayPrefab.name}");
+
             // Nettoyer les anciennes stats affichées
             foreach (Transform child in statsContainer)
             {
                 Destroy(child.gameObject);
             }
 
+            int statsCreated = 0;
             // Parcourir tous les types de stats
             foreach (BoatStatType statType in System.Enum.GetValues(typeof(BoatStatType)))
             {
-                int currentLevel = BoatStatsManager.GetLevel(statType);
-                int currentValue = BoatStatsUtils.GetValue(statType, currentLevel);
                 int maxLevel = BoatStatsUtils.GetMaxLevel(statType);
+                
+                // Ne pas afficher les stats qui n'existent pas dans le SO
+                if (maxLevel == 0)
+                {
+                    Debug.Log($"[BoatPageManager] Stat {statType} ignorée (maxLevel = 0)");
+                    continue;
+                }
+
+                int currentLevel = BoatStatsManager.GetLevel(statType);
                 int upgradeCost = BoatStatsManager.CanUpgrade(statType) 
                     ? BoatStatsManager.GetUpgradeCost(statType) 
                     : -1;
 
+                Debug.Log($"[BoatPageManager] Création de la stat {statType} - Level: {currentLevel}/{maxLevel}, Cost: {upgradeCost}");
+
                 // Créer l'affichage pour cette stat
-                CreateStatDisplay(statType, currentLevel, currentValue, maxLevel, upgradeCost);
+                CreateStatDisplay(statType, currentLevel, maxLevel, upgradeCost);
+                statsCreated++;
+            }
+
+            Debug.Log($"[BoatPageManager] {statsCreated} stats créées");
+            
+            // Vérifier si le container a un Layout Group
+            var layoutGroup = statsContainer.GetComponent<UnityEngine.UI.LayoutGroup>();
+            if (layoutGroup == null)
+            {
+                Debug.LogWarning("[BoatPageManager] Le statsContainer n'a pas de Layout Group. Les éléments peuvent ne pas être visibles correctement.");
+            }
+            else
+            {
+                Debug.Log($"[BoatPageManager] Layout Group trouvé: {layoutGroup.GetType().Name}");
             }
         }
 
         /// <summary>
         /// Crée un élément d'affichage pour une stat
         /// </summary>
-        private void CreateStatDisplay(BoatStatType statType, int level, int value, int maxLevel, int upgradeCost)
+        private void CreateStatDisplay(BoatStatType statType, int level, int maxLevel, int upgradeCost)
         {
             GameObject statDisplay = Instantiate(statDisplayPrefab, statsContainer);
             
-            // Le prefab devrait avoir un script StatDisplayUI ou similaire
-            // Pour l'instant, on cherche les composants Text standard
-            var texts = statDisplay.GetComponentsInChildren<TMP_Text>();
-            
-            if (texts.Length >= 2)
+            if (statDisplay == null)
             {
-                // Nom de la stat
-                texts[0].text = GetStatDisplayName(statType);
+                Debug.LogError("[BoatPageManager] Échec de l'instanciation du prefab");
+                return;
+            }
+
+            // S'assurer que l'objet est actif
+            statDisplay.SetActive(true);
+
+            // Vérifier et configurer le RectTransform
+            RectTransform rectTransform = statDisplay.GetComponent<RectTransform>();
+            if (rectTransform != null)
+            {
+                // S'assurer que le RectTransform est correctement configuré
+                rectTransform.localScale = Vector3.one;
                 
-                // Valeur/Niveau
-                texts[1].text = $"Niveau {level + 1}/{maxLevel} - Valeur: {value}";
-                
-                // Coût d'amélioration (si disponible)
-                if (texts.Length >= 3 && upgradeCost > 0)
+                // Si le container a un Layout Group, laisser le Layout gérer la position
+                var layoutGroup = statsContainer.GetComponent<UnityEngine.UI.LayoutGroup>();
+                if (layoutGroup != null)
                 {
-                    texts[2].text = $"Améliorer: {upgradeCost} pièces";
+                    // Le Layout Group gérera la position, mais on doit s'assurer que les ancres sont correctes
+                    rectTransform.anchorMin = new Vector2(0, 1);
+                    rectTransform.anchorMax = new Vector2(1, 1);
+                    rectTransform.pivot = new Vector2(0.5f, 1f);
+                    rectTransform.anchoredPosition = Vector2.zero;
                 }
-                else if (texts.Length >= 3)
+                else
                 {
-                    texts[2].text = "Niveau maximum";
+                    // Pas de Layout Group, utiliser les ancres du parent
+                    rectTransform.anchorMin = new Vector2(0, 1);
+                    rectTransform.anchorMax = new Vector2(1, 1);
+                    rectTransform.pivot = new Vector2(0.5f, 1f);
+                    rectTransform.anchoredPosition = Vector2.zero;
                 }
+            }
+
+            if (rectTransform != null)
+            {
+                Debug.Log($"[BoatPageManager] Prefab instancié: {statDisplay.name}, Actif: {statDisplay.activeSelf}, " +
+                    $"Position: {rectTransform.anchoredPosition}, Size: {rectTransform.sizeDelta}, " +
+                    $"Anchors: min={rectTransform.anchorMin}, max={rectTransform.anchorMax}");
+            }
+            else
+            {
+                Debug.LogWarning($"[BoatPageManager] Prefab instancié mais sans RectTransform: {statDisplay.name}");
+            }
+            
+            // Chercher les textes par nom pour éviter les problèmes d'ordre
+            TMP_Text statNameText = null;
+            TMP_Text statValueText = null;
+            TMP_Text upgradeInfoText = null;
+            
+            var texts = statDisplay.GetComponentsInChildren<TMP_Text>(true);
+            Debug.Log($"[BoatPageManager] {texts.Length} TMP_Text trouvés dans le prefab");
+            
+            foreach (var text in texts)
+            {
+                string textName = text.gameObject.name;
+                Debug.Log($"[BoatPageManager] Texte trouvé: {textName}");
+                if (textName == "StatNameText")
+                    statNameText = text;
+                else if (textName == "StatValueText")
+                    statValueText = text;
+                else if (textName == "UpgradeInfoText")
+                    upgradeInfoText = text;
+            }
+            
+            // Mettre à jour le nom de la stat
+            if (statNameText != null)
+            {
+                statNameText.text = GetStatDisplayName(statType);
+                Debug.Log($"[BoatPageManager] StatNameText mis à jour: {GetStatDisplayName(statType)}");
+            }
+            else
+            {
+                Debug.LogWarning($"[BoatPageManager] StatNameText non trouvé pour {statType}");
+            }
+            
+            // Mettre à jour la valeur/niveau
+            if (statValueText != null)
+            {
+                string statName = BoatStatsUtils.GetName(statType, level);
+                if (string.IsNullOrEmpty(statName))
+                    statValueText.text = $"Niveau {level + 1}/{maxLevel}";
+                else
+                    statValueText.text = $"Niveau {level + 1}/{maxLevel} - {statName}";
+                Debug.Log($"[BoatPageManager] StatValueText mis à jour: {statValueText.text}");
+            }
+            else
+            {
+                Debug.LogWarning($"[BoatPageManager] StatValueText non trouvé pour {statType}");
+            }
+            
+            // Mettre à jour les informations d'amélioration
+            if (upgradeInfoText != null)
+            {
+                if (upgradeCost > 0)
+                {
+                    upgradeInfoText.text = $"Améliorer: {upgradeCost} pièces";
+                }
+                else
+                {
+                    upgradeInfoText.text = "Niveau maximum";
+                }
+                Debug.Log($"[BoatPageManager] UpgradeInfoText mis à jour: {upgradeInfoText.text}");
+            }
+            else
+            {
+                Debug.LogWarning($"[BoatPageManager] UpgradeInfoText non trouvé pour {statType}");
             }
         }
 
@@ -123,22 +248,23 @@ namespace CrewManagement
         {
             switch (statType)
             {
-                case BoatStatType.MaxHealth:
-                    return "Santé Max";
-                case BoatStatType.MaxWater:
-                    return "Eau Max";
-                case BoatStatType.Damage:
-                    return "Dégâts";
-                case BoatStatType.Speed:
-                    return "Vitesse";
-                case BoatStatType.Aim:
-                    return "Précision";
-                case BoatStatType.BarrelSize:
-                    return "Taille des Barils";
+                case BoatStatType.Hull:
+                    return "Coque";
+                case BoatStatType.FloodControl:
+                    return "Contrôle des Inondations";
+                case BoatStatType.Artillery:
+                    return "Artillerie";
+                case BoatStatType.Maneuvering:
+                    return "Manœuvrabilité";
+                case BoatStatType.FireControl:
+                    return "Contrôle du Feu";
+                case BoatStatType.Cargo:
+                    return "Cargaison";
                 default:
                     return statType.ToString();
             }
         }
     }
 }
+
 
