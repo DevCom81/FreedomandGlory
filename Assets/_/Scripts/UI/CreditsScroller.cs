@@ -1,81 +1,58 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CreditsScroller : MonoBehaviour
 {
-    public float scrollspeed = 20f;
+    public float scrollSpeed = 20f;
 
+    [Header("Canvases")]
     [SerializeField] private GameObject creditsCanvas;
+    [SerializeField] private GameObject nextCanvas;
 
-    private RectTransform _rect;
-    private Vector2 _initialAnchoredPosition;
-    private Vector3 _initialLocalPosition;
-    private bool _wasActive;
+    [Header("UI References")]
+    [SerializeField] private RectTransform viewport;
+
+    private RectTransform rect;
+    private Vector2 initialAnchoredPosition;
+    private bool finished;
 
     private void Awake()
     {
-        _rect = GetComponent<RectTransform>();
-        if (_rect != null)
-        {
-            _initialAnchoredPosition = _rect.anchoredPosition;
-        }
-        else
-        {
-            _initialLocalPosition = transform.localPosition;
-        }
-
-        _wasActive = creditsCanvas != null && creditsCanvas.activeInHierarchy;
+        rect = GetComponent<RectTransform>();
+        initialAnchoredPosition = rect.anchoredPosition;
     }
 
     private void OnEnable()
     {
-        if (_rect != null)
-        {
-            _rect.anchoredPosition = _initialAnchoredPosition;
-        }
-        else
-        {
-            transform.localPosition = _initialLocalPosition;
-        }
-
-        _wasActive = creditsCanvas == null ? true : creditsCanvas.activeInHierarchy;
+        rect.anchoredPosition = initialAnchoredPosition;
+        finished = false;
     }
 
     private void Update()
     {
-        HandleCreditsScroll();
+        if (finished || !creditsCanvas.activeInHierarchy)
+            return;
+
+        rect.anchoredPosition += Vector2.up * scrollSpeed * Time.deltaTime;
+
+        CheckEndScroll();
     }
 
-    // Handle the scrolling of the credits
-    private void HandleCreditsScroll()
+    private void CheckEndScroll()
     {
-        bool isActive = creditsCanvas == null ? true : creditsCanvas.activeInHierarchy;
-
-        if (creditsCanvas != null && isActive && !_wasActive)
+        if (rect.anchoredPosition.y >= Screen.height + rect.rect.height)
         {
-            if (_rect != null)
-            {
-                _rect.anchoredPosition = _initialAnchoredPosition;
-            }
-            else
-            {
-                transform.localPosition = _initialLocalPosition;
-            }
+            FinishCredits();
         }
 
-        _wasActive = isActive;
+    }
 
-        if (isActive)
-        {
-            if (_rect != null)
-            {
-                _rect.anchoredPosition += Vector2.up * (scrollspeed * Time.deltaTime);
-            }
-            else
-            {
-                transform.localPosition += Vector3.up * (scrollspeed * Time.deltaTime);
-            }
-        }
+    private void FinishCredits()
+    {
+        finished = true;
+
+        creditsCanvas.SetActive(false);
+
+        if (nextCanvas != null)
+            nextCanvas.SetActive(true);
     }
 }
