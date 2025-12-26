@@ -120,6 +120,8 @@ public class AIController : MonoBehaviour
     // Initiates movement to the specified position
     private void StartMove(Vector3 position)
     {
+        agent.isStopped = false;
+
         if (!_hasTaskTarget && TeamAffiliation == BoatSide.Player)
         {
             TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
@@ -156,6 +158,7 @@ public class AIController : MonoBehaviour
             // Cancel if the target object is occupied
             if (_hasTaskTarget && currentObject && currentObject.isOccupied)
             {
+                agent.isStopped = true;
                 characterSFX?.StopFootstepSFX();
                 CancelAction();
                 yield break;
@@ -163,6 +166,7 @@ public class AIController : MonoBehaviour
 
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
             {
+                agent.isStopped = true;
                 characterSFX?.StopFootstepSFX();
                 isMoving = false;
                 if (_hasTaskTarget && currentObject)
