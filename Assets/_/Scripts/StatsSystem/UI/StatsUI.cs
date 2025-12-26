@@ -12,27 +12,77 @@ public class StatsUI : MonoBehaviour
     private List<Character> characters = new();
     private int currentCharacterIndex = 0;
 
+    private bool isInitialized = false;
+    private bool autoInitialize = true; // Par défaut, s'initialise automatiquement
+
     private void Start()
     {
-        generalUI.OnLeftButtonClicked += ShowPreviousCharacter;
-        generalUI.OnRightButtonClicked += ShowNextCharacter;
+        if (!autoInitialize)
+        {
+            return;
+        }
+
+        Initialize();
+    }
+
+    /// <summary>
+    /// Initialise StatsUI manuellement (pour les pages d'officiers créées dynamiquement)
+    /// </summary>
+    public void Initialize()
+    {
+        if (isInitialized)
+            return;
+
+        if (generalUI != null)
+        {
+            generalUI.OnLeftButtonClicked += ShowPreviousCharacter;
+            generalUI.OnRightButtonClicked += ShowNextCharacter;
+        }
 
         characters = UnlockedCharacters.unlockedCharacters;
 
         if (characters.Count > 0)
             ShowCharacter(characters[currentCharacterIndex]);
+
+        isInitialized = true;
+    }
+
+    /// <summary>
+    /// Désactive l'auto-initialisation (pour les pages d'officiers créées dynamiquement)
+    /// </summary>
+    public void DisableAutoInitialize()
+    {
+        autoInitialize = false;
     }
 
     public void ShowCharacter(Character character)
     {
+        if (characterUI == null)
+        {
+            Debug.LogWarning($"[StatsUI] characterUI est null ! Impossible d'afficher {character}");
+            return;
+        }
+        
+        if (radarChartUI == null)
+        {
+            Debug.LogWarning($"[StatsUI] radarChartUI est null ! Impossible d'afficher {character}");
+            return;
+        }
+
         StatsSO stats = StatsUtils.GetStats(character);
         Levels levels = StatsManager.GetLevels(character);
         characterUI.Setup(stats.portrait, character.ToString(), stats.specialAbilityDescription);
         radarChartUI.SetStats(levels);
 
-        foreach (var skillUI in skillLevelUI)
+        if (skillLevelUI != null)
         {
-            skillUI.SetCharacter(character);
+            foreach (var skillUI in skillLevelUI)
+            {
+                if (skillUI != null)
+                {
+                    skillUI.SetCharacter(character);
+                }
+            }
         }
     }
 
