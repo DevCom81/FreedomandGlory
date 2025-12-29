@@ -408,6 +408,15 @@ namespace CrewManagement
                         inventoryManager.RefreshInventory();
                     }
                 }
+                // Si c'est le panel d'historique, rafraîchir l'historique
+                else if (panelToShow == panelHistory)
+                {
+                    HistoryPageManager historyManager = panelToShow.GetComponentInChildren<HistoryPageManager>(true);
+                    if (historyManager != null)
+                    {
+                        historyManager.RefreshHistory();
+                    }
+                }
             }
 
             UpdatePageNumber();
