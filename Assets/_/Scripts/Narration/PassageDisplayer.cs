@@ -12,18 +12,20 @@ namespace Narration
         [field: SerializeField] private Image Background;
         [field: SerializeField] private Image ImageLeftCharacter;
         [field: SerializeField] private Image ImageRightCharacter;
-        [field: SerializeField] private TMP_Text NameLeftCharacter;
-        [field: SerializeField] private TMP_Text NameRightCharacter;
         [field: SerializeField] private TMP_Text PassageBody;
         [field: SerializeField] private Transform ChoicesHolder;
         [field: SerializeField] private GameObject ChoicePrefab;
         [field: SerializeField] public Button NextPassagButton;
 
+        [Header("Characters Infos")]
+        [field: SerializeField] private TMP_Text NameLeftCharacter;
+        [field: SerializeField] private TMP_Text NameRightCharacter;
+        [field: SerializeField] private GameObject NameLeftBackground;
+        [field: SerializeField] private GameObject NameRightBackground;
+
         [Header("Speaker Highlight Settings")]
         [field: SerializeField] private float speakerAlpha = 1f;
         [field: SerializeField] private float speakerScale = 1.05f;
-
-        [Header("Speaker Highlight Settings")]
         [field: SerializeField] private float listenerAlpha = 0.5f;
         [field: SerializeField] private float listenerScale = 1f;
 
@@ -119,6 +121,9 @@ namespace Narration
             NameLeftCharacter.gameObject.SetActive(isLeftCharacter);
             NameRightCharacter.gameObject.SetActive(!isLeftCharacter);
 
+            if (NameLeftBackground != null) NameLeftBackground.SetActive(isLeftCharacter);
+            if (NameRightBackground != null) NameRightBackground.SetActive(!isLeftCharacter);
+
             if (isLeftCharacter)
             {
                 AnimateCharacter(ImageLeftCharacter, NameLeftCharacter, speakerAlpha, speakerScale);
@@ -145,6 +150,9 @@ namespace Narration
 
                 if (NameRightCharacter != null)
                     NameRightCharacter.gameObject.SetActive(false);
+
+                if (NameLeftBackground != null) NameLeftBackground.SetActive(true);
+                if (NameRightBackground != null) NameRightBackground.SetActive(false);
             }
             else
             {
@@ -152,6 +160,9 @@ namespace Narration
                     NameLeftCharacter.gameObject.SetActive(false);
                 if (NameRightCharacter != null)
                     NameRightCharacter.gameObject.SetActive(false);
+
+                if (NameLeftBackground != null) NameLeftBackground.SetActive(false);
+                if (NameRightBackground != null) NameRightBackground.SetActive(false);
             }
         }
         public void SetBody(string passageBody)
