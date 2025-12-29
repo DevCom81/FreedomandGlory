@@ -31,7 +31,7 @@ public class AIController : MonoBehaviour
 
     [Header("Animation")]
     [Tooltip("Animation controller for this crew member.")]
-    [SerializeField] private CrewAnimation crewAnimation;
+    [SerializeField] private CharacterAnimation crewAnimation;
 
     [Header("SFX")]
     [field:SerializeField] public CharacterSFX characterSFX { get; private set; }
