@@ -20,7 +20,7 @@ public class TutorialIncidentHelper : MonoBehaviour
     public void SpawnLeak()
     {
         TutorialManager tm = FindAnyObjectByType<TutorialManager>();
-        if (tm != null && tm.TutorialActive && tm.GetCurrentStepName() != "RepairLeak")
+        if (tm == null || !tm.TutorialActive || tm.GetCurrentStepName() != "RepairLeak")
         {
             Debug.LogWarning($"[TutorialIncidentHelper] SpawnLeak blocked because current step is '{tm.GetCurrentStepName()}'");
             return;
@@ -69,12 +69,6 @@ public class TutorialIncidentHelper : MonoBehaviour
 
         Debug.Log($"[TutorialIncidentHelper] Leak spawned at {spawnPos}");
         
-        // Update tutorial highlight target if tutorial is active
-        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-        if (tutorialManager != null && tutorialManager.TutorialActive)
-        {
-            tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
-        }
     }
     
     private IEnumerator FindSpawnedLeak()
@@ -104,12 +98,6 @@ public class TutorialIncidentHelper : MonoBehaviour
             Debug.Log($"[TutorialIncidentHelper] Found spawned leak: {playerLeak.name}");
             currentLeak = playerLeak.gameObject;
             
-            // Update tutorial highlight target if tutorial is active
-            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-            if (tutorialManager != null && tutorialManager.TutorialActive)
-            {
-                tutorialManager.UpdateCurrentStepHighlightTarget(currentLeak);
-            }
         }
         else
         {
@@ -120,7 +108,7 @@ public class TutorialIncidentHelper : MonoBehaviour
     public void SpawnFire()
     {
         TutorialManager tm = FindAnyObjectByType<TutorialManager>();
-        if (tm != null && tm.TutorialActive && tm.GetCurrentStepName() != "ExtinguishFire")
+        if (tm == null || !tm.TutorialActive || tm.GetCurrentStepName() != "ExtinguishFire")
         {
             Debug.LogWarning($"[TutorialIncidentHelper] SpawnFire blocked because current step is '{tm.GetCurrentStepName()}'");
             return;
@@ -169,12 +157,6 @@ public class TutorialIncidentHelper : MonoBehaviour
 
         Debug.Log($"[TutorialIncidentHelper] Fire spawned at {spawnPos}");
         
-        // Update tutorial highlight target if tutorial is active
-        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-        if (tutorialManager != null && tutorialManager.TutorialActive)
-        {
-            tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);
-        }
     }
     
     private IEnumerator FindSpawnedFire()
@@ -204,12 +186,6 @@ public class TutorialIncidentHelper : MonoBehaviour
             Debug.Log($"[TutorialIncidentHelper] Found spawned fire: {playerFire.name}");
             currentFire = playerFire.gameObject;
             
-            // Update tutorial highlight target if tutorial is active
-            TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-            if (tutorialManager != null && tutorialManager.TutorialActive)
-            {
-                tutorialManager.UpdateCurrentStepHighlightTarget(currentFire);
-            }
         }
         else
         {

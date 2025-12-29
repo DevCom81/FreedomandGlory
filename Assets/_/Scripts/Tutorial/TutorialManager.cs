@@ -25,9 +25,15 @@ public class TutorialManager : MonoBehaviour
         public UnityEvent onStart;
         public UnityEvent onValidation;
 
-        [Header("Highlight")]
-        public GameObject highlightTarget;
+        public List<GameObject> highlightTargets = new List<GameObject>();
         public bool highlightOnStart = true;
+
+        [Header("Outline Settings (QuickOutline)")]
+        public bool useOutline = true;
+        public OutlineModel.Mode outlineMode = OutlineModel.Mode.OutlineVisible;
+        public Color outlineColor = Color.yellow;
+        [Range(0f, 10f)] public float outlineWidth = 4f;
+
     }
 
     [Header("UI References")]
@@ -302,55 +308,14 @@ public class TutorialManager : MonoBehaviour
         // Disable previous highlights
         DisableAllHighlights();
 
-        // Enable highlight for this step
-        if (step.highlightOnStart)
+        if (step.highlightTargets.Count == 0 && step.highlightOnStart && !string.IsNullOrEmpty(stepName))
         {
-            // Try to find highlight target if not assigned (for dynamically created objects)
-            if (step.highlightTarget == null && !string.IsNullOrEmpty(stepName))
-            {
-                step.highlightTarget = FindHighlightTargetForStep(stepName);
-            }
-            
-            // Safely check and use highlight target
-            GameObject highlightTargetObj = step.highlightTarget != null ? step.highlightTarget.gameObject : null;
-            
-            if (highlightTargetObj != null)
-            {
-                // Verify the GameObject is still valid and active
-                if (!highlightTargetObj.activeInHierarchy)
-                {
-                    Debug.LogWarning($"[TutorialManager] Highlight target {highlightTargetObj.name} is not active. Skipping highlight.");
-                }
-                else
-                {
-                    try
-                    {
-                        HighlightTarget highlight = highlightTargetObj.GetComponent<HighlightTarget>();
-                        if (highlight == null)
-                        {
-                            highlight = highlightTargetObj.AddComponent<HighlightTarget>();
-                        }
-                        
-                        if (highlight != null)
-                        {
-                            highlight.EnableHighlight();
-                        }
-                        else
-                        {
-                            Debug.LogWarning($"[TutorialManager] Failed to create HighlightTarget component on {highlightTargetObj.name}");
-                        }
-                    }
-                    catch (System.Exception e)
-                    {
-                        Debug.LogError($"[TutorialManager] Exception while setting up highlight on {highlightTargetObj.name}: {e.Message}\n{e.StackTrace}");
-                    }
-                }
-            }
-            else if (step.highlightOnStart)
-            {
-                // Only warn if highlight was expected
-            }
+            var autoTarget = FindHighlightTargetForStep(stepName);
+            if (autoTarget != null) step.highlightTargets.Add(autoTarget);
         }
+
+        // Enable highlights for this step
+        ApplyStepHighlights(step);
 
         // Invoke onStart event
         step.onStart?.Invoke();
@@ -419,15 +384,8 @@ public class TutorialManager : MonoBehaviour
 
         TutorialStep step = steps[currentStepIndex];
 
-        // Disable highlight
-        if (step.highlightTarget != null)
-        {
-            HighlightTarget highlight = step.highlightTarget.GetComponent<HighlightTarget>();
-            if (highlight != null)
-            {
-                highlight.DisableHighlight();
-            }
-        }
+        // Disable highlights for this step
+        ClearStepHighlights(step);
 
         // Invoke onValidation event
         step.onValidation?.Invoke();
@@ -530,10 +488,10 @@ public class TutorialManager : MonoBehaviour
 
     private void DisableAllHighlights()
     {
-        HighlightTarget[] allHighlights = FindObjectsByType<HighlightTarget>(FindObjectsSortMode.None);
-        foreach (var highlight in allHighlights)
+        var allOutlines = FindObjectsByType<OutlineModel>(FindObjectsSortMode.None);
+        foreach (var o in allOutlines)
         {
-            highlight.DisableHighlight();
+            o.enabled = false;
         }
     }
 
@@ -725,22 +683,60 @@ public class TutorialManager : MonoBehaviour
     }
 
     // Public method to update highlight target for current step (useful for dynamically created objects)
-    public void UpdateCurrentStepHighlightTarget(GameObject newTarget)
+    public void UpdateCurrentStepHighlightTarget(GameObject newTarget, bool clearExisting = true)
     {
-        if (currentStepIndex >= 0 && currentStepIndex < steps.Count)
+        if (currentStepIndex < 0 || currentStepIndex >= steps.Count) return;
+        if (newTarget == null) return;
+
+        var step = steps[currentStepIndex];
+
+        if (clearExisting)
+            step.highlightTargets.Clear();
+
+        if (!step.highlightTargets.Contains(newTarget))
+            step.highlightTargets.Add(newTarget);
+
+        // If we want highlight immediately
+        if (step.highlightOnStart)
         {
-            steps[currentStepIndex].highlightTarget = newTarget;
-            
-            // Re-enable highlight with new target
-            if (steps[currentStepIndex].highlightOnStart && newTarget != null)
-            {
-                HighlightTarget highlight = newTarget.GetComponent<HighlightTarget>();
-                if (highlight == null)
-                {
-                    highlight = newTarget.AddComponent<HighlightTarget>();
-                }
-                highlight.EnableHighlight();
-            }
+            ApplyStepHighlights(step);
+        }
+    }
+
+    private void ApplyStepHighlights(TutorialStep step)
+    {
+        if (step == null || !step.highlightOnStart) return;
+
+        foreach (var go in step.highlightTargets)
+        {
+            if (go == null) continue;
+            if (!go.activeInHierarchy) continue;
+
+            if (!step.useOutline) continue;
+
+            var outline = go.GetComponent<OutlineModel>();
+            if (outline == null)
+                outline = go.AddComponent<OutlineModel>();
+
+            outline.OutlineMode = step.outlineMode;
+            outline.OutlineColor = step.outlineColor;
+            outline.OutlineWidth = step.outlineWidth;
+
+            outline.enabled = true;
+        }
+    }
+
+    private void ClearStepHighlights(TutorialStep step)
+    {
+        if (step == null) return;
+
+        foreach (var go in step.highlightTargets)
+        {
+            if (go == null) continue;
+
+            var outline = go.GetComponent<OutlineModel>();
+            if (outline != null)
+                outline.enabled = false;
         }
     }
 

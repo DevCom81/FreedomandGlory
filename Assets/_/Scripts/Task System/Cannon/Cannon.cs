@@ -229,7 +229,7 @@ public class Cannon : MonoBehaviour
         {
             _lastShotDodged = true;
             float chance = BoatStateManager.Instance.GetDodgeChance(targetSide);
-            Debug.Log($"[Cannon] ✅ {targetSide} DODGED the cannon shot! (chance={chance:0.00})");
+            Debug.Log($"[Cannon] {targetSide} DODGED the cannon shot! (chance={chance:0.00})");
             return;
         }
 
