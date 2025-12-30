@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 public enum BoatSide
 {
@@ -44,14 +45,18 @@ public class BoatStateManager : MonoBehaviour
     private bool _playerRudderManned = false;
     private bool _enemyRudderManned = false;
 
+    private List<SkillStruct> characterSkills = new();
+
     private void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
         Instance = this;
+
+        GetSkills();
     }
 
     // Adds water to the specified boat side
@@ -89,10 +94,9 @@ public class BoatStateManager : MonoBehaviour
     public void Damage(BoatSide side, int amount)
     {
         var boat = GetBoat(side);
-        int before = boat.currentHP;
+        amount = ApplyDamageSkills(side, amount);
         boat.currentHP = Mathf.Max(0, boat.currentHP - Mathf.Max(0, amount));
-        if (boat.currentHP != before)
-            OnHPChanged?.Invoke(side, boat.currentHP);
+        OnHPChanged?.Invoke(side, boat.currentHP);
     }
 
     public BoatState GetBoat(BoatSide side) => side == BoatSide.Player ? playerBoat : enemyBoat;
@@ -122,5 +126,61 @@ public class BoatStateManager : MonoBehaviour
     public bool RollDodge(BoatSide side)
     {
         return UnityEngine.Random.value < GetDodgeChance(side);
+    }
+
+    private void GetSkills()
+    {
+        foreach(var crew in CrewManagerSelection.Instance.selectedCrew)
+        {
+            characterSkills.Add(crew.skill);
+        }
+    }
+
+    private int ApplyDamageSkills(BoatSide side, int amount)
+    {
+        if (side == BoatSide.Enemy)
+        {
+            SkillStruct northernPowerSkill = characterSkills
+                .Find(s => s.skill == ESkill.NorthernPower);
+
+            if (northernPowerSkill != null)
+            {
+                amount = Mathf.RoundToInt(amount * northernPowerSkill.value);
+            }
+        }
+
+        return amount;
+    }
+
+    public float ApplyIncidentRateSkills(BoatSide side, float amount)
+    {
+        if (side == BoatSide.Player)
+        {
+            SkillStruct luckySkill = characterSkills
+                .Find(s => s.skill == ESkill.Lucky);
+
+            if (luckySkill != null)
+            {
+                amount = amount * luckySkill.value;
+            }
+        }
+
+        return amount;
+    }
+
+    public float GetSpeedMultiplier(BoatSide side)
+    {
+        if (side == BoatSide.Player)
+        {
+            SkillStruct excited = characterSkills
+                .Find(s => s.skill == ESkill.Excited);
+
+            if (excited != null)
+            {
+                return excited.value;
+            }
+        }
+
+        return 1f;
     }
 }

@@ -12,7 +12,7 @@ public class AIController : MonoBehaviour
     [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
     public BoatSide TeamAffiliation => teamAffiliation;
 
-    private AIPlacementController movement;
+    public AIPlacementController movement { get; private set; }
     private bool hasTaskTarget;
     private TaskClickableObject currentObject;
 
@@ -34,6 +34,12 @@ public class AIController : MonoBehaviour
         movement.OnMoveStarted += HandleMoveStarted;
 
         crewAnimation?.SwitchToIdle();
+    }
+
+    private void Start()
+    {
+        float speed = BoatStateManager.Instance.GetSpeedMultiplier(teamAffiliation);
+        movement.UpdateSpeedByMultiplier(speed);
     }
 
     public void OnSelected()

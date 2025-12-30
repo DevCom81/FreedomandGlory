@@ -70,33 +70,26 @@ public class Cannonball : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        Debug.Log($"[Cannonball] OnCollisionEnter with: {collision.gameObject.name}, _hasHit: {_hasHit}, shotDodged: {shotDodged}");
-
         if (shotDodged)
         {
-            Debug.Log("[Cannonball] Shot was dodged -> ignoring collision effects and destroying cannonball.");
             Destroy(gameObject);
             return;
         }
 
         if (_hasHit)
         {
-            Debug.Log("[Cannonball] Déjà touché, ignoré.");
             return;
         }
 
         if (target != null && collision.transform == target)
         {
-            Debug.Log("[Cannonball] Collision avec le target, destruction du boulet.");
             Destroy(gameObject);
             return;
         }
 
         BoatSide targetSide = isPlayerCannonball ? BoatSide.Enemy : BoatSide.Player;
-        Debug.Log($"[Cannonball] Côté touché: {targetSide} (isPlayerCannonball: {isPlayerCannonball})");
 
         _hasHit = true;
-        Debug.Log($"[Cannonball] Appel de CreateIncidentOnPosition à la position {transform.position}");
         CreateIncidentOnPosition(transform.position, targetSide);
 
         Destroy(gameObject);
@@ -104,34 +97,28 @@ public class Cannonball : MonoBehaviour
 
     private void CreateIncidentOnPosition(Vector3 position, BoatSide targetSide)
     {
-        Debug.Log($"[Cannonball] CreateIncidentOnPosition appelé. Position: {position}, Côté: {targetSide}");
-        
         // Probabilité de créer un incident (70%)
         float incidentChance = 0.7f;
+        incidentChance = BoatStateManager.Instance.ApplyIncidentRateSkills(targetSide, incidentChance);
         float roll = Random.Range(0f, 1f);
-        Debug.Log($"[Cannonball] Roll pour probabilité: {roll} (seuil: {incidentChance})");
         
         if (roll > incidentChance)
         {
-            Debug.Log($"[Cannonball] Pas d'incident cette fois (probabilité: {incidentChance}, roll: {roll})");
             return;
         }
         
         // Choisir aléatoirement entre feu et fuite
         bool createFire = Random.Range(0f, 1f) < 0.5f;
-        Debug.Log($"[Cannonball] Type d'incident choisi: {(createFire ? "Feu" : "Fuite")}");
         
         if (createFire)
         {
             // Trouver le FireSpawner correspondant au côté touché
             FireSpawner[] spawners = FindObjectsByType<FireSpawner>(FindObjectsSortMode.None);
-            Debug.Log($"[Cannonball] FireSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)
             {
                 if (s != null)
                 {
-                    Debug.Log($"[Cannonball] FireSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
                 }
             }
             
@@ -139,7 +126,6 @@ public class Cannonball : MonoBehaviour
             
             if (targetSpawner != null)
             {
-                Debug.Log($"[Cannonball] Création d'un feu sur {targetSide} à la position {position}");
                 targetSpawner.SpawnFireAtPosition(position);
             }
             else
@@ -151,13 +137,11 @@ public class Cannonball : MonoBehaviour
         {
             // Trouver le LeakSpawner correspondant au côté touché
             LeakSpawner[] spawners = FindObjectsByType<LeakSpawner>(FindObjectsSortMode.None);
-            Debug.Log($"[Cannonball] LeakSpawners trouvés: {spawners.Length}");
             
             foreach (var s in spawners)
             {
                 if (s != null)
                 {
-                    Debug.Log($"[Cannonball] LeakSpawner trouvé: Side={s.Side}, TargetSide={targetSide}");
                 }
             }
             
@@ -165,12 +149,10 @@ public class Cannonball : MonoBehaviour
             
             if (targetSpawner != null)
             {
-                Debug.Log($"[Cannonball] Création d'une fuite sur {targetSide} à la position {position}");
                 targetSpawner.SpawnLeakAtPosition(position);
             }
             else
             {
-                Debug.LogWarning($"[Cannonball] Aucun LeakSpawner trouvé pour le côté {targetSide}. Spawners disponibles: {spawners.Length}");
             }
         }
     }

@@ -29,6 +29,9 @@ public class StatsSO : ScriptableObject
     [Header("Prefab")]
     public GameObject prefab;
 
+    public List<StatEntry> statEntries;
+    public SkillStruct skill;
+
     [System.Serializable]
     public class StatEntry
     {
@@ -37,8 +40,19 @@ public class StatsSO : ScriptableObject
         public int multiplier;
         public const int MAX_LEVEL = 3;
     }
+}
 
-    public List<StatEntry> statEntries;
+[System.Serializable]
+public class SkillStruct
+{
+    public ESkill skill;
+    public string skillName;
+    [TextArea(3, 10)]
+    public string skillPassiveDescription;
+    [TextArea(3, 10)]
+    public string skillActiveDescription;
+    public Sprite skillIcon;
+    public float value = 1f;
 }
 
 public static class StatsUtils

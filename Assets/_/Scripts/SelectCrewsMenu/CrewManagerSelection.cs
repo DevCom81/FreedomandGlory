@@ -6,17 +6,17 @@ public class CrewManagerSelection : MonoBehaviour
     public static CrewManagerSelection Instance;
 
     [SerializeField] private int crewSize = 4;
-    public StatsSO[] selectedCrew;
+    public StatsSO[] selectedCrew { get; private set; }
 
     public event Action OnCrewChanged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
     {
-        if (Instance != null) return;
+        if (Instance) return;
 
         var existing = FindFirstObjectByType<CrewManagerSelection>();
-        if (existing != null)
+        if (existing)
         {
             Instance = existing;
             DontDestroyOnLoad(existing.gameObject);
@@ -30,8 +30,9 @@ public class CrewManagerSelection : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance && Instance != this)
         {
+            Debug.LogError("Already in scene");
             Destroy(gameObject);
             return;
         }
@@ -41,7 +42,6 @@ public class CrewManagerSelection : MonoBehaviour
 
         selectedCrew = new StatsSO[crewSize];
     }
-
 
     public bool IsCharacterSelected(StatsSO character)
     {

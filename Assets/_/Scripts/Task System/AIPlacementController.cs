@@ -13,11 +13,14 @@ public class AIPlacementController : MonoBehaviour
     private Coroutine moveRoutine;
     private bool isMoving;
 
+    private float baseSpeed;
+
     public bool IsMoving => isMoving;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        baseSpeed = agent.speed;
     }
 
     public void MoveTo(Vector3 position)
@@ -63,5 +66,15 @@ public class AIPlacementController : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    public void UpdateSpeed(float newSpeed)
+    {
+        agent.speed = newSpeed;
+    }
+
+    public void UpdateSpeedByMultiplier(float multiplier)
+    {
+        agent.speed = baseSpeed * multiplier;
     }
 }
