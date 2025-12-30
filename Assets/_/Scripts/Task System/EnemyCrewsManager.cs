@@ -305,7 +305,7 @@ namespace Fight
                 if (taskClickable.action != ObjectAction.ExtinguishFire) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (taskClickable.TeamAffiliation != BoatSide.Enemy)
+                if (taskClickable.teamAffiliation != BoatSide.Enemy)
                 {
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
@@ -330,7 +330,7 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
+                    if (pickupTask != null && pickupTask.teamAffiliation != BoatSide.Enemy)
                     {
                         SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
@@ -375,7 +375,7 @@ namespace Fight
                 if (taskClickable.action != ObjectAction.RepairShip) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (taskClickable.TeamAffiliation != BoatSide.Enemy)
+                if (taskClickable.teamAffiliation != BoatSide.Enemy)
                 {
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
@@ -400,7 +400,7 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
+                    if (pickupTask != null && pickupTask.teamAffiliation != BoatSide.Enemy)
                     {
                         SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
@@ -444,7 +444,7 @@ namespace Fight
                 if (cannonTaskClickable.isOccupied) continue;
                 
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
-                if (cannonTaskClickable.TeamAffiliation != BoatSide.Enemy)
+                if (cannonTaskClickable.teamAffiliation != BoatSide.Enemy)
                 {
                     SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, BoatSide.Enemy);
                 }
@@ -469,7 +469,7 @@ namespace Fight
                     }
                     
                     // Configurer automatiquement TeamAffiliation.Enemy si trouvé
-                    if (pickupTask != null && pickupTask.TeamAffiliation != BoatSide.Enemy)
+                    if (pickupTask != null && pickupTask.teamAffiliation != BoatSide.Enemy)
                     {
                         SetTeamAffiliationOnTaskClickableObject(pickupTask, BoatSide.Enemy);
                     }
@@ -1100,7 +1100,7 @@ namespace Fight
             if (taskClickable == null) return;
             
             // Utiliser la propriété publique si disponible
-            if (taskClickable.TeamAffiliation != affiliation)
+            if (taskClickable.teamAffiliation != affiliation)
             {
                 // Utiliser la réflexion pour modifier le champ privé via SerializeField
                 var field = typeof(TaskClickableObject).GetField("teamAffiliation", 
@@ -1136,7 +1136,7 @@ namespace Fight
             int configuredCount = 0;
             foreach (var task in enemyShipTasks)
             {
-                if (task != null && task.TeamAffiliation != BoatSide.Enemy)
+                if (task != null && task.teamAffiliation != BoatSide.Enemy)
                 {
                     SetTeamAffiliationOnTaskClickableObject(task, BoatSide.Enemy);
                     configuredCount++;

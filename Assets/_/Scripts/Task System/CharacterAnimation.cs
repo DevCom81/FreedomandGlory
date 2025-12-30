@@ -58,6 +58,30 @@ public class CharacterAnimation : MonoBehaviour
         }
     }
 
+    public void PlayActionAnimation(ObjectAction action)
+    {
+        switch (action)
+        {
+            case ObjectAction.PickCannonball:
+            case ObjectAction.PickPlank:
+            case ObjectAction.PickWater:
+                SwitchToTaskCollect();
+                break;
+            case ObjectAction.LoadCannon:
+                SwitchToTaskCanon();
+                break;
+            case ObjectAction.RepairShip:
+                SwitchToTaskRepair();
+                break;
+            case ObjectAction.ExtinguishFire:
+                SwitchToTaskWater();
+                break;
+            default:
+                SwitchToIdle();
+                break;
+        }
+    }
+
     public void SwitchToWalk()
     {
         ToWalk = true;

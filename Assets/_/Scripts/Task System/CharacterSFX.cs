@@ -16,6 +16,24 @@ public class CharacterSFX : MonoBehaviour
     [SerializeField] private List<AudioClip> yarrrrSFXs;
     [SerializeField][Range(0, 1)] private float yarrrrSFXVolume;
 
+    public void PlayActionSFX(ObjectAction action)
+    {
+        switch (action)
+        {
+            case ObjectAction.PickCannonball:
+            case ObjectAction.PickPlank:
+            case ObjectAction.PickWater:
+            case ObjectAction.LoadCannon:
+                break;
+            case ObjectAction.RepairShip:
+                PlayRepairSFX();
+                break;
+            case ObjectAction.ExtinguishFire:
+            default:
+                break;
+        }
+    }
+
     public void PlayFootstepSFX()
     {
         StopFootstepSFX();

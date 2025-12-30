@@ -80,6 +80,7 @@ public class BoatStateManager : MonoBehaviour
         float removed = Mathf.Min(amount, boat.waterAmount);
         if (removed <= 0f) return 0f;
         boat.waterAmount -= removed;
+        boat.waterAmount = Mathf.Max(0, boat.waterAmount);
         OnWaterChanged?.Invoke(side, boat.waterAmount);
         return removed;
     }
