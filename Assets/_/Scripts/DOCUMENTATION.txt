@@ -1,0 +1,994 @@
+================================================================================
+DOCUMENTATION DES SCRIPTS - FREEDOM AND GLORY
+================================================================================
+Date de création: 2024
+Dossier analysé: Assets/_/Scripts
+
+Ce document décrit l'utilisation et le rôle de tous les scripts dans le dossier
+Assets/_/Scripts et ses sous-dossiers.
+
+================================================================================
+TABLE DES MATIÈRES
+================================================================================
+
+1. ARCHITECTURE GÉNÉRALE
+2. SYSTÈME DE MANAGERS
+3. SYSTÈME DE NARRATION
+4. SYSTÈME DE COMBAT / TÂCHES
+5. SYSTÈME D'INVENTAIRE ET RESSOURCES
+6. SYSTÈME DE STATS (PERSONNAGES ET BATEAUX)
+7. SYSTÈME UI
+8. SYSTÈME AUDIO
+9. SYSTÈME DE SHOP
+10. SYSTÈME DE STORM/TEMPÊTE
+11. SYSTÈME DE TUTORIAL
+12. UTILITAIRES ET HELPERS
+13. ÉDITEUR (EDITOR SCRIPTS)
+
+================================================================================
+1. ARCHITECTURE GÉNÉRALE
+================================================================================
+
+1.1 Main.cs
+-----------
+Point d'entrée principal du jeu.
+- Gère l'initialisation du SystemGameManager ou NarrationManager selon gameStage
+- gameStage = 0 : Initialise SystemGameManager (mode combat)
+- gameStage = 1 : Initialise NarrationManager (mode narration)
+- Initialise le seed aléatoire à 0
+
+1.2 GameData.cs (ScriptableObject)
+----------------------------------
+Contient les données de configuration globales du jeu:
+- RandomnessSeed: Seed pour tous les valeurs aléatoires
+- MaxHitPoints: Points de vie maximum
+- MaxFloodPoints: Points d'inondation maximum
+- DammageCanonTask: Dégâts infligés par les canons
+- CanonBallInitSpeed: Vitesse initiale des boulets de canon
+
+1.3 GameState.cs
+----------------
+Classe statique pour gérer l'état global du jeu:
+- CurrentTown: Ville actuelle (enum Town, par défaut Palos)
+- SetCurrentTown(): Change la ville actuelle
+
+================================================================================
+2. SYSTÈME DE MANAGERS
+================================================================================
+
+2.1 BaseManager<T>.cs
+---------------------
+Classe abstraite de base pour tous les managers.
+- Méthode abstraite Initialize(T data) à implémenter
+- Utilisé par SystemGameManager, NarrationManager, etc.
+
+2.2 SystemManager.cs
+--------------------
+Classe de base pour tous les managers du système de jeu.
+- Hérite de BaseManager<SystemGameManager>
+- Fournit accès à GameManager et GameData
+- Méthode GetManager<T>() pour récupérer d'autres managers
+
+2.3 SystemGameManager.cs
+------------------------
+Manager principal qui orchestre tous les autres managers.
+- Hérite de BaseManager<GameData>
+- Contient un tableau de SystemManager[] à initialiser
+- Crée un dictionnaire ManagersInstances pour accès rapide par type
+- Méthode GetManager<T>() pour récupérer un manager spécifique
+- Initialise tous les managers dans l'ordre
+
+2.4 NarrationManager.cs
+-----------------------
+Gère le système de narration basé sur Twine.
+- Hérite de BaseManager<SO_NarrationData>
+- Utilise PassageDisplayer et PassageReader
+- Parse les passages Twine depuis SO_ChapterData
+- Gère la progression des passages et les choix
+- Enregistre les choix dans NarrationData.Choices
+- Navigation: Espace ou bouton pour passer au passage suivant
+- Méthodes principales:
+  * ReadStory(string nextSceneID): Charge une nouvelle scène
+  * ReadPassage(string/PassageRawData): Lit un passage spécifique
+  * GetStartPassage(): Trouve le passage avec tag "e:Start"
+
+2.5 CrewsManager.cs
+------------------
+Gère la sélection des équipages du joueur.
+- Gère la sélection via flèches gauche/droite ou touches numériques
+- Utilise CrewKeybindings pour les raccourcis clavier
+- Sélectionne les personnages via SelectionAIManager
+- Respecte l'état du menu pause
+
+2.6 EnemyCrewsManager.cs
+-----------------------
+Système d'IA pour les équipages ennemis (très complexe).
+- Gère l'assignation automatique de tâches aux crews ennemis
+- Rôles: Leak (réparation), Fire (extinction), Cannon (tir)
+- Planificateur périodique qui vérifie les tâches disponibles
+- Priorité: Fire > Leak > Cannon
+- Gère les séquences de tâches (pickup ressource → action)
+- Configuration automatique de TeamAffiliation.Enemy
+- Méthodes de détection automatique des canons et tâches
+- Singleton avec Instance statique
+
+2.7 CameraManager.cs
+--------------------
+Gère le mouvement et les effets de la caméra.
+- Rotation basée sur la position X de la souris
+- Deadzone pour éviter les micro-mouvements
+- CameraShake: Effet de tremblement avec longueur, intensité, fréquence
+- Limites de rotation Y (minRotationY, maxRotationY)
+
+2.8 RandomManager.cs
+--------------------
+Initialise le générateur aléatoire avec le seed du GameData.
+- Hérite de SystemManager
+- Appelle Random.InitState() avec GameData.RandomnessSeed
+
+2.9 BoatFloating.cs (BoatBuoyancy)
+----------------------------------
+Simule la flottaison du bateau avec des vagues.
+- Paramètres: amplitude, wavelength, speed, direction
+- Calcule la hauteur et l'inclinaison basées sur des fonctions sinusoïdales
+- Ajuste la position Y et la rotation (pitch) du bateau
+
+2.10 PillowException.cs
+------------------------
+Exception personnalisée pour les erreurs du système Pillow.
+
+================================================================================
+3. SYSTÈME DE NARRATION
+================================================================================
+
+3.1 SO_NarrationData.cs (ScriptableObject)
+-------------------------------------------
+Stocke les données de progression de la narration.
+- CurrentSceneID: ID de la scène actuelle
+- CurrentPassageID: ID du passage actuel
+- Choices: Dictionnaire des choix faits (passageID → passageID choisi)
+- BattleResult: Référence à SO_BattleResult
+- ResetChoices(): Réinitialise tous les choix
+
+3.2 SO_ChapterData.cs (ScriptableObject)
+----------------------------------------
+Contient les données d'un chapitre de narration.
+- Scenes: Dictionnaire de scènes (ID → dictionnaire de langues → TextAsset)
+- Characters: Dictionnaire de personnages (nom → Character)
+- Backgrounds: Dictionnaire de sprites de fond (nom → Sprite)
+
+3.3 SO_BattleResult.cs (ScriptableObject)
+------------------------------------------
+Stocke le résultat d'une bataille.
+- Result: Enum EBattleResult (NOT_STARTED, VICTORY, DEFEAT)
+- VictoryPassageID: ID du passage à afficher en cas de victoire
+- DefeatPassageID: ID du passage à afficher en cas de défaite
+
+3.4 PassageRawData.cs
+---------------------
+Structure de données pour un passage Twine.
+- PassageID: Identifiant unique
+- tags: Tags du passage (ex: "e:Start", "e:Battle")
+- body: Corps du texte du passage
+
+3.5 TwineParser.cs
+------------------
+Parse les fichiers Twine en dictionnaire de passages.
+- Convertit le format Twine en PassageRawData
+
+3.6 PassageReader.cs
+--------------------
+Lit et interprète un passage.
+- Gère les conditions, les liens, les tags spéciaux
+- Détecte les passages de bataille (tag "e:Battle" ou "e:Tempest")
+- Configure les passages suivants selon les conditions
+
+3.7 PassageDisplayer.cs
+-----------------------
+Affiche le passage à l'écran.
+- Gère l'affichage du texte et des choix
+- Bouton pour passer au passage suivant
+
+3.8 Character.cs
+----------------
+Définit un personnage de narration avec ses propriétés.
+
+3.9 Choice.cs
+-------------
+Représente un choix dans la narration.
+
+3.10 SocialLinks.cs
+-------------------
+Gère les liens sociaux (réseaux sociaux) dans la narration.
+
+================================================================================
+4. SYSTÈME DE COMBAT / TÂCHES
+================================================================================
+
+4.1 TaskClickableObject.cs
+---------------------------
+Composant de base pour tous les objets interactifs.
+- action: Type d'action (LoadCannon, RepairShip, ExtinguishFire, etc.)
+- resourceNeeded: Ressource nécessaire (optionnel)
+- isOccupied: Indique si un personnage est en train d'utiliser l'objet
+- TeamAffiliation: Côté du bateau (Player/Enemy)
+- OnTaskEnd: Événement déclenché quand la tâche est terminée
+- targetPosition: Position où le personnage doit se placer
+
+4.2 AIController.cs
+-------------------
+Contrôleur d'IA pour les personnages.
+- Gère le déplacement via NavMeshAgent
+- isOccupied: Indique si le personnage est occupé
+- MoveTo(TaskClickableObject): Déplace le personnage vers une tâche
+- TeamAffiliation: Côté du bateau
+
+4.3 Cannon.cs
+-------------
+Gère le fonctionnement des canons.
+- Charge, tire des boulets
+- Gère l'état (chargé/non chargé)
+- Intègre avec TaskClickableObject
+
+4.4 Cannonball.cs
+-----------------
+Représente un boulet de canon.
+- Physique et dégâts
+
+4.5 Fire.cs
+-----------
+Gère les feux sur le bateau.
+- CurrentTier: Niveau du feu (0 = éteint)
+- Side: Côté du bateau (Player/Enemy)
+- Peut être éteint avec WaterBucket
+
+4.6 FireSpawner.cs
+------------------
+Fait apparaître des feux aléatoirement.
+
+4.7 Leak.cs
+-----------
+Gère les fuites d'eau sur le bateau.
+- CurrentTier: Niveau de la fuite (0 = réparée)
+- Side: Côté du bateau
+- Peut être réparée avec Plank
+
+4.8 LeakSpawner.cs
+------------------
+Fait apparaître des fuites aléatoirement.
+
+4.9 Pump.cs
+-----------
+Gère les pompes pour évacuer l'eau.
+- Réduit le niveau d'inondation
+
+4.10 RudderStation.cs
+---------------------
+Station de gouvernail pour manœuvrer le bateau.
+
+4.11 BoatStateManager.cs
+------------------------
+Gère l'état global du bateau.
+- Points de vie, inondation, etc.
+
+4.12 CharacterInventory.cs
+--------------------------
+Inventaire d'un personnage individuel.
+- Stocke les ressources transportées
+- TeamAffiliation: Côté du bateau
+
+4.13 CrewAnimation.cs
+--------------------
+Gère les animations des équipages.
+
+4.14 CharacterSFX.cs
+--------------------
+Gère les effets sonores des personnages.
+
+4.15 ClickDetector.cs
+---------------------
+Détecte les clics sur les objets interactifs.
+
+4.16 TaskProgressUI.cs
+---------------------
+Affiche la progression d'une tâche à l'écran.
+
+4.17 SelectPlayer/
+------------------
+Système de sélection des personnages:
+- SelectionAIManager: Gère la sélection active
+- CrewSlot: Emplacement d'un équipage
+- SelectableCharacter: Permet de sélectionner un personnage
+
+================================================================================
+5. SYSTÈME D'INVENTAIRE ET RESSOURCES
+================================================================================
+
+5.1 InventoryManager.cs
+-----------------------
+Singleton qui gère l'inventaire global du joueur.
+- PlayerInventory: Inventaire principal
+- Sauvegarde/chargement depuis JSON (inventory.json)
+- OnInventoryChanged: Événement déclenché quand l'inventaire change
+- Méthodes:
+  * AddItem(string treasureId, int amount): Ajoute un item
+  * GetInventory(): Retourne l'inventaire
+  * Save()/Load(): Persistance
+  * ClearSave(): Supprime la sauvegarde
+
+5.2 Inventory.cs
+----------------
+Structure de données pour l'inventaire.
+- items: Liste d'InventoryItem
+- Add(string id, int quantity): Ajoute un item
+
+5.3 InventoryItem.cs
+--------------------
+Représente un item dans l'inventaire.
+- id: Identifiant de l'item
+- quantity: Quantité
+
+5.4 ResourceManager.cs
+---------------------
+Singleton qui gère toutes les ressources du jeu.
+- Ressources: Planches (Planks), Boulets (Cannonballs), Sceaux d'eau (WaterBuckets)
+- Gère les stocks totaux et utilisables (Player et Enemy)
+- Intègre avec BarrelPlacementManager pour les bonus de tonneaux
+- Sauvegarde/chargement depuis JSON (player_resources.json)
+- Méthodes:
+  * ApplyBarrelBonuses(): Applique les bonus des tonneaux placés
+  * SavePlayerResources()/LoadPlayerResources(): Persistance
+
+5.5 Resource.cs (ScriptableObject)
+-----------------------------------
+Définit une ressource.
+- Name: Nom de la ressource
+- Icon: Sprite de l'icône
+- Type: ResourceType (Cannonball, Plank, WaterBucket)
+
+5.6 ResourceUtils.cs
+--------------------
+Utilitaires pour charger les ressources depuis Resources.
+
+5.7 TreasureItemUI.cs
+---------------------
+Affiche un item de trésor dans l'UI.
+
+5.8 PurgeSave.cs
+----------------
+Utilitaire pour supprimer les sauvegardes (debug).
+
+================================================================================
+6. SYSTÈME DE STATS (PERSONNAGES ET BATEAUX)
+================================================================================
+
+6.1 StatsSystem/
+----------------
+Système de stats pour les personnages:
+
+6.1.1 StatsManager.cs
+---------------------
+Classe statique pour gérer les niveaux des personnages.
+- GetLevels(Character): Retourne les niveaux d'un personnage
+- Utilise StatsUtils pour charger les données
+- Cache les niveaux dans un dictionnaire
+
+6.1.2 StatsUtils.cs
+-------------------
+Utilitaires pour charger et accéder aux stats.
+- GetStats(Character): Charge le StatsSO d'un personnage depuis Resources
+- Charge depuis "StatsSO/{CharacterName}"
+
+6.1.3 StatsSO.cs (ScriptableObject)
+------------------------------------
+Contient les données de stats d'un personnage.
+- portrait: Sprite du portrait
+- specialAbilityDescription: Description de la capacité spéciale
+- stats: Liste de Stat (nom, valeur de base, etc.)
+
+6.1.4 Levels.cs
+---------------
+Représente les niveaux actuels d'un personnage.
+- Dictionnaire de Stats → niveau
+
+6.1.5 UnlockedCharacters.cs
+----------------------------
+Gère les personnages débloqués.
+- unlockedCharacters: Liste de Character débloqués
+
+6.1.6 ____TestingStats.cs
+--------------------------
+Script de test pour débloquer des personnages (à supprimer en production).
+
+6.1.7 UI/
+---------
+- StatsUI.cs: Affiche les stats d'un personnage
+- StatsCharacterUI.cs: Affiche le portrait, nom, description
+- StatsRadarChartUI.cs: Graphique radar des stats
+- StatsGeneralUI.cs: UI générale avec navigation entre personnages
+- SkillLevelUI.cs: Affiche le niveau d'une compétence avec icônes
+- CrewXPItemUI.cs: Affiche l'XP d'un équipage
+
+6.2 StatsSystemBoat/
+--------------------
+Système de stats pour les bateaux:
+
+6.2.1 BoatStatsManager.cs
+--------------------------
+Classe statique pour gérer les niveaux des stats du bateau.
+- GetLevel(BoatStatType): Retourne le niveau d'une stat
+- SetLevel(BoatStatType, int): Définit le niveau
+- Sauvegarde/chargement depuis JSON
+
+6.2.2 BoatStatsSO.cs
+---------------------
+Contient les définitions des stats de bateau.
+- BoatStatType enum: Hull, FloodControl, Artillery, Maneuvering, FireControl, Cargo
+- BoatStatsUtils: Classe statique avec utilitaires
+  * GetMaxLevel(BoatStatType): Niveau maximum
+  * GetName(BoatStatType, int level): Nom de la stat au niveau donné
+- Charge depuis "StatsSO/BoatStats"
+
+6.2.3 BoatSkillLevelUI.cs
+-------------------------
+Affiche le niveau d'une compétence de bateau avec icônes.
+- Utilise des icônes colorées/grisées selon le niveau
+- Refresh(): Met à jour l'affichage
+
+================================================================================
+7. SYSTÈME UI
+================================================================================
+
+7.1 Journal/
+------------
+Système de journal avec plusieurs pages:
+
+7.1.1 JournalManager.cs
+-----------------------
+Gère la navigation entre les pages du journal.
+- Pages: Boat, Officers (dynamiques), Inventory, History
+- Crée dynamiquement des pages d'officiers pour chaque personnage débloqué
+- Navigation avec boutons Next/Previous
+- Gère l'activation/désactivation des panels
+- Intègre avec BoatPageManager, InventoryPageManager, HistoryPageManager
+
+7.1.2 BoatPageManager.cs
+------------------------
+Affiche les informations du bateau.
+- Nom et icône du bateau
+- Rafraîchit les BoatSkillLevelUI des stats
+
+7.1.3 InventoryPageManager.cs
+------------------------------
+Affiche l'inventaire dans le journal.
+- Gold: Affiche l'argent
+- Resources: Affiche planches, boulets, sceaux
+- Inventory Items: Affiche les autres items
+- Utilise des prefabs pour chaque type d'élément
+
+7.1.4 HistoryPageManager.cs
+---------------------------
+Affiche l'historique de l'histoire.
+- Scène actuelle
+- Choix faits dans la narration
+- Résultats de batailles (victoires/défaites)
+- Charge depuis NarrationManager ou Resources
+
+7.1.5 OfficerPageUI.cs
+----------------------
+Affiche les informations d'un officier spécifique.
+- Configure StatsCharacterUI, StatsRadarChartUI, SkillLevelUI
+
+7.1.6 CombatRewardsUI.cs / CombatRewardsJournalPage.cs
+-------------------------------------------------------
+Affiche les récompenses de combat dans le journal.
+
+7.1.7 RewardItemView.cs
+-----------------------
+Affiche un item de récompense.
+
+7.1.8 NarrationEvent.cs
+-----------------------
+Structure de données pour un événement de narration.
+
+7.1.9 CombatResult.cs
+---------------------
+Structure de données pour un résultat de combat.
+
+7.2 Select Crews Menu/
+-----------------------
+Menu de sélection des équipages:
+
+7.2.1 CrewSelectionUI.cs
+------------------------
+UI principale pour la sélection.
+
+7.2.2 CrewManagerSelection.cs
+------------------------------
+Gère la sélection des équipages dans le menu.
+
+7.2.3 CrewSlotUI.cs
+-------------------
+Affiche un slot d'équipage.
+
+7.2.4 CharacterScrollView.cs
+-----------------------------
+Vue défilante des personnages.
+
+7.2.5 CharacterScrollItem.cs
+-----------------------------
+Item dans la liste défilante.
+
+7.2.6 CrewSpawner.cs
+--------------------
+Fait apparaître les équipages dans la scène.
+
+7.2.7 CrewPositionSpawn.cs
+---------------------------
+Définit les positions de spawn des équipages.
+
+7.3 Main Menu/
+--------------
+7.3.1 MainUI.cs / MainUIManager.cs
+-----------------------------------
+Gère le menu principal.
+
+7.3.2 ChapterCarousel.cs
+------------------------
+Carrousel pour sélectionner un chapitre.
+
+7.3.3 ChapterItem.cs
+---------------------
+Item représentant un chapitre.
+
+7.3.4 BetaDisclaimer.cs
+-----------------------
+Affiche un avertissement beta.
+
+7.3.5 BetaVersionBadge.cs
+-------------------------
+Badge de version beta.
+
+7.4 Pause Menu/
+---------------
+7.4.1 PauseMenu.cs
+------------------
+Gère le menu pause.
+- IsPaused: État de pause
+- Méthodes Show()/Hide()
+
+7.4.2 PauseMenuUI.cs
+--------------------
+UI du menu pause.
+
+7.4.3 PauseMenuOptionsUI.cs
+---------------------------
+Options dans le menu pause.
+
+7.4.4 ConfirmationUI.cs
+-----------------------
+UI de confirmation pour les actions.
+
+7.5 Shop/
+----------
+7.5.1 Shop.cs
+------------
+Gère le magasin principal.
+
+7.5.2 ShopSO.cs (ScriptableObject)
+-----------------------------------
+Définit les données du magasin.
+
+7.5.3 ShopGeneralUI.cs
+----------------------
+UI générale du magasin.
+
+7.5.4 ShopMainButtonsUI.cs
+--------------------------
+Boutons principaux du magasin.
+
+7.5.5 ShopMoneyUI.cs
+--------------------
+Affiche l'argent dans le magasin.
+
+7.5.6 ShopUpgradeUI.cs / ShopUpgradeBoxUI.cs
+--------------------------------------------
+Affiche les améliorations disponibles.
+
+7.5.7 ShopTextUI.cs
+--------------------
+Affiche les textes du magasin.
+
+7.5.8 Money.cs
+--------------
+Classe statique pour gérer l'argent.
+- GetMoney(): Retourne l'argent actuel
+- AddMoney(int): Ajoute de l'argent
+- TryRemoveMoney(int): Retire de l'argent (retourne false si insuffisant)
+- OnMoneyChanged: Événement (nouveau montant, changement)
+- OnTransactionFailed: Événement si transaction échoue
+
+7.6 Autres UI/
+---------------
+7.6.1 PlayerUI.cs
+-----------------
+UI principale du joueur pendant le jeu.
+
+7.6.2 WaterSliderUI.cs
+----------------------
+Affiche le niveau d'eau (inondation).
+
+7.6.3 StormTimerUI.cs
+---------------------
+Affiche le timer de la tempête.
+
+7.6.4 ResourceMissingUI.cs
+--------------------------
+Affiche quand une ressource manque.
+
+7.6.5 FloatingCombatText.cs
+----------------------------
+Texte flottant pour les dégâts/actions.
+
+7.6.6 CharacterResourceUI.cs
+----------------------------
+Affiche les ressources d'un personnage.
+
+7.6.7 TaskProgressUI.cs
+-----------------------
+Affiche la progression d'une tâche.
+
+7.6.8 EndGameUI.cs
+------------------
+UI de fin de jeu.
+
+7.6.9 CreditsScroller.cs
+------------------------
+Défilement des crédits.
+
+7.6.10 LoadSceneOnClick.cs
+--------------------------
+Charge une scène au clic.
+
+7.6.11 LoadNarrationSceneOnClick.cs
+-----------------------------------
+Charge la scène de narration au clic.
+
+7.6.12 QuitGameOnClick.cs
+--------------------------
+Quitte le jeu au clic.
+
+7.6.13 LanguageSwitcher.cs
+---------------------------
+Change la langue du jeu.
+
+7.6.14 SwitchCanvas.cs
+-----------------------
+Change de canvas.
+
+7.6.15 FadeImage.cs
+-------------------
+Effet de fondu.
+
+7.6.16 ButtonFeedback.cs
+------------------------
+Feedback visuel sur les boutons.
+
+7.6.17 ButtonHover.cs
+---------------------
+Effet au survol des boutons.
+
+7.6.18 TweenScaleBump.cs
+------------------------
+Animation de bump (agrandissement).
+
+7.6.19 TweenDirectionalTransition.cs
+------------------------------------
+Transition directionnelle avec tween.
+
+7.6.20 PulseUI.cs
+-----------------
+Effet de pulsation.
+
+7.6.21 SliderDrag.cs
+--------------------
+Permet de faire glisser un slider.
+
+7.6.22 HoverButtonMenu.cs
+-------------------------
+Menu qui apparaît au survol.
+
+7.6.23 CrewKeybindingRowUI.cs
+-----------------------------
+Affiche une ligne de raccourcis clavier.
+
+7.6.24 Billboard.cs
+--------------------
+Fait face à la caméra (billboard effect).
+
+================================================================================
+8. SYSTÈME AUDIO
+================================================================================
+
+8.1 Music.cs
+------------
+ScriptableObject pour une musique.
+- audioClip: Clip audio
+- volume: Volume
+
+8.2 MusicManager.cs
+--------------------
+Gère la musique de fond.
+- Play(Music): Joue une musique
+- Stop(): Arrête la musique
+
+8.3 SFX.cs
+----------
+ScriptableObject pour un effet sonore.
+
+8.4 SFXManager.cs
+-----------------
+Gère les effets sonores.
+- Play(SFX): Joue un effet sonore
+
+8.5 SoundMixerManager.cs
+------------------------
+Gère le mixeur audio Unity.
+
+================================================================================
+9. SYSTÈME DE SHOP
+================================================================================
+
+Voir section 7.5 pour les scripts UI du shop.
+
+Le shop utilise:
+- ShopSO: Données du magasin (items, prix, etc.)
+- Money: Système d'argent global
+- InventoryManager: Pour ajouter les items achetés
+
+================================================================================
+10. SYSTÈME DE STORM/TEMPÊTE
+================================================================================
+
+10.1 BattleStormTimerManager.cs
+--------------------------------
+Gère le timer de la bataille/tempête.
+- Décompte le temps restant
+- Déclenche des événements à la fin
+
+10.2 BoatShake.cs
+-----------------
+Fait trembler le bateau pendant la tempête.
+
+10.3 BoatMesh.cs
+----------------
+Gère le mesh du bateau (déformation, etc.).
+
+10.4 ThunderLighting.cs
+-----------------------
+Gère les éclairs pendant la tempête.
+
+10.5 StormAnimator.cs
+---------------------
+Animateur pour les effets de tempête.
+
+================================================================================
+11. SYSTÈME DE TUTORIAL
+================================================================================
+
+11.1 TutorialManager.cs
+-----------------------
+Gère le système de tutoriel.
+- Étapes du tutoriel
+- Triggers pour passer à l'étape suivante
+- Aide contextuelle
+
+11.2 StepTriggers.cs
+--------------------
+Déclencheurs pour les étapes du tutoriel.
+
+11.3 TutorialRudderShotHelper.cs
+---------------------------------
+Aide pour le tutoriel du gouvernail/tir.
+
+11.4 TutorialPumpStepHelper.cs
+-------------------------------
+Aide pour le tutoriel de la pompe.
+
+11.5 TutorialIncidentHelper.cs
+------------------------------
+Aide pour les incidents du tutoriel.
+
+11.6 HighlightTarget.cs
+-----------------------
+Met en surbrillance une cible pour le tutoriel.
+
+================================================================================
+12. UTILITAIRES ET HELPERS
+================================================================================
+
+12.1 Scene/
+------------
+12.1.1 SceneLoader.cs
+---------------------
+Chargeur de scènes.
+- Enum Scene: Liste des scènes disponibles
+- Load(Scene): Charge une scène (avec ou sans loading scene)
+- Utilise LoaderCallback pour les scènes de chargement
+
+12.1.2 LoaderCallback.cs
+------------------------
+Callback pour les scènes de chargement.
+
+12.2 BarrelPlacement/
+---------------------
+Système de placement de tonneaux:
+
+12.2.1 BarrelPlacementManager.cs
+---------------------------------
+Gère le placement des tonneaux avant la bataille.
+- Singleton avec Instance
+- Drag & drop des tonneaux
+- Vérifie que tous les tonneaux requis sont placés
+- Sauvegarde la configuration
+- Charge la scène de bataille après confirmation
+
+12.2.2 BarrelDraggable.cs
+--------------------------
+Permet de faire glisser un tonneau.
+
+12.2.3 BarrelPlacementSlot.cs
+------------------------------
+Emplacement où un tonneau peut être placé.
+
+12.2.4 BarrelPlacementUI.cs
+---------------------------
+UI pour le placement des tonneaux.
+
+12.2.5 BarrelPlacementConfirmationDataUI.cs
+--------------------------------------------
+Affiche les données de confirmation.
+
+12.2.6 BarrelPlacementData.cs
+------------------------------
+Structure de données pour sauvegarder les tonneaux placés.
+
+12.2.7 BarrelSlotData.cs
+-------------------------
+Données d'un slot de tonneau.
+
+12.2.8 BarrelPrefabs.cs
+-----------------------
+Contient les prefabs de tonneaux.
+
+12.2.9 BarrelGenerator.cs
+-------------------------
+Génère des tonneaux.
+
+12.2.10 BarrelSpawner.cs
+------------------------
+Fait apparaître des tonneaux.
+
+12.2.11 BarrelPlacementUtils.cs
+-------------------------------
+Utilitaires pour le placement.
+
+12.3 Inputs/
+------------
+Interfaces pour les interactions:
+
+12.3.1 IInputInterraction.cs
+-----------------------------
+Interface pour les interactions.
+
+12.3.2 IInputMouseLeftClick.cs
+------------------------------
+Interface pour clic gauche.
+
+12.3.3 IInputMouseRightClick.cs
+-------------------------------
+Interface pour clic droit.
+
+12.3.4 IMouseOver.cs
+--------------------
+Interface pour survol de souris.
+
+12.4 Keybinds/
+---------------
+12.4.1 CrewKeybindings.cs
+-------------------------
+Gère les raccourcis clavier pour les équipages.
+- ScriptableObject avec mapping touche → index d'équipage
+- GetKeyForCrewIndex(int): Retourne la touche pour un équipage
+
+12.5 VFX/
+----------
+12.5.1 VFXImpact.cs
+--------------------
+Effets visuels d'impact.
+
+12.6 Attributes/
+-----------------
+12.6.1 DynamicMinMaxSlider.cs
+------------------------------
+Attribut pour un slider avec min/max dynamiques.
+
+12.7 Debug/
+------------
+12.7.1 DebugDamageInput.cs
+--------------------------
+Input de debug pour infliger des dégâts.
+
+12.8 Tests/
+------------
+12.8.1 FreeCamera.cs
+--------------------
+Caméra libre pour les tests.
+
+================================================================================
+13. ÉDITEUR (EDITOR SCRIPTS)
+================================================================================
+
+13.1 Editor/Attributes/
+-----------------------
+13.1.1 DynamicMinMaxSliderDrawer.cs
+-----------------------------------
+Drawer personnalisé pour DynamicMinMaxSlider.
+
+13.2 Editor/IconsHierarchyEnhancing/
+------------------------------------
+13.2.1 HierarchyIconDisplay.cs
+-------------------------------
+Affiche des icônes dans la hiérarchie Unity.
+
+13.2.2 UnityEditorBackgroundColor.cs
+------------------------------------
+Change la couleur de fond de l'éditeur.
+
+13.3 Editor/Managers/
+---------------------
+13.3.1 EnemyCrewsManagerEditor.cs
+---------------------------------
+Éditeur personnalisé pour EnemyCrewsManager.
+
+13.4 Editor/Toolbar/
+--------------------
+13.4.1 ToolbarScenePlayer.cs
+----------------------------
+Bouton dans la toolbar pour jouer une scène.
+
+================================================================================
+NOTES IMPORTANTES
+================================================================================
+
+1. SINGLETONS:
+   - ResourceManager.Instance
+   - InventoryManager.Instance
+   - BarrelPlacementManager.Instance
+   - EnemyCrewsManager.Instance
+
+2. PERSISTANCE:
+   - InventoryManager: inventory.json
+   - ResourceManager: player_resources.json
+   - BoatStatsManager: boat_stats.json (probablement)
+
+3. RESSOURCES:
+   - Stats des personnages: Resources/StatsSO/{CharacterName}
+   - Stats du bateau: Resources/StatsSO/BoatStats
+   - Ressources: Resources/ResourcesSO
+
+4. NAMESPACES:
+   - Narration: Système de narration
+   - CrewManagement: Journal et UI d'équipage
+   - Fight: Combat et équipages ennemis
+   - ResourcePlacement: Placement de tonneaux
+
+5. ARCHITECTURE:
+   - BaseManager<T> → SystemManager → SystemGameManager
+   - BaseManager<T> → NarrationManager
+   - Tous les managers sont initialisés via SystemGameManager.Initialize()
+
+================================================================================
+FIN DE LA DOCUMENTATION
+================================================================================
+
