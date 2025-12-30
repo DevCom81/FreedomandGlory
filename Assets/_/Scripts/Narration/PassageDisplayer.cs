@@ -55,7 +55,7 @@ namespace Narration
                 Choices.Add(_newChoicePrefab);
                 Choice _newChoice = _newChoicePrefab.GetComponent<Choice>();
                 _newChoice.Description.text = choice.Key;
-                _newChoice.Button.onClick.AddListener(() => NarrationManager.ReadPassage(choice.Value));
+                _newChoice.Button.onClick.AddListener(() => StartCoroutine(SelectChoiceDelay(choice.Value)));
             }
         }
         public void SetBackground(string backgroundName)
@@ -226,6 +226,12 @@ namespace Narration
                 targetAlpha,
                 highlightDuration
             );
+        }
+        private IEnumerator SelectChoiceDelay(string passageId)
+        {
+            yield return new WaitForSeconds(0.15f);
+
+            NarrationManager.ReadPassage(passageId);
         }
     }
 }
