@@ -8,7 +8,7 @@ namespace Fight
     {
         [field: SerializeField] public GameObject WinGamePanel { get; private set; }
         [field: SerializeField] public GameObject LoseGamePanel { get; private set; }
-        [field: SerializeField] public Button ContinueButton { get; private set; }
+        [field: SerializeField] public Button[] ContinueButton { get; private set; }
         [SerializeField] private Inventory playerInventory;
 
         [Header("Victory Rewards")]
@@ -54,7 +54,10 @@ namespace Fight
 
             if (ContinueButton != null)
             {
-                ContinueButton.onClick.AddListener(OnContinueClicked);
+                foreach (var button in ContinueButton)
+                {
+                    button.onClick.AddListener(OnContinueClicked);
+                }
             }
 
             _resourceManager = ResourceManager.Instance;
@@ -201,7 +204,10 @@ namespace Fight
 
             if (ContinueButton != null)
             {
-                ContinueButton.onClick.RemoveListener(OnContinueClicked);
+                foreach (var button in ContinueButton)
+                {
+                    button.onClick.RemoveListener(OnContinueClicked);
+                }
             }
         }
 
