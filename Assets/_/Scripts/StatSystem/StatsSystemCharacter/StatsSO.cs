@@ -24,6 +24,7 @@ public class StatsSO : ScriptableObject
     public string displayName;
     [TextArea(3, 10)]
     public string specialAbilityDescription;
+    public int moral;
 
     [Header("Prefab")]
     public GameObject prefab;
