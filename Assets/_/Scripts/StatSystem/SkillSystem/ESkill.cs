@@ -1,5 +1,6 @@
 public enum ESkill
 {
+    None,
     Excited,
     Twin,
     Bard,
