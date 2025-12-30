@@ -51,7 +51,7 @@ public class OfficerPageUI : MonoBehaviour
         // Configurer l'UI du personnage
         if (characterUI != null)
         {
-            characterUI.Setup(stats.portrait, character.ToString(), stats.specialAbilityDescription);
+            characterUI.Setup(stats.portrait, character.ToString(), stats.specialAbilityDescription, stats.moral);
         }
 
         // Configurer le graphique radar

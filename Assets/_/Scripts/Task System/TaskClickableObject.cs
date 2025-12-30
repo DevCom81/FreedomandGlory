@@ -1,95 +1,81 @@
 using System;
-using UnityEngine;
-using Fight;
 using System.Collections.Generic;
+using Fight;
+using UnityEngine;
+using static Codice.CM.Common.CmCallContext;
 
 public class TaskClickableObject : MonoBehaviour
 {
     public event Action OnTaskEnd;
-    [field : SerializeField] public Transform targetPosition { get; private set; }
+    public event Action ObjectDisabled;
 
-    [field : SerializeField] public ObjectAction action { get; private set; }
+    [field: SerializeField] public Transform targetPosition { get; private set; }
+    [field: SerializeField] public ObjectAction action { get; private set; }
+    [field: SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
+    [field: SerializeField] public bool forceRotate { get; private set; }
+    [field: SerializeField] public List<Stats> relevantStats { get; private set; } = new List<Stats>();
+    [field: SerializeField] public bool continuousTask { get; private set; }
 
-    [field : SerializeField] public List<Stats> relevantStats { get; private set; } = new List<Stats>();
-
-    [field : SerializeField] public bool forceRotate { get; private set; } = false;
-
-    [field : SerializeField] public ResourceType resourceNeeded { get; private set; } = ResourceType.None;
-
-    [field: SerializeField] public bool nonBlockingTask { get; private set; } = false;
-
-    [Header("Team Affiliation")]
-    [Tooltip("Indique si cette tâche/objet cliquable appartient au joueur ou à l'ennemi.")]
-    [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
-    
-    public BoatSide TeamAffiliation => teamAffiliation;
+    [Header("Team")]
+    [field: SerializeField] public BoatSide teamAffiliation { get; private set; } = BoatSide.Player;
 
     [Header("Hover")]
     [SerializeField] private GameObject hoverSphere;
-    [SerializeField] private float hoverSphereScale = 1.2f;
-    [SerializeField] private Vector3 hoverSphereOffset = new Vector3(0f, 0.5f, 0f);
-    [SerializeField] private float taskTime;
 
-    private float timer = 0f;
-    private float speed = 1f;
-    public event Action ObjectDisabled;
-    public bool isOccupied { get; private set; } = false;
+    [Header("Task Timing")]
+    [SerializeField] private float taskTime = 1f;
 
     [Header("Free the way")]
     [SerializeField] private float freeRadius = 1.5f;
     [SerializeField] private float moveDistance = 2f;
     [SerializeField] private float randomRadius = 0.5f;
-    private AIController lastAIController = null;
+
+    private float timer;
+    private float speed = 1f;
+    public bool isOccupied { get; private set; }
+
+    private AIController currentAI;
+    private TutorialManager tutorialManager;
 
     void Awake()
     {
-        EnsureHoverSphere();
         SetHover(false);
-        // Garder: targetPosition peut être non assigné ou détruit
-        if (targetPosition != null && targetPosition.gameObject != null)
+
+        if (targetPosition)
             targetPosition.gameObject.SetActive(false);
+    }
+
+    void Start()
+    {
+        tutorialManager = FindAnyObjectByType<TutorialManager>();
+    }
+
+    void Update()
+    {
+        if (!isOccupied || continuousTask)
+            return;
+
+        timer += Time.deltaTime * speed;
+        if (timer >= taskTime)
+            EndTask();
     }
 
     void OnDisable()
     {
         SetHover(false);
         ObjectDisabled?.Invoke();
-        // Libérer l'abonnement pour éviter des callbacks sur objet désactivé
-        FreeLastAI();
-    }
-
-    private void Update()
-    {
-        if (isOccupied && !nonBlockingTask)
-        {
-            timer += Time.deltaTime * speed;
-            if (timer >= taskTime)
-            {
-                EndTask();
-            }
-        }
+        ReleaseAI();
     }
 
     public void OnClick()
     {
-        TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
-        if (tutorialManager != null && tutorialManager.TutorialActive)
-        {
-            tutorialManager.HideInstructionTextTemporarily();
+        if (isOccupied)
+            return;
 
-            // Convert this object's action into the tutorial "actionName"
-            string actionName = GetTutorialActionName(action);
+        if (IsBlockedByTutorial())
+            return;
 
-            // If this click is not allowed for the current step, react + BLOCK the order
-            if (string.IsNullOrEmpty(actionName) || tutorialManager.ShouldBlockAction(actionName))
-            {
-                tutorialManager.ReactNotFollowingInstructions(actionName);
-                return; // ✅ important: prevents softlock by preventing wrong orders
-            }
-        }
-
-        // Send order to AI Manager
-        MoveLastAIAWay();
+        MoveAIAwayIfNeeded();
         SelectionAIManager.Instance.SendOrder(this);
     }
 
@@ -103,93 +89,85 @@ public class TaskClickableObject : MonoBehaviour
         SetHover(false);
     }
 
-    public void BeginTask(float speed = 1f)
+    public void BeginTask(AIController ai, float speed = 1f)
     {
         timer = 0f;
         this.speed = speed;
         isOccupied = true;
+        currentAI = ai;
+        currentAI.OnMoveToPosition += OnAIMoved;
     }
 
     public void EndTask()
     {
         timer = 0f;
         isOccupied = false;
+
+        ExecuteAction();
+
         OnTaskEnd?.Invoke();
     }
 
-    // Sets the hover sphere active state
+    private void OnAIMoved(Vector3 newPosition)
+    {
+        if (!currentAI)
+            return;
+
+        if (!targetPosition)
+        {
+            ReleaseAI();
+            return;
+        }
+
+        float distance = Vector3.Distance(newPosition, targetPosition.position);
+        if (distance > freeRadius)
+            ReleaseAI();
+    }
+
+    private void MoveAIAwayIfNeeded()
+    {
+        if (!currentAI || !targetPosition)
+        {
+            ReleaseAI();
+            return;
+        }
+
+        Vector3 dir = (targetPosition.position - transform.position).normalized;
+        Vector3 baseTarget = currentAI.transform.position + dir * moveDistance;
+        Vector3 randomOffset = UnityEngine.Random.insideUnitSphere * randomRadius;
+
+        currentAI.MoveTo(baseTarget + randomOffset);
+    }
+
+    private void ReleaseAI()
+    {
+        if (currentAI)
+            currentAI.OnMoveToPosition -= OnAIMoved;
+
+        currentAI = null;
+    }
+
+    private bool IsBlockedByTutorial()
+    {
+        if (!tutorialManager || !tutorialManager.TutorialActive)
+            return false;
+
+        tutorialManager.HideInstructionTextTemporarily();
+
+        string actionName = GetTutorialActionName(action);
+        if (string.IsNullOrEmpty(actionName) || tutorialManager.ShouldBlockAction(actionName))
+        {
+            tutorialManager.ReactNotFollowingInstructions(actionName);
+            return true;
+        }
+
+        return false;
+    }
+
     private void SetHover(bool active)
     {
-        if (hoverSphere) hoverSphere.SetActive(active);
-    }
-
-    public void SetLastAI(AIController controller)
-    {
-        if (lastAIController)
-            lastAIController.OnMoveToPosition -= CheckDistance;
-
-        lastAIController = controller;
-        controller.OnMoveToPosition += CheckDistance;
-    }
-
-    private void CheckDistance(Vector3 newPos)
-    {
-        // Gardes: lastAIController ou targetPosition peuvent etre detruits
-        if (!lastAIController) return;
-        if (!targetPosition) { FreeLastAI(); return; }
-
-        float d = Vector3.Distance(newPos, targetPosition.position);
-        if (d > freeRadius)
-        {
-            FreeLastAI();
-        }
-    }
-
-    private void FreeLastAI()
-    {
-        if (lastAIController)
-            lastAIController.OnMoveToPosition -= CheckDistance;
-
-        lastAIController = null;
-    }
-
-    private void MoveLastAIAWay()
-    {
-        if (!lastAIController) return;
-        if (!targetPosition) { FreeLastAI(); return; }
-
-        Vector3 direction = (targetPosition.position - transform.position).normalized;
-        Vector3 newTarget = lastAIController.transform.position + direction * moveDistance;
-        Vector3 newRandomPosition = newTarget + UnityEngine.Random.insideUnitSphere * randomRadius;
-
-        lastAIController.MoveTo(newRandomPosition);
-    }
-
-    // Ensures the hover sphere exists
-    private void EnsureHoverSphere()
-    {
-        if (!hoverSphere)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = "HoverSphere";
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = hoverSphereOffset;
-            go.transform.localScale = Vector3.one * hoverSphereScale;
-
-            var col = go.GetComponent<Collider>();
-            if (col != null) col.enabled = false;
-            go.layer = LayerMask.NameToLayer("Ignore Raycast");
-
-            var renderer = go.GetComponent<Renderer>();
-            if (renderer)
-            {
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-            }
-
-            hoverSphere = go;
-            hoverSphere.SetActive(false);
-        }
+        if (hoverSphere)
+            hoverSphere.SetActive(active);
     }
 
     private string GetTutorialActionName(ObjectAction a)
@@ -207,9 +185,52 @@ public class TaskClickableObject : MonoBehaviour
             default: return null;
         }
     }
+
+    private void ExecuteAction()
+    {
+        if (!currentAI)
+            return;
+
+        var inventory = currentAI.inventory;
+
+        switch (action)
+        {
+            case ObjectAction.PickCannonball:
+                inventory.Acquire(ResourceType.Cannonball);
+                StepTriggers.Instance?.OnCannonballPicked();
+                break;
+
+            case ObjectAction.LoadCannon:
+                if (inventory.Use(ResourceType.Cannonball))
+                    GetComponent<Cannon>()?.Fire();
+                break;
+
+            case ObjectAction.PickPlank:
+                inventory.Acquire(ResourceType.Plank);
+                StepTriggers.Instance?.OnPlankPicked();
+                break;
+
+            case ObjectAction.RepairShip:
+                if (inventory.Use(ResourceType.Plank))
+                    GetComponent<Leak>()?.Repair();
+                break;
+
+            case ObjectAction.ExtinguishFire:
+                if (inventory.Use(ResourceType.WaterBucket))
+                    GetComponent<Fire>()?.ExtinguishOneTier();
+                break;
+
+            case ObjectAction.PickWater:
+                inventory.Acquire(ResourceType.WaterBucket);
+                StepTriggers.Instance?.OnWaterBucketPicked();
+                break;
+
+            case ObjectAction.PumpWater:
+                break;
+        }
+    }
 }
 
-// Enum defining possible actions on clickable objects
 public enum ObjectAction
 {
     None,

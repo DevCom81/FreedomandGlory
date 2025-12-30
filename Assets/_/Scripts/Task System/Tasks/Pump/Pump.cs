@@ -11,68 +11,75 @@ public class Pump : MonoBehaviour
     [SerializeField] private GameObject useIcon;
 
     [Header("Pump Values")]
-    [SerializeField] private float pumpedAmount = 15f;
-
-    [SerializeField] private float pumpTickSeconds = 0.25f;
-
-    [field: SerializeField] public float minPumpRestart { get; private set; } = 10f;
+    [SerializeField] private float pumpedAmountPerSecond = 15f;
+    [SerializeField] private float bucketTickSeconds = 0.25f;
     [field: SerializeField] public int waterBucketsReward { get; private set; } = 1;
 
     public BoatSide Side => side;
-    public float PumpedAmount => pumpedAmount;
 
     private TaskClickableObject _task;
-    private float _accumulated;
+    private float _bucketTimer;
+    private bool activate = false;
 
     private void Awake()
     {
         _task = GetComponent<TaskClickableObject>();
-        if (pumpTickSeconds <= 0f) pumpTickSeconds = 0.1f;
+        SetUseIcon(false);
     }
 
     private void Update()
     {
-        if (BoatStateManager.Instance == null) return;
+        if (!activate && _task.isOccupied)
+            Activate();
 
-        bool occupied = _task.isOccupied;
+        if (activate && !_task.isOccupied)
+            Deactivate();
 
-        if (useIcon) useIcon.SetActive(occupied);
-
-        if (!occupied)
-        {
-            _accumulated = 0f;
-            return;
-        }
-
-        if (BoatStateManager.Instance.GetBoat(side).waterAmount <= minPumpRestart)
+        if (!activate)
             return;
 
-        _accumulated += Time.deltaTime;
+        PumpWater();
+        HandleBucketReward();
+    }
 
-        while (_accumulated >= pumpTickSeconds)
+    private void PumpWater()
+    {
+        BoatStateManager.Instance.PumpWater(side, pumpedAmountPerSecond * Time.deltaTime);
+    }
+
+    private void HandleBucketReward()
+    {
+        _bucketTimer += Time.deltaTime;
+        int bucketsToAdd = Mathf.FloorToInt(_bucketTimer / bucketTickSeconds);
+
+        if (bucketsToAdd > 0)
         {
-            _accumulated -= pumpTickSeconds;
-
-            float removed = BoatStateManager.Instance.PumpWater(side, pumpedAmount);
-            if (removed <= 0f)
-                break;
-
-            ResourceManager.Instance.AddResource(ResourceType.WaterBucket, waterBucketsReward, side);
-
-            if (side == BoatSide.Player && StepTriggers.Instance != null)
-            {
-                TutorialManager tm = FindAnyObjectByType<TutorialManager>();
-                if (tm != null && tm.TutorialActive && !tm.ShouldBlockAction("PumpWater"))
-                {
-                    StepTriggers.Instance.OnPumpUsed();
-                }
-            }
+            _bucketTimer -= bucketsToAdd * bucketTickSeconds;
+            ResourceManager.Instance.AddResource(ResourceType.WaterBucket, bucketsToAdd * waterBucketsReward, side);
         }
+    }
+
+    private void SetUseIcon(bool active)
+    {
+        if (useIcon) useIcon.SetActive(active);
+    }
+
+    private void Activate()
+    {
+        activate = true;
+        StepTriggers.Instance?.OnPumpUsed();
+        SetUseIcon(true);
+    }
+
+    private void Deactivate()
+    {
+        activate = false;
+        _bucketTimer = 0;
+        SetUseIcon(false);
     }
 
     private void OnDisable()
     {
-        _accumulated = 0f;
-        if (useIcon) useIcon.SetActive(false);
+        Deactivate();
     }
 }
