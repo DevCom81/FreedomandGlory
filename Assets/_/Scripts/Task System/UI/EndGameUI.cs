@@ -29,6 +29,10 @@ namespace Fight
         [SerializeField] private int minXP = 10;
         [SerializeField] private int maxXP = 35;
 
+        [Header("Morale Settings")]
+        [SerializeField] private int moraleGainOnVictory = 5;
+        [SerializeField] private int moraleLossOnDefeat = 3;
+
         private ResourceManager _resourceManager;
 
         private bool _gameEnded = false;
@@ -127,6 +131,8 @@ namespace Fight
                 LoseGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.DEFEAT;
+
+                ApplyCrewMorale(false);
             }
             else if (side == BoatSide.Enemy)
             {
@@ -135,6 +141,8 @@ namespace Fight
                 WinGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
+
+                ApplyCrewMorale(true);
             }
 
             GenerateVictoryTreasures();
@@ -366,5 +374,23 @@ namespace Fight
                 ui.Init(crewStats, statEntry.type, xpGained);
             }
         }
+
+        private void ApplyCrewMorale(bool isVictory)
+        {
+            int moraleDelta = isVictory ? moraleGainOnVictory : -moraleLossOnDefeat;
+
+            foreach (var crewStats in CrewManagerSelection.Instance.selectedCrew)
+            {
+                if (crewStats == null) continue;
+
+                StatsSO stats = StatsUtils.GetStats(crewStats.character);
+                if (stats == null) continue;
+
+                stats.moral += moraleDelta;
+
+                stats.moral = Mathf.Clamp(stats.moral, 0, 100);
+            }
+        }
+
     }
 }
