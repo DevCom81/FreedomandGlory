@@ -11,20 +11,20 @@ namespace Fight
         [field: SerializeField] public Button[] ContinueButton { get; private set; }
         [SerializeField] private Inventory playerInventory;
 
-        [Header("Victory Rewards")]
+        [Header("Rewards")]
         [SerializeField] private SO_TreasureDatabase treasureDatabase;
-        [SerializeField] private Transform treasureContent;
+        [SerializeField] private Transform[] treasureContent;
         [SerializeField] private GameObject treasureItemPrefab;
 
         [SerializeField] private int minTreasure = 3;
         [SerializeField] private int maxTreasure = 6;
 
-        [SerializeField] private TextMeshProUGUI plankRewardText;
-        [SerializeField] private TextMeshProUGUI cannonballRewardText;
-        [SerializeField] private TextMeshProUGUI goldRewardText;
+        [SerializeField] private TextMeshProUGUI[] plankRewardText;
+        [SerializeField] private TextMeshProUGUI[] cannonballRewardText;
+        [SerializeField] private TextMeshProUGUI[] goldRewardText;
 
         [Header("Crew XP Settings")]
-        [SerializeField] private Transform crewXPContent;
+        [SerializeField] private Transform[] crewXPContent;
         [SerializeField] private GameObject crewXPItemPrefab;
         [SerializeField] private int minXP = 10;
         [SerializeField] private int maxXP = 35;
@@ -34,6 +34,8 @@ namespace Fight
         private bool _gameEnded = false;
 
         [field: SerializeField] public SO_BattleResult BattleResult { get; private set; }
+
+        private float _rewardMultiplier = 1f;
 
         private void Start()
         {
@@ -120,21 +122,25 @@ namespace Fight
 
             if (side == BoatSide.Player)
             {
+                _rewardMultiplier = 0.5f;
+
                 LoseGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
             else if (side == BoatSide.Enemy)
             {
+                _rewardMultiplier = 1.0f;
+
                 WinGamePanel.SetActive(true);
                 Time.timeScale = 0.0f;
                 BattleResult.Result = EBattleResult.VICTORY;
-
-                GenerateVictoryTreasures();
-                GenerateVictoryResource();
-                GrantCrewExperience();
-                GenerateCrewXPUI();
             }
+
+            GenerateVictoryTreasures();
+            GenerateVictoryResource();
+            GrantCrewExperience();
+            GenerateCrewXPUI();
         }
 
         private void OnContinueClicked()
@@ -154,6 +160,7 @@ namespace Fight
             if (_gameEnded) return;
 
             _gameEnded = true;
+
             WinGamePanel.SetActive(true);
             Time.timeScale = 0.0f;
 
@@ -166,8 +173,6 @@ namespace Fight
             GenerateVictoryResource();
             GrantCrewExperience();
             GenerateCrewXPUI();
-
-            Debug.Log("[EndGameUI] Victoire ! Le joueur a survécu à la tempête.");
         }
 
         /// <summary>
@@ -178,6 +183,9 @@ namespace Fight
             if (_gameEnded) return;
 
             _gameEnded = true;
+
+            _rewardMultiplier = 0.5f;
+
             LoseGamePanel.SetActive(true);
             Time.timeScale = 0.0f;
 
@@ -186,7 +194,10 @@ namespace Fight
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
 
-            Debug.Log("[EndGameUI] Défaite ! Le bateau a été détruit pendant la tempête.");
+            GenerateVictoryTreasures();
+            GenerateVictoryResource();
+            GrantCrewExperience();
+            GenerateCrewXPUI();
         }
 
         private void OnDestroy()
@@ -211,19 +222,53 @@ namespace Fight
             }
         }
 
+        private Transform GetTargetContainer(Transform[] containers, bool isVictory)
+        {
+            if (containers == null || containers.Length == 0) return null;
+
+            if (containers.Length == 1) return containers[0];
+
+            int index = isVictory ? 0 : 1;
+            if (index < containers.Length) return containers[index];
+
+            for (int i = 0; i < containers.Length; i++)
+                if (containers[i] != null) return containers[i];
+
+            return null;
+        }
+
+        private bool IsVictoryResult()
+        {
+            if (BattleResult != null)
+                return BattleResult.Result == EBattleResult.VICTORY;
+
+            return WinGamePanel != null && WinGamePanel.activeSelf;
+        }
+
         private void GenerateVictoryTreasures()
         {
-            foreach (Transform child in treasureContent)
-                Destroy(child.gameObject);
+            if (treasureContent == null || treasureContent.Length == 0) return;
+
+            foreach (var container in treasureContent)
+            {
+                if (container == null) continue;
+                foreach (Transform child in container)
+                    Destroy(child.gameObject);
+            }
+
+            bool isVictory = IsVictoryResult();
+            Transform targetContainer = GetTargetContainer(treasureContent, isVictory);
+            if (targetContainer == null) return;
 
             int count = Random.Range(minTreasure, maxTreasure + 1);
+            count = Mathf.Max(0, Mathf.FloorToInt(count * _rewardMultiplier));
 
             for (int i = 0; i < count; i++)
             {
                 SO_Treasure treasure = treasureDatabase.GetRandomTreasure();
                 if (treasure == null) continue;
 
-                GameObject go = Instantiate(treasureItemPrefab, treasureContent);
+                GameObject go = Instantiate(treasureItemPrefab, targetContainer);
                 TreasureItemUI ui = go.GetComponent<TreasureItemUI>();
                 ui.Init(treasure);
 
@@ -235,23 +280,43 @@ namespace Fight
         {
             int planksAmount = Random.Range(10, 20);
             int cannonballsAmount = Random.Range(10, 20);
+            int moneyAmount = Random.Range(50, 100);
+
+            planksAmount = Mathf.FloorToInt(planksAmount * _rewardMultiplier);
+            cannonballsAmount = Mathf.FloorToInt(cannonballsAmount * _rewardMultiplier);
+            moneyAmount = Mathf.FloorToInt(moneyAmount * _rewardMultiplier);
 
             _resourceManager.AddResource(ResourceType.Plank, planksAmount);
             _resourceManager.AddResource(ResourceType.Cannonball, cannonballsAmount);
 
-            int moneyAmount = Random.Range(50, 100);
             Money.AddMoney(moneyAmount);
 
             if (plankRewardText != null)
-                plankRewardText.text = planksAmount.ToString();
+            {
+                for (int i = 0; i < plankRewardText.Length; i++)
+                {
+                    if (plankRewardText[i] != null)
+                        plankRewardText[i].text = planksAmount.ToString();
+                }
+            }
 
             if (cannonballRewardText != null)
-                cannonballRewardText.text = cannonballsAmount.ToString();
+            {
+                for (int i = 0; i < cannonballRewardText.Length; i++)
+                {
+                    if (cannonballRewardText[i] != null)
+                        cannonballRewardText[i].text = cannonballsAmount.ToString();
+                }
+            }
 
             if (goldRewardText != null)
-                goldRewardText.text = moneyAmount.ToString();
-
-            Debug.Log($"Récompenses : +{planksAmount} planches, +{cannonballsAmount} boulets, +{moneyAmount} or.");
+            {
+                for (int i = 0; i < goldRewardText.Length; i++)
+                {
+                    if (goldRewardText[i] != null)
+                        goldRewardText[i].text = moneyAmount.ToString();
+                }
+            }
         }
 
         private void GrantCrewExperience()
@@ -265,6 +330,7 @@ namespace Fight
                 foreach (var entry in crewStats.statEntries)
                 {
                     int xp = Random.Range(minXP, maxXP + 1);
+                    xp = Mathf.FloorToInt(xp * _rewardMultiplier);
                     levels.AddExperience(entry.type, xp);
                 }
             }
@@ -272,17 +338,30 @@ namespace Fight
 
         private void GenerateCrewXPUI()
         {
-            foreach (Transform child in crewXPContent)
-                Destroy(child.gameObject);
+            if (crewXPContent == null || crewXPContent.Length == 0) return;
+
+            foreach (var container in crewXPContent)
+            {
+                if (container == null) continue;
+                foreach (Transform child in container)
+                    Destroy(child.gameObject);
+            }
+
+            bool isVictory = IsVictoryResult();
+            Transform targetContainer = GetTargetContainer(crewXPContent, isVictory);
+            if (targetContainer == null) return;
 
             foreach (var crewStats in CrewManagerSelection.Instance.selectedCrew)
             {
                 if (crewStats == null) continue;
+                if (crewStats.statEntries == null || crewStats.statEntries.Count == 0) continue;
 
                 var statEntry = crewStats.statEntries[0];
-                int xpGained = Random.Range(minXP, maxXP + 1);
 
-                GameObject go = Instantiate(crewXPItemPrefab, crewXPContent);
+                int xpGained = Random.Range(minXP, maxXP + 1);
+                xpGained = Mathf.FloorToInt(xpGained * _rewardMultiplier);
+
+                GameObject go = Instantiate(crewXPItemPrefab, targetContainer);
                 CrewXPItemUI ui = go.GetComponent<CrewXPItemUI>();
                 ui.Init(crewStats, statEntry.type, xpGained);
             }
