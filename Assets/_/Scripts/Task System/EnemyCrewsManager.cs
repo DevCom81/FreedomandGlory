@@ -200,14 +200,6 @@ namespace Fight
             //_debugInitialized = true;
             _isInitialized = true;
             
-            Debug.Log($"[EnemyCrewsManager] === INITIALISATION TERMINÉE ===\n" +
-                     $"  - Enemy Ship: {(_enemyShip != null ? _enemyShip.name : "NON TROUVÉ")}\n" +
-                     $"  - Crews: {_crewRoles.Count}\n" +
-                     $"  - PickupWaterTask: {(PickupWaterTask != null ? PickupWaterTask.name : "NON TROUVÉ")}\n" +
-                     $"  - PickupPlankTask: {(PickupPlankTask != null ? PickupPlankTask.name : "NON TROUVÉ")}\n" +
-                     $"  - PickupCannonballTask: {(PickupCannonballTask != null ? PickupCannonballTask.name : "NON TROUVÉ")}\n" +
-                     $"  - Canons actifs: {GetActiveCannons().Length}");
-            
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
             #endif
@@ -497,7 +489,6 @@ namespace Fight
             if (crew == null || pickupTask == null || mainTask == null) return;
             if (!IsCrewAvailable(crew)) 
             {
-                Debug.Log($"[EnemyCrewsManager] Crew {crew.name} n'est pas disponible pour une nouvelle séquence.");
                 return;
             }
             if (pickupTask.isOccupied || mainTask.isOccupied) return;
@@ -516,9 +507,7 @@ namespace Fight
             
             // S'abonner à l'événement OnTaskEnd pour chaîner les tâches
             pickupTask.OnTaskEnd += () => OnPickupTaskCompleted(crew, pickupTask, mainTask);
-            
-            Debug.Log($"[EnemyCrewsManager] Assignation séquence: {crew.name} → {pickupTask.name} → {mainTask.name}");
-            
+                        
             // Déplacer le crew vers la tâche de pickup
             crew.MoveTo(pickupTask);
         }
@@ -532,16 +521,13 @@ namespace Fight
             if (task.isOccupied) return;
             if (task.targetPosition == null)
             {
-                Debug.LogError($"[EnemyCrewsManager] La tâche {task.name} n'a pas de targetPosition !");
                 return;
             }
             
             // Nettoyer les références précédentes
             _crewNextTask.Remove(crew);
             _crewCurrentTask[crew] = task;
-            
-            Debug.Log($"[EnemyCrewsManager] Assignation: {crew.name} → {task.name} (action: {task.action})");
-            
+                        
             // Déplacer le crew vers la tâche
             crew.MoveTo(task);
         }
@@ -775,8 +761,6 @@ namespace Fight
                     foundCrews.Add(crew);
                 }
             }
-            
-            Debug.Log($"[EnemyCrewsManager] {foundCrews.Count} crew(s) récupéré(s) et configuré(s) avec TeamAffiliation.Enemy.");
         }
         
         private void DisableCrewSelection(AIController crew)
@@ -925,7 +909,6 @@ namespace Fight
             }
             
             _cannonEntries = enemyCannons.ToArray();
-            Debug.Log($"[EnemyCrewsManager] {_cannonEntries.Length} canon(s) ennemi(s) trouvé(s) et ajouté(s) à la liste. Tous sont actifs par défaut.");
             
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
@@ -949,9 +932,7 @@ namespace Fight
             var list = _cannonEntries != null ? _cannonEntries.ToList() : new List<CannonEntry>();
             list.Add(newEntry);
             _cannonEntries = list.ToArray();
-            
-            Debug.Log("[EnemyCrewsManager] Nouvelle entrée de canon ajoutée. Assignez le GameObject du canon dans l'inspecteur.");
-            
+                        
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
             #endif
@@ -972,9 +953,7 @@ namespace Fight
             
             int removedCount = _cannonEntries.Length - validEntries.Length;
             _cannonEntries = validEntries;
-            
-            Debug.Log($"[EnemyCrewsManager] {removedCount} entrée(s) de canon invalide(s) retirée(s).");
-            
+                        
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
             #endif
@@ -1026,7 +1005,6 @@ namespace Fight
             if (updateMethod != null)
             {
                 updateMethod.Invoke(aiController, new object[] { affiliation });
-                Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name} (via UpdateTeamAffiliation)");
             }
             else
             {
@@ -1038,7 +1016,6 @@ namespace Fight
                     if (field != null)
                     {
                         field.SetValue(aiController, affiliation);
-                        Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur AIController: {aiController.name}");
                     }
                 }
                 
@@ -1064,7 +1041,6 @@ namespace Fight
                 if (inventory != null)
                 {
                     inventory.UpdateTeamAffiliation(affiliation);
-                    Debug.Log($"[EnemyCrewsManager] Inventaire mis à jour avec TeamAffiliation.{affiliation} pour AIController: {aiController.name}");
                 }
                 else
                 {
@@ -1088,7 +1064,6 @@ namespace Fight
             if (crewSlot.teamAffiliation != affiliation)
             {
                 crewSlot.teamAffiliation = affiliation;
-                Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur CrewSlot: {crewSlot.name}");
             }
         }
         
@@ -1108,7 +1083,6 @@ namespace Fight
                 if (field != null)
                 {
                     field.SetValue(taskClickable, affiliation);
-                    Debug.Log($"[EnemyCrewsManager] TeamAffiliation.{affiliation} configuré sur TaskClickableObject: {taskClickable.name}");
                 }
             }
         }
@@ -1142,9 +1116,7 @@ namespace Fight
                     configuredCount++;
                 }
             }
-            
-            Debug.Log($"[EnemyCrewsManager] {configuredCount} tâche(s) configurée(s) avec TeamAffiliation.Enemy.");
-            
+                        
             #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
             #endif

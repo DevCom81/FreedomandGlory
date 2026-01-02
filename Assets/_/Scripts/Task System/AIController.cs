@@ -39,7 +39,6 @@ public class AIController : MonoBehaviour
     private void Start()
     {
         float speed = BoatStateManager.Instance ? BoatStateManager.Instance.GetSpeedMultiplier(teamAffiliation) : 1f;
-        Debug.Log(speed);
         movement.UpdateSpeedByMultiplier(speed);
     }
 

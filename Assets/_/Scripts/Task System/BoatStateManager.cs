@@ -181,7 +181,6 @@ public class BoatStateManager : MonoBehaviour
             }
         }
 
-        Debug.Log("enemy");
         return 1f;
     }
 }
