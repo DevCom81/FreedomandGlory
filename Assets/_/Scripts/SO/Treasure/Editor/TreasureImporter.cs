@@ -55,7 +55,7 @@ public class TreasureFolderImporter
                 treasure.rarity = rarity;
                 treasure.priceValue = price;
                 treasure.sellValue = sell;
-                treasure.fallbackColor = Color.white;
+                treasure.fallbackColor = Random.ColorHSV();
 
                 if (type == ItemType.Food)
                     treasure.moraleGain = morale;
