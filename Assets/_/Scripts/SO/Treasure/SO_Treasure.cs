@@ -24,7 +24,11 @@ public class SO_Treasure : ScriptableObject
     public string id;
     public string displayName;
     public float priceValue;
+    public float sellValue;
     public ItemType type;
+
+    [Header("Food Only")]
+    public int moraleGain;
 
     [Header("Rarity")]
     [Tooltip("Niveau de rareté de ce trésor")]

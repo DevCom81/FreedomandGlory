@@ -6,11 +6,22 @@ public class SO_TreasureDatabase : ScriptableObject
 {
     public List<SO_Treasure> treasures;
 
-    public SO_Treasure GetRandomTreasure()
+    public SO_Treasure GetRandomTreasure(ItemType type)
     {
         if (treasures == null || treasures.Count == 0)
             return null;
 
-        return treasures[Random.Range(0, treasures.Count)];
+        List<SO_Treasure> filtered = new List<SO_Treasure>();
+
+        for (int i = 0; i < treasures.Count; i++)
+        {
+            if (treasures[i].type == type)
+                filtered.Add(treasures[i]);
+        }
+
+        if (filtered.Count == 0)
+            return null;
+
+        return filtered[Random.Range(0, filtered.Count)];
     }
 }

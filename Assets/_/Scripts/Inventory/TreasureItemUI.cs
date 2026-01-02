@@ -22,5 +22,4 @@ public class TreasureItemUI : MonoBehaviour
             background.color = treasure.fallbackColor;
         }
     }
-
 }

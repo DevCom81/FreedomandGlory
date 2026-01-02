@@ -273,7 +273,7 @@ namespace Fight
 
             for (int i = 0; i < count; i++)
             {
-                SO_Treasure treasure = treasureDatabase.GetRandomTreasure();
+                SO_Treasure treasure = treasureDatabase.GetRandomTreasure(ItemType.Treasure);
                 if (treasure == null) continue;
 
                 GameObject go = Instantiate(treasureItemPrefab, targetContainer);
