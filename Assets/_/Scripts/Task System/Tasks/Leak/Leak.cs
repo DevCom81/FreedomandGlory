@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.VFX;
 
 [RequireComponent(typeof(TaskClickableObject))]
 public class Leak : MonoBehaviour
@@ -19,6 +20,11 @@ public class Leak : MonoBehaviour
     [SerializeField] private float baseWaterRate = 2f;
     [Tooltip("Augmentation fixe (+1) par tier suppl�mentaire")]
     [SerializeField] private float additionalWaterPerTier = 1f;
+
+    [Header("Upgrade Burst VFX")]
+    [SerializeField] private GameObject upgradeBurstPrefab;
+    [SerializeField] private float upgradeBurstDuration = 2f;
+    [SerializeField] private Transform vfxAnchor;
 
     private Coroutine _upgradeRoutine;
     private BoatSide _side = BoatSide.Player;
@@ -105,6 +111,7 @@ public class Leak : MonoBehaviour
             return;
 
         currentTier++;
+        PlayUpgradeBurst();
         transform.localScale *= tierScaleMultiplier;
         OnLeakTierChanged?.Invoke(this, currentTier);
     }
@@ -144,4 +151,28 @@ public class Leak : MonoBehaviour
             StartUpgradeCycle();
         }
     }
+
+    private void PlayUpgradeBurst()
+    {
+        if (upgradeBurstPrefab == null) return;
+
+        Transform anchor = (vfxAnchor != null && vfxAnchor.gameObject.activeInHierarchy)
+            ? vfxAnchor
+            : null;
+
+        Vector3 pos = anchor != null ? anchor.position : transform.position;
+        Quaternion rot = anchor != null ? anchor.rotation : transform.rotation;
+
+        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, anchor);
+
+        var vfxs = burst.GetComponentsInChildren<UnityEngine.VFX.VisualEffect>(true);
+        foreach (var vfx in vfxs)
+        {
+            vfx.Reinit();
+            vfx.Play();
+        }
+
+        Destroy(burst, upgradeBurstDuration);
+    }
+
 }

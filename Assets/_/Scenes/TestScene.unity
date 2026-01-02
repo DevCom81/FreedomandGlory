@@ -2976,6 +2976,16 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6661052984540902711, guid: e1b698f14d7a6eb4991679ad5982c82a,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6661052984540902711, guid: e1b698f14d7a6eb4991679ad5982c82a,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6684687373372161085, guid: e1b698f14d7a6eb4991679ad5982c82a,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -4626,14 +4636,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <WinGamePanel>k__BackingField: {fileID: 876117501}
   <LoseGamePanel>k__BackingField: {fileID: 644818319}
-  <ContinueButton>k__BackingField: {fileID: 0}
+  <ContinueButton>k__BackingField:
+  - {fileID: 0}
   playerInventory:
     items: []
   treasureDatabase: {fileID: 0}
-  treasureContent: {fileID: 0}
+  treasureContent:
+  - {fileID: 0}
   treasureItemPrefab: {fileID: 0}
   minTreasure: 3
   maxTreasure: 6
+  plankRewardText: []
+  cannonballRewardText: []
+  goldRewardText: []
+  crewXPContent: []
+  crewXPItemPrefab: {fileID: 0}
+  minXP: 10
+  maxXP: 35
+  moraleGainOnVictory: 5
+  moraleLossOnDefeat: 3
   <BattleResult>k__BackingField: {fileID: 11400000, guid: b17a8d49fdf42424193815dfe0f70705,
     type: 2}
 --- !u!4 &1851083113 stripped
