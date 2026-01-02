@@ -9,6 +9,14 @@ public enum ERarity
     Legendary
 }
 
+public enum ItemType
+{
+    None,
+    Treasure,
+    Food,
+    Resource
+}
+
 [CreateAssetMenu(menuName = "Loot/Treasure", fileName = "SO_Treasure_")]
 public class SO_Treasure : ScriptableObject
 {
@@ -16,6 +24,7 @@ public class SO_Treasure : ScriptableObject
     public string id;
     public string displayName;
     public float priceValue;
+    public ItemType type;
 
     [Header("Rarity")]
     [Tooltip("Niveau de rareté de ce trésor")]
