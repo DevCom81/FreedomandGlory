@@ -36,7 +36,7 @@ namespace SaveSystem
         private void Awake()
         {
             // Singleton pattern
-            if (Instance != null && Instance != this)
+            if (Instance && Instance != this)
             {
                 Destroy(gameObject);
                 return;
