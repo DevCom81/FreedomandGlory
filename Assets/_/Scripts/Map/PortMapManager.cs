@@ -14,6 +14,8 @@ public class PortMapManager : MonoBehaviour
     [Tooltip("Touche pour revenir à la carte principale")]
     [SerializeField] private KeyCode returnToMainMapKey = KeyCode.Escape;
 
+    private PortLocationClickable currentHovered;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -34,44 +36,90 @@ public class PortMapManager : MonoBehaviour
     private void Update()
     {
         HandleClick();
+        HandleHover();
         HandleReturnToMainMap();
     }
+
 
     private void HandleClick()
     {
         if (!Input.GetMouseButtonDown(0))
             return;
 
-        // Utiliser le système de raycast UI pour détecter les clics sur les UI elements
-        PointerEventData pointerData = new PointerEventData(eventSystem);
-        pointerData.position = Input.mousePosition;
-
-        var results = new System.Collections.Generic.List<RaycastResult>();
-        graphicRaycaster.Raycast(pointerData, results);
-
-        // Chercher un PortLocationClickable dans les résultats
-        foreach (var result in results)
+        if (graphicRaycaster != null && eventSystem != null)
         {
-            PortLocationClickable location = result.gameObject.GetComponent<PortLocationClickable>();
-            if (location != null)
+            PointerEventData pointerData = new PointerEventData(eventSystem)
             {
-                OnLocationClicked(location);
+                position = Input.mousePosition
+            };
+
+            var results = new System.Collections.Generic.List<RaycastResult>();
+            graphicRaycaster.Raycast(pointerData, results);
+
+            if (results.Count > 0)
+            {
+                foreach (var result in results)
+                {
+                    var location = result.gameObject.GetComponentInParent<PortLocationClickable>();
+                    if (location != null)
+                    {
+                        OnLocationClicked(location);
+                        return;
+                    }
+                }
+
                 return;
             }
         }
 
-        // Fallback : essayer aussi avec Physics2D pour les colliders non-UI
-        Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero);
+        if (Camera.main == null)
+            return;
 
-        if (hit.collider != null)
+        Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+        Collider2D col = Physics2D.OverlapPoint(mouseWorldPos);
+        if (col == null)
+            return;
+        var loc = col.GetComponentInParent<PortLocationClickable>();
+        if (loc != null)
+            OnLocationClicked(loc);
+    }
+
+    private void HandleHover()
+    {
+        if (graphicRaycaster == null || eventSystem == null)
+            return;
+
+        PointerEventData pointerData = new PointerEventData(eventSystem)
         {
-            PortLocationClickable location = hit.collider.GetComponent<PortLocationClickable>();
-            if (location != null)
-            {
-                OnLocationClicked(location);
-            }
+            position = Input.mousePosition
+        };
+
+        var results = new System.Collections.Generic.List<RaycastResult>();
+        graphicRaycaster.Raycast(pointerData, results);
+
+        PortLocationClickable hovered = null;
+
+        // IMPORTANT: we search in parents because raycast often hits a child Image/Text
+        foreach (var r in results)
+        {
+            hovered = r.gameObject.GetComponentInParent<PortLocationClickable>();
+            if (hovered != null)
+                break;
         }
+
+        if (hovered == currentHovered)
+            return;
+
+        // Hide previous
+        if (currentHovered != null)
+            currentHovered.SetHovered(false);
+
+        currentHovered = hovered;
+
+        // Show new
+        if (currentHovered != null)
+            currentHovered.SetHovered(true);
     }
 
     private void HandleReturnToMainMap()
