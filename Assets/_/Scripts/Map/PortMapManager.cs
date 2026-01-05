@@ -1,0 +1,193 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class PortMapManager : MonoBehaviour
+{
+    public static PortMapManager Instance { get; private set; }
+
+    [Header("References")]
+    [SerializeField] private GraphicRaycaster graphicRaycaster;
+    [SerializeField] private EventSystem eventSystem;
+
+    [Header("Navigation")]
+    [Tooltip("Touche pour revenir à la carte principale")]
+    [SerializeField] private KeyCode returnToMainMapKey = KeyCode.Escape;
+
+    [Header("Cursor")]
+    [SerializeField] private Texture2D defaultCursor;
+    [SerializeField] private Texture2D hoverCursor;
+    [SerializeField] private Vector2 hoverCursorHotspot = Vector2.zero;
+    [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
+
+    private bool isHoverCursorActive = false;
+    private PortLocationClickable currentHovered;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+
+        // Trouver automatiquement les composants si non assignés
+        if (graphicRaycaster == null)
+            graphicRaycaster = FindFirstObjectByType<GraphicRaycaster>();
+
+        if (eventSystem == null)
+            eventSystem = FindFirstObjectByType<EventSystem>();
+    }
+
+    private void Update()
+    {
+        HandleClick();
+        HandleHover();
+        HandleReturnToMainMap();
+    }
+
+
+    private void HandleClick()
+    {
+        if (!Input.GetMouseButtonDown(0))
+            return;
+
+        if (graphicRaycaster != null && eventSystem != null)
+        {
+            PointerEventData pointerData = new PointerEventData(eventSystem)
+            {
+                position = Input.mousePosition
+            };
+
+            var results = new System.Collections.Generic.List<RaycastResult>();
+            graphicRaycaster.Raycast(pointerData, results);
+
+            if (results.Count > 0)
+            {
+                foreach (var result in results)
+                {
+                    var location = result.gameObject.GetComponentInParent<PortLocationClickable>();
+                    if (location != null)
+                    {
+                        OnLocationClicked(location);
+                        return;
+                    }
+                }
+
+                return;
+            }
+        }
+
+        if (Camera.main == null)
+            return;
+
+        Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+        Collider2D col = Physics2D.OverlapPoint(mouseWorldPos);
+        if (col == null)
+            return;
+        var loc = col.GetComponentInParent<PortLocationClickable>();
+        if (loc != null)
+            OnLocationClicked(loc);
+    }
+
+    private void HandleHover()
+    {
+        if (graphicRaycaster == null || eventSystem == null)
+            return;
+
+        PointerEventData pointerData = new PointerEventData(eventSystem)
+        {
+            position = Input.mousePosition
+        };
+
+        var results = new System.Collections.Generic.List<RaycastResult>();
+        graphicRaycaster.Raycast(pointerData, results);
+
+        PortLocationClickable hovered = null;
+
+        foreach (var r in results)
+        {
+            hovered = r.gameObject.GetComponentInParent<PortLocationClickable>();
+            if (hovered != null)
+                break;
+        }
+
+        if (hovered == currentHovered)
+            return;
+
+        if (currentHovered != null)
+            currentHovered.SetHovered(false);
+
+        currentHovered = hovered;
+
+        if (currentHovered != null)
+            currentHovered.SetHovered(true);
+
+        SetHoverCursor(currentHovered != null);
+    }
+
+    private void HandleReturnToMainMap()
+    {
+        // Vérifier si la touche de retour est pressée
+        if (Input.GetKeyDown(returnToMainMapKey))
+        {
+            ReturnToMainMap();
+        }
+    }
+
+    private void OnLocationClicked(PortLocationClickable location)
+    {
+        if (location.IsLocked)
+        {
+            Debug.Log($"Location locked: {location.DisplayName}");
+            return;
+        }
+
+        Debug.Log($"Location selected: {location.DisplayName} ({location.LocationId})");
+
+        // Ouvrir le background correspondant
+        if (BackgroundManager.Instance != null)
+        {
+            BackgroundManager.Instance.OpenLocation(location.LocationId);
+        }
+        else
+        {
+            Debug.LogWarning("BackgroundManager.Instance not found! Cannot open location background.");
+        }
+    }
+
+    /// <summary>
+    /// Revient à la carte principale. Peut être appelé depuis un bouton UI.
+    /// </summary>
+    public void ReturnToMainMap()
+    {
+        if (BackgroundManager.Instance != null)
+        {
+            BackgroundManager.Instance.ReturnToMainMap();
+        }
+        else
+        {
+            Debug.LogWarning("BackgroundManager.Instance not found! Cannot return to main map.");
+        }
+    }
+
+    private void SetHoverCursor(bool active)
+    {
+        if (isHoverCursorActive == active)
+            return;
+
+        isHoverCursorActive = active;
+
+        if (active)
+        {
+            if (hoverCursor != null)
+                Cursor.SetCursor(hoverCursor, hoverCursorHotspot, cursorMode);
+        }
+        else
+        {
+            Cursor.SetCursor(defaultCursor, Vector2.zero, cursorMode);
+        }
+    }
+}
