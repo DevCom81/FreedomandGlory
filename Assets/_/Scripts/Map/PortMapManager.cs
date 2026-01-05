@@ -14,6 +14,13 @@ public class PortMapManager : MonoBehaviour
     [Tooltip("Touche pour revenir à la carte principale")]
     [SerializeField] private KeyCode returnToMainMapKey = KeyCode.Escape;
 
+    [Header("Cursor")]
+    [SerializeField] private Texture2D defaultCursor;
+    [SerializeField] private Texture2D hoverCursor;
+    [SerializeField] private Vector2 hoverCursorHotspot = Vector2.zero;
+    [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
+
+    private bool isHoverCursorActive = false;
     private PortLocationClickable currentHovered;
 
     private void Awake()
@@ -100,7 +107,6 @@ public class PortMapManager : MonoBehaviour
 
         PortLocationClickable hovered = null;
 
-        // IMPORTANT: we search in parents because raycast often hits a child Image/Text
         foreach (var r in results)
         {
             hovered = r.gameObject.GetComponentInParent<PortLocationClickable>();
@@ -111,15 +117,15 @@ public class PortMapManager : MonoBehaviour
         if (hovered == currentHovered)
             return;
 
-        // Hide previous
         if (currentHovered != null)
             currentHovered.SetHovered(false);
 
         currentHovered = hovered;
 
-        // Show new
         if (currentHovered != null)
             currentHovered.SetHovered(true);
+
+        SetHoverCursor(currentHovered != null);
     }
 
     private void HandleReturnToMainMap()
@@ -166,5 +172,22 @@ public class PortMapManager : MonoBehaviour
             Debug.LogWarning("BackgroundManager.Instance not found! Cannot return to main map.");
         }
     }
-}
 
+    private void SetHoverCursor(bool active)
+    {
+        if (isHoverCursorActive == active)
+            return;
+
+        isHoverCursorActive = active;
+
+        if (active)
+        {
+            if (hoverCursor != null)
+                Cursor.SetCursor(hoverCursor, hoverCursorHotspot, cursorMode);
+        }
+        else
+        {
+            Cursor.SetCursor(defaultCursor, Vector2.zero, cursorMode);
+        }
+    }
+}
