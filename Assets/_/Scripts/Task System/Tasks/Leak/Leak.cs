@@ -154,25 +154,32 @@ public class Leak : MonoBehaviour
 
     private void PlayUpgradeBurst()
     {
-        if (upgradeBurstPrefab == null) return;
+        if (!upgradeBurstPrefab) return;
 
-        Transform anchor = (vfxAnchor != null && vfxAnchor.gameObject.activeInHierarchy)
-            ? vfxAnchor
-            : null;
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
 
-        Vector3 pos = anchor != null ? anchor.position : transform.position;
-        Quaternion rot = anchor != null ? anchor.rotation : transform.rotation;
+        Vector3 pos = anchor.position;
+        Quaternion rot = anchor.rotation;
 
-        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, anchor);
+        Transform parent = anchor.gameObject.activeInHierarchy ? anchor : null;
 
-        var vfxs = burst.GetComponentsInChildren<UnityEngine.VFX.VisualEffect>(true);
-        foreach (var vfx in vfxs)
+        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, parent);
+
+        if (parent != null)
         {
-            vfx.Reinit();
-            vfx.Play();
+            burst.transform.localPosition = Vector3.zero;
+            burst.transform.localRotation = Quaternion.identity;
+            burst.transform.localScale = Vector3.one;
+        }
+
+        foreach (var ps in burst.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            ps.Play(true);
         }
 
         Destroy(burst, upgradeBurstDuration);
     }
-
 }

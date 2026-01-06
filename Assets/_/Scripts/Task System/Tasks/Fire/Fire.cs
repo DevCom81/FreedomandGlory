@@ -376,10 +376,21 @@ public class Fire : MonoBehaviour
     {
         if (!upgradeBurstPrefab) return;
 
-        Vector3 pos = transform.position;
-        Quaternion rot = Quaternion.identity;
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
 
-        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot);
+        Vector3 pos = anchor.position;
+        Quaternion rot = anchor.rotation;
+
+        Transform parent = anchor.gameObject.activeInHierarchy ? anchor : null;
+
+        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, parent);
+
+        if (parent != null)
+        {
+            burst.transform.localPosition = Vector3.zero;
+            burst.transform.localRotation = Quaternion.identity;
+            burst.transform.localScale = Vector3.one;
+        }
 
         foreach (var vfx in burst.GetComponentsInChildren<VisualEffect>(true))
         {
