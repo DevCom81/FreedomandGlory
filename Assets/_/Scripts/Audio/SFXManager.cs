@@ -36,20 +36,8 @@ public class SFXManager : MonoBehaviour
 
     private void Awake()
     {
-        // Empêche les doublons
-        if (_Instance && _Instance != this)
-        {
-            Debug.LogError($"SFXManager instance already exists.");
-            Destroy(gameObject);
-            return;
-        }
-
-        _Instance = this;
-        DontDestroyOnLoad(gameObject);
-
         LoadMixerGroup();
 
-        // Applique le volume utilisateur si sauvegardé (sinon 1f)
         UpdateSFXVolume(PlayerPrefs.GetFloat("vol_sfx", 1f));
 
         audioSources = new List<AudioSource>(poolSize);
@@ -66,11 +54,6 @@ public class SFXManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
-
-
-    // ------------------------
-    // MIXER
-    // ------------------------
 
     private void LoadMixerGroup()
     {
@@ -90,11 +73,6 @@ public class SFXManager : MonoBehaviour
         float v = Mathf.Log10(Mathf.Max(volume, 0.001f)) * 40f;
         sfxMixerGroup.audioMixer.SetFloat("sfxVolume", v);
     }
-
-
-    // ------------------------
-    // AUDIO SOURCES (POOL)
-    // ------------------------
 
     private AudioSource CreateSource()
     {
@@ -118,11 +96,6 @@ public class SFXManager : MonoBehaviour
         }
         return null;
     }
-
-
-    // ------------------------
-    // PLAY LOGIC
-    // ------------------------
 
     public AudioSource PlaySFX(AudioClip clip, Transform spawnTransform = null, float volume = 1f)
     {
@@ -169,14 +142,8 @@ public class SFXManager : MonoBehaviour
         PlaySFX(clip, spawnTransform, volume);
     }
 
-
-    // ------------------------
-    // SCENE CHANGE
-    // ------------------------
-
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Sécurise et évite les sons fantômes entre scènes sans casser ton pool
         ClearAudioSources();
         StopAllCoroutines();
     }
