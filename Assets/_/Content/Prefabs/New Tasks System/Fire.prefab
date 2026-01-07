@@ -131,7 +131,6 @@ MonoBehaviour:
   upgradeDelayMax: 30
   subFireRadius: 0.6
   subFireHeightOffset: 0
-  spawnSubFires: 1
   spreadChanceAtTier5: 0.4
   vfxTierLowPrefab: {fileID: 4346038544999213853, guid: 36f23914a35386a44ab5a47fa1d25ce0,
     type: 3}
@@ -140,6 +139,9 @@ MonoBehaviour:
   vfxTierHighPrefab: {fileID: 3176878545676014182, guid: b03c051227947584f8c0b70dd2bf3f79,
     type: 3}
   vfxAnchor: {fileID: 3813814455215136979}
+  upgradeBurstPrefab: {fileID: 8428980824142947250, guid: cfe562a7a7c6e1e429d835e913f22d99,
+    type: 3}
+  upgradeBurstDuration: 5
   baseDamagePerSecond: 0.5
   additionalDamagePerTier: 0.5
 --- !u!114 &62560343624252685
@@ -156,13 +158,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <targetPosition>k__BackingField: {fileID: 2862072259494636874}
   <action>k__BackingField: 6
-  <relevantStats>k__BackingField: 01000000
-  <forceRotate>k__BackingField: 0
   <resourceNeeded>k__BackingField: 3
-  teamAffiliation: 0
+  <forceRotate>k__BackingField: 0
+  <relevantStats>k__BackingField: 01000000
+  <continuousTask>k__BackingField: 0
+  <teamAffiliation>k__BackingField: 0
   hoverSphere: {fileID: 2211421661590241282}
-  hoverSphereScale: 1.2
-  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
   taskTime: 3
   freeRadius: 1.5
   moveDistance: 2

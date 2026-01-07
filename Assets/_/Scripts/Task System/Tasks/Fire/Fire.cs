@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.VFX;
 using System.Collections.Generic;
 
 [RequireComponent(typeof(TaskClickableObject))]
@@ -29,6 +30,10 @@ public class Fire : MonoBehaviour
     [SerializeField] private GameObject vfxTierHighPrefab;
     [Tooltip("Point d'attache")]
     [SerializeField] private Transform vfxAnchor;
+
+    [Header("Upgrade Burst VFX")]
+    [SerializeField] private GameObject upgradeBurstPrefab;
+    [SerializeField] private float upgradeBurstDuration = 2f;
 
     private GameObject _currentVfxInstance;
 
@@ -190,6 +195,7 @@ public class Fire : MonoBehaviour
             return;
 
         currentTier++;
+        PlayUpgradeBurst();
 
         // Notify tier change
         if (IsRoot)
@@ -364,5 +370,34 @@ public class Fire : MonoBehaviour
         _currentVfxInstance = Instantiate(prefab, anchor);
         _currentVfxInstance.transform.localRotation = Quaternion.identity;
         _currentVfxInstance.transform.localScale = Vector3.one;
+    }
+
+    private void PlayUpgradeBurst()
+    {
+        if (!upgradeBurstPrefab) return;
+
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
+
+        Vector3 pos = anchor.position;
+        Quaternion rot = anchor.rotation;
+
+        Transform parent = anchor.gameObject.activeInHierarchy ? anchor : null;
+
+        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, parent);
+
+        if (parent != null)
+        {
+            burst.transform.localPosition = Vector3.zero;
+            burst.transform.localRotation = Quaternion.identity;
+            burst.transform.localScale = Vector3.one;
+        }
+
+        foreach (var vfx in burst.GetComponentsInChildren<VisualEffect>(true))
+        {
+            vfx.Reinit();
+            vfx.Play();
+        }
+
+        Destroy(burst, upgradeBurstDuration);
     }
 }

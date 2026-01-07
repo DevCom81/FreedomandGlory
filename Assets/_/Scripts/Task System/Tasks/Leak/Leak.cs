@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.VFX;
 
 [RequireComponent(typeof(TaskClickableObject))]
 public class Leak : MonoBehaviour
@@ -19,6 +20,11 @@ public class Leak : MonoBehaviour
     [SerializeField] private float baseWaterRate = 2f;
     [Tooltip("Augmentation fixe (+1) par tier suppl�mentaire")]
     [SerializeField] private float additionalWaterPerTier = 1f;
+
+    [Header("Upgrade Burst VFX")]
+    [SerializeField] private GameObject upgradeBurstPrefab;
+    [SerializeField] private float upgradeBurstDuration = 2f;
+    [SerializeField] private Transform vfxAnchor;
 
     private Coroutine _upgradeRoutine;
     private BoatSide _side = BoatSide.Player;
@@ -105,6 +111,7 @@ public class Leak : MonoBehaviour
             return;
 
         currentTier++;
+        PlayUpgradeBurst();
         transform.localScale *= tierScaleMultiplier;
         OnLeakTierChanged?.Invoke(this, currentTier);
     }
@@ -143,5 +150,36 @@ public class Leak : MonoBehaviour
         {
             StartUpgradeCycle();
         }
+    }
+
+    private void PlayUpgradeBurst()
+    {
+        if (!upgradeBurstPrefab) return;
+
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
+
+        Vector3 pos = anchor.position;
+        Quaternion rot = anchor.rotation;
+
+        Transform parent = anchor.gameObject.activeInHierarchy ? anchor : null;
+
+        GameObject burst = Instantiate(upgradeBurstPrefab, pos, rot, parent);
+
+        if (parent != null)
+        {
+            burst.transform.localPosition = Vector3.zero;
+            burst.transform.localRotation = Quaternion.identity;
+            burst.transform.localScale = Vector3.one;
+        }
+
+        foreach (var ps in burst.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            ps.Play(true);
+        }
+
+        Destroy(burst, upgradeBurstDuration);
     }
 }

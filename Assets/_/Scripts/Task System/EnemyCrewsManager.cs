@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -65,15 +66,16 @@ namespace Fight
         Cannon  // Tir au canon
     }
 
-    public class EnemyCrewsManager : MonoBehaviour
-    {
+public class EnemyCrewsManager : MonoBehaviour
+{
         [Header("Crew Assignment")]
-        [Tooltip("Assignez ici vos CrewSlot avec leurs rôles. Les AIController seront récupérés automatiquement depuis les enfants de ces slots.")]
-        [SerializeField] private CrewSlotRole[] crewSlotRoles = new CrewSlotRole[3];
+        [Tooltip("Assignez ici vos CrewSlots ennemis (jusqu'à 4). Les AIController seront récupérés automatiquement depuis les enfants de ces slots. L'IA assignera automatiquement les tâches selon la priorité (Feu > Fuite > Canon) à tous les crews disponibles.")]
+        [SerializeField] private CrewSlot[] enemyCrewSlots = new CrewSlot[4];
         
         private Dictionary<AIController, CrewRole> _crewRoles = new Dictionary<AIController, CrewRole>();
         private Dictionary<AIController, TaskClickableObject> _crewNextTask = new Dictionary<AIController, TaskClickableObject>();
         private Dictionary<AIController, TaskClickableObject> _crewCurrentTask = new Dictionary<AIController, TaskClickableObject>();
+        private Dictionary<AIController, Action> _mainTaskCallbacks = new Dictionary<AIController, Action>();
         
         [Header("Pickup Tasks Configuration")]
         [Tooltip("Tâches de pickup pour les ressources. Si non assignées, le système tentera de les trouver automatiquement dans Enemy Ship.")]
@@ -142,12 +144,12 @@ namespace Fight
         {
             if (Instance == null)
             {
-                Instance = this;
+        Instance = this;
             }
-        }
-        
-        private void Start()
-        {
+    }
+
+    private void Start()
+    {
             // Initialisation de secours si Initialize n'a pas été appelé
             if (!_isInitialized)
             {
@@ -302,12 +304,10 @@ namespace Fight
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible avec rôle Fire
+                // Trouver un crew disponible (n'importe quel crew peut éteindre un feu)
                 var crew = availableCrews.FirstOrDefault(c => 
                     c != null &&
-                    IsCrewAvailable(c) &&
-                    _crewRoles.TryGetValue(c, out var role) && 
-                    role == CrewRole.Fire);
+                    IsCrewAvailable(c));
                 
                 if (crew == null) continue;
                 
@@ -372,12 +372,10 @@ namespace Fight
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible avec rôle Leak
+                // Trouver un crew disponible (n'importe quel crew peut réparer une fuite)
                 var crew = availableCrews.FirstOrDefault(c => 
                     c != null &&
-                    IsCrewAvailable(c) &&
-                    _crewRoles.TryGetValue(c, out var role) && 
-                    role == CrewRole.Leak);
+                    IsCrewAvailable(c));
                 
                 if (crew == null) continue;
                 
@@ -441,12 +439,10 @@ namespace Fight
                     SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible avec rôle Cannon
+                // Trouver un crew disponible (n'importe quel crew peut charger un canon)
                 var crew = availableCrews.FirstOrDefault(c => 
                     c != null &&
-                    IsCrewAvailable(c) &&
-                    _crewRoles.TryGetValue(c, out var role) && 
-                    role == CrewRole.Cannon);
+                    IsCrewAvailable(c));
                 
                 if (crew == null) continue;
                 
@@ -524,12 +520,47 @@ namespace Fight
                 return;
             }
             
-            // Nettoyer les références précédentes
+            // Nettoyer les références précédentes et les callbacks
+            if (_mainTaskCallbacks.ContainsKey(crew) && _crewCurrentTask.ContainsKey(crew))
+            {
+                var oldTask = _crewCurrentTask[crew];
+                if (oldTask != null && _mainTaskCallbacks[crew] != null)
+                {
+                    oldTask.OnTaskEnd -= _mainTaskCallbacks[crew];
+                }
+                _mainTaskCallbacks.Remove(crew);
+            }
+            
             _crewNextTask.Remove(crew);
             _crewCurrentTask[crew] = task;
+            
+            // Créer et stocker le callback pour permettre la désinscription correcte
+            Action callback = () => OnMainTaskCompleted(crew, task);
+            _mainTaskCallbacks[crew] = callback;
+            
+            // S'abonner à l'événement OnTaskEnd pour permettre la répétition des tâches
+            task.OnTaskEnd += callback;
                         
             // Déplacer le crew vers la tâche
             crew.MoveTo(task);
+        }
+        
+        /// <summary>
+        /// Appelé lorsqu'une tâche principale est complétée. Nettoie les références pour permettre la répétition.
+        /// </summary>
+        private void OnMainTaskCompleted(AIController crew, TaskClickableObject task)
+        {
+            if (crew == null || task == null) return;
+            
+            // Désabonner de l'événement en utilisant le callback stocké
+            if (_mainTaskCallbacks.ContainsKey(crew))
+            {
+                task.OnTaskEnd -= _mainTaskCallbacks[crew];
+                _mainTaskCallbacks.Remove(crew);
+            }
+            
+            // Nettoyer les références pour que le crew redevienne disponible
+            ClearCrewTaskReferences(crew);
         }
         
         /// <summary>
@@ -538,6 +569,17 @@ namespace Fight
         private void ClearCrewTaskReferences(AIController crew)
         {
             if (crew == null) return;
+            
+            // Nettoyer les callbacks
+            if (_mainTaskCallbacks.ContainsKey(crew) && _crewCurrentTask.ContainsKey(crew))
+            {
+                var task = _crewCurrentTask[crew];
+                if (task != null && _mainTaskCallbacks[crew] != null)
+                {
+                    task.OnTaskEnd -= _mainTaskCallbacks[crew];
+                }
+                _mainTaskCallbacks.Remove(crew);
+            }
             
             // Nettoyer les références aux tâches
             if (_crewCurrentTask.ContainsKey(crew))
@@ -579,7 +621,7 @@ namespace Fight
                 // Nettoyer la référence à la tâche suivante avant d'assigner la tâche principale
                 _crewNextTask.Remove(crew);
                 
-                // Assigner la tâche principale
+                // Assigner la tâche principale (qui s'abonnera automatiquement à OnTaskEnd)
                 AssignCrewToTask(crew, task);
             }
         }
@@ -629,7 +671,7 @@ namespace Fight
             if (agent.hasPath && !agent.pathPending && agent.remainingDistance > agent.stoppingDistance)
             {
                 // Le crew est en train de se déplacer, ne pas le réassigner
-                return false;
+            return false;
             }
             
             return true;
@@ -700,21 +742,21 @@ namespace Fight
         {
             List<AIController> foundCrews = new List<AIController>();
             
-            // Si des CrewSlotRoles sont assignés dans l'inspecteur
-            bool hasAssignedSlots = crewSlotRoles != null && crewSlotRoles.Length > 0 && 
-                                   crewSlotRoles.Any(csr => csr != null && csr.slot != null);
+            // Si des CrewSlots sont assignés dans l'inspecteur
+            bool hasAssignedSlots = enemyCrewSlots != null && enemyCrewSlots.Length > 0 && 
+                                   enemyCrewSlots.Any(slot => slot != null);
             
             if (hasAssignedSlots)
             {
-                foreach (var crewSlotRole in crewSlotRoles)
+                foreach (var slot in enemyCrewSlots)
                 {
-                    if (crewSlotRole == null || crewSlotRole.slot == null) continue;
-                    if (!IsChildOfEnemyShip(crewSlotRole.slot.transform)) continue;
+                    if (slot == null) continue;
+                    if (!IsChildOfEnemyShip(slot.transform)) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
-                    SetTeamAffiliationOnCrewSlot(crewSlotRole.slot, BoatSide.Enemy);
+                    SetTeamAffiliationOnCrewSlot(slot, BoatSide.Enemy);
                     
-                    AIController crew = crewSlotRole.slot.GetComponentInChildren<AIController>(true);
+                    AIController crew = slot.GetComponentInChildren<AIController>(true);
                     if (crew == null) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur l'AIController
@@ -724,7 +766,9 @@ namespace Fight
                     UpdateAIControllerInventory(crew, BoatSide.Enemy);
                     
                     DisableCrewSelection(crew);
-                    _crewRoles[crew] = crewSlotRole.role;
+                    // Assigner un rôle par défaut (mais le système n'utilisera plus ces rôles pour filtrer)
+                    // Les rôles sont conservés pour compatibilité mais ne sont plus utilisés pour l'assignation des tâches
+                    _crewRoles[crew] = CrewRole.Fire; // Rôle par défaut, non utilisé pour le filtrage
                     foundCrews.Add(crew);
                 }
             }
@@ -733,15 +777,16 @@ namespace Fight
             if (foundCrews.Count == 0 && _enemyShip != null)
             {
                 CrewSlot[] allCrewSlots = FindObjectsByType<CrewSlot>(FindObjectsSortMode.None);
-                var enemyCrewSlots = allCrewSlots.Where(slot => 
+                var autoEnemyCrewSlots = allCrewSlots.Where(slot => 
                     slot != null && IsChildOfEnemyShip(slot.transform))
                     .ToArray();
                 
-                CrewRole[] defaultRoles = { CrewRole.Leak, CrewRole.Fire, CrewRole.Cannon };
+                // Limiter à 4 crewslots maximum
+                int maxSlots = Mathf.Min(autoEnemyCrewSlots.Length, 4);
                 
-                for (int i = 0; i < enemyCrewSlots.Length && i < defaultRoles.Length; i++)
+                for (int i = 0; i < maxSlots; i++)
                 {
-                    var slot = enemyCrewSlots[i];
+                    var slot = autoEnemyCrewSlots[i];
                     if (slot == null) continue;
                     
                     // Configurer automatiquement TeamAffiliation.Enemy sur le CrewSlot
@@ -757,7 +802,8 @@ namespace Fight
                     UpdateAIControllerInventory(crew, BoatSide.Enemy);
                     
                     DisableCrewSelection(crew);
-                    _crewRoles[crew] = defaultRoles[i];
+                    // Assigner un rôle par défaut (mais le système n'utilisera plus ces rôles pour filtrer)
+                    _crewRoles[crew] = CrewRole.Fire; // Rôle par défaut, non utilisé pour le filtrage
                     foundCrews.Add(crew);
                 }
             }
@@ -963,9 +1009,23 @@ namespace Fight
         [ContextMenu("Force Initialize")]
         public void ForceInitialize()
         {
+            // Nettoyer tous les callbacks avant de nettoyer les références
+            foreach (var kvp in _mainTaskCallbacks.ToList())
+            {
+                if (kvp.Key != null && _crewCurrentTask.ContainsKey(kvp.Key))
+                {
+                    var task = _crewCurrentTask[kvp.Key];
+                    if (task != null && kvp.Value != null)
+                    {
+                        task.OnTaskEnd -= kvp.Value;
+                    }
+                }
+            }
+            
             _crewRoles.Clear();
             _crewNextTask.Clear();
             _crewCurrentTask.Clear();
+            _mainTaskCallbacks.Clear();
             _isInitialized = false;
             InitializeSystem();
         }
