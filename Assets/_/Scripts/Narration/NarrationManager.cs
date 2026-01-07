@@ -1,115 +1,120 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
 using Dialogue;
-using Narration;
 using SaveSystem;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
-using UnityEngine.SceneManagement;
 
 namespace Narration
 {
     public class NarrationManager : BaseManager<SO_NarrationData>, ISaveable
     {
+        [Header("Chapter Identity")]
+        [SerializeField] private string currentChapterID = "";
+
         [field: SerializeField] public SO_NarrationData NarrationData { get; private set; }
         [field: SerializeField] public PassageDisplayer PassageDisplayer { get; private set; }
         [field: SerializeField] public PassageReader PassageReader { get; private set; }
         [field: SerializeField] private Dictionary<string, PassageRawData> Passages;
         [field: SerializeField] public SO_ChapterData CurrentChapter;
         [field: SerializeField] public PassageRawData CurrentPassage;
+
         public bool CurrentPassageIsChoice = false;
         public string NextPassageID = null;
+
         private List<Locale> availableLocales;
+
+        [System.Serializable]
+        private struct PassageUnlockRule
+        {
+            public string passageID;
+            public List<string> unlockChapterIDs;
+        }
+
+        [SerializeField] private List<PassageUnlockRule> unlockRules = new List<PassageUnlockRule>();
 
         public override void Initialize(SO_NarrationData narrationData)
         {
-            if (narrationData)
+            if (narrationData != null)
                 NarrationData = narrationData;
 
-            if (!NarrationData)
+            if (NarrationData == null)
                 throw new PillowException($"{nameof(NarrationManager)} No {nameof(NarrationData)} refered. The {nameof(NarrationManager)} need a {nameof(NarrationData)}");
 
             PassageDisplayer.NarrationManager = this;
             PassageDisplayer.NextPassagButton.onClick.AddListener(OnNextPassageClicked);
+
             PassageReader.NarrationManager = this;
             PassageReader.PassageDisplayer = PassageDisplayer;
 
-            // Get current Scene and parse it
             availableLocales = LocalizationSettings.AvailableLocales.Locales;
             int currentLanguageID = availableLocales.IndexOf(LocalizationSettings.SelectedLocale);
-            string _currentScene = CurrentChapter.Scenes[NarrationData.CurrentSceneID][currentLanguageID].text;
-            Passages = TwineParser.Parse(_currentScene);
 
-            // Get current passage
-            if (!NarrationData.CurrentPassageID.Equals(""))
-            {
-                if (!Passages.ContainsKey(NarrationData.CurrentPassageID))
-                    ReadPassage(GetStartPassage());
-                else
-                    ReadPassage(Passages[NarrationData.CurrentPassageID]);
-            }
+            string currentSceneText = CurrentChapter.Scenes[NarrationData.CurrentSceneID][currentLanguageID].text;
+            Passages = TwineParser.Parse(currentSceneText);
+
+            if (!string.IsNullOrEmpty(NarrationData.CurrentPassageID) && Passages.ContainsKey(NarrationData.CurrentPassageID))
+                ReadPassage(Passages[NarrationData.CurrentPassageID]);
             else
-            {
                 ReadPassage(GetStartPassage());
-            }
         }
 
-        void Update()
+        private void Update()
         {
             if (Input.GetKeyUp("space"))
             {
-                if (!CurrentPassageIsChoice && NextPassageID != null)
+                if (!CurrentPassageIsChoice && NextPassageID != null && Passages != null && Passages.ContainsKey(NextPassageID))
                     ReadPassage(Passages[NextPassageID]);
             }
         }
 
-        void OnNextPassageClicked()
+        private void OnNextPassageClicked()
         {
-            if (!CurrentPassageIsChoice && NextPassageID != null)
+            if (!CurrentPassageIsChoice && NextPassageID != null && Passages != null && Passages.ContainsKey(NextPassageID))
                 ReadPassage(Passages[NextPassageID]);
         }
 
         private PassageRawData GetStartPassage()
         {
-            foreach (KeyValuePair<string, PassageRawData> _passage in Passages)
+            if (Passages == null) return null;
+
+            foreach (KeyValuePair<string, PassageRawData> passage in Passages)
             {
-                if (_passage.Value.tags.Contains("e:Start"))
-                {
-                    return _passage.Value;
-                }
+                if (!string.IsNullOrEmpty(passage.Value.tags) && passage.Value.tags.Contains("e:Start"))
+                    return passage.Value;
             }
+
+            foreach (var passage in Passages.Values)
+                return passage;
+
             return null;
         }
 
-        public void ReadStory(string nextSceneID)
+        private void TryApplyUnlockRules(string passageID)
         {
-            NarrationData.CurrentSceneID = nextSceneID;
-            Passages.Clear();
-            availableLocales = LocalizationSettings.AvailableLocales.Locales;
-            int currentLanguageID = availableLocales.IndexOf(LocalizationSettings.SelectedLocale);
-            Passages = TwineParser.Parse(CurrentChapter.Scenes[NarrationData.CurrentSceneID][currentLanguageID].text);
-            ReadPassage(GetStartPassage());
-        }
+            if (string.IsNullOrEmpty(passageID)) return;
 
-        public void ReadPassage(string passageID)
-        {
-            ReadPassage(Passages[passageID]);
-        }
+            var unlockManager = FindFirstObjectByType<ChapterUnlockManager>();
+            if (unlockManager == null) return;
 
-        public void ReadPassage(PassageRawData nextPassage)
-        {
-            if (CurrentPassageIsChoice)
+            foreach (var rule in unlockRules)
             {
-                NarrationData.Choices.Add(CurrentPassage.PassageID, nextPassage.PassageID);
-                CurrentPassageIsChoice = false;
+                if (rule.passageID == passageID && rule.unlockChapterIDs != null)
+                {
+                    foreach (var chapter in rule.unlockChapterIDs)
+                        unlockManager.Unlock(chapter);
+
+                    SaveManager.Instance?.Save();
+                }
             }
-            CurrentPassage = nextPassage;
-            NarrationData.CurrentPassageID = CurrentPassage.PassageID;
-            PassageReader.Read(CurrentPassage);
+        }
+
+        private string ResolveChapterID()
+        {
+            if (!string.IsNullOrEmpty(currentChapterID))
+                return currentChapterID;
+
+            return CurrentChapter != null ? CurrentChapter.name : string.Empty;
         }
 
         public void SaveData(SaveData data)
@@ -117,6 +122,7 @@ namespace Narration
             if (data == null || NarrationData == null) return;
 
             data.CaptureNarrativeState(
+                ResolveChapterID(),
                 NarrationData.CurrentSceneID,
                 NarrationData.CurrentPassageID
             );
@@ -126,10 +132,10 @@ namespace Narration
         {
             if (data == null || NarrationData == null) return;
 
-            string sceneID = null;
-            string passageID = null;
+            data.ExtractNarrativeState(out var chapterID, out var sceneID, out var passageID);
 
-            data.ExtractNarrativeState(out sceneID, out passageID);
+            if (!string.IsNullOrEmpty(chapterID) && chapterID != ResolveChapterID())
+                return;
 
             NarrationData.CurrentSceneID = sceneID;
             NarrationData.CurrentPassageID = passageID;
@@ -149,34 +155,42 @@ namespace Narration
                 }
             }
 
-            if (!string.IsNullOrEmpty(passageID) && Passages != null && Passages.ContainsKey(passageID))
-            {
+            if (!string.IsNullOrEmpty(passageID) && Passages.ContainsKey(passageID))
                 ReadPassage(Passages[passageID]);
-            }
             else
-            {
                 ReadPassage(GetStartPassage());
+        }
+
+        public void ReadPassage(string passageID)
+        {
+            if (string.IsNullOrEmpty(passageID)) return;
+            if (Passages == null) return;
+
+            if (!Passages.ContainsKey(passageID))
+            {
+                Debug.LogWarning($"[{nameof(NarrationManager)}] Passage introuvable: '{passageID}' (scene='{NarrationData?.CurrentSceneID}')");
+                return;
             }
+
+            ReadPassage(Passages[passageID]);
         }
 
-        public void SaveNarration()
+        public void ReadPassage(PassageRawData nextPassage)
         {
-            if (SaveManager.Instance == null) return;
+            if (nextPassage == null) return;
 
-            SaveManager.Instance.GetCurrentSaveData()?.CaptureNarrativeState(
-                NarrationData.CurrentSceneID,
-                NarrationData.CurrentPassageID
-            );
+            if (CurrentPassageIsChoice)
+            {
+                NarrationData.Choices.Add(CurrentPassage.PassageID, nextPassage.PassageID);
+                CurrentPassageIsChoice = false;
+            }
 
-            SaveManager.Instance.Save();
-        }
+            CurrentPassage = nextPassage;
+            NarrationData.CurrentPassageID = CurrentPassage.PassageID;
 
-        public void LoadNarration()
-        {
-            if (SaveManager.Instance == null) return;
+            PassageReader.Read(CurrentPassage);
 
-            var data = SaveManager.Instance.GetCurrentSaveData();
-            LoadData(data);
+            TryApplyUnlockRules(CurrentPassage.PassageID);
         }
     }
 }
