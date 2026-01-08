@@ -127,6 +127,11 @@ public class EnemyCrewsManager : MonoBehaviour
         [SerializeField] private float _taskCheckInterval = 1.5f;
         private float _taskCheckTimer = 0f;
         
+        [Tooltip("Temps maximum (en secondes) avant de forcer le nettoyage d'une tâche non occupée. Si un crew a une tâche assignée mais n'est pas occupé depuis ce temps, la référence sera nettoyée.")]
+        [SerializeField] private float _taskTimeout = 5f;
+        
+        private Dictionary<AIController, float> _crewTaskStartTime = new Dictionary<AIController, float>();
+        
         [Header("Debug Info")]
         [SerializeField] private int _debugCrewsCount = 0;
         [SerializeField] private int _debugCannonsCount = 0;
@@ -238,12 +243,13 @@ public class EnemyCrewsManager : MonoBehaviour
         
         /// <summary>
         /// Réassigne les crews qui ont des ressources dans leur inventaire mais pas de tâche assignée.
+        /// Nettoie aussi les crews qui ont terminé leurs tâches mais qui sont encore marqués comme occupés.
         /// </summary>
         private void ReassignCrewsWithResources()
         {
             foreach (var crew in _crewRoles.Keys)
             {
-                if (crew == null || crew.isOccupied) continue;
+                if (crew == null) continue;
                 if (crew.inventory == null) continue;
                 
                 // Vérifier si le crew a une ressource mais pas de tâche assignée
@@ -251,9 +257,25 @@ public class EnemyCrewsManager : MonoBehaviour
                 bool hasTask = _crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null;
                 bool hasNextTask = _crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null;
                 
+                // Si le crew n'est pas occupé mais a des références de tâches, nettoyer
+                if (!crew.isOccupied && (hasTask || hasNextTask))
+                {
+                    var agent = crew.GetComponent<NavMeshAgent>();
+                    if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+                    {
+                        // Vérifier si le crew est vraiment arrêté
+                        bool agentStopped = !agent.hasPath || agent.remainingDistance <= agent.stoppingDistance;
+                        if (agentStopped)
+                        {
+                            // Le crew est arrêté et n'est pas occupé, nettoyer les références
+                            ClearCrewTaskReferences(crew);
+                        }
+                    }
+                }
+                
+                // Si le crew a une ressource mais pas de tâche assignée, nettoyer pour permettre la réassignation
                 if (hasResource && !hasTask && !hasNextTask)
                 {
-                    // Le crew a une ressource mais pas de tâche, vérifier s'il peut être assigné
                     var agent = crew.GetComponent<NavMeshAgent>();
                     if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
                     {
@@ -271,6 +293,7 @@ public class EnemyCrewsManager : MonoBehaviour
         {
             // Nettoyer les crews qui n'ont plus de tâche en cours
             var crewsToRemove = new List<AIController>();
+            float currentTime = Time.time;
             
             foreach (var kvp in _crewCurrentTask.ToList())
             {
@@ -283,19 +306,48 @@ public class EnemyCrewsManager : MonoBehaviour
                     continue;
                 }
                 
-                // Si le crew n'est plus occupé et la tâche n'est plus occupée, nettoyer
-                if (!crew.isOccupied && task != null && !task.isOccupied)
+                // Vérifier l'état du NavMeshAgent
+                var agent = crew.GetComponent<NavMeshAgent>();
+                bool agentStopped = agent == null || !agent.hasPath || agent.remainingDistance <= agent.stoppingDistance;
+                
+                // Vérifier le timeout : si le crew a une tâche assignée depuis trop longtemps sans être occupé
+                bool hasTimedOut = false;
+                if (_crewTaskStartTime.ContainsKey(crew))
+                {
+                    float timeSinceTaskStart = currentTime - _crewTaskStartTime[crew];
+                    if (timeSinceTaskStart > _taskTimeout && !crew.isOccupied && !task.isOccupied)
+                    {
+                        hasTimedOut = true;
+                    }
+                }
+                
+                // Si le crew n'est plus occupé, vérifier si la tâche est vraiment terminée
+                if (!crew.isOccupied || hasTimedOut)
                 {
                     // Vérifier si le crew a une tâche suivante
                     bool hasNextTask = _crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null;
                     
                     if (!hasNextTask)
                     {
-                        // Vérifier si le NavMeshAgent n'a plus de chemin actif
-                        var agent = crew.GetComponent<NavMeshAgent>();
-                        if (agent != null && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance))
+                        // Pas de tâche suivante, vérifier l'état de la tâche actuelle
+                        // Si la tâche n'est plus occupée OU si le crew est arrêté OU timeout, nettoyer
+                        if (task == null || !task.isOccupied || agentStopped || hasTimedOut)
                         {
                             crewsToRemove.Add(crew);
+                        }
+                    }
+                    else
+                    {
+                        // Il y a une tâche suivante, mais vérifier si elle est toujours valide
+                        var nextTask = _crewNextTask[crew];
+                        if (nextTask == null || (!nextTask.isOccupied && agentStopped) || hasTimedOut)
+                        {
+                            // La tâche suivante est terminée ou invalide, nettoyer
+                            _crewNextTask.Remove(crew);
+                            if (task == null || !task.isOccupied || agentStopped || hasTimedOut)
+                            {
+                                crewsToRemove.Add(crew);
+                            }
                         }
                     }
                 }
@@ -307,10 +359,14 @@ public class EnemyCrewsManager : MonoBehaviour
                 var crew = kvp.Key;
                 var nextTask = kvp.Value;
                 
-                if (crew == null || nextTask == null) continue;
+                if (crew == null || nextTask == null)
+                {
+                    _crewNextTask.Remove(crew);
+                    continue;
+                }
                 
-                // Si la tâche suivante est terminée mais le crew n'est plus occupé, nettoyer
-                if (!nextTask.isOccupied && !crew.isOccupied)
+                // Si le crew n'est plus occupé et la tâche suivante n'est plus occupée, nettoyer
+                if (!crew.isOccupied && !nextTask.isOccupied)
                 {
                     var agent = crew.GetComponent<NavMeshAgent>();
                     if (agent != null && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance))
@@ -417,7 +473,14 @@ public class EnemyCrewsManager : MonoBehaviour
                 }
                 else
                 {
-                    // Pas de ressource nécessaire, aller directement
+                    // Pas de ressource nécessaire, chercher un crew disponible
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Aller directement
                     AssignCrewToTask(crew, taskClickable);
                     // Continuer pour assigner d'autres crews à d'autres feux
                     continue;
@@ -515,7 +578,14 @@ public class EnemyCrewsManager : MonoBehaviour
                 }
                 else
                 {
-                    // Pas de ressource nécessaire, aller directement
+                    // Pas de ressource nécessaire, chercher un crew disponible
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Aller directement
                     AssignCrewToTask(crew, taskClickable);
                     // Continuer pour assigner d'autres crews à d'autres fuites
                     continue;
@@ -586,6 +656,11 @@ public class EnemyCrewsManager : MonoBehaviour
                 if (cannonTaskClickable.action != ObjectAction.LoadCannon) continue;
                 if (cannonTaskClickable.isOccupied) continue;
                 
+                // Vérifier si un crew est déjà assigné à ce canon
+                bool isCannonAssigned = _crewCurrentTask.Values.Any(t => t == cannonTaskClickable) ||
+                                       _crewNextTask.Values.Any(t => t == cannonTaskClickable);
+                if (isCannonAssigned) continue; // Un crew est déjà assigné à ce canon
+                
                 // S'assurer que la tâche est configurée avec TeamAffiliation.Enemy
                 if (cannonTaskClickable.teamAffiliation != BoatSide.Enemy)
                 {
@@ -654,7 +729,14 @@ public class EnemyCrewsManager : MonoBehaviour
                 }
                 else
                 {
-                    // Pas de ressource nécessaire, aller directement
+                    // Pas de ressource nécessaire, chercher un crew disponible
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Aller directement
                     AssignCrewToTask(crew, cannonTaskClickable);
                     assignedCannonCrews++;
                     // Continuer pour assigner d'autres crews à d'autres canons (dans la limite)
@@ -686,6 +768,9 @@ public class EnemyCrewsManager : MonoBehaviour
             // Stocker la tâche suivante
             _crewNextTask[crew] = mainTask;
             _crewCurrentTask[crew] = pickupTask;
+            
+            // Enregistrer le temps de début de la tâche pour le timeout
+            _crewTaskStartTime[crew] = Time.time;
             
             // S'abonner à l'événement OnTaskEnd pour chaîner les tâches
             pickupTask.OnTaskEnd += () => OnPickupTaskCompleted(crew, pickupTask, mainTask);
@@ -720,6 +805,9 @@ public class EnemyCrewsManager : MonoBehaviour
             _crewNextTask.Remove(crew);
             _crewCurrentTask[crew] = task;
             
+            // Enregistrer le temps de début de la tâche pour le timeout
+            _crewTaskStartTime[crew] = Time.time;
+            
             // Créer et stocker le callback pour permettre la désinscription correcte
             Action callback = () => OnMainTaskCompleted(crew, task);
             _mainTaskCallbacks[crew] = callback;
@@ -747,6 +835,21 @@ public class EnemyCrewsManager : MonoBehaviour
             
             // Nettoyer les références pour que le crew redevienne disponible
             ClearCrewTaskReferences(crew);
+            
+            // Forcer une vérification immédiate pour réassigner le crew si nécessaire
+            StartCoroutine(DelayedTaskRecheck(crew, 0.2f));
+        }
+        
+        private System.Collections.IEnumerator DelayedTaskRecheck(AIController crew, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            
+            // Vérifier si le crew est toujours disponible et peut être réassigné
+            if (crew != null && !crew.isOccupied && IsCrewAvailable(crew))
+            {
+                // Le crew est disponible, forcer une vérification des tâches
+                ProcessTaskScheduler();
+            }
         }
         
         /// <summary>
@@ -775,6 +878,12 @@ public class EnemyCrewsManager : MonoBehaviour
             if (_crewNextTask.ContainsKey(crew))
             {
                 _crewNextTask.Remove(crew);
+            }
+            
+            // Nettoyer le temps de début de tâche
+            if (_crewTaskStartTime.ContainsKey(crew))
+            {
+                _crewTaskStartTime.Remove(crew);
             }
         }
         
@@ -1243,6 +1352,7 @@ public class EnemyCrewsManager : MonoBehaviour
             _crewNextTask.Clear();
             _crewCurrentTask.Clear();
             _mainTaskCallbacks.Clear();
+            _crewTaskStartTime.Clear();
             _isInitialized = false;
             InitializeSystem();
         }

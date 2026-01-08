@@ -22,7 +22,21 @@ namespace MainMenu
         [SerializeField] public List<SO_ProfileData> profiles = new List<SO_ProfileData>();
         public int currentProfileId;
 
-        public SO_ProfileData CurrentProfile { get => profiles[currentProfileId]; set => profiles[currentProfileId] = value; }
+        public SO_ProfileData CurrentProfile 
+        { 
+            get 
+            { 
+                if (profiles == null || profiles.Count == 0) return null;
+                if (currentProfileId < 0 || currentProfileId >= profiles.Count) return null;
+                return profiles[currentProfileId]; 
+            } 
+            set 
+            { 
+                if (profiles == null || profiles.Count == 0) return;
+                if (currentProfileId < 0 || currentProfileId >= profiles.Count) return;
+                profiles[currentProfileId] = value; 
+            } 
+        }
 
         #region Fields
         [SerializeField] public ProfileManagerData data;
@@ -31,7 +45,14 @@ namespace MainMenu
         #region Unity Life Cycle
         private void OnValidate()
         {
-            data.profilesData = profiles.Select(profile => profile.data).ToList();
+            if (data == null) return;
+            if (profiles == null || profiles.Count == 0) return;
+            
+            // Filtrer les profils null avant de sélectionner leurs données
+            data.profilesData = profiles
+                .Where(profile => profile != null)
+                .Select(profile => profile.data)
+                .ToList();
         }
         protected override void AwakeInitialize()
         {
@@ -47,9 +68,14 @@ namespace MainMenu
         #region Accessor
         public Adventure CurrentAdventure()
         {
+            if (CurrentProfile == null || dialogue == null || dialogue.adventures == null || dialogue.adventures.Count == 0)
+            {
+                return null;
+            }
+            
             foreach (Adventure adventure in dialogue.adventures)
             {
-                if (adventure.adventureId == CurrentProfile.data.currentAdventureId)
+                if (adventure != null && adventure.adventureId == CurrentProfile.data.currentAdventureId)
                 {
                     return adventure;
                 }
@@ -59,9 +85,16 @@ namespace MainMenu
         public DialogueChapter CurrentChapter()
         {
             Adventure currentAdventure = CurrentAdventure();
+            if (currentAdventure == null || currentAdventure.chapters == null || currentAdventure.chapters.Count == 0)
+            {
+                return null;
+            }
+            
+            if (CurrentProfile == null) return currentAdventure.chapters[0];
+            
             foreach (DialogueChapter chap in currentAdventure.chapters)
             {
-                if (chap.chapterId == CurrentProfile.data.currentChapterId)
+                if (chap != null && chap.chapterId == CurrentProfile.data.currentChapterId)
                 {
                     return chap;
                 }
@@ -89,27 +122,55 @@ namespace MainMenu
         }
         public void UpdateCurrentProfile()
         {
+            if (profiles == null || profiles.Count == 0) return;
+            if (currentProfileId < 0 || currentProfileId >= profiles.Count) return;
+            
             SO_ProfileData current = profiles[currentProfileId];
-            current.data.captainName = crew.captain.GetName();
-            current.data.shipName = crew.data.shipName;
-            dialogue.GetChapterState(current);
+            if (current == null) return;
+            
+            if (crew != null && crew.captain != null)
+            {
+                current.data.captainName = crew.captain.GetName();
+            }
+            if (crew != null && crew.data != null)
+            {
+                current.data.shipName = crew.data.shipName;
+            }
+            if (dialogue != null)
+            {
+                dialogue.GetChapterState(current);
+            }
         }
         public void UpdateProfiles()
         {
-            for (int i = 0; i < data.profilesData.Count; i++)
+            if (data == null || data.profilesData == null) return;
+            if (profiles == null) return;
+            
+            for (int i = 0; i < data.profilesData.Count && i < profiles.Count; i++)
             {
-                profiles[i].data = data.profilesData[i];
+                if (profiles[i] != null)
+                {
+                    profiles[i].data = data.profilesData[i];
+                }
             }
         }
         #endregion
 
         public void QuickPlay()
         {
+            if (dialogue == null || CurrentProfile == null) return;
+            
             dialogue.data.returnToText = true;
-            dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            if (dialogue.CurrentChapter != null)
+            {
+                dialogue.CurrentChapter.state = EDialogueChapterState.CURRENT;
+            }
             dialogue.GetChapterState(ProfileManager.Instance.CurrentProfile);
-            DialogueManager.Instance.Parse(dialogue.CurrentChapter);
-            DialogueManager.Instance.Initialize();
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.Parse(dialogue.CurrentChapter);
+                DialogueManager.Instance.Initialize();
+            }
         }
     }
 }
