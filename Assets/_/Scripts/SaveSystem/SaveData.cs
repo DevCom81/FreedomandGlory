@@ -110,26 +110,28 @@ namespace SaveSystem
         /// Remplace l’ancienne méthode "SaveData" (interdite car même nom que le type).
         /// Copie les infos de narration depuis une source externe (IDs) vers cette sauvegarde.
         /// </summary>
-        public void CaptureNarrativeState(string currentSceneID, string currentPassageID)
+        public void CaptureNarrativeState(string currentChapterID, string currentSceneID, string currentPassageID)
         {
             if (narrative == null)
                 narrative = new NarrativeSaveData();
 
+            narrative.currentChapterID = currentChapterID ?? string.Empty;
             narrative.currentSceneID = currentSceneID ?? string.Empty;
             narrative.currentPassageID = currentPassageID ?? string.Empty;
 
-            Debug.Log($"[SAVE] Scene={narrative.currentSceneID} Passage={narrative.currentPassageID}");
+            Debug.Log($"[SAVE] Chapter={narrative.currentChapterID} Scene={narrative.currentSceneID} Passage={narrative.currentPassageID}");
         }
 
         /// <summary>
         /// Extrait les infos de narration (IDs) depuis cette sauvegarde.
         /// </summary>
-        public void ExtractNarrativeState(out string currentSceneID, out string currentPassageID)
+        public void ExtractNarrativeState(out string currentChapterID, out string currentSceneID, out string currentPassageID)
         {
+            currentChapterID = narrative?.currentChapterID ?? string.Empty;
             currentSceneID = narrative?.currentSceneID ?? string.Empty;
             currentPassageID = narrative?.currentPassageID ?? string.Empty;
 
-            Debug.Log($"[LOAD] Scene={currentSceneID} Passage={currentPassageID}");
+            Debug.Log($"[LOAD] Chapter={currentChapterID} Scene={currentSceneID} Passage={currentPassageID}");
         }
     }
 }

@@ -42,6 +42,10 @@ namespace SaveSystem
         
         [Tooltip("ID du SO_BattleResult utilisé (nom du fichier .asset)")]
         public string battleResultID = "";
+        
+        [Tooltip("Liste des chapters débloqués (IDs)")]
+        public List<string> unlockedChapterIDs = new List<string>();
+
 
         /// <summary>
         /// Constructeur par défaut.
@@ -57,6 +61,7 @@ namespace SaveSystem
             defeatPassageID = "";
             narrationDataID = "";
             battleResultID = "";
+            unlockedChapterIDs = new List<string>();
         }
 
         /// <summary>
