@@ -20,6 +20,12 @@ public class PortMapManager : MonoBehaviour
     [SerializeField] private Vector2 hoverCursorHotspot = Vector2.zero;
     [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
 
+    [Header("Locked Zone Feedback")]
+    [SerializeField] private AudioSource uiAudioSource;
+    [SerializeField] private AudioClip lockedClickSfx;
+    [SerializeField] private float lockedShakeDuration = 0.15f;
+    [SerializeField] private float lockedShakeStrength = 8f;
+
     [Header("Hotspots")]
     [SerializeField] private bool disableHotspotsWhenInsideLocation = true;
 
@@ -100,6 +106,18 @@ public class PortMapManager : MonoBehaviour
 
     private void HandleHover()
     {
+        if (SceneTransitionFX.Instance != null && SceneTransitionFX.Instance.IsTransitioning)
+        {
+            if (currentHovered != null)
+            {
+                currentHovered.SetHovered(false);
+                currentHovered = null;
+            }
+
+            SetHoverCursor(false);
+            return;
+        }
+
         if (graphicRaycaster == null || eventSystem == null)
             return;
 
@@ -145,13 +163,23 @@ public class PortMapManager : MonoBehaviour
 
     private void OnLocationClicked(PortLocationClickable location)
     {
+        if (currentHovered != null)
+        {
+            currentHovered.SetHovered(false);
+            currentHovered = null;
+        }
+        SetHoverCursor(false);
+
         if (location.IsLocked)
         {
-            Debug.Log($"Location locked: {location.DisplayName}");
+            if (uiAudioSource != null && lockedClickSfx != null)
+                uiAudioSource.PlayOneShot(lockedClickSfx);
+
+            if (SceneTransitionFX.Instance != null)
+                SceneTransitionFX.Instance.Shake(lockedShakeDuration, lockedShakeStrength);
+
             return;
         }
-
-        Debug.Log($"Location selected: {location.DisplayName} ({location.LocationId})");
 
         // Ouvrir le background correspondant
         if (BackgroundManager.Instance != null)
