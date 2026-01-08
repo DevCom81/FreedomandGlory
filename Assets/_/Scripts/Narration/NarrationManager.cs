@@ -17,9 +17,12 @@ namespace Narration
         [field: SerializeField] public SO_NarrationData NarrationData { get; private set; }
         [field: SerializeField] public PassageDisplayer PassageDisplayer { get; private set; }
         [field: SerializeField] public PassageReader PassageReader { get; private set; }
+
         [field: SerializeField] private Dictionary<string, PassageRawData> Passages;
         [field: SerializeField] public SO_ChapterData CurrentChapter;
         [field: SerializeField] public PassageRawData CurrentPassage;
+        private Dictionary<string, int> txtVariable = new Dictionary<string, int>();
+        public Dictionary<string, int> TxtVariable { get => txtVariable; set => txtVariable = value; }
         public bool CurrentPassageIsChoice = false;
         public string NextPassageID = null;
         private List<Locale> availableLocales;
@@ -105,6 +108,7 @@ namespace Narration
             }
             CurrentPassage = nextPassage;
             NarrationData.CurrentPassageID = CurrentPassage.PassageID;
+
             PassageReader.Read(CurrentPassage);
         }
 
