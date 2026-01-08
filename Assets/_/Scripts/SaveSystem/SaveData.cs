@@ -14,23 +14,23 @@ namespace SaveSystem
         [Header("Metadata")]
         [Tooltip("Version de la sauvegarde (pour compatibilité future)")]
         public string saveVersion = "1.0";
-        
+
         [Tooltip("Date et heure de la sauvegarde (format ISO)")]
         public string saveDate = "";
-        
+
         [Tooltip("Nom de la sauvegarde (optionnel)")]
         public string saveName = "Save";
 
         [Header("Game Data")]
         [Tooltip("Données des paramètres utilisateur")]
         public SettingsSaveData settings = new SettingsSaveData();
-        
+
         [Tooltip("Données du bateau")]
         public BoatSaveData boat = new BoatSaveData();
-        
+
         [Tooltip("Données de l'équipage")]
         public CrewSaveData crew = new CrewSaveData();
-        
+
         [Tooltip("Données de la narration")]
         public NarrativeSaveData narrative = new NarrativeSaveData();
 
@@ -79,13 +79,13 @@ namespace SaveSystem
             // Cloner tous les sous-objets
             if (this.settings != null)
                 clone.settings = this.settings.Clone();
-            
+
             if (this.boat != null)
                 clone.boat = this.boat.Clone();
-            
+
             if (this.crew != null)
                 clone.crew = this.crew.Clone();
-            
+
             if (this.narrative != null)
                 clone.narrative = this.narrative.Clone();
 
@@ -105,6 +105,33 @@ namespace SaveSystem
 
             return true;
         }
+
+        /// <summary>
+        /// Remplace l’ancienne méthode "SaveData" (interdite car même nom que le type).
+        /// Copie les infos de narration depuis une source externe (IDs) vers cette sauvegarde.
+        /// </summary>
+        public void CaptureNarrativeState(string currentChapterID, string currentSceneID, string currentPassageID)
+        {
+            if (narrative == null)
+                narrative = new NarrativeSaveData();
+
+            narrative.currentChapterID = currentChapterID ?? string.Empty;
+            narrative.currentSceneID = currentSceneID ?? string.Empty;
+            narrative.currentPassageID = currentPassageID ?? string.Empty;
+
+            Debug.Log($"[SAVE] Chapter={narrative.currentChapterID} Scene={narrative.currentSceneID} Passage={narrative.currentPassageID}");
+        }
+
+        /// <summary>
+        /// Extrait les infos de narration (IDs) depuis cette sauvegarde.
+        /// </summary>
+        public void ExtractNarrativeState(out string currentChapterID, out string currentSceneID, out string currentPassageID)
+        {
+            currentChapterID = narrative?.currentChapterID ?? string.Empty;
+            currentSceneID = narrative?.currentSceneID ?? string.Empty;
+            currentPassageID = narrative?.currentPassageID ?? string.Empty;
+
+            Debug.Log($"[LOAD] Chapter={currentChapterID} Scene={currentSceneID} Passage={currentPassageID}");
+        }
     }
 }
-

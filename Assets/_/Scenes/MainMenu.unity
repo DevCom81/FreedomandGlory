@@ -8365,6 +8365,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sO_NarrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
+  chapterID: 
+  startSceneID: 1492_Demo_1
+  startPassageID: 
   scene: 2
 --- !u!1 &927312735
 GameObject:
@@ -10453,11 +10456,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   needDontDestroyOnLoad: 1
   shipStat: {fileID: 0}
-  crew: {fileID: 0}
-  dialogue: {fileID: 0}
-  marketInventory: {fileID: 0}
+  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
+  dialogue: {fileID: 11400000, guid: e4aae465842c3fd4a99e4f205f7b33db, type: 2}
+  marketInventory: {fileID: 11400000, guid: faf26ca334549d844ba05cfa015c2b39, type: 2}
   useEncrypting: 1
-  startSave: {fileID: 0}
+  startSave: {fileID: 4900000, guid: 136c870fadb82cc48a0fa486fa0ddfec, type: 3}
   folderName: Save
   gameFileName: GameSave
   profilesFileName: Profiles
@@ -19101,6 +19104,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2120401244}
   - component: {fileID: 2120401245}
+  - component: {fileID: 2120401246}
   m_Layer: 5
   m_Name: Chapters Carousel
   m_TagString: Untagged
@@ -19166,6 +19170,22 @@ MonoBehaviour:
   animated: 1
   sideScaleFactor: 1.5
   narrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
+--- !u!114 &2120401246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120401243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da81d10e6aceb804f90e634daf0e01d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chapterItems:
+  - {fileID: 283042413}
+  - {fileID: 16297793}
+  - {fileID: 2062297865}
 --- !u!1 &2131561205
 GameObject:
   m_ObjectHideFlags: 0

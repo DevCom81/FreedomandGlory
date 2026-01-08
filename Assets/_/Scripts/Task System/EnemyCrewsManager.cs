@@ -220,6 +220,9 @@ public class EnemyCrewsManager : MonoBehaviour
             // Nettoyer les références aux tâches terminées
             CleanupCompletedTasks();
             
+            // Vérifier et réassigner les crews qui ont des ressources mais pas de tâche
+            ReassignCrewsWithResources();
+            
             // Récupérer les crews disponibles (non occupés et avec NavMeshAgent actif)
             var availableCrews = GetAvailableCrews();
             if (availableCrews.Length == 0)
@@ -231,6 +234,34 @@ public class EnemyCrewsManager : MonoBehaviour
             HandleFireExtinguishing(availableCrews);
             HandleLeakRepair(availableCrews);
             HandleCannonShooting(availableCrews);
+        }
+        
+        /// <summary>
+        /// Réassigne les crews qui ont des ressources dans leur inventaire mais pas de tâche assignée.
+        /// </summary>
+        private void ReassignCrewsWithResources()
+        {
+            foreach (var crew in _crewRoles.Keys)
+            {
+                if (crew == null || crew.isOccupied) continue;
+                if (crew.inventory == null) continue;
+                
+                // Vérifier si le crew a une ressource mais pas de tâche assignée
+                bool hasResource = crew.inventory.heldType != ResourceType.None;
+                bool hasTask = _crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null;
+                bool hasNextTask = _crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null;
+                
+                if (hasResource && !hasTask && !hasNextTask)
+                {
+                    // Le crew a une ressource mais pas de tâche, vérifier s'il peut être assigné
+                    var agent = crew.GetComponent<NavMeshAgent>();
+                    if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+                    {
+                        // Le crew est disponible, nettoyer les références pour qu'il soit réassigné
+                        ClearCrewTaskReferences(crew);
+                    }
+                }
+            }
         }
         
         /// <summary>
@@ -252,11 +283,13 @@ public class EnemyCrewsManager : MonoBehaviour
                     continue;
                 }
                 
-                // Si le crew n'est plus occupé et n'a pas de tâche suivante, nettoyer
+                // Si le crew n'est plus occupé et la tâche n'est plus occupée, nettoyer
                 if (!crew.isOccupied && task != null && !task.isOccupied)
                 {
                     // Vérifier si le crew a une tâche suivante
-                    if (!_crewNextTask.ContainsKey(crew) || _crewNextTask[crew] == null)
+                    bool hasNextTask = _crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null;
+                    
+                    if (!hasNextTask)
                     {
                         // Vérifier si le NavMeshAgent n'a plus de chemin actif
                         var agent = crew.GetComponent<NavMeshAgent>();
@@ -264,6 +297,26 @@ public class EnemyCrewsManager : MonoBehaviour
                         {
                             crewsToRemove.Add(crew);
                         }
+                    }
+                }
+            }
+            
+            // Nettoyer aussi les références de tâches suivantes qui sont terminées
+            foreach (var kvp in _crewNextTask.ToList())
+            {
+                var crew = kvp.Key;
+                var nextTask = kvp.Value;
+                
+                if (crew == null || nextTask == null) continue;
+                
+                // Si la tâche suivante est terminée mais le crew n'est plus occupé, nettoyer
+                if (!nextTask.isOccupied && !crew.isOccupied)
+                {
+                    var agent = crew.GetComponent<NavMeshAgent>();
+                    if (agent != null && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance))
+                    {
+                        // La tâche suivante semble terminée, nettoyer
+                        _crewNextTask.Remove(crew);
                     }
                 }
             }
@@ -291,7 +344,7 @@ public class EnemyCrewsManager : MonoBehaviour
             
             if (activeFires.Count == 0) return;
             
-            // Pour chaque feu actif
+            // Pour chaque feu actif, essayer d'assigner un crew
             foreach (var fire in activeFires)
             {
                 var taskClickable = fire.GetComponent<TaskClickableObject>();
@@ -304,17 +357,45 @@ public class EnemyCrewsManager : MonoBehaviour
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible (n'importe quel crew peut éteindre un feu)
-                var crew = availableCrews.FirstOrDefault(c => 
-                    c != null &&
-                    IsCrewAvailable(c));
-                
-                if (crew == null) continue;
+                // Récupérer les crews disponibles à nouveau (car certains peuvent avoir été assignés)
+                var currentAvailableCrews = GetAvailableCrews();
+                if (currentAvailableCrews.Length == 0) break; // Plus de crews disponibles
                 
                 // Vérifier si la tâche nécessite une ressource
                 if (taskClickable.resourceNeeded == ResourceType.WaterBucket)
                 {
-                    // Séquence: PickupWater → ExtinguishFire
+                    // PRIORISER : Chercher d'abord un crew qui a déjà l'eau
+                    var crewWithWater = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c) &&
+                        c.inventory != null &&
+                        c.inventory.Has(ResourceType.WaterBucket));
+                    
+                    if (crewWithWater != null)
+                    {
+                        // Le crew a déjà l'eau, aller directement au feu
+                        AssignCrewToTask(crewWithWater, taskClickable);
+                        continue;
+                    }
+                    
+                    // Aucun crew n'a d'eau, chercher un crew disponible normal
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Le crew n'a pas l'eau, vérifier si le EnemyShip a de l'eau disponible
+                    bool hasWaterInShipInventory = ResourceManager.Instance != null && 
+                                                  ResourceManager.Instance.enemyUsableWaterBuckets > 0;
+                    
+                    if (!hasWaterInShipInventory)
+                    {
+                        // Pas d'eau disponible dans l'inventaire du EnemyShip, ne pas assigner
+                        continue;
+                    }
+                    
+                    // L'inventaire du EnemyShip a de l'eau, séquence: PickupWater → ExtinguishFire
                     var pickupTask = PickupWaterTask;
                     if (pickupTask == null)
                     {
@@ -330,14 +411,16 @@ public class EnemyCrewsManager : MonoBehaviour
                     if (pickupTask != null && !pickupTask.isOccupied)
                     {
                         AssignCrewToTaskSequence(crew, pickupTask, taskClickable);
-                        return;
+                        // Continuer pour assigner d'autres crews à d'autres feux
+                        continue;
                     }
                 }
                 else
                 {
                     // Pas de ressource nécessaire, aller directement
                     AssignCrewToTask(crew, taskClickable);
-                    return;
+                    // Continuer pour assigner d'autres crews à d'autres feux
+                    continue;
                 }
             }
         }
@@ -359,7 +442,7 @@ public class EnemyCrewsManager : MonoBehaviour
             
             if (activeLeaks.Count == 0) return;
             
-            // Pour chaque fuite active
+            // Pour chaque fuite active, essayer d'assigner un crew
             foreach (var leak in activeLeaks)
             {
                 var taskClickable = leak.GetComponent<TaskClickableObject>();
@@ -372,17 +455,45 @@ public class EnemyCrewsManager : MonoBehaviour
                     SetTeamAffiliationOnTaskClickableObject(taskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible (n'importe quel crew peut réparer une fuite)
-                var crew = availableCrews.FirstOrDefault(c => 
-                    c != null &&
-                    IsCrewAvailable(c));
-                
-                if (crew == null) continue;
+                // Récupérer les crews disponibles à nouveau (car certains peuvent avoir été assignés)
+                var currentAvailableCrews = GetAvailableCrews();
+                if (currentAvailableCrews.Length == 0) break; // Plus de crews disponibles
                 
                 // Vérifier si la tâche nécessite une ressource
                 if (taskClickable.resourceNeeded == ResourceType.Plank)
                 {
-                    // Séquence: PickupPlank → RepairShip
+                    // PRIORISER : Chercher d'abord un crew qui a déjà la planche
+                    var crewWithPlank = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c) &&
+                        c.inventory != null &&
+                        c.inventory.Has(ResourceType.Plank));
+                    
+                    if (crewWithPlank != null)
+                    {
+                        // Le crew a déjà la planche, aller directement à la fuite
+                        AssignCrewToTask(crewWithPlank, taskClickable);
+                        continue;
+                    }
+                    
+                    // Aucun crew n'a de planche, chercher un crew disponible normal
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Le crew n'a pas la planche, vérifier si le EnemyShip a des planches disponibles
+                    bool hasPlanksInShipInventory = ResourceManager.Instance != null && 
+                                                   ResourceManager.Instance.enemyUsablePlanks > 0;
+                    
+                    if (!hasPlanksInShipInventory)
+                    {
+                        // Pas de planches disponibles dans l'inventaire du EnemyShip, ne pas assigner
+                        continue;
+                    }
+                    
+                    // L'inventaire du EnemyShip a des planches, séquence: PickupPlank → RepairShip
                     var pickupTask = PickupPlankTask;
                     if (pickupTask == null)
                     {
@@ -398,32 +509,74 @@ public class EnemyCrewsManager : MonoBehaviour
                     if (pickupTask != null && !pickupTask.isOccupied)
                     {
                         AssignCrewToTaskSequence(crew, pickupTask, taskClickable);
-                        return;
+                        // Continuer pour assigner d'autres crews à d'autres fuites
+                        continue;
                     }
                 }
                 else
                 {
                     // Pas de ressource nécessaire, aller directement
                     AssignCrewToTask(crew, taskClickable);
-                    return;
+                    // Continuer pour assigner d'autres crews à d'autres fuites
+                    continue;
                 }
             }
         }
         
         /// <summary>
-        /// Gère le tir au canon (priorité 3).
+        /// Gère le tir au canon (priorité 3) - seulement si aucun feu/fuite n'est disponible.
         /// </summary>
         private void HandleCannonShooting(AIController[] availableCrews)
         {
             if (availableCrews == null || availableCrews.Length == 0) return;
             
+            // Vérifier d'abord s'il y a des feux ou fuites actifs (priorité plus haute)
+            var activeFires = FindObjectsByType<Fire>(FindObjectsSortMode.None)
+                .Where(f => f != null && 
+                           f.gameObject.activeInHierarchy && 
+                           f.Side == BoatSide.Enemy &&
+                           f.CurrentTier > 0)
+                .ToList();
+            
+            var activeLeaks = FindObjectsByType<Leak>(FindObjectsSortMode.None)
+                .Where(l => l != null && 
+                           l.gameObject.activeInHierarchy && 
+                           l.Side == BoatSide.Enemy &&
+                           l.CurrentTier > 0)
+                .ToList();
+            
+            // Si des feux ou fuites sont actifs, ne pas assigner de crews aux canons
+            // (sauf si tous les crews sont déjà occupés par des tâches prioritaires)
+            if (activeFires.Count > 0 || activeLeaks.Count > 0)
+            {
+                // Vérifier si tous les crews disponibles sont déjà occupés par des tâches prioritaires
+                var crewsOnPriorityTasks = _crewCurrentTask.Keys
+                    .Where(crew => crew != null && _crewCurrentTask[crew] != null)
+                    .Select(crew => _crewCurrentTask[crew])
+                    .Where(task => task != null && 
+                                  (task.action == ObjectAction.ExtinguishFire || 
+                                   task.action == ObjectAction.RepairShip))
+                    .Count();
+                
+                // Si tous les crews sont sur des tâches prioritaires, ne pas assigner aux canons
+                if (crewsOnPriorityTasks >= availableCrews.Length)
+                {
+                    return;
+                }
+            }
+            
             var activeCannons = GetActiveCannons();
             if (activeCannons == null || activeCannons.Length == 0) return;
+            
+            // Limiter le nombre de crews assignés aux canons (un seul par canon, maximum)
+            int assignedCannonCrews = 0;
+            int maxCannonCrews = Mathf.Min(availableCrews.Length, _cannonEntries.Count(entry => entry != null && entry.IsValidAndActive()));
             
             // Pour chaque canon actif
             foreach (var cannonEntry in _cannonEntries)
             {
                 if (cannonEntry == null || !cannonEntry.IsValidAndActive()) continue;
+                if (assignedCannonCrews >= maxCannonCrews) break; // Limite atteinte
                 
                 var cannonGO = cannonEntry.cannonGameObject;
                 var cannonTaskClickable = cannonEntry.GetTaskClickable();
@@ -439,17 +592,46 @@ public class EnemyCrewsManager : MonoBehaviour
                     SetTeamAffiliationOnTaskClickableObject(cannonTaskClickable, BoatSide.Enemy);
                 }
                 
-                // Trouver un crew disponible (n'importe quel crew peut charger un canon)
-                var crew = availableCrews.FirstOrDefault(c => 
-                    c != null &&
-                    IsCrewAvailable(c));
-                
-                if (crew == null) continue;
+                // Récupérer les crews disponibles à nouveau (car certains peuvent avoir été assignés)
+                var currentAvailableCrews = GetAvailableCrews();
+                if (currentAvailableCrews.Length == 0) break; // Plus de crews disponibles
                 
                 // Vérifier si la tâche nécessite une ressource
                 if (cannonTaskClickable.resourceNeeded == ResourceType.Cannonball)
                 {
-                    // Séquence: PickupCannonball → LoadCannon
+                    // PRIORISER : Chercher d'abord un crew qui a déjà le boulet
+                    var crewWithCannonball = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c) &&
+                        c.inventory != null &&
+                        c.inventory.Has(ResourceType.Cannonball));
+                    
+                    if (crewWithCannonball != null)
+                    {
+                        // Le crew a déjà le boulet, aller directement au canon
+                        AssignCrewToTask(crewWithCannonball, cannonTaskClickable);
+                        assignedCannonCrews++;
+                        continue;
+                    }
+                    
+                    // Aucun crew n'a de boulet, chercher un crew disponible normal
+                    var crew = currentAvailableCrews.FirstOrDefault(c => 
+                        c != null &&
+                        IsCrewAvailable(c));
+                    
+                    if (crew == null) continue;
+                    
+                    // Le crew n'a pas le boulet, vérifier si le EnemyShip a des boulets disponibles
+                    bool hasCannonballsInShipInventory = ResourceManager.Instance != null && 
+                                                        ResourceManager.Instance.enemyUsableCannonballs > 0;
+                    
+                    if (!hasCannonballsInShipInventory)
+                    {
+                        // Pas de boulets disponibles dans l'inventaire du EnemyShip, ne pas assigner
+                        continue;
+                    }
+                    
+                    // L'inventaire du EnemyShip a des boulets, séquence: PickupCannonball → LoadCannon
                     var pickupTask = PickupCannonballTask;
                     if (pickupTask == null)
                     {
@@ -465,14 +647,18 @@ public class EnemyCrewsManager : MonoBehaviour
                     if (pickupTask != null && !pickupTask.isOccupied)
                     {
                         AssignCrewToTaskSequence(crew, pickupTask, cannonTaskClickable);
-                        return;
+                        assignedCannonCrews++;
+                        // Continuer pour assigner d'autres crews à d'autres canons (dans la limite)
+                        continue;
                     }
                 }
                 else
                 {
                     // Pas de ressource nécessaire, aller directement
                     AssignCrewToTask(crew, cannonTaskClickable);
-                    return;
+                    assignedCannonCrews++;
+                    // Continuer pour assigner d'autres crews à d'autres canons (dans la limite)
+                    continue;
                 }
             }
         }
@@ -641,37 +827,68 @@ public class EnemyCrewsManager : MonoBehaviour
                 return false;
             }
             
-            // Vérifier si le crew a déjà une tâche assignée (séquence en cours)
-            // Si le crew a une _crewCurrentTask ou _crewNextTask, il est déjà occupé
+            // PRIORITÉ SPÉCIALE : Si le crew a une ressource dans son inventaire,
+            // il devrait être disponible même s'il a des références de tâches (pour réassignation)
+            bool hasResource = crew.inventory != null && crew.inventory.heldType != ResourceType.None;
+            
+            // Vérifier si le crew a une tâche suivante assignée (séquence en cours)
+            if (_crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null)
+            {
+                // Si le crew a une ressource, nettoyer la référence pour permettre la réassignation
+                if (hasResource)
+                {
+                    _crewNextTask.Remove(crew);
+                }
+                else
+                {
+                    return false; // Le crew est dans une séquence de tâches
+                }
+            }
+            
+            // Vérifier si le crew a déjà une tâche assignée
             if (_crewCurrentTask.ContainsKey(crew) && _crewCurrentTask[crew] != null)
             {
                 var currentTask = _crewCurrentTask[crew];
+                
                 // Si la tâche est occupée, le crew est en train de l'exécuter
                 if (currentTask.isOccupied)
                 {
                     return false;
                 }
+                
                 // Si le crew a une tâche assignée mais qu'elle n'est pas encore occupée,
-                // cela signifie qu'il est en train de se déplacer vers elle
-                // Vérifier si le NavMeshAgent a un chemin actif
+                // vérifier si le NavMeshAgent a un chemin actif (en déplacement)
                 if (agent.hasPath && agent.pathPending == false && agent.remainingDistance > agent.stoppingDistance)
                 {
+                    // Si le crew a une ressource, permettre la réassignation même en déplacement
+                    if (hasResource)
+                    {
+                        // Nettoyer la référence pour permettre la réassignation
+                        _crewCurrentTask.Remove(crew);
+                        return true;
+                    }
                     return false; // Le crew est en train de se déplacer vers sa tâche
+                }
+                
+                // Si la tâche n'est pas occupée et le crew n'est plus en déplacement,
+                // la tâche est probablement terminée - le crew peut être réassigné
+                if (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance)
+                {
+                    // La tâche semble terminée, nettoyer la référence
+                    _crewCurrentTask.Remove(crew);
+                    return true;
                 }
             }
             
-            // Vérifier si le crew a une tâche suivante assignée (séquence en cours)
-            if (_crewNextTask.ContainsKey(crew) && _crewNextTask[crew] != null)
-            {
-                // Le crew est dans une séquence de tâches, ne pas le réassigner
-                return false;
-            }
-            
-            // Vérifier si le NavMeshAgent est en train de se déplacer
+            // Vérifier si le NavMeshAgent est en train de se déplacer (sans tâche assignée)
             if (agent.hasPath && !agent.pathPending && agent.remainingDistance > agent.stoppingDistance)
             {
-                // Le crew est en train de se déplacer, ne pas le réassigner
-            return false;
+                // Si le crew a une ressource, permettre la réassignation même en déplacement
+                if (hasResource)
+                {
+                    return true; // Le crew a une ressource, priorité pour réassignation
+                }
+                return false; // Le crew est en train de se déplacer sans tâche assignée
             }
             
             return true;

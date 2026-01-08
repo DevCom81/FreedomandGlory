@@ -20,6 +20,10 @@ public class PortMapManager : MonoBehaviour
     [SerializeField] private Vector2 hoverCursorHotspot = Vector2.zero;
     [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
 
+    [Header("Hotspots")]
+    [SerializeField] private bool disableHotspotsWhenInsideLocation = true;
+
+    private PortLocationClickable[] allHotspots;
     private bool isHoverCursorActive = false;
     private PortLocationClickable currentHovered;
 
@@ -38,6 +42,8 @@ public class PortMapManager : MonoBehaviour
 
         if (eventSystem == null)
             eventSystem = FindFirstObjectByType<EventSystem>();
+
+        allHotspots = FindObjectsByType<PortLocationClickable>(FindObjectsSortMode.None);
     }
 
     private void Update()
@@ -151,6 +157,9 @@ public class PortMapManager : MonoBehaviour
         if (BackgroundManager.Instance != null)
         {
             BackgroundManager.Instance.OpenLocation(location.LocationId);
+
+            if (disableHotspotsWhenInsideLocation)
+                SetHotspotsActive(false);
         }
         else
         {
@@ -166,6 +175,9 @@ public class PortMapManager : MonoBehaviour
         if (BackgroundManager.Instance != null)
         {
             BackgroundManager.Instance.ReturnToMainMap();
+
+            if (disableHotspotsWhenInsideLocation)
+                SetHotspotsActive(true);
         }
         else
         {
@@ -190,4 +202,17 @@ public class PortMapManager : MonoBehaviour
             Cursor.SetCursor(defaultCursor, Vector2.zero, cursorMode);
         }
     }
+
+    private void SetHotspotsActive(bool active)
+    {
+        if (allHotspots == null) return;
+
+        foreach (var h in allHotspots)
+        {
+            if (h == null) continue;
+
+            h.gameObject.SetActive(active);
+        }
+    }
+
 }

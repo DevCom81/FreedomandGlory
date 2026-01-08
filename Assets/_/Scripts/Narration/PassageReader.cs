@@ -134,12 +134,14 @@ namespace Narration
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.DefeatPassageID);
+                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.DefeatPassageID;
+                        NarrationManager.Initialize(NarrationManager.NarrationData);
                     }
                     else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.VictoryPassageID);
+                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.VictoryPassageID;
+                        NarrationManager.Initialize(NarrationManager.NarrationData);
                     }
                     else
                     {
@@ -154,12 +156,14 @@ namespace Narration
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.DefeatPassageID);
+                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.DefeatPassageID;
+                        NarrationManager.Initialize(NarrationManager.NarrationData);
                     }
                     else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.ReadPassage(NarrationManager.NarrationData.BattleResult.VictoryPassageID);
+                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.VictoryPassageID;
+                        NarrationManager.Initialize(NarrationManager.NarrationData);
                     }
                     else
                     {
@@ -171,7 +175,9 @@ namespace Narration
                 {
                     if (NarrationManager.CurrentChapter.Scenes.Contains(NarrationManager.CurrentPassage.PassageID))
                     {
-                        NarrationManager.ReadStory(NarrationManager.CurrentPassage.PassageID);
+                        NarrationManager.NarrationData.CurrentSceneID = NarrationManager.CurrentPassage.PassageID;
+                        NarrationManager.NarrationData.CurrentPassageID = string.Empty;
+                        NarrationManager.Initialize(NarrationManager.NarrationData);
                     }
                     else if (NarrationManager.CurrentPassage.PassageID.Equals("MainMenu"))
                     {

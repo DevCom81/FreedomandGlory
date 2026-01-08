@@ -231,7 +231,14 @@ namespace Narration
         {
             yield return new WaitForSeconds(0.15f);
 
-            NarrationManager.ReadPassage(passageId);
+            var method = NarrationManager?.GetType().GetMethod("ReadPassage", new[] { typeof(string) });
+            if (method != null)
+            {
+                method.Invoke(NarrationManager, new object[] { passageId });
+                yield break;
+            }
+
+            Debug.LogError("[PassageDisplayer] Impossible de sélectionner le choix: NarrationManager n'expose pas ReadPassage(string).");
         }
     }
 }
