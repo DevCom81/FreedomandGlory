@@ -23,8 +23,8 @@ public class SO_Treasure : ScriptableObject
     [Header("Data")]
     public string id;
     public string displayName;
-    public float priceValue;
-    public float sellValue;
+    public int priceValue;
+    public int sellValue;
     public ItemType type;
 
     [Header("Food Only")]

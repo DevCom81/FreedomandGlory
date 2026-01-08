@@ -24,4 +24,14 @@ public class SO_TreasureDatabase : ScriptableObject
 
         return filtered[Random.Range(0, filtered.Count)];
     }
+
+    public SO_Treasure GetTreasure(string id)
+    {
+        for (int i = 0; i < treasures.Count; i++)
+        {
+            if (treasures[i].id == id)
+                return treasures[i];
+        }
+        return null;
+    }
 }

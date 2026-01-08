@@ -14,6 +14,7 @@ public class Shop : MonoBehaviour
     [SerializeField] private ShopUpgradeUI shopUpgradeUI;
     [SerializeField] private ShopMainButtonsUI shopMainButtonsUI;
     [SerializeField] private ShopUpgradeBoxUI shopUpgradeBoxUI;
+    [SerializeField] private ShopSellUI shopSellUI;
 
     [Header("Colours")]
     [SerializeField] private Color defaultUpgradeColor;
@@ -42,24 +43,29 @@ public class Shop : MonoBehaviour
     private void OnEnable()
     {
         shopMainButtonsUI.OnBuyButtonClicked += OpenShop;
-        shopMainButtonsUI.OnSellButtonClicked += Sell;
+        shopMainButtonsUI.OnSellButtonClicked += OpenSell;
         shopMainButtonsUI.OnBackButtonClicked += Quit;
 
         shopUpgradeUI.OnBackButtonClicked += CloseShop;
         shopUpgradeUI.OnStatsButtonClicked += SelectStat;
 
         shopUpgradeBoxUI.OnBuyClicked += ConfirmPurchase;
+
+        shopSellUI.OnBackButtonClicked += CloseSell;
     }
 
     private void OnDisable()
     {
         shopMainButtonsUI.OnBuyButtonClicked -= OpenShop;
+        shopMainButtonsUI.OnSellButtonClicked -= OpenSell;
         shopMainButtonsUI.OnBackButtonClicked -= Quit;
 
         shopUpgradeUI.OnBackButtonClicked -= CloseShop;
         shopUpgradeUI.OnStatsButtonClicked -= SelectStat;
 
         shopUpgradeBoxUI.OnBuyClicked -= ConfirmPurchase;
+
+        shopSellUI.OnBackButtonClicked -= CloseSell;
     }
 
     private void Awake()
@@ -73,6 +79,7 @@ public class Shop : MonoBehaviour
 
         shopUpgradeUI.Hide(true);
         shopUpgradeBoxUI.Hide();
+        shopSellUI.Hide(true);
         shopMainButtonsUI.Show(true);
         shopGeneralUI.SetShopData(shopData.background, shopData.salesman);
         shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
@@ -178,9 +185,19 @@ public class Shop : MonoBehaviour
         shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
     }
 
-    private void Sell()
+    private void OpenSell()
     {
+        shopSellUI.SetupInventory(InventoryManager.Instance.PlayerInventory);
         shopTextUI.SetText(GetRandomMessage(shopData.sellMessage));
+        shopSellUI.Show();
+        shopMainButtonsUI.Hide();
+    }
+
+    private void CloseSell()
+    {
+        shopSellUI.Hide();
+        shopMainButtonsUI.Show();
+        shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
     }
 
     private void Quit()

@@ -36,8 +36,8 @@ public class TreasureFolderImporter
                 ItemType type = (ItemType)System.Enum.Parse(typeof(ItemType), tokens[1], true);
                 ERarity rarity = (ERarity)System.Enum.Parse(typeof(ERarity), tokens[2], true);
 
-                float price = float.Parse(tokens[3]);
-                float sell = float.Parse(tokens[4]);
+                int price = int.Parse(tokens[3]);
+                int sell = int.Parse(tokens[4]);
 
                 int morale = 0;
                 if (type == ItemType.Food && tokens.Length >= 6)
