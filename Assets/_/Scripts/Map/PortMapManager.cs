@@ -156,14 +156,26 @@ public class PortMapManager : MonoBehaviour
         // Ouvrir le background correspondant
         if (BackgroundManager.Instance != null)
         {
-            BackgroundManager.Instance.OpenLocation(location.LocationId);
+            if (SceneTransitionFX.Instance != null)
+            {
+                Vector2 clickPos = Input.mousePosition;
 
-            if (disableHotspotsWhenInsideLocation)
-                SetHotspotsActive(false);
-        }
-        else
-        {
-            Debug.LogWarning("BackgroundManager.Instance not found! Cannot open location background.");
+                SceneTransitionFX.Instance.PlayToBlackThen(
+                    clickPos,
+                    onBlack: () =>
+                    {
+                        BackgroundManager.Instance.OpenLocation(location.LocationId);
+                        if (disableHotspotsWhenInsideLocation)
+                            SetHotspotsActive(false);
+                    }
+                );
+            }
+            else
+            {
+                BackgroundManager.Instance.OpenLocation(location.LocationId);
+                if (disableHotspotsWhenInsideLocation)
+                    SetHotspotsActive(false);
+            }
         }
     }
 
@@ -172,17 +184,22 @@ public class PortMapManager : MonoBehaviour
     /// </summary>
     public void ReturnToMainMap()
     {
-        if (BackgroundManager.Instance != null)
+        if (SceneTransitionFX.Instance != null)
         {
-            BackgroundManager.Instance.ReturnToMainMap();
-
-            if (disableHotspotsWhenInsideLocation)
-                SetHotspotsActive(true);
+            SceneTransitionFX.Instance.PlayToBlackThen(
+                Vector2.zero,
+                onBlack: () => BackgroundManager.Instance.ReturnToMainMap(),
+                onDone: null,
+                doZoom: false
+            );
         }
         else
         {
-            Debug.LogWarning("BackgroundManager.Instance not found! Cannot return to main map.");
+            BackgroundManager.Instance.ReturnToMainMap();
         }
+
+        if (disableHotspotsWhenInsideLocation)
+            SetHotspotsActive(true);
     }
 
     private void SetHoverCursor(bool active)
