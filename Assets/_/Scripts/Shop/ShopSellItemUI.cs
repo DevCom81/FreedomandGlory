@@ -13,21 +13,18 @@ public class ShopSellItemUI : MonoBehaviour
     [SerializeField] private TMP_Text quantityText;
     [SerializeField] private TMP_Text priceText;
 
-    private string itemId;
+    [SerializeField] private Image selectionHighlight;
 
-    public event Action<string> OnItemSelected;
+    public event Action<ShopSellItemUI> OnItemSelected;
 
     private void Awake()
     {
         button.onClick.AddListener(() =>
         {
-            OnItemSelected?.Invoke(itemId);
+            OnItemSelected?.Invoke(this);
         });
-    }
 
-    public void SetID(string id)
-    {
-        itemId = id;
+        Unselect();
     }
 
     public void SetupUI(Sprite sprite, int quantity, int price)
@@ -41,5 +38,15 @@ public class ShopSellItemUI : MonoBehaviour
     {
         image.sprite = null;
         quantityText.text = "0";
+    }
+
+    public void Select()
+    {
+        selectionHighlight.gameObject.SetActive(true);
+    }
+
+    public void Unselect()
+    {
+        selectionHighlight.gameObject.SetActive(false);
     }
 }

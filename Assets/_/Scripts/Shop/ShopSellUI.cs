@@ -10,6 +10,7 @@ public class ShopSellUI : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private DirectionalTransition buttonsTransition;
     [SerializeField] private Button backButton;
+    [SerializeField] private Button sellButton;
 
     [Header("Content")]
     [SerializeField] private ShopSellItemUI prefab;
@@ -19,15 +20,32 @@ public class ShopSellUI : MonoBehaviour
     [SerializeField] private SO_TreasureDatabase treasureDatabase;
 
     private Inventory currentInventory;
+    private ShopSellItemUI selectedItemUI;
+    private Dictionary<ShopSellItemUI, InventoryItem> itemUIDictionary = new Dictionary<ShopSellItemUI, InventoryItem>();
 
     public event Action OnBackButtonClicked;
+    public event Action<InventoryItem> OnSellButtonClicked;
 
     private void Awake()
     {
         if (buttonsTransition != null)
             buttonsTransition.OnExitComplete += OnTransitionExitComplete;
 
-        backButton.onClick.AddListener(() => OnBackButtonClicked());
+        backButton.onClick.AddListener(() => OnBackButtonClicked?.Invoke());
+        sellButton.onClick.AddListener(() =>
+        {
+            sellButton.interactable = false;
+
+            if (selectedItemUI)
+                selectedItemUI.Unselect();
+
+            InventoryItem item = itemUIDictionary[selectedItemUI];
+            selectedItemUI = null;
+
+            OnSellButtonClicked?.Invoke(item);
+        });
+
+        sellButton.interactable = false;
     }
 
     public void Show(bool showImmediatly = false)
@@ -73,20 +91,38 @@ public class ShopSellUI : MonoBehaviour
                 continue;
 
             ShopSellItemUI itemUI = Instantiate(prefab, contentParent);
-            itemUI.SetID(inventoryItem.id);
             itemUI.SetupUI(treasure.icon, inventoryItem.quantity, treasure.sellValue);
             itemUI.OnItemSelected += OnItemSelected;
+
+            itemUIDictionary.Add(itemUI, inventoryItem);
         }
     }
 
-    private void OnItemSelected(string itemId)
+    private void OnItemSelected(ShopSellItemUI itemUI)
     {
-        Debug.Log(itemId);
+        if (selectedItemUI)
+            selectedItemUI.Unselect();
+
+        selectedItemUI = itemUI;
+        selectedItemUI.Select();
+
+        sellButton.interactable = true;
     }
+
 
     private void Clear()
     {
         for (int i = contentParent.childCount - 1; i >= 0; i--)
+        {
+            ShopSellItemUI itemUI = contentParent.GetChild(i).GetComponent<ShopSellItemUI>();
+            if (itemUI != null)
+                itemUI.OnItemSelected -= OnItemSelected;
+
             Destroy(contentParent.GetChild(i).gameObject);
+
+        }
+
+        selectedItemUI = null;
+        itemUIDictionary.Clear();
     }
 }
