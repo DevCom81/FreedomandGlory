@@ -75,7 +75,18 @@ namespace Managers
         private void OnEnable()
         {
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
-            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            
+            // Vérifier que ProfileManager et CurrentProfile sont valides avant d'accéder aux données
+            if (ProfileManager.Instance != null && ProfileManager.Instance.CurrentProfile != null)
+            {
+                gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            }
+            else
+            {
+                // Utiliser un chemin par défaut si le profil n'est pas disponible
+                gameFilePath = Path.Combine(folderPath, GameFileName + "0." + saveFormat);
+            }
+            
             marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
         }
 
@@ -89,7 +100,17 @@ namespace Managers
             }
             //Debug.Log("Saving Game");
             folderPath = Path.Combine(Application.persistentDataPath, folderName);
-            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            
+            // Vérifier que ProfileManager et CurrentProfile sont valides
+            if (ProfileManager.Instance != null && ProfileManager.Instance.CurrentProfile != null)
+            {
+                gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            }
+            else
+            {
+                gameFilePath = Path.Combine(folderPath, GameFileName + "0." + saveFormat);
+            }
+            
             marketSaveFilePath = Path.Combine(folderPath, "savegameMarket.json");
             
             crew.SetData();
@@ -175,7 +196,16 @@ namespace Managers
         [Button("Load")]
         public void LoadGame()
         {
-            gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            // Vérifier que ProfileManager et CurrentProfile sont valides
+            if (ProfileManager.Instance != null && ProfileManager.Instance.CurrentProfile != null)
+            {
+                gameFilePath = Path.Combine(folderPath, GameFileName + ProfileManager.Instance.CurrentProfile.data.profileId + "." + saveFormat);
+            }
+            else
+            {
+                gameFilePath = Path.Combine(folderPath, GameFileName + "0." + saveFormat);
+            }
+            
             if (!HasSaveData(gameFilePath))
             {
                 Debug.LogError("No file at path "+gameFilePath);
@@ -202,8 +232,13 @@ namespace Managers
             CreateNewGameSave();
             SaveData saveData = Load<SaveData>(GameFilePath);
             LoadSaveData(saveData);
-            ProfileManager.Instance.CurrentProfile.data.currentAdventureId = 0;
-            ProfileManager.Instance.CurrentProfile.data.currentChapterId = 0;
+            
+            // Vérifier que ProfileManager et CurrentProfile sont valides avant de modifier les données
+            if (ProfileManager.Instance != null && ProfileManager.Instance.CurrentProfile != null)
+            {
+                ProfileManager.Instance.CurrentProfile.data.currentAdventureId = 0;
+                ProfileManager.Instance.CurrentProfile.data.currentChapterId = 0;
+            }
         }
 
         #region Decrypt
