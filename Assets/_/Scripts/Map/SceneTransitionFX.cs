@@ -26,6 +26,11 @@ public class SceneTransitionFX : MonoBehaviour
     private Vector3 bgStartScale;
     private Vector2 bgStartPos;
 
+    private Coroutine shakeRoutine;
+    private Vector2 bgBaselinePos;
+
+    public bool IsTransitioning => isTransitioning;
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
@@ -42,6 +47,7 @@ public class SceneTransitionFX : MonoBehaviour
         {
             bgStartScale = backgroundRect.localScale;
             bgStartPos = backgroundRect.anchoredPosition;
+            bgBaselinePos = bgStartPos;
         }
     }
 
@@ -113,5 +119,40 @@ public class SceneTransitionFX : MonoBehaviour
             var c = fadeOverlay.color; c.a = aTo;
             fadeOverlay.color = c;
         }
+    }
+
+    public void Shake(float duration, float strength)
+    {
+        if (!isActiveAndEnabled || backgroundRect == null) return;
+
+        if (shakeRoutine != null)
+        {
+            StopCoroutine(shakeRoutine);
+            shakeRoutine = null;
+        }
+
+        bgBaselinePos = backgroundRect.anchoredPosition;
+
+        shakeRoutine = StartCoroutine(CoShake(duration, strength));
+    }
+
+    private IEnumerator CoShake(float duration, float strength)
+    {
+        float t = 0f;
+
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+
+            float x = UnityEngine.Random.Range(-1f, 1f) * strength;
+            float y = UnityEngine.Random.Range(-1f, 1f) * strength;
+
+            backgroundRect.anchoredPosition = bgBaselinePos + new Vector2(x, y);
+            yield return null;
+        }
+
+        backgroundRect.anchoredPosition = bgBaselinePos;
+        bgBaselinePos = backgroundRect.anchoredPosition;
+        shakeRoutine = null;
     }
 }

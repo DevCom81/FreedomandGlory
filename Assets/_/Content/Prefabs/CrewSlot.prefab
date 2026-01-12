@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6744492318645910530}
   - component: {fileID: 2665547160896746637}
   - component: {fileID: 4486659297083553405}
+  - component: {fileID: 3938358033306262789}
   m_Layer: 0
   m_Name: CrewSlot
   m_TagString: Untagged
@@ -33,7 +34,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 2043275943442718507}
+  - {fileID: 9214554827106708163}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2004827151001376887
@@ -126,7 +127,30 @@ MonoBehaviour:
   - {fileID: 6204613567853852264, guid: 807ae467dcac5e349aff86e078bcc990, type: 3}
   - {fileID: 8706541009467002252, guid: 25f797695df727c46be7a86fb8b4f744, type: 3}
   - {fileID: 3757796138559237332, guid: d0f47fca9ff130045b4ecb8b013192f9, type: 3}
---- !u!1001 &5174687587797401664
+  teamAffiliation: 0
+--- !u!195 &3938358033306262789
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4316190377215857826}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 15
+  avoidancePriority: 50
+  m_AngularSpeed: 360
+  m_StoppingDistance: 1
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1
+  m_BaseOffset: 0.5
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!1001 &2624383208821028264
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -194,9 +218,9 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 807ae467dcac5e349aff86e078bcc990, type: 3}
---- !u!4 &2043275943442718507 stripped
+--- !u!4 &9214554827106708163 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6596368642593038187, guid: 807ae467dcac5e349aff86e078bcc990,
     type: 3}
-  m_PrefabInstance: {fileID: 5174687587797401664}
+  m_PrefabInstance: {fileID: 2624383208821028264}
   m_PrefabAsset: {fileID: 0}
