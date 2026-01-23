@@ -20,8 +20,10 @@ namespace Narration
 
         public void Read(PassageRawData passage)
         {
-            ReadTags(passage.tags);
-            
+            bool triggeredTransition = ReadTags(passage.tags);
+            if (triggeredTransition)
+                return;
+
             if (passage.PassageID != NarrationManager.CurrentPassage.PassageID)
                 return;
 
@@ -29,10 +31,70 @@ namespace Narration
             if (_body != null)
                 PassageDisplayer.SetBody(_body);
         }
-        private void ReadTags(string tags)
+
+        private void ResumeAfterBattleOrLaunch(SceneLoader.Scene battleScene)
+        {
+            var nm = NarrationManager;
+            var nd = nm != null ? nm.NarrationData : null;
+            var br = nd != null ? nd.BattleResult : null;
+
+            if (nm == null || nd == null)
+            {
+                Debug.LogError($"[{nameof(PassageReader)}] NarrationManager/NarrationData null. Impossible de reprendre après bataille.");
+                return;
+            }
+
+            if (br == null)
+            {
+                Debug.LogError($"[{nameof(PassageReader)}] BattleResult null sur NarrationData. Impossible de décider Victory/Defeat.");
+                // On lance quand même la bataille si on est sur le tag, sinon on ne peut pas reprendre.
+                SceneLoader.Load(battleScene);
+                return;
+            }
+
+            Debug.Log($"[{nameof(PassageReader)}] BattleResult.Result={br.Result} VictoryPassageID='{br.VictoryPassageID}' DefeatPassageID='{br.DefeatPassageID}'");
+
+            // Reprise si un résultat existe
+            if (br.Result == EBattleResult.DEFEAT)
+            {
+                string target = br.DefeatPassageID;
+                br.Result = EBattleResult.NOT_STARTED;
+
+                if (string.IsNullOrEmpty(target))
+                {
+                    Debug.LogError($"[{nameof(PassageReader)}] DefeatPassageID vide. Impossible de reprendre la narration.");
+                    return;
+                }
+
+                nd.CurrentPassageID = target;
+                nm.Initialize(nd);
+                return;
+            }
+
+            if (br.Result == EBattleResult.VICTORY)
+            {
+                string target = br.VictoryPassageID;
+                br.Result = EBattleResult.NOT_STARTED;
+
+                if (string.IsNullOrEmpty(target))
+                {
+                    Debug.LogError($"[{nameof(PassageReader)}] VictoryPassageID vide. Impossible de reprendre la narration.");
+                    return;
+                }
+
+                nd.CurrentPassageID = target;
+                nm.Initialize(nd);
+                return;
+            }
+
+            // Sinon on lance la bataille
+            SceneLoader.Load(battleScene);
+        }
+
+        private bool ReadTags(string tags)
         {
             if (string.IsNullOrWhiteSpace(tags))
-                return;
+                return false;
 
             bool offscreenSpeakerLine =
                tags.Contains("c:narrator") ||
@@ -40,6 +102,7 @@ namespace Narration
 
             PassageDisplayer.SetNoCharacterTalking(offscreenSpeakerLine);
             string[] _tags = tags.Trim().Split(' ');
+
             foreach (string s in _tags)
             {
                 if (s.Contains("c:"))
@@ -127,49 +190,24 @@ namespace Narration
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
                 }
-                else if (s.Contains("e:Battle"))
+                else if(s.Contains("e:Battle"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
 
-                    if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
-                    {
-                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.DefeatPassageID;
-                        NarrationManager.Initialize(NarrationManager.NarrationData);
-                    }
-                    else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
-                    {
-                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.VictoryPassageID;
-                        NarrationManager.Initialize(NarrationManager.NarrationData);
-                    }
-                    else
-                    {
-                        ReadLinks(NarrationManager.CurrentPassage.body);
-                        SceneLoader.Load(TutorialScene); // Open Tutorial Scene    
-                    }
+                    ReadLinks(NarrationManager.CurrentPassage.body);
+                    ResumeAfterBattleOrLaunch(TutorialScene);
+
+                    return true;
                 }
+
                 else if (s.Contains("e:Tempest"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
 
-                    if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
-                    {
-                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.DefeatPassageID;
-                        NarrationManager.Initialize(NarrationManager.NarrationData);
-                    }
-                    else if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.VICTORY)
-                    {
-                        NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
-                        NarrationManager.NarrationData.CurrentPassageID = NarrationManager.NarrationData.BattleResult.VictoryPassageID;
-                        NarrationManager.Initialize(NarrationManager.NarrationData);
-                    }
-                    else
-                    {
-                        ReadLinks(NarrationManager.CurrentPassage.body);
-                        SceneLoader.Load(TempestScene); // Open Tempest Scene    
-                    }
+                    ReadLinks(NarrationManager.CurrentPassage.body);
+                    ResumeAfterBattleOrLaunch(TempestScene);
+
+                    return true;
                 }
                 else if (s.Contains("e:End"))
                 {
@@ -185,6 +223,8 @@ namespace Narration
                     }
                 }
             }
+
+            return false;
         }
         private string ReadLinks(string passageBody)
         {
