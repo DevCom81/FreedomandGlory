@@ -21,27 +21,12 @@ public class SelectionAIManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    // Selects the given AI character
     public void SelectCharacter(AIController ai)
     {
         if (ai == null)
         {
             Debug.LogWarning("[SelectionAIManager] Tentative de sélection d'un AIController null !");
             return;
-        }
-        
-        // Vérifier si c'est un crew ennemi (ne pas permettre la sélection)
-        if (EnemyCrewsManager.Instance != null)
-        {
-            if (EnemyCrewsManager.Instance.IsEnemyCrew(ai))
-            {
-                Debug.LogWarning($"[SelectionAIManager] Tentative de sélection d'un crew ennemi bloquée: {ai.name}");
-                return; // Ne pas sélectionner les crews ennemis
-            }
-        }
-        else
-        {
-            Debug.LogWarning("[SelectionAIManager] EnemyCrewsManager.Instance est null ! Impossible de vérifier si c'est un crew ennemi.");
         }
         
         SelectedAI = ai;
@@ -56,27 +41,17 @@ public class SelectionAIManager : MonoBehaviour
 
         Debug.Log("Personnage sélectionné : " + ai.name);
         
-        // Tutorial trigger
         if (StepTriggers.Instance != null)
         {
             StepTriggers.Instance.OnCrewSelected();
         }
     }
 
-    // Sends an order to the selected AI character
     public void SendOrder(TaskClickableObject targetObject)
     {
         if (SelectedAI == null)
         {
             Debug.LogWarning("Aucun personnage sélectionné !");
-            return;
-        }
-        
-        // Vérifier à nouveau que ce n'est pas un crew ennemi (sécurité supplémentaire)
-        if (EnemyCrewsManager.Instance != null && EnemyCrewsManager.Instance.IsEnemyCrew(SelectedAI))
-        {
-            Debug.LogWarning($"[SelectionAIManager] Tentative d'ordre à un crew ennemi bloquée: {SelectedAI.name}");
-            SelectedAI = null;
             return;
         }
 
@@ -90,16 +65,7 @@ public class SelectionAIManager : MonoBehaviour
             Debug.LogWarning("Aucun personnage sélectionné !");
             return;
         }
-        
-        // Vérifier à nouveau que ce n'est pas un crew ennemi (sécurité supplémentaire)
-        if (EnemyCrewsManager.Instance != null && EnemyCrewsManager.Instance.IsEnemyCrew(SelectedAI))
-        {
-            Debug.LogWarning($"[SelectionAIManager] Tentative d'ordre à un crew ennemi bloquée: {SelectedAI.name}");
-            SelectedAI = null;
-            return;
-        }
 
-        // Hide tutorial text when moving crew
         TutorialManager tutorialManager = FindAnyObjectByType<TutorialManager>();
         if (tutorialManager != null && tutorialManager.TutorialActive)
         {

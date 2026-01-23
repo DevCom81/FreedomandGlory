@@ -45,8 +45,6 @@ public class Cannon : MonoBehaviour
     // Propriété publique pour accéder à isPlayerCannon depuis l'extérieur
     public bool IsPlayerCannon => isPlayerCannon;
     
-    private bool _isPlayerCannonDetected = false;
-
     private Coroutine _vfxDisableRoutine;
 
     private void Awake()

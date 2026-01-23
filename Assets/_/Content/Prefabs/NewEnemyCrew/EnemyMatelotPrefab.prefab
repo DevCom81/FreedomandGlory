@@ -40,9 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6596368642593038187}
-  - component: {fileID: 6513683419018473885}
   - component: {fileID: 209569480681647780}
-  - component: {fileID: 7195544300672884437}
   - component: {fileID: 3552522363376922375}
   - component: {fileID: 9114468237209443598}
   - component: {fileID: 4902521041274279610}
@@ -70,29 +68,6 @@ Transform:
   - {fileID: 9203150445137960967}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!136 &6513683419018473885
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6204613567853852264}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.3
-  m_Height: 1.8
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.9, z: 0}
 --- !u!195 &209569480681647780
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -115,18 +90,6 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &7195544300672884437
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6204613567853852264}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0271a7eae842aad469b74a6846b5d480, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &3552522363376922375
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,7 +102,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57e8290c493300247ba40c2194c9d443, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  teamAffiliation: 0
+  teamAffiliation: 1
   uiTransform: {fileID: 9203150445137960967}
   crewAnimation: {fileID: 2438942665754090038}
   <characterSFX>k__BackingField: {fileID: 9114468237209443598}
