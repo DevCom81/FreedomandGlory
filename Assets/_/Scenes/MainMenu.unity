@@ -1987,13 +1987,15 @@ GameObject:
   - component: {fileID: 210334330}
   - component: {fileID: 210334329}
   - component: {fileID: 210334332}
+  - component: {fileID: 210334333}
+  - component: {fileID: 210334334}
   m_Layer: 5
   m_Name: Continued Button
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &210334328
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2011,9 +2013,9 @@ RectTransform:
   - {fileID: 288170088}
   m_Father: {fileID: 890916700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 200, y: -95}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 600, y: 60}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &210334329
@@ -2059,7 +2061,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 210334330}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 210334334}
+        m_TargetAssemblyTypeName: LoadNarrationSceneOnClick, PI
+        m_MethodName: OnClick
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &210334330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2116,6 +2130,35 @@ MonoBehaviour:
   clickClip: {fileID: 8300000, guid: 559b3072880c931469b5ba966535a5f1, type: 3}
   hoverVolume: 1
   clickVolume: 1
+--- !u!114 &210334333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210334327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b93dd8a7f91004092c461d5478f676, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &210334334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210334327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3bec72a3675ae24490d40d6f27cb302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sO_NarrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
+  chapterID: 
+  startSceneID: 1492_Demo_1
+  startPassageID: 
+  scene: 2
 --- !u!224 &228657844 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5799292053056108770, guid: 4bfe1ca79f564534bafa70a005d1de1a,
@@ -4930,7 +4973,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &574445488
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4948,9 +4991,9 @@ RectTransform:
   - {fileID: 1327069956}
   m_Father: {fileID: 890916700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 200, y: -150}
   m_SizeDelta: {x: 600, y: 60}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &574445489
@@ -8215,7 +8258,6 @@ GameObject:
   - component: {fileID: 913967633}
   - component: {fileID: 913967632}
   - component: {fileID: 913967635}
-  - component: {fileID: 913967636}
   m_Layer: 5
   m_Name: Play
   m_TagString: Untagged
@@ -8286,19 +8328,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 913967633}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 913967636}
-        m_TargetAssemblyTypeName: LoadNarrationSceneOnClick, PI
-        m_MethodName: OnClick
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &913967633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8352,23 +8382,6 @@ MonoBehaviour:
   scaleFactor: 1.1
   hoverClip: {fileID: 8300000, guid: 209ea05b6aa06c74dbd45d68924f0999, type: 3}
   hoverVolume: 1
---- !u!114 &913967636
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 913967630}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3bec72a3675ae24490d40d6f27cb302, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sO_NarrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
-  chapterID: 
-  startSceneID: 1492_Demo_1
-  startPassageID: 
-  scene: 2
 --- !u!1 &927312735
 GameObject:
   m_ObjectHideFlags: 0
