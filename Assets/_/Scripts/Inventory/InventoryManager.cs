@@ -62,20 +62,17 @@ public class InventoryManager : MonoBehaviour
     {
         string json = JsonUtility.ToJson(PlayerInventory, true);
         File.WriteAllText(SavePath, json);
-        Debug.Log($"[InventoryManager] Saved : {SavePath}");
     }
 
     public void Load()
     {
         if (!File.Exists(SavePath))
         {
-            Debug.Log("[InventoryManager] No save found, empty inventory");
             return;
         }
 
         string json = File.ReadAllText(SavePath);
         PlayerInventory = JsonUtility.FromJson<Inventory>(json);
-        Debug.Log("[InventoryManager] Inventory loaded");
     }
 
     public void ClearSave()
