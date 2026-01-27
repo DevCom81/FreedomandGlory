@@ -94,8 +94,13 @@ public class BoatStateManager : MonoBehaviour
     public void Damage(BoatSide side, int amount)
     {
         var boat = GetBoat(side);
+
         amount = ApplyDamageSkills(side, amount);
-        boat.currentHP = Mathf.Max(0, boat.currentHP - Mathf.Max(0, amount));
+        int applied = Mathf.Max(0, amount);
+
+        int minHp = IsTutorialRunning() ? 1 : 0;
+
+        boat.currentHP = Mathf.Max(minHp, boat.currentHP - applied);
         OnHPChanged?.Invoke(side, boat.currentHP);
     }
 
@@ -182,5 +187,11 @@ public class BoatStateManager : MonoBehaviour
         }
 
         return 1f;
+    }
+
+    private bool IsTutorialRunning()
+    {
+        var tm = FindAnyObjectByType<TutorialManager>();
+        return tm != null && tm.TutorialActive;
     }
 }

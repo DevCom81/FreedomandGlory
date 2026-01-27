@@ -106,8 +106,9 @@ public class Leak : MonoBehaviour
     {
         if (currentTier >= 3) return;
 
-        // 🚫 Prevent fire escalation during tutorial
-        if (FindAnyObjectByType<TutorialManager>() != null)
+        // Prevent fire escalation during tutorial
+        var tm = FindAnyObjectByType<TutorialManager>();
+        if (tm != null && tm.TutorialActive)
             return;
 
         currentTier++;

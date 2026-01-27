@@ -145,6 +145,8 @@ public class TaskClickableObject : MonoBehaviour
             currentAI.OnMoveToPosition -= OnAIMoved;
 
         currentAI = null;
+        isOccupied = false;
+        timer = 0f;
     }
 
     private bool IsBlockedByTutorial()
