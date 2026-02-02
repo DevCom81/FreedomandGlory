@@ -41,8 +41,8 @@ namespace Narration
                 return;
 
             bool offscreenSpeakerLine =
-               tags.Contains("c:narrator") ||
-               tags.Contains("c:captain");
+               (tags.Contains("c:narrator") ||
+               tags.Contains("c:captain")) && tags.Contains("s:l");
 
             PassageDisplayer.SetNoCharacterTalking(offscreenSpeakerLine);
             string[] _tags = tags.Trim().Split(' ');
@@ -310,6 +310,20 @@ namespace Narration
                         return true;
                     }
                     break;
+                case "HasNotHappened":
+                    if (conditionParams.Length < 2)
+                    {
+                        throw new PillowException($"Condition '" + condition + "' is missing parameter");
+                    }
+                    if(!NarrationManager.NarrationData.Choices.ContainsKey(conditionParams[0]))
+                    {
+                        return true;
+                    }
+                    if (NarrationManager.NarrationData.Choices[conditionParams[0]].Equals(conditionParams[1]))
+                    {
+                        return false;
+                    }
+                    break;
                 default: return false;
             }
             return false;
@@ -384,6 +398,21 @@ namespace Narration
                 //-- Parse given effect arguments --
                 string effectName = _effectArgs.Substring(0, pipeId);
                 string[] effectParams = _effectArgs.Substring(pipeId+1).Trim().Split(',');
+                switch(effectName)
+                {
+                    case "AddMorale" :
+                        if (effectParams.Length > 1)
+                        {
+                            Debug.Log("AddMorale : "+effectParams[0]+" "+effectParams[1]);
+                            
+                            int value;
+                            if (int.TryParse(effectParams[1], out value))
+                            {
+                                
+                            }
+                        }
+                    break;
+                }
                 
             }
         }
