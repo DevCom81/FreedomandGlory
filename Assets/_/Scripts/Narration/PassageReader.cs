@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +19,8 @@ namespace Narration
         public NarrationManager NarrationManager { get => _NarrationManager; set => _NarrationManager = value; }
         public PassageDisplayer PassageDisplayer { get => _PassageDisplayer; set => _PassageDisplayer = value; }
 
+        private System.Random random = new System.Random();
+
         public void Read(PassageRawData passage)
         {
             ReadTags(passage.tags);
@@ -27,7 +30,10 @@ namespace Narration
 
             string _body = ReadLinks(passage.body);
             if (_body != null)
+            {
+                _body = ApplyTextBodyEvent(_body);
                 PassageDisplayer.SetBody(_body);
+            }
         }
         private void ReadTags(string tags)
         {
@@ -35,8 +41,8 @@ namespace Narration
                 return;
 
             bool offscreenSpeakerLine =
-               tags.Contains("c:narrator") ||
-               tags.Contains("c:captain");
+               (tags.Contains("c:narrator") ||
+               tags.Contains("c:captain")) && tags.Contains("s:l");
 
             PassageDisplayer.SetNoCharacterTalking(offscreenSpeakerLine);
             string[] _tags = tags.Trim().Split(' ');
@@ -130,7 +136,7 @@ namespace Narration
                 else if (s.Contains("e:Battle"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
-
+                    NarrationManager.NarrationData.BattleResult.BattleID = NarrationManager.CurrentPassage.PassageID;
                     if (NarrationManager.NarrationData.BattleResult.Result == EBattleResult.DEFEAT)
                     {
                         NarrationManager.NarrationData.BattleResult.Result = EBattleResult.NOT_STARTED;
@@ -216,10 +222,22 @@ namespace Narration
                         }
                         else
                         {
-                            List<string> conditions = conditionAndLink.Substring(0, pipeIdx).Split("+").ToList();
-                            if (TestConditions(conditions))
+                            List<string> conditions;
+                            if(conditionAndLink.Contains("-"))
                             {
-                                _links.Add(linkDescription,conditionAndLink.Substring(pipeIdx + 1));
+                                conditions = conditionAndLink.Substring(0, pipeIdx).Split("-").ToList();
+                                if (TestConditionsOR(conditions))
+                                {
+                                    _links.Add(linkDescription,conditionAndLink.Substring(pipeIdx + 1));
+                                }
+                            }
+                            else
+                            {    
+                                conditions = conditionAndLink.Substring(0, pipeIdx).Split("+").ToList();
+                                if (TestConditions(conditions))
+                                {
+                                    _links.Add(linkDescription,conditionAndLink.Substring(pipeIdx + 1));
+                                }
                             }
                         }
                     }
@@ -247,6 +265,18 @@ namespace Narration
                 PassageDisplayer.SetChoices(_links);
             }
             return _buffer.ToString();
+        }
+        public bool TestConditionsOR(List<string> conditions)
+        {
+            if (conditions.Count() == 0)
+                return true;
+
+            foreach (string condition in conditions)
+            {
+                if (TestCondition(condition))
+                    return true;
+            }
+            return false;
         }
         public bool TestConditions(List<string> conditions)
         {
@@ -286,9 +316,143 @@ namespace Narration
                         return true;
                     }
                     break;
+                case "HasNotHappened":
+                    if (conditionParams.Length < 2)
+                    {
+                        throw new PillowException($"Condition '" + condition + "' is missing parameter");
+                    }
+                    if(!NarrationManager.NarrationData.Choices.ContainsKey(conditionParams[0]))
+                    {
+                        return true;
+                    }
+                    if (NarrationManager.NarrationData.Choices[conditionParams[0]].Equals(conditionParams[1]))
+                    {
+                        return false;
+                    }
+                    break;
                 default: return false;
             }
             return false;
         }
+
+        string ApplyTextBodyEvent(string passageBody)
+        {
+            string[] passageWords = passageBody.Trim().Split(' ','.', '\n');
+            string buffer = passageBody.Trim();
+        
+            if(buffer.Contains("[Cap]"))
+            {
+                // buffer = buffer.Replace("[Cap]", crew.GetCaptain().GetName());
+            }
+            if(buffer.Contains("[Ship]"))
+            {
+                // buffer = buffer.Replace("[Ship]", crew.data.shipName);
+            }
+            foreach(string word in passageWords)
+            {
+                if(word.Contains("[!"))
+                {
+                    int conditionStart = buffer.IndexOf("[!");
+                    int conditionEnd = buffer.IndexOf("[/!]", conditionStart);
+                    
+                    string conditionArgs = word.Replace("[!", "").Replace("]", "").Trim();
+
+                    string conditionalText = buffer.Substring(conditionStart, conditionEnd - conditionStart);
+
+                    buffer = buffer.Remove(conditionEnd, 4);
+
+                    if (!CheckConditionalText(conditionArgs))
+                    {
+                        buffer = buffer.Replace(conditionalText,"");
+                    }
+                    else
+                    {
+                        buffer = buffer.Replace(word, "");
+                    }
+                }
+                if(word.Contains("[=>"))
+                {
+                    int tagEnd = word.IndexOf(']');
+                    string effectArgs= word.Substring(3, tagEnd-3).Replace("]", "").Trim();
+
+                    ApplyEffect(effectArgs);
+
+                    buffer = buffer.Replace("[=>"+effectArgs+"]", "").Trim();
+                }
+                if (word.Contains("[var:"))
+                {
+                    int tagEnd = word.IndexOf(']');
+                    string varArgs= word.Substring(5, tagEnd-5).Replace("]", "").Trim();
+
+                    ApplyVar(varArgs);
+
+                    buffer = buffer.Replace("[var:"+varArgs+"]", "").Trim();
+                }
+            }
+            return buffer;
+        }
+
+        public void ApplyEffect(string _effectArgs)
+        {
+            int pipeId = _effectArgs.IndexOf(':');
+            if (pipeId == -1)
+            {
+                throw new Exception("Effect '"+_effectArgs+"' is missing parameter");
+            }
+            else 
+            {
+                //-- Parse given effect arguments --
+                string effectName = _effectArgs.Substring(0, pipeId);
+                string[] effectParams = _effectArgs.Substring(pipeId+1).Trim().Split(',');
+                switch(effectName)
+                {
+                    case "AddMorale" :
+                        if (effectParams.Length > 1)
+                        {
+                            Debug.Log("AddMorale : "+effectParams[0]+" "+effectParams[1]);
+                            
+                            int value;
+                            if (int.TryParse(effectParams[1], out value))
+                            {
+                                
+                            }
+                        }
+                    break;
+                }
+                
+            }
+        }
+
+        public void ApplyVar(string varString)
+        {
+            string[] varArgs = varString.Split(':');
+            if (varArgs.Count() < 2)
+                throw new Exception("ERROR : not enough parameters for var "+varString);
+            
+            int newVar = random.Next(int.Parse(varArgs[1]));
+            NarrationManager.TxtVariable.Add(varArgs[0],newVar);
+        }
+
+        private bool CheckConditionalText(string conditionArgs)
+    {
+        int pipeIdx = conditionArgs.IndexOf(':');
+        if (pipeIdx == -1)
+        {
+            throw new Exception("Condition '"+conditionArgs+"' is missing a value");
+        }
+        else 
+        {
+            string conditionName = conditionArgs.Substring(0, pipeIdx);
+            string[] conditionValue = conditionArgs.Substring(pipeIdx+1).Trim().Split(',');
+            
+            switch (conditionName)
+            {
+                case "HasHappened":
+                    break;
+            }
+                
+        }
+        return false;
+    }
     }
 }
