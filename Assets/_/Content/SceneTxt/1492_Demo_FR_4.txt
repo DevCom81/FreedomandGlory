@@ -4,7 +4,7 @@ Puis, l'homme s'éloigne de vous  d'un pas contrarié.
 
 [[Next|C1_S3_Palos_Docks_RecruitFail_Diogo2]]
 
-:: C1_S3_Palos_Docks_RecruitFail_Diogo2 [l:PalosDocks c:narrator c2:valka c3:Javier s:l] {"position":"2200,800","size":"100,100"}
+:: C1_S3_Palos_Docks_RecruitFail_Diogo2 [l:PalosDocks c:narrator c2:valka c3:javier s:l] {"position":"2200,800","size":"100,100"}
 Javier et Valka semble rassuré par votre décision et vous rapporte qu'il n'aimait pas cet homme, rien qu'à son apparence et à son attitude envers vous.
 Sans hésiter plus longtemps, vous retournez au centre de Palos. Il vous reste des compagnons de route à recruter et des vivres à trouver ! Il faut vous dépêcher !
 
@@ -54,13 +54,13 @@ Malgré tout, vous ne pouvez vous empêcher de douter de votre choix de recruter
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo5]]
 
-:: C1_S3_Palos_Docks_Recruit_Diogo5 [l:PalosDocks c:narrator c2:valka c3:Javier s:l] {"position":"800,800","size":"100,100"}
+:: C1_S3_Palos_Docks_Recruit_Diogo5 [l:PalosDocks c:narrator c2:valka c3:javier s:l] {"position":"800,800","size":"100,100"}
 Lorsque vous débarquez une nouvelle fois accompagné de Javier et Valka, vous remarquez que Diogo n'est plus avec vous. Puis, un cri d'horreur venant de Valka : sa carte a disparu !
 Soudain, du haut du pont de votre navire, vous voyez la silhouette sombre d'un vieil homme sauter sur les docks et s'enfuir le long de la berge.
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo6]]
 
-:: C1_S3_Palos_Docks_Recruit_Diogo6 [l:PalosDocks c:narrator c2:valka c3:Javier s:l] {"position":"600,800","size":"100,100"}
+:: C1_S3_Palos_Docks_Recruit_Diogo6 [l:PalosDocks c:narrator c2:valka c3:javier s:l] {"position":"600,800","size":"100,100"}
 C'est Diogo, s'exclame Valka, visiblement en colère. Javier, poussé par l'adrénaline, ne perd pas une seconde et se lance à la poursuite du traitre dans vos rangs. Vous essayez de rattraper le fuyard et Javier, mais les deux sont trop rapides pour vous.
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo7]]
@@ -70,12 +70,12 @@ Au détour d'une rue, vous perdez de vue les deux hommes. Au croisement, lorsque
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo8]]
 
-:: C1_S3_Palos_Docks_Recruit_Diogo8 [l:PalosDocks c:narrator c2:diogo c3:Javier s:l] {"position":"800,1000","size":"100,100"}
+:: C1_S3_Palos_Docks_Recruit_Diogo8 [l:PalosDocks c:narrator c2:diogo c3:javier s:l] {"position":"800,1000","size":"100,100"}
 Javier, la main couverte de sang, se débat de toutes ses forces, Diogo un poignard à la main, une gerbe de sang vole entre les deux. Vous ne voyez pas clairement ce qu'il se passe, mais la carte arrachée des mains de Diogo se trouve à vos pieds.
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo9]]
 
-:: C1_S3_Palos_Docks_Recruit_Diogo9 [l:PalosDocks c:narrator c2:diogo c3:Javier s:l] {"position":"1000,1000","size":"100,100"}
+:: C1_S3_Palos_Docks_Recruit_Diogo9 [l:PalosDocks c:narrator c2:diogo c3:javier s:l] {"position":"1000,1000","size":"100,100"}
 D'un geste rapide, Javier empoigne Diogo et dans un dernier effort, il se jette du haut des docks, direction les eaux du port à une dizaine de mètres en-dessous. Le vieil homme n'a pas le temps de réagir à cet acte désespéré et accompagne Javier dans les profondeurs de la mer.
 
 [[Next|C1_S3_Palos_Docks_Recruit_Diogo10]]
@@ -87,7 +87,7 @@ Bredouille, vous revenez à l'entrée des docks.
 [=>AddMorale:-5]
 [[Next|HasNotHappened:C1_S3_Palos_Docks_Explore,C1_S3_Palos_Tavern_Recruit_Diogo|C1_S3_Palos_Docks_Explore]]
 
-:: C1_S3_Palos_ChangePlace [e:Explore l:PalosHub] {"position":"3000,800","size":"100,100"}
+:: C1_S3_Palos_ChangePlace [c:none c2:none e:Explore l:PalosHub] {"position":"3000,800","size":"100,100"}
 [[Allée sombre|C1_S3_Palos_DarkAlley_Explore]]
 [[Docks|C1_S3_Palos_Docks_Explore]]
 [[Taverne|C1_S3_Palos_Tavern_Explore]]
@@ -222,6 +222,8 @@ Avant de partir, vous devez vous assurez de faire le plein de vivres pour la gra
 
 [[Faisons un tour au magasin|HasNotHappened:C1_S3_Palos_Docks_Recruit_Alejandro_Choice,C1_S3_Palos_Docks_Recruit_Alejandro_BuyFood+HasNotHappened:C1_S3_Palos_Docks_Explore,C1_S3_Palos_BuyFood|C1_S3_Palos_Departure_BuyFood]]
 
+[[Il reste des choses à faire à Palos|C1_S3_Palos_ChangePlace]]
+
 :: C1_S3_Palos_Departure_AttackMerchant [e:Battle] {"position":"2500,3600","size":"100,100"}
 [[À nous les vivres !|C1_S3_Sea_Departure_Victory]]
 [[C'est un déshonneur...|C1_S3_Sea_Departure_Defeat]]
@@ -249,6 +251,7 @@ Mais, votre instinct vous pousse à en vouloir toujours plus. Que faire ?
 
 [[Attaquons un navire marchand, ça ne fera pas de mal|C1_S3_Sea_Departure_MerchantAssault]]
 [[Inutile de prendre des risques, partons immédiatement|C1_S3_Sea_Departure_WithFood2]]
+[[Il reste des choses à faire à Palos|C1_S3_Palos_ChangePlace]]
 
 :: C1_S3_Palos_Docks_Explore [l:PalosDocks c:narrator c2:none s:l e:Choice] {"position":"2200,600","size":"100,100"}
 De retour sur les docks, vous profitez rapidement de l'air marin. Non loin, vous apercevez un homme, visiblement en pleine forme et dans la force de l'âge. Il a l'air d'un marin expérimenté.
@@ -340,7 +343,7 @@ Javier vous manque déjà, mais l'appel de l'aventure et de la richesse est plus
 
 [[Next|C1_S3_Palos_ChangePlace]]
 
-:: C1_S3_Palos_Info [e:Start l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"3000,400","size":"100,100"}
+:: C1_S3_Palos_Info [e:Start l:PalosTavern c:narrator c2:valka c3:javier s:l] {"position":"3000,400","size":"100,100"}
 Dans la taverne presque vide de Palos, vous partagez une pinte de rhum avec vos deux compagnons, Javier et Valka, acoudés au bar.
 
 [[Next|C1_S3_Palos_Tavern_Info2]]
@@ -387,7 +390,7 @@ Vous prenez rapidement le large, le vent vous pousse vers le Sud. Direction Guad
 :: C1_S3_Palos_Shop [e:Shop] {"position":"2700,400","size":"100,100"}
 [[Retour|C1_S3_Palos_ChangePlace]]
 
-:: C1_S3_Palos_Tavern_Explore [l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"3800,600","size":"100,100"}
+:: C1_S3_Palos_Tavern_Explore [l:PalosTavern c:narrator c2:none c3:javier s:l] {"position":"3800,600","size":"100,100"}
 Vous décidez de rester un moment dans la taverne pour voir si de nouveaux venus pourraient être intéressés par l'aventure.
 
 [[Next|C1_S3_Palos_Tavern_Explore2]]
@@ -399,7 +402,7 @@ En peu de temps, les tables se sont remplies et vous apercevez, ou plutôt vous 
 [[Attendre encore un peu|HasNotHappened:C1_S3_Palos_Tavern_Explore,C1_S3_Palos_Tavern_Explore_Wait|C1_S3_Palos_Tavern_Explore_Wait]]
 [[Aviser et changer d'endroit|C1_S3_Palos_ChangePlace]]
 
-:: C1_S3_Palos_Tavern_Explore_Wait [l:PalosTavern c:narrator s:l c2:valka c3:Javier] {"position":"3800,1300","size":"100,100"}
+:: C1_S3_Palos_Tavern_Explore_Wait [l:PalosTavern c:narrator s:l c2:valka c3:javier] {"position":"3800,1300","size":"100,100"}
 Vous attendez pendant une bonne heure, mais aucune nouvelle tête ne fait son apparition. Pire encore, la taverne se vide peu à peu et l'ambiance joyeuse et tapageuse qui l'emplissait, s'est peu à peu calmée.
 Vous commencez à vous demander s'il ne vaudrait pas mieux bouger et changer d'endroit.
 
@@ -486,7 +489,7 @@ V-Vraiment ? S-Super, merci ! Enfin..., je veux dire... Merci de m'écouter... L
 
 [[Next|C1_S3_Palos_Tavern_Explore_Wait10]]
 
-:: C1_S3_Palos_Tavern_Info2 [l:PalosTavern c:narrator c2:valka c3:Javier s:l e:Choice] {"position":"3000,600","size":"100,100"}
+:: C1_S3_Palos_Tavern_Info2 [l:PalosTavern c:narrator c2:valka c3:javier s:l e:Choice] {"position":"3000,600","size":"100,100"}
 Vous entendez quelques rumeurs disant qu'un certain "Colomb", passé ici il y a peu, a déjà recruté tous les marins du coin et s'est attribué toutes les vivres en magasin, criant sur tous les toits qu'il partait pour un grand voyage.
 Vous commencez à réfléchir à vos plans pour la suite.
 
@@ -494,7 +497,7 @@ Vous commencez à réfléchir à vos plans pour la suite.
 [[Sortir de la taverne et explorer les alentours|C1_S3_Palos_DarkAlley_Explore]]
 [[Revenir sur les docks|C1_S3_Palos_Docks_Explore]]
 
-:: C1_S3_Palos_Tavern_RecruitContinue_Twins [l:PalosTavern c:narrator c2:twins c3:Javier s:l] {"position":"4300,800","size":"100,100"}
+:: C1_S3_Palos_Tavern_RecruitContinue_Twins [l:PalosTavern c:narrator c2:twins c3:javier s:l] {"position":"4300,800","size":"100,100"}
 À ces mots, les jumeaux se retournent vers vous, interrompant leur discussion. Javier, lui semble content de votre décision.
 
 [=>AddMorale:Javier,5]
@@ -517,19 +520,19 @@ Vous devez trouver de nouveaux compagnons et des vivres pour le voyage ! Il n'y 
  
 [[Next|C1_S3_Palos_ChangePlace]]
 
-:: C1_S3_Palos_Tavern_RecruitFail_Alejandro [l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"3600,1900","size":"100,100"}
+:: C1_S3_Palos_Tavern_RecruitFail_Alejandro [l:PalosTavern c:narrator c2:valka c3:javier s:l] {"position":"3600,1900","size":"100,100"}
 D'un pas décidé, vous vous éloignez du jeune mousse encore en pleurs. Valka vous suit immédiatement, sans prêter attention au jeune homme. Javier, quant à lui, n'apprécie visiblement pas votre décision mais vous suit tout de même, sans dire un mot.
 
 [=>AddMorale:Valka,10]
 [=>AddMorale:Javier,-10]
 [[Next|C1_S3_Palos_Tavern_RecruitFail_Alejandro2]]
 
-:: C1_S3_Palos_Tavern_RecruitFail_Alejandro2 [l:PalosTavern c:narrator s:l c2:valka c3:Javier] {"position":"3600,1700","size":"100,100"}
+:: C1_S3_Palos_Tavern_RecruitFail_Alejandro2 [l:PalosTavern c:narrator s:l c2:valka c3:javier] {"position":"3600,1700","size":"100,100"}
 Vous adressez un dernier regard au mousse écroulé et pleurant toutes les larmes de son corps, puis vous sortez de la taverne vide en ce début d'après-midi. Vous devez absolument trouver de nouveaux compagnons et des vivres pour le voyage ! Le temps presse !
 
 [[Next|C1_S3_Palos_ChangePlace]]
 
-:: C1_S3_Palos_Tavern_RecruitFail_Twins [l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"4100,800","size":"100,100"}
+:: C1_S3_Palos_Tavern_RecruitFail_Twins [l:PalosTavern c:narrator c2:valka c3:javier s:l] {"position":"4100,800","size":"100,100"}
 Sans un mot, vous quitter la taverne. Javier vous regarde avec dépit, mais vous suit sans poser de questions. Assez de temps perdu, vous devez trouver de nouveaux compagnons et des vivres pour le voyage !
 
 [=>AddMorale:Javier,-5]
@@ -546,7 +549,7 @@ Le jeune mousse acquiesse légèrement, retenant ses larmes et l'air déconfit. 
 
 [[Next|C1_S3_Palos_Tavern_RecruitWait_Alejandro3]]
 
-:: C1_S3_Palos_Tavern_RecruitWait_Alejandro3 [l:PalosTavern c:narrator s:l c2:valka c3:Javier] {"position":"3400,1900","size":"100,100"}
+:: C1_S3_Palos_Tavern_RecruitWait_Alejandro3 [l:PalosTavern c:narrator s:l c2:valka c3:javier] {"position":"3400,1900","size":"100,100"}
 Vous le regardez partir en silence, vos compagnons semblent vous jetez des regards interrogateurs, l'air un peu déçu de votre décision. Ils attendent néanmoins vos prochains ordres. Vous devez absolument trouver de nouveaux compagnons et des vivres pour le voyage ! Le temps presse !
 
 [=>AddMorale:Valka,-5]
@@ -571,7 +574,7 @@ Le jeune mousse éclate encore une fois en sanglots, mais cette fois, il vous se
 
 [[Next|C1_S3_Palos_Tavern_Recruit_Alejandro4]]
 
-:: C1_S3_Palos_Tavern_Recruit_Alejandro4 [l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"4000,1900","size":"100,100"}
+:: C1_S3_Palos_Tavern_Recruit_Alejandro4 [l:PalosTavern c:narrator c2:valka c3:javier s:l] {"position":"4000,1900","size":"100,100"}
 Javier vous regarde avec reconnaissance, il semble partant pour cette aventure. En revanche, Valka vous regarde plus froidement et ne semble pas vraiment enjoué de partir pour faire un détour de son trésor tant convoité.
 
 [=>AddMorale:Valka,-10]
@@ -601,7 +604,7 @@ Héhé, c'bien vrai ça ! ca m'rappelle la fois où...
 
 [[Next|C1_S3_Palos_Tavern_Recruit_Twins13]]
 
-:: C1_S3_Palos_Tavern_Recruit_Twins13 [l:PalosTavern c:narrator c2:valka c3:Javier s:l] {"position":"4700,600","size":"100,100"}
+:: C1_S3_Palos_Tavern_Recruit_Twins13 [l:PalosTavern c:narrator c2:valka c3:javier s:l] {"position":"4700,600","size":"100,100"}
 Et ainsi, ils continuèrent de parler dans le vent, oubliant que vous êtes là. Légèrement exaspéré par leur flot de paroles incessant, vous vous tournez vers Valka et Javier poru sonder leurs avis.
 
 [[Next|C1_S3_Palos_Tavern_Recruit_Twins14]]
@@ -616,7 +619,7 @@ C'est vrai qu'ils ont l'air plutôt bruyants... Mais, ça ne fera que rajouter d
 
 [[Next|C1_S3_Palos_Tavern_Recruit_Twins16]]
 
-:: C1_S3_Palos_Tavern_Recruit_Twins16 [l:PalosTavern c:narrator c2:valka c3:Javier s:l e:Choice] {"position":"4100,600","size":"100,100"}
+:: C1_S3_Palos_Tavern_Recruit_Twins16 [l:PalosTavern c:narrator c2:valka c3:javier s:l e:Choice] {"position":"4100,600","size":"100,100"}
 Cela étant dit, c'est vous qui prenez les décisions. Et c'est ce que vous comptez faire.
 
 [[C'est d'accord, ils viennent avec nous|C1_S3_Palos_Tavern_RecruitContinue_Twins]]

@@ -258,6 +258,7 @@ namespace Narration
             {
                 NarrationManager.NextPassageID = _links.First().Value;
                 PassageDisplayer.ResetChoices();
+                NarrationManager.CurrentPassageIsChoice = false;
             }
             else
             {
@@ -273,7 +274,8 @@ namespace Narration
 
             foreach (string condition in conditions)
             {
-                if (TestCondition(condition))
+                bool c = TestCondition(condition);
+                if (c)
                     return true;
             }
             return false;
@@ -311,6 +313,10 @@ namespace Narration
                     {
                         return false;
                     }
+                    bool one = NarrationManager.NarrationData.Choices.ContainsKey(conditionParams[0]);
+                    bool two = NarrationManager.NarrationData.Choices[conditionParams[0]].Equals(conditionParams[1]);
+                    Debug.Log(one);
+                    Debug.Log(two);
                     if (NarrationManager.NarrationData.Choices[conditionParams[0]].Equals(conditionParams[1]))
                     {
                         return true;

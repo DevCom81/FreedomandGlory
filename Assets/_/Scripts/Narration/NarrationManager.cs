@@ -103,7 +103,8 @@ namespace Narration
         {
             if (CurrentPassageIsChoice)
             {
-                NarrationData.Choices.Add(CurrentPassage.PassageID, nextPassage.PassageID);
+                if (!NarrationData.Choices.ContainsKey(CurrentPassage.PassageID))
+                    NarrationData.Choices.Add(CurrentPassage.PassageID, nextPassage.PassageID);
                 CurrentPassageIsChoice = false;
             }
             CurrentPassage = nextPassage;
