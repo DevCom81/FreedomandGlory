@@ -4,10 +4,10 @@ public class CrewPositionSpawn : MonoBehaviour
 {
     [SerializeField] private Transform spawnPoint;
 
-    public void Spawn(GameObject prefab)
+    public GameObject Spawn(GameObject prefab)
     {
-        if (prefab == null || spawnPoint == null) return;
+        if (prefab == null || spawnPoint == null) return null;
 
-        Instantiate(prefab, spawnPoint.position, spawnPoint.rotation, transform);
+        return Instantiate(prefab, spawnPoint.position, spawnPoint.rotation, transform);
     }
 }

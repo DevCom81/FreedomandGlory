@@ -137,7 +137,8 @@ public class BoatStateManager : MonoBehaviour
     {
         foreach(var crew in CrewManagerSelection.Instance.selectedCrew)
         {
-            characterSkills.Add(crew.skill);
+            if (crew != null && crew.skill != null)
+                characterSkills.Add(crew.skill);
         }
     }
 
@@ -146,7 +147,7 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Enemy)
         {
             SkillStruct northernPowerSkill = characterSkills
-                .Find(s => s.skill == ESkill.NorthernPower);
+                .Find(s => s != null && s.skill == ESkill.NorthernPower);
 
             if (northernPowerSkill != null)
             {
@@ -162,7 +163,7 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Player)
         {
             SkillStruct luckySkill = characterSkills
-                .Find(s => s.skill == ESkill.Lucky);
+                .Find(s => s != null && s.skill == ESkill.Lucky);
 
             if (luckySkill != null)
             {
@@ -178,7 +179,7 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Player)
         {
             SkillStruct excited = characterSkills
-                .Find(s => s.skill == ESkill.Excited);
+                .Find(s => s != null && s.skill == ESkill.Excited);
 
             if (excited != null)
             {
