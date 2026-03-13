@@ -43,7 +43,10 @@ public class ResourceManager : MonoBehaviour
 
     [Header("Barrel Settings")]
     [SerializeField] private int resourcePerBarrel = 10;
-    public int ResourcePerBarrel => resourcePerBarrel;
+    public int ResourcePerBarrel => Mathf.RoundToInt(resourcePerBarrel * _playerBarrelMultiplier);
+
+    private int _playerCargoCapacityBonus = 0;
+    private float _playerBarrelMultiplier = 1f;
 
     private bool _suppressSaveOnQuit;
 
@@ -97,13 +100,16 @@ public class ResourceManager : MonoBehaviour
             }
         }
 
-        usablePlanks = Mathf.Min(woodBarrels * resourcePerBarrel, totalPlanks);
-        usableCannonballs = Mathf.Min(cannonballBarrels * resourcePerBarrel, totalCannonballs);
-        usableWaterBuckets = Mathf.Min(waterBarrels * resourcePerBarrel, totalWaterBuckets);
+        int playerPerBarrel = Mathf.RoundToInt(resourcePerBarrel * _playerBarrelMultiplier);
+        int enemyPerBarrel = resourcePerBarrel;
 
-        enemyUsablePlanks = Mathf.Min(woodBarrels * resourcePerBarrel, enemyTotalPlanks);
-        enemyUsableCannonballs = Mathf.Min(cannonballBarrels * resourcePerBarrel, enemyTotalCannonballs);
-        enemyUsableWaterBuckets = Mathf.Min(waterBarrels * resourcePerBarrel, enemyTotalWaterBuckets);
+        usablePlanks = Mathf.Min(woodBarrels * playerPerBarrel, totalPlanks);
+        usableCannonballs = Mathf.Min(cannonballBarrels * playerPerBarrel, totalCannonballs);
+        usableWaterBuckets = Mathf.Min(waterBarrels * playerPerBarrel, totalWaterBuckets);
+
+        enemyUsablePlanks = Mathf.Min(woodBarrels * enemyPerBarrel, enemyTotalPlanks);
+        enemyUsableCannonballs = Mathf.Min(cannonballBarrels * enemyPerBarrel, enemyTotalCannonballs);
+        enemyUsableWaterBuckets = Mathf.Min(waterBarrels * enemyPerBarrel, enemyTotalWaterBuckets);
     }
 
     public bool TryTake(ResourceType type, BoatSide team = BoatSide.Player)
@@ -160,16 +166,17 @@ public class ResourceManager : MonoBehaviour
     {
         if (team == BoatSide.Player)
         {
+            int playerCap = GetPlayerMaxCapacity();
             switch (type)
             {
                 case ResourceType.Cannonball:
-                    totalCannonballs = Mathf.Min(maxResourcePerType, totalCannonballs + amount);
+                    totalCannonballs = Mathf.Min(playerCap, totalCannonballs + amount);
                     break;
                 case ResourceType.Plank:
-                    totalPlanks = Mathf.Min(maxResourcePerType, totalPlanks + amount);
+                    totalPlanks = Mathf.Min(playerCap, totalPlanks + amount);
                     break;
                 case ResourceType.WaterBucket:
-                    totalWaterBuckets = Mathf.Min(maxResourcePerType, totalWaterBuckets + amount);
+                    totalWaterBuckets = Mathf.Min(playerCap, totalWaterBuckets + amount);
                     break;
             }
             SavePlayerResources();
@@ -216,9 +223,10 @@ public class ResourceManager : MonoBehaviour
         string json = File.ReadAllText(SavePath);
         var data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
 
-        totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, maxResourcePerType);
-        totalPlanks = Mathf.Clamp(data.totalPlanks, 0, maxResourcePerType);
-        totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, maxResourcePerType);
+        int playerCap = GetPlayerMaxCapacity();
+        totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, playerCap);
+        totalPlanks = Mathf.Clamp(data.totalPlanks, 0, playerCap);
+        totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, playerCap);
     }
 
     public static void DeletePlayerSaveFile()
@@ -237,6 +245,25 @@ public class ResourceManager : MonoBehaviour
         DeletePlayerSaveFile();
 
         _suppressSaveOnQuit = true;
+    }
+
+    public void ConfigurePlayerCargoStats(int additionalCapacityPerType, float barrelMultiplier, bool reapplyUsableResources = true)
+    {
+        _playerCargoCapacityBonus = Mathf.Max(0, additionalCapacityPerType);
+        _playerBarrelMultiplier = Mathf.Max(0.1f, barrelMultiplier);
+
+        int playerCap = GetPlayerMaxCapacity();
+        totalCannonballs = Mathf.Clamp(totalCannonballs, 0, playerCap);
+        totalPlanks = Mathf.Clamp(totalPlanks, 0, playerCap);
+        totalWaterBuckets = Mathf.Clamp(totalWaterBuckets, 0, playerCap);
+
+        if (reapplyUsableResources)
+            ApplyBarrelBonuses();
+    }
+
+    private int GetPlayerMaxCapacity()
+    {
+        return Mathf.Max(1, maxResourcePerType + _playerCargoCapacityBonus);
     }
 
 }
