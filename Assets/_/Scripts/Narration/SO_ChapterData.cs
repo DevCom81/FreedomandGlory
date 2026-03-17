@@ -8,7 +8,7 @@ namespace Narration
     public class SO_ChapterData : ScriptableObject
     {
         public SerializableDictionary<string, SerializableDictionary<int, TextAsset>> Scenes;
-        [field: SerializeField] public SerializableDictionary<string, Character> Characters = new SerializableDictionary<string, Character>();
+        [field: SerializeField] public SerializableDictionary<string, SO_Character> Characters = new SerializableDictionary<string, SO_Character>();
         [field: SerializeField] public SerializableDictionary<string, Sprite> Backgrounds = new SerializableDictionary<string, Sprite>();
     } 
 }

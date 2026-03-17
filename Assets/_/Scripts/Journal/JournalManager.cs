@@ -27,6 +27,9 @@ namespace CrewManagement
         [SerializeField] private Button buttonPreviousPage;
         [SerializeField] private Button buttonNextPage;
         [SerializeField] private TMP_Text pageNumberText;
+        [SerializeField] private Button buttonOpen;
+        [SerializeField] private Button buttonClose;
+
 
         private List<GameObject> panels = new List<GameObject>();
         private List<GameObject> officerPages = new List<GameObject>();
@@ -49,6 +52,10 @@ namespace CrewManagement
                 buttonPreviousPage.onClick.AddListener(OnPreviousPage);
             if (buttonNextPage != null)
                 buttonNextPage.onClick.AddListener(OnNextPage);
+            if (buttonOpen != null)
+                buttonOpen.onClick.AddListener(OpenJournal);
+            if (buttonClose != null)
+                buttonClose.onClick.AddListener(CloseJournal);
             
             // Puisque c'est une scène séparée, initialiser automatiquement le journal
             // Utiliser un petit délai pour s'assurer que TestingStats a débloqué les officiers
@@ -66,7 +73,7 @@ namespace CrewManagement
             // Attendre encore un peu pour que TestingStats débloque les officiers
             yield return new WaitForSeconds(0.1f);
             
-            StartChapter(true);
+            //StartChapter(true);
         }
 
         /// <summary>
