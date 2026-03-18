@@ -229,6 +229,10 @@ public class Cannon : MonoBehaviour
         }
 
         int damageAmount = Mathf.RoundToInt(damage);
+        damageAmount = Mathf.RoundToInt(BoatStateManager.Instance.ApplyCannonDamageStats(
+            isPlayerCannon ? BoatSide.Player : BoatSide.Enemy,
+            damageAmount
+        ));
 
         BoatStateManager.Instance.Damage(targetSide, damageAmount);
     }

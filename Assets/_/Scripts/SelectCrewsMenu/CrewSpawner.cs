@@ -1,4 +1,3 @@
-using Codice.Client.BaseCommands.BranchExplorer;
 using UnityEngine;
 
 public class CrewSpawner : MonoBehaviour
@@ -32,7 +31,13 @@ public class CrewSpawner : MonoBehaviour
             if (crew[i] == null || crew[i].prefab == null)
                 continue;
 
-            crewPositionSpawns[i].Spawn(crew[i].prefab);
+            GameObject instance = crewPositionSpawns[i].Spawn(crew[i].prefab);
+            if (instance == null) continue;
+
+            // Bind spawned runtime crew to its stats identity for task speed scaling.
+            var ai = instance.GetComponentInChildren<AIController>();
+            if (ai != null)
+                ai.SetStatsCharacter(crew[i].character);
         }
     }
 }

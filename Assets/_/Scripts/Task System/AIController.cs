@@ -12,6 +12,10 @@ public class AIController : MonoBehaviour
     [SerializeField] private BoatSide teamAffiliation = BoatSide.Player;
     public BoatSide TeamAffiliation => teamAffiliation;
 
+    [Header("Stats Identity")]
+    [SerializeField] private Character statsCharacter = Character.None;
+    public Character StatsCharacter => statsCharacter;
+
     public AIPlacementController movement { get; private set; }
     private bool hasTaskTarget;
     private TaskClickableObject currentObject;
@@ -38,8 +42,13 @@ public class AIController : MonoBehaviour
 
     private void Start()
     {
-        float speed = BoatStateManager.Instance ? BoatStateManager.Instance.GetSpeedMultiplier(teamAffiliation) : 1f;
-        movement.UpdateSpeedByMultiplier(speed);
+        // Intentionally do NOT modify movement speed based on stats/skills.
+        // Characters must always move at their base NavMeshAgent speed.
+    }
+
+    public void SetStatsCharacter(Character character)
+    {
+        statsCharacter = character;
     }
 
     public void OnSelected()
@@ -119,7 +128,39 @@ public class AIController : MonoBehaviour
             transform.rotation = currentObject.targetPosition.rotation;
 
         currentObject.OnTaskEnd += ResetState;
-        currentObject.BeginTask(this);
+
+        float taskSpeed = 1f;
+
+        // Task speed is based on character stat levels:
+        // - Fire extinguish: Stats.Firefighter
+        // - Leak repair: Stats.Carpenter
+        // Levels range 1..Levels.MAX_LEVEL (5).
+        //
+        // Rules:
+        // - Base task duration: 5.0s at level 1
+        // - Max level duration: 0.5s at level 5 (NOT instant so the animation can play)
+        if (currentObject.action == ObjectAction.ExtinguishFire || currentObject.action == ObjectAction.RepairShip)
+        {
+            Stats stat = currentObject.action == ObjectAction.ExtinguishFire ? Stats.Firefighter : Stats.Carpenter;
+
+            int level = 1;
+            if (statsCharacter != Character.None)
+            {
+                Levels levels = StatsManager.GetLevels(statsCharacter);
+                if (levels != null)
+                    level = levels.GetStatLevel(stat);
+            }
+
+            level = Mathf.Clamp(level, 1, Levels.MAX_LEVEL);
+
+            const float baseDurationSeconds = 5f;
+            const float minDurationSeconds = 0.5f;
+            float t = (level - 1) / (float)(Levels.MAX_LEVEL - 1); // 0..1
+            float desiredDuration = Mathf.Lerp(baseDurationSeconds, minDurationSeconds, t);
+            taskSpeed = baseDurationSeconds / Mathf.Max(0.0001f, desiredDuration);
+        }
+
+        currentObject.BeginTask(this, taskSpeed);
 
         if (currentObject.continuousTask)
         {
@@ -129,7 +170,21 @@ public class AIController : MonoBehaviour
         }
 
         isOccupied = true;
-        crewAnimation?.PlayActionAnimation(currentObject.action);
+
+        // Speed up animations for the accelerated tasks (fire/leak).
+        if (crewAnimation != null &&
+            (currentObject.action == ObjectAction.RepairShip || currentObject.action == ObjectAction.ExtinguishFire))
+        {
+            float animSpeed = taskSpeed;
+            if (currentObject.action == ObjectAction.RepairShip)
+                crewAnimation.SwitchToTaskRepair(animSpeed);
+            else
+                crewAnimation.SwitchToTaskWater(animSpeed);
+        }
+        else
+        {
+            crewAnimation?.PlayActionAnimation(currentObject.action);
+        }
         characterSFX?.PlayActionSFX(currentObject.action);
     }
 

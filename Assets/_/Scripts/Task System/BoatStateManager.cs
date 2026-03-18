@@ -44,6 +44,9 @@ public class BoatStateManager : MonoBehaviour
 
     private bool _playerRudderManned = false;
     private bool _enemyRudderManned = false;
+    private float _playerAdditionalDodgeBonus = 0f;
+    private float _playerArtilleryDamageMultiplier = 1f;
+    private float _playerIncidentRateMultiplier = 1f;
 
     private List<SkillStruct> characterSkills = new();
 
@@ -123,6 +126,8 @@ public class BoatStateManager : MonoBehaviour
             : _enemyRudderManned;
 
         float chance = baseChance + (rudderManned ? rudderDodgeBonus : 0f);
+        if (side == BoatSide.Player)
+            chance += _playerAdditionalDodgeBonus;
 
         // Only safety clamp to valid probability range
         return Mathf.Clamp01(chance);
@@ -137,7 +142,8 @@ public class BoatStateManager : MonoBehaviour
     {
         foreach(var crew in CrewManagerSelection.Instance.selectedCrew)
         {
-            characterSkills.Add(crew.skill);
+            if (crew != null && crew.skill != null)
+                characterSkills.Add(crew.skill);
         }
     }
 
@@ -146,7 +152,7 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Enemy)
         {
             SkillStruct northernPowerSkill = characterSkills
-                .Find(s => s.skill == ESkill.NorthernPower);
+                .Find(s => s != null && s.skill == ESkill.NorthernPower);
 
             if (northernPowerSkill != null)
             {
@@ -162,15 +168,25 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Player)
         {
             SkillStruct luckySkill = characterSkills
-                .Find(s => s.skill == ESkill.Lucky);
+                .Find(s => s != null && s.skill == ESkill.Lucky);
 
             if (luckySkill != null)
             {
                 amount = amount * luckySkill.value;
             }
+
+            amount *= _playerIncidentRateMultiplier;
         }
 
         return amount;
+    }
+
+    public float ApplyCannonDamageStats(BoatSide attackerSide, float baseDamage)
+    {
+        if (attackerSide == BoatSide.Player)
+            return baseDamage * _playerArtilleryDamageMultiplier;
+
+        return baseDamage;
     }
 
     public float GetSpeedMultiplier(BoatSide side)
@@ -178,7 +194,7 @@ public class BoatStateManager : MonoBehaviour
         if (side == BoatSide.Player)
         {
             SkillStruct excited = characterSkills
-                .Find(s => s.skill == ESkill.Excited);
+                .Find(s => s != null && s.skill == ESkill.Excited);
 
             if (excited != null)
             {
@@ -187,6 +203,35 @@ public class BoatStateManager : MonoBehaviour
         }
 
         return 1f;
+    }
+
+    public void ConfigurePlayerBoatStats(int maxHP, float maxWater, float additionalDodgeBonus = 0f, bool refillToMax = true)
+    {
+        playerBoat.maxHP = Mathf.Max(1, maxHP);
+        playerBoat.maxWater = Mathf.Max(1f, maxWater);
+
+        if (refillToMax)
+        {
+            playerBoat.currentHP = playerBoat.maxHP;
+            playerBoat.waterAmount = Mathf.Min(playerBoat.waterAmount, playerBoat.maxWater);
+            OnHPChanged?.Invoke(BoatSide.Player, playerBoat.currentHP);
+            OnWaterChanged?.Invoke(BoatSide.Player, playerBoat.waterAmount);
+        }
+        else
+        {
+            playerBoat.currentHP = Mathf.Clamp(playerBoat.currentHP, 0, playerBoat.maxHP);
+            playerBoat.waterAmount = Mathf.Clamp(playerBoat.waterAmount, 0f, playerBoat.maxWater);
+            OnHPChanged?.Invoke(BoatSide.Player, playerBoat.currentHP);
+            OnWaterChanged?.Invoke(BoatSide.Player, playerBoat.waterAmount);
+        }
+
+        _playerAdditionalDodgeBonus = Mathf.Clamp(additionalDodgeBonus, 0f, 1f);
+    }
+
+    public void ConfigurePlayerCombatStats(float artilleryDamageMultiplier, float incidentRateMultiplier)
+    {
+        _playerArtilleryDamageMultiplier = Mathf.Max(0.1f, artilleryDamageMultiplier);
+        _playerIncidentRateMultiplier = Mathf.Max(0f, incidentRateMultiplier);
     }
 
     private bool IsTutorialRunning()
