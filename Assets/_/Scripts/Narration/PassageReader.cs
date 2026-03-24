@@ -424,6 +424,10 @@ namespace Narration
                             }
                         }
                     break;
+                    case "UnlockCharacter" :
+                        Character character = (Character)Enum.Parse(typeof(Character),effectParams[0]);
+                        UnlockedCharacters.UnlockCharacter(character);
+                    break;
                 }
                 
             }

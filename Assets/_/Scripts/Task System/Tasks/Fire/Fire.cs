@@ -6,6 +6,7 @@ using System.Collections.Generic;
 [RequireComponent(typeof(TaskClickableObject))]
 public class Fire : MonoBehaviour
 {
+    private const float INCIDENT_SPREAD_DELAY_SECONDS = 10f;
     [Header("Tiers")]
     [SerializeField] private int currentTier = 1;          // 1 � 5
     [SerializeField] private float upgradeDelayMin = 5f;
@@ -178,8 +179,8 @@ public class Fire : MonoBehaviour
     {
         while (currentTier < 5)
         {
-            float wait = Random.Range(upgradeDelayMin, upgradeDelayMax);
-            yield return new WaitForSeconds(wait);
+            // Design rule: incidents must always take 10 seconds before extending (tier up).
+            yield return new WaitForSeconds(INCIDENT_SPREAD_DELAY_SECONDS);
             UpgradeTier();
         }
         _upgradeRoutine = null;
@@ -208,8 +209,15 @@ public class Fire : MonoBehaviour
 
         if (currentTier == 5)
         {
-            TrySpread();
+            // Design rule: even at max tier, spreading happens after a fixed delay.
+            StartCoroutine(DelayedSpread());
         }
+    }
+
+    private IEnumerator DelayedSpread()
+    {
+        yield return new WaitForSeconds(INCIDENT_SPREAD_DELAY_SECONDS);
+        TrySpread();
     }
 
     // Spawns a sub-fire adjacent to this fire

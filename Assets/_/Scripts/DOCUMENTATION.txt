@@ -22,8 +22,9 @@ TABLE DES MATIÈRES
 9. SYSTÈME DE SHOP
 10. SYSTÈME DE STORM/TEMPÊTE
 11. SYSTÈME DE TUTORIAL
-12. UTILITAIRES ET HELPERS
-13. ÉDITEUR (EDITOR SCRIPTS)
+12. SYSTÈME DE MAP
+13. UTILITAIRES ET HELPERS
+14. ÉDITEUR (EDITOR SCRIPTS)
 
 ================================================================================
 1. ARCHITECTURE GÉNÉRALE
@@ -804,27 +805,154 @@ Aide pour les incidents du tutoriel.
 Met en surbrillance une cible pour le tutoriel.
 
 ================================================================================
-12. UTILITAIRES ET HELPERS
+12. SYSTÈME DE MAP
 ================================================================================
 
-12.1 Scene/
+12.1 PortMapManager.cs
+----------------------
+Gestionnaire principal de la carte de port (Palos, etc.).
+- Singleton avec Instance statique
+- Détecte les clics sur les zones cliquables (PortLocationClickable)
+- Gère le hover avec changement de curseur
+- Navigation: Touche Escape pour revenir à la carte principale
+- Utilise GraphicRaycaster pour détecter les clics UI
+- Utilise Physics2D pour détecter les clics sur les objets 2D
+- Gère les zones verrouillées avec feedback (son, shake)
+- Méthodes principales:
+  * HandleClick(): Détecte les clics sur les locations
+  * HandleHover(): Gère le survol et le curseur
+  * OnLocationClicked(PortLocationClickable): Appelé quand une location est cliquée
+  * ReturnToMainMap(): Revient à la carte principale
+
+12.2 PortLocationClickable.cs
+------------------------------
+Composant pour créer des zones cliquables sur la carte.
+- RequireComponent: Collider2D
+- Propriétés:
+  * locationId: Identifiant de la location
+  * displayName: Nom affiché au survol
+  * isLocked: Si la location est verrouillée
+- hoverLabel: Label TextMeshProUGUI optionnel pour afficher le nom
+- SetHovered(bool): Active/désactive le label au survol
+  * Si verrouillée, affiche "???" au lieu du nom
+- Utilisé par PortMapManager pour détecter les clics
+- Affiche des Gizmos dans l'éditeur (vert si déverrouillée, rouge si verrouillée)
+
+12.3 BackgroundManager.cs
+--------------------------
+Gère les backgrounds (images de fond) de la carte.
+- Singleton avec Instance statique
+- OpenLocation(string locationID): Change le background selon la location
+- ReturnToMainMap(): Revient au background principal
+- IsOnMainMap(): Vérifie si on est sur la carte principale
+- Utilise un dictionnaire pour mapper locationID → Sprite
+
+12.4 SceneTransitionFX.cs
+-------------------------
+Gère les effets de transition entre scènes/locations.
+- Singleton avec Instance statique
+- PlayToBlackThen(): Transition avec fade noir et zoom optionnel
+- Shake(): Effet de tremblement de l'écran
+- Gère les overlays de fade et les animations de zoom
+- IsTransitioning: Indique si une transition est en cours
+
+12.5 PortLocationHighlight.cs
+------------------------------
+Met en surbrillance visuelle une location au survol.
+- RequireComponent: SpriteRenderer
+- Change la couleur du SpriteRenderer au survol (OnMouseEnter/OnMouseExit)
+- highlightColor: Couleur de surbrillance (par défaut: 1.2, 1.2, 1.2)
+- Utilise les événements Unity OnMouseEnter/OnMouseExit
+
+12.6 PortLocationHover.cs
+-------------------------
+Script de base pour gérer les effets de survol sur les locations.
+- Utilise OnMouseEnter/OnMouseExit
+- Actuellement utilisé pour le debug (logs)
+- Peut être étendu pour ajouter des effets personnalisés
+
+12.7 ReturnToMainMapButton.cs
+-----------------------------
+Bouton UI pour revenir à la carte principale.
+- RequireComponent: Button
+- Appelle PortMapManager.Instance.ReturnToMainMap() au clic
+- Gère automatiquement l'ajout/suppression du listener
+
+12.8 LootableBarrel.cs
+----------------------
+Composant pour créer des tonneaux/coffres lootables sur la carte.
+- Détecte automatiquement s'il est dans un Canvas (ajoute Image si nécessaire)
+- Ou utilise Collider2D pour le monde 2D
+- Paramètres:
+  * treasureDatabase: Base de données de trésors (SO_TreasureDatabase)
+  * minLootCount / maxLootCount: Nombre d'items à looter
+  * lootType: Type d'items (Treasure, Food, Resource)
+  * canLootMultipleTimes: Si le tonneau peut être looté plusieurs fois
+  * hoverLabel: Label TextMeshProUGUI pour afficher le nom au survol
+  * lootPopup: Référence au LootPopupUI pour afficher les messages
+- Méthodes:
+  * OnLoot(): Méthode principale appelée quand on clique
+  * SetHovered(bool): Gère l'affichage du label au survol
+- Comportement:
+  * Premier clic: Loote des trésors aléatoires et les ajoute à l'inventaire
+  * Clics suivants (si déjà looté): Affiche "Vous avez déjà fouillé cet endroit"
+  * Utilise InventoryManager.Instance.AddItem() pour ajouter les trésors
+
+12.9 LootableBarrelUI.cs
+------------------------
+Version UI du LootableBarrel pour fonctionner exclusivement dans un Canvas.
+- RequireComponent: Image
+- Même fonctionnalité que LootableBarrel mais optimisé pour UI
+- Utilise Image.raycastTarget pour la détection de clics
+- Rendre l'image transparente automatiquement
+
+12.10 LootableBarrelManager.cs
+-------------------------------
+Gestionnaire pour détecter les clics sur les zones lootables.
+- Singleton avec Instance statique
+- Détecte les clics via GraphicRaycaster (UI) et Physics2D (monde 2D)
+- Gère le hover et le curseur
+- Supporte à la fois LootableBarrel et LootableBarrelUI
+- Méthodes:
+  * HandleClick(): Détecte les clics et appelle OnLoot() sur les tonneaux
+  * HandleHover(): Gère le survol et appelle SetHovered()
+
+12.11 LootPopupUI.cs
+--------------------
+Popup UI qui s'affiche quand un trésor est looté ou un message d'erreur.
+- Affiche l'icône du trésor (ou couleur de fallback)
+- Affiche le nom du trésor
+- Affiche un message personnalisable ("Bravo vous avez trouvé : [nom]")
+- Animation fade in/out avec scale optionnel
+- Fermeture automatique après une durée configurable
+- Méthodes:
+  * ShowLoot(SO_Treasure): Affiche un trésor looté
+  * ShowMessage(string): Affiche un message personnalisé (pour erreurs)
+- Utilise CanvasGroup pour le fade
+- Démarrer les coroutines depuis le Canvas parent (toujours actif)
+
+================================================================================
+13. UTILITAIRES ET HELPERS
+================================================================================
+
+13.1 Scene/
 ------------
-12.1.1 SceneLoader.cs
+13.1.1 SceneLoader.cs
 ---------------------
 Chargeur de scènes.
 - Enum Scene: Liste des scènes disponibles
 - Load(Scene): Charge une scène (avec ou sans loading scene)
 - Utilise LoaderCallback pour les scènes de chargement
 
-12.1.2 LoaderCallback.cs
+13.1.2 LoaderCallback.cs
 ------------------------
 Callback pour les scènes de chargement.
 
-12.2 BarrelPlacement/
+13.2 BarrelPlacement/
 ---------------------
 Système de placement de tonneaux:
 
-12.2.1 BarrelPlacementManager.cs
+13.2.1 BarrelPlacementManager.cs
 ---------------------------------
 Gère le placement des tonneaux avant la bataille.
 - Singleton avec Instance
@@ -833,43 +961,43 @@ Gère le placement des tonneaux avant la bataille.
 - Sauvegarde la configuration
 - Charge la scène de bataille après confirmation
 
-12.2.2 BarrelDraggable.cs
+13.2.2 BarrelDraggable.cs
 --------------------------
 Permet de faire glisser un tonneau.
 
-12.2.3 BarrelPlacementSlot.cs
+13.2.3 BarrelPlacementSlot.cs
 ------------------------------
 Emplacement où un tonneau peut être placé.
 
-12.2.4 BarrelPlacementUI.cs
+13.2.4 BarrelPlacementUI.cs
 ---------------------------
 UI pour le placement des tonneaux.
 
-12.2.5 BarrelPlacementConfirmationDataUI.cs
+13.2.5 BarrelPlacementConfirmationDataUI.cs
 --------------------------------------------
 Affiche les données de confirmation.
 
-12.2.6 BarrelPlacementData.cs
+13.2.6 BarrelPlacementData.cs
 ------------------------------
 Structure de données pour sauvegarder les tonneaux placés.
 
-12.2.7 BarrelSlotData.cs
+13.2.7 BarrelSlotData.cs
 -------------------------
 Données d'un slot de tonneau.
 
-12.2.8 BarrelPrefabs.cs
+13.2.8 BarrelPrefabs.cs
 -----------------------
 Contient les prefabs de tonneaux.
 
-12.2.9 BarrelGenerator.cs
+13.2.9 BarrelGenerator.cs
 -------------------------
 Génère des tonneaux.
 
-12.2.10 BarrelSpawner.cs
+13.2.10 BarrelSpawner.cs
 ------------------------
 Fait apparaître des tonneaux.
 
-12.2.11 BarrelPlacementUtils.cs
+13.2.11 BarrelPlacementUtils.cs
 -------------------------------
 Utilitaires pour le placement.
 
@@ -877,25 +1005,25 @@ Utilitaires pour le placement.
 ------------
 Interfaces pour les interactions:
 
-12.3.1 IInputInterraction.cs
+13.3.1 IInputInterraction.cs
 -----------------------------
 Interface pour les interactions.
 
-12.3.2 IInputMouseLeftClick.cs
+13.3.2 IInputMouseLeftClick.cs
 ------------------------------
 Interface pour clic gauche.
 
-12.3.3 IInputMouseRightClick.cs
+13.3.3 IInputMouseRightClick.cs
 -------------------------------
 Interface pour clic droit.
 
-12.3.4 IMouseOver.cs
+13.3.4 IMouseOver.cs
 --------------------
 Interface pour survol de souris.
 
 12.4 Keybinds/
 ---------------
-12.4.1 CrewKeybindings.cs
+13.4.1 CrewKeybindings.cs
 -------------------------
 Gère les raccourcis clavier pour les équipages.
 - ScriptableObject avec mapping touche → index d'équipage
@@ -903,59 +1031,205 @@ Gère les raccourcis clavier pour les équipages.
 
 12.5 VFX/
 ----------
-12.5.1 VFXImpact.cs
+13.5.1 VFXImpact.cs
 --------------------
 Effets visuels d'impact.
 
 12.6 Attributes/
 -----------------
-12.6.1 DynamicMinMaxSlider.cs
+13.6.1 DynamicMinMaxSlider.cs
 ------------------------------
 Attribut pour un slider avec min/max dynamiques.
 
 12.7 Debug/
 ------------
-12.7.1 DebugDamageInput.cs
+13.7.1 DebugDamageInput.cs
 --------------------------
 Input de debug pour infliger des dégâts.
 
 12.8 Tests/
 ------------
-12.8.1 FreeCamera.cs
+13.8.1 FreeCamera.cs
 --------------------
 Caméra libre pour les tests.
 
 ================================================================================
-13. ÉDITEUR (EDITOR SCRIPTS)
+14. ÉDITEUR (EDITOR SCRIPTS)
 ================================================================================
 
-13.1 Editor/Attributes/
+14.1 Editor/Attributes/
 -----------------------
-13.1.1 DynamicMinMaxSliderDrawer.cs
+14.1.1 DynamicMinMaxSliderDrawer.cs
 -----------------------------------
 Drawer personnalisé pour DynamicMinMaxSlider.
 
-13.2 Editor/IconsHierarchyEnhancing/
+14.2 Editor/IconsHierarchyEnhancing/
 ------------------------------------
-13.2.1 HierarchyIconDisplay.cs
+14.2.1 HierarchyIconDisplay.cs
 -------------------------------
 Affiche des icônes dans la hiérarchie Unity.
 
-13.2.2 UnityEditorBackgroundColor.cs
+14.2.2 UnityEditorBackgroundColor.cs
 ------------------------------------
 Change la couleur de fond de l'éditeur.
 
-13.3 Editor/Managers/
+14.3 Editor/Managers/
 ---------------------
-13.3.1 EnemyCrewsManagerEditor.cs
+14.3.1 EnemyCrewsManagerEditor.cs
 ---------------------------------
 Éditeur personnalisé pour EnemyCrewsManager.
 
-13.4 Editor/Toolbar/
+14.4 Editor/Toolbar/
 --------------------
-13.4.1 ToolbarScenePlayer.cs
+14.4.1 ToolbarScenePlayer.cs
 ----------------------------
 Bouton dans la toolbar pour jouer une scène.
+
+================================================================================
+15. MODIFICATIONS RÉCENTES (MARS 2026)
+================================================================================
+
+Cette section documente les scripts modifiés/ajoutés récemment pour:
+- lissage de la progression des stats de tâches,
+- timing des incidents,
+- vitesse d'exécution des tâches (et non du déplacement),
+- préparation du système BattleTag pour Battletest.
+
+15.1 SCRIPTS MODIFIÉS
+---------------------
+
+15.1.1 Task System/AIController.cs
+----------------------------------
+- Le déplacement n'est plus boosté par la stat de vitesse (vitesse de base conservée).
+- Ajout d'une identité de stats par IA:
+  * statsCharacter (Character)
+  * SetStatsCharacter(Character)
+- La vitesse des tâches est désormais calculée à partir des niveaux de stats:
+  * ExtinguishFire -> Stats.Firefighter
+  * RepairShip -> Stats.Carpenter
+- Courbe de durée appliquée:
+  * Niveau 1: 5.0s
+  * Niveau 5: 0.5s (non instantané, animation jouable)
+  * Interpolation linéaire entre les deux.
+
+15.1.2 Task System/TaskClickableObject.cs
+-----------------------------------------
+- Pour les tâches d'incident (feu/fuite), taskTime est normalisé à 5s au lancement.
+- Intégration du tracking de performance de combat:
+  * incrémente les compteurs sur action réussie:
+    - RepairShip
+    - ExtinguishFire
+
+15.1.3 Task System/Tasks/Fire/Fire.cs
+-------------------------------------
+- Timing d'extension de l'incident fixé à 10s (plus de random min/max).
+- À tier 5, la propagation est également retardée de 10s.
+- Objectif: cadence d'incident stable et prévisible.
+
+15.1.4 Task System/Tasks/Leak/Leak.cs
+-------------------------------------
+- Timing d'extension de l'incident fixé à 10s (plus de random min/max).
+- Objectif: alignement avec Fire et tuning global simplifié.
+
+15.1.5 Task System/UI/EndGameUI.cs
+----------------------------------
+- Suppression de la logique de points "best performer +1 auto".
+- Progression désormais basée sur les actions réellement effectuées pendant le combat.
+- Nouveaux paramètres de tuning:
+  * xpPerRepair (par défaut 12)
+  * xpPerExtinguish (par défaut 12)
+- GrantCrewExperience() distribue l'XP par personnage selon les compteurs:
+  * repairs -> Stats.Carpenter
+  * extinguishes -> Stats.Firefighter
+- GenerateCrewXPUI() affiche une valeur cohérente avec l'XP réellement gagnée
+  (plus de random minXP/maxXP).
+- Reset du tracker de performance au début d'une bataille.
+
+15.1.6 StatSystem/StatsSystemCharacter/Levels.cs
+------------------------------------------------
+- Courbe de difficulté de niveau rendue progressive:
+  * XP requise = 50 * niveau actuel
+  * Exemples: 1->2: 50, 2->3: 100, 3->4: 150, 4->5: 200
+- AddExperience() utilise désormais ce seuil variable.
+- Ajout d'une méthode utilitaire AddStatPoint(...) (non utilisée par la logique finale
+  actuelle, conservée pour extension/outil).
+
+15.1.7 SelectCrewsMenu/CrewPositionSpawn.cs
+-------------------------------------------
+- Spawn(...) retourne maintenant l'instance créée (GameObject) au lieu de void.
+- Permet de binder proprement les données runtime sur le crew spawné.
+
+15.1.8 SelectCrewsMenu/CrewSpawner.cs
+-------------------------------------
+- Après instanciation d'un crew sélectionné, le script bind son Character dans
+  AIController via SetStatsCharacter(...).
+- Ce lien est nécessaire pour appliquer les bons niveaux de stats aux tâches.
+
+15.1.9 Scene/SceneLoader.cs
+---------------------------
+- Surcharge ajoutée:
+  * Load(Scene scene, BattleTag battleTag)
+- Permet de préparer le contexte de combat (BattleTag) avant le chargement de scène.
+
+15.1.10 Task System/BoatStateManager.cs
+---------------------------------------
+- Durcissement défensif:
+  * filtres null sur les SkillStruct collectées
+  * évite des NullReference lors des recherches de skills.
+- NOTE: GetSpeedMultiplier existe encore pour compatibilité, mais la vitesse de déplacement
+  n'est plus pilotée par ce multiplicateur dans AIController.
+
+15.2 SCRIPTS AJOUTÉS
+--------------------
+
+15.2.1 Task System/BattleTaskPerformanceTracker.cs
+--------------------------------------------------
+- Tracker statique de performance pendant une bataille.
+- Stocke par AIController:
+  * nombre de réparations réussies
+  * nombre d'extinctions réussies
+- API principale:
+  * Reset()
+  * RegisterCompletedTask(AIController, ObjectAction)
+  * Repairs / Extinguishes (lecture)
+
+15.2.2 Task System/Battle/BattleTag.cs
+--------------------------------------
+- Enum de tags de bataille (Default, Early, Mid, Late, Boss).
+- Sert de clé de progression pour router les configs de combat.
+
+15.2.3 Task System/Battle/BattleRuntimeContext.cs
+-------------------------------------------------
+- Contexte runtime statique pour passer un BattleTag avant changement de scène.
+- API:
+  * SetPendingBattleTag(...)
+  * PeekPendingBattleTag()
+  * ConsumePendingBattleTag()
+
+15.2.4 Task System/Battle/SO_BattleEncounterConfig.cs
+-----------------------------------------------------
+- ScriptableObject de configuration d'un encounter:
+  * Tag
+  * EnemyShipPrefab
+
+15.2.5 Task System/Battle/SO_BattleEncounterDatabase.cs
+-------------------------------------------------------
+- Base de données (SO) de configs d'encounter.
+- Lookup par BattleTag via Get(tag).
+
+15.2.6 Task System/Battle/BattleEncounterApplier.cs
+---------------------------------------------------
+- Bootstrapper à placer dans Battletest.
+- Consomme le BattleTag pending et applique la config correspondante.
+- Instancie l'EnemyShipPrefab configuré dans un root de spawn dédié.
+
+15.3 INTENTION DE DESIGN ACTUELLE
+---------------------------------
+- Toutes les batailles doivent converger vers la scène Battletest.
+- Le BattleTag doit permettre de faire évoluer la puissance/config de l'EnemyShip
+  au fil de la progression narrative.
+- Les stats de tâches progressent via actions réelles en combat, avec montée en
+  difficulté de leveling sur la durée de campagne.
 
 ================================================================================
 NOTES IMPORTANTES
@@ -966,6 +1240,10 @@ NOTES IMPORTANTES
    - InventoryManager.Instance
    - BarrelPlacementManager.Instance
    - EnemyCrewsManager.Instance
+   - PortMapManager.Instance
+   - BackgroundManager.Instance
+   - SceneTransitionFX.Instance
+   - LootableBarrelManager.Instance
 
 2. PERSISTANCE:
    - InventoryManager: inventory.json

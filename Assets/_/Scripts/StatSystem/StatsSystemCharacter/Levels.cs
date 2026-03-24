@@ -4,6 +4,7 @@ using UnityEngine;
 public class Levels
 {
     public const int MAX_LEVEL = 5;
+    private const int BASE_XP_TO_LEVEL = 50;
 
     private readonly Dictionary<Stats, int> statsLevel = new ();
     private readonly Dictionary<Stats, int> statsExperience = new ();
@@ -56,11 +57,37 @@ public class Levels
 
         statsExperience[stat] += value;
 
-        while (statsExperience[stat] >= 100)
+        while (statsLevel[stat] < MAX_LEVEL && statsExperience[stat] >= GetXPToNextLevel(statsLevel[stat]))
         {
-            statsExperience[stat] -= 100;
+            statsExperience[stat] -= GetXPToNextLevel(statsLevel[stat]);
             statsLevel[stat]++;
             Debug.Log("Stat " + stat + " leveled up to " + statsLevel[stat]);
         }
+    }
+
+    /// <summary>
+    /// Increasing difficulty: each next point requires more XP.
+    /// Level 1->2 is easier than 4->5.
+    /// </summary>
+    private int GetXPToNextLevel(int currentLevel)
+    {
+        currentLevel = Mathf.Clamp(currentLevel, 1, MAX_LEVEL);
+        return BASE_XP_TO_LEVEL * currentLevel; // 50, 100, 150, 200...
+    }
+
+    /// <summary>
+    /// Adds a "point" directly to the level of a stat (used for end-of-battle point distribution).
+    /// Clamped to [1..MAX_LEVEL].
+    /// </summary>
+    public void AddStatPoint(Stats stat, int points = 1)
+    {
+        if (points <= 0) return;
+        if (!statsLevel.ContainsKey(stat))
+        {
+            statsLevel[stat] = 1;
+            statsExperience[stat] = 0;
+        }
+
+        statsLevel[stat] = Mathf.Clamp(statsLevel[stat] + points, 1, MAX_LEVEL);
     }
 }
