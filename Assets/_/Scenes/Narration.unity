@@ -4982,8 +4982,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250, y: 400}
-  m_SizeDelta: {x: 500, y: 100}
+  m_AnchoredPosition: {x: -350, y: 390}
+  m_SizeDelta: {x: 524.1132, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &1523259104422975968
 RectTransform:
@@ -5855,7 +5855,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Historique de l'histoire
+  m_text: Notes du capitaine
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 590bb914fad81e44aa543edf888de389, type: 2}
   m_sharedMaterial: {fileID: -7431065555493351177, guid: 590bb914fad81e44aa543edf888de389,
@@ -5883,14 +5883,14 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 39.65
+  m_fontSize: 50
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 50
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -6902,7 +6902,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -15, y: -10}
+  m_AnchoredPosition: {x: -15.0000305, y: -10}
   m_SizeDelta: {x: 30, y: 25}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!223 &2576475158611511511
@@ -7561,7 +7561,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!222 &2906322889716348072
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9703,6 +9703,7 @@ GameObject:
   - component: {fileID: 1487100011856498596}
   - component: {fileID: 4526243052765127058}
   - component: {fileID: 2003701627221331864}
+  - component: {fileID: 4526243052765127059}
   m_Layer: 5
   m_Name: History Name
   m_TagString: Untagged
@@ -9933,6 +9934,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4406029527058930216}
   m_CullTransparentMesh: 1
+--- !u!114 &4526243052765127059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4406029527058930216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:c01eda6e781026b40a79baa65be76e2b
+    m_TableEntryReference:
+      m_KeyId: 42314897808760832
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2003701627221331864}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: SetText
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &4535925220982914328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13976,7 +14017,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &7204011734652065250
 MonoBehaviour:
   m_ObjectHideFlags: 0
