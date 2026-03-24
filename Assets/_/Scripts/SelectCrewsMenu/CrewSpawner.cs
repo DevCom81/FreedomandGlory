@@ -33,6 +33,7 @@ public class CrewSpawner : MonoBehaviour
                 continue;
 
             crewPositionSpawns[i].Spawn(crew[i].prefab);
+            if (crew[i].characterID == "Twin") crewPositionSpawns[i].Spawn(crew[i].secondTwinPrefab, true);
         }
     }
 }

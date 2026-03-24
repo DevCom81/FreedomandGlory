@@ -137,7 +137,7 @@ public class BoatStateManager : MonoBehaviour
     {
         foreach(var crew in CrewManagerSelection.Instance.selectedCrew)
         {
-            characterSkills.Add(crew.skill);
+            if(crew != null) characterSkills.Add(crew.skill);
         }
     }
 
