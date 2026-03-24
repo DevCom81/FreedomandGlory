@@ -32,6 +32,8 @@ public class CrewSpawner : MonoBehaviour
                 continue;
 
             GameObject instance = crewPositionSpawns[i].Spawn(crew[i].prefab);
+            if (crew[i].characterID == "Twin") crewPositionSpawns[i].Spawn(crew[i].secondTwinPrefab, true);
+
             if (instance == null) continue;
 
             // Bind spawned runtime crew to its stats identity for task speed scaling.
