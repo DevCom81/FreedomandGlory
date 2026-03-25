@@ -45,6 +45,7 @@ public class BoatStateManager : MonoBehaviour
     private bool _playerRudderManned = false;
     private bool _enemyRudderManned = false;
     private float _playerAdditionalDodgeBonus = 0f;
+    private float _enemyAdditionalDodgeBonus = 0f;
     private float _playerArtilleryDamageMultiplier = 1f;
     private float _playerIncidentRateMultiplier = 1f;
 
@@ -128,6 +129,8 @@ public class BoatStateManager : MonoBehaviour
         float chance = baseChance + (rudderManned ? rudderDodgeBonus : 0f);
         if (side == BoatSide.Player)
             chance += _playerAdditionalDodgeBonus;
+        else if (side == BoatSide.Enemy)
+            chance += _enemyAdditionalDodgeBonus;
 
         // Only safety clamp to valid probability range
         return Mathf.Clamp01(chance);
@@ -232,6 +235,21 @@ public class BoatStateManager : MonoBehaviour
     {
         _playerArtilleryDamageMultiplier = Mathf.Max(0.1f, artilleryDamageMultiplier);
         _playerIncidentRateMultiplier = Mathf.Max(0f, incidentRateMultiplier);
+    }
+
+    /// <summary>
+    /// Configures enemy boat HP + dodge bonus for the current battle.
+    /// </summary>
+    public void ConfigureEnemyBoatStats(int maxHP, float additionalDodgeBonus = 0f)
+    {
+        if (maxHP > 0)
+        {
+            enemyBoat.maxHP = Mathf.Max(1, maxHP);
+            enemyBoat.currentHP = enemyBoat.maxHP;
+            OnHPChanged?.Invoke(BoatSide.Enemy, enemyBoat.currentHP);
+        }
+
+        _enemyAdditionalDodgeBonus = Mathf.Clamp(additionalDodgeBonus, 0f, 1f);
     }
 
     private bool IsTutorialRunning()

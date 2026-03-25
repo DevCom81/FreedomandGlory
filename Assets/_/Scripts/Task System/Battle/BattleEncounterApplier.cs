@@ -37,7 +37,33 @@ public class BattleEncounterApplier : MonoBehaviour
             return;
 
         ClearChildren();
-        Instantiate(config.EnemyShipPrefab, enemyShipSpawnRoot.position, enemyShipSpawnRoot.rotation, enemyShipSpawnRoot);
+        GameObject spawned = Instantiate(
+            config.EnemyShipPrefab,
+            enemyShipSpawnRoot.position,
+            enemyShipSpawnRoot.rotation,
+            enemyShipSpawnRoot);
+
+        ApplyEnemyScaling(config, spawned);
+    }
+
+    private void ApplyEnemyScaling(SO_BattleEncounterConfig config, GameObject spawned)
+    {
+        if (config == null)
+            return;
+
+        if (spawned != null)
+        {
+            // Scale crew slots and cannons inside the enemy prefab.
+            var crewsManager = spawned.GetComponentInChildren<EnemyCrewsManager>(true);
+            if (crewsManager != null)
+            {
+                crewsManager.ApplyEncounterScaling(config.EnemyCrewCount, config.EnemyCannonCount);
+            }
+        }
+
+        // Scale enemy boat HP + dodge on the shared BoatStateManager.
+        var boatStateManager = FindAnyObjectByType<BoatStateManager>();
+        boatStateManager?.ConfigureEnemyBoatStats(config.EnemyMaxHP, config.EnemyDodgeChanceBonus);
     }
 
     private void ClearChildren()

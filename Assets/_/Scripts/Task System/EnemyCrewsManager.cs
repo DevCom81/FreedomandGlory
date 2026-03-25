@@ -185,8 +185,15 @@ public class EnemyCrewsManager : MonoBehaviour
     {
         foreach (var cannon in cannons)
         {
+            if (cannon == null || !cannon.gameObject.activeInHierarchy)
+                continue;
+
             var task = cannon.GetComponent<TaskClickableObject>();
-            if (task == null || task.isOccupied || reservedTasks.Contains(task)) continue;
+            if (task == null ||
+                !task.gameObject.activeInHierarchy ||
+                task.isOccupied ||
+                reservedTasks.Contains(task))
+                continue;
 
             if (task.resourceNeeded == ResourceType.Cannonball &&
                 !crew.inventory.Has(ResourceType.Cannonball))
@@ -261,7 +268,37 @@ public class EnemyCrewsManager : MonoBehaviour
 
     private bool IsCrewValid(AIController crew)
     {
+        if (crew == null || !crew.gameObject.activeInHierarchy)
+            return false;
+
         var agent = crew.GetComponent<NavMeshAgent>();
         return !crew.isOccupied && agent != null && agent.isOnNavMesh;
+    }
+
+    /// <summary>
+    /// Applies BattleTag scaling by enabling only the first N crew slots and cannons.
+    /// Uses active/inactive filtering so disabled objects won't get tasks.
+    /// </summary>
+    public void ApplyEncounterScaling(int crewCount, int cannonCount)
+    {
+        if (crewCount >= 0 && enemies != null)
+        {
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var slot = enemies[i];
+                if (slot == null) continue;
+                slot.gameObject.SetActive(i < crewCount);
+            }
+        }
+
+        if (cannonCount >= 0 && cannons != null)
+        {
+            for (int i = 0; i < cannons.Count; i++)
+            {
+                var cannon = cannons[i];
+                if (cannon == null) continue;
+                cannon.gameObject.SetActive(i < cannonCount);
+            }
+        }
     }
 }
