@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -28,6 +29,8 @@ public class StatsSO : ScriptableObject
 
     [Header("Prefab")]
     public GameObject prefab;
+    [Tooltip("optionnel, a remplir seulement si l'objet est Twin")] public GameObject secondTwinPrefab;
+
 
     public List<StatEntry> statEntries;
     public SkillStruct skill;

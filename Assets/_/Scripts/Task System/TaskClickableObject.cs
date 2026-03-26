@@ -91,6 +91,10 @@ public class TaskClickableObject : MonoBehaviour
 
     public void BeginTask(AIController ai, float speed = 1f)
     {
+        // Enforce consistent baseline for key incident tasks (see design rules).
+        if (action == ObjectAction.ExtinguishFire || action == ObjectAction.RepairShip)
+            taskTime = 5f;
+
         timer = 0f;
         this.speed = speed;
         isOccupied = true;
@@ -214,12 +218,18 @@ public class TaskClickableObject : MonoBehaviour
 
             case ObjectAction.RepairShip:
                 if (inventory.Use(ResourceType.Plank))
+                {
                     GetComponent<Leak>()?.Repair();
+                    BattleTaskPerformanceTracker.RegisterCompletedTask(currentAI, action);
+                }
                 break;
 
             case ObjectAction.ExtinguishFire:
                 if (inventory.Use(ResourceType.WaterBucket))
+                {
                     GetComponent<Fire>()?.ExtinguishOneTier();
+                    BattleTaskPerformanceTracker.RegisterCompletedTask(currentAI, action);
+                }
                 break;
 
             case ObjectAction.PickWater:

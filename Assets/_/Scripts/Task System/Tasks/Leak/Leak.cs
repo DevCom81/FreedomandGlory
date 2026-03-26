@@ -5,6 +5,7 @@ using UnityEngine.VFX;
 [RequireComponent(typeof(TaskClickableObject))]
 public class Leak : MonoBehaviour
 {
+    private const float INCIDENT_SPREAD_DELAY_SECONDS = 10f;
     [Header("Tiers")]
     [Tooltip("Tier actuel (1 � 3).")]
     [SerializeField] private int currentTier = 1;
@@ -95,8 +96,8 @@ public class Leak : MonoBehaviour
     {
         while (currentTier < 3)
         {
-            float wait = Random.Range(upgradeDelayMin, upgradeDelayMax);
-            yield return new WaitForSeconds(wait);
+            // Design rule: incidents must always take 10 seconds before extending (tier up).
+            yield return new WaitForSeconds(INCIDENT_SPREAD_DELAY_SECONDS);
             UpgradeTier();
         }
         _upgradeRoutine = null;

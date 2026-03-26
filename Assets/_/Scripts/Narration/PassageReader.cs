@@ -152,7 +152,8 @@ namespace Narration
                     else
                     {
                         ReadLinks(NarrationManager.CurrentPassage.body);
-                        SceneLoader.Load(TutorialScene); // Open Tutorial Scene    
+                        BattleTag battleTag = ParseBattleTagFromToken(s);
+                        SceneLoader.Load(TutorialScene, battleTag); // Open Battle scene with BattleTag    
                     }
                 }
                 else if (s.Contains("e:Tempest"))
@@ -464,5 +465,108 @@ namespace Narration
         }
         return false;
     }
+
+        private static BattleTag ParseBattleTagFromToken(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return BattleTag.Default;
+
+            // Remove any extra data (ex: JSON) if it got appended to the tag token.
+            int jsonIndex = token.IndexOf('{');
+            if (jsonIndex >= 0)
+                token = token.Substring(0, jsonIndex);
+
+            token = token.Trim().Replace("]", "").Trim();
+
+            int startIdx = token.IndexOf("e:Battle", StringComparison.OrdinalIgnoreCase);
+            if (startIdx < 0)
+                return BattleTag.Default;
+
+            // Extract everything after "e:Battle"
+            string rest = token.Substring(startIdx + "e:Battle".Length).Trim();
+            rest = rest.Trim(':', ' ');
+
+            if (string.IsNullOrWhiteSpace(rest))
+                return BattleTag.Default;
+
+            string[] parts = rest.Split(':');
+
+            bool TryParseDifficulty(string p, out BattleTag diff)
+            {
+                diff = BattleTag.Default;
+                if (string.IsNullOrWhiteSpace(p)) return false;
+                p = p.Trim();
+
+                switch (p.ToLowerInvariant())
+                {
+                    case "default": diff = BattleTag.Default; return true;
+                    case "early": diff = BattleTag.Early; return true;
+                    case "mid": diff = BattleTag.Mid; return true;
+                    case "late": diff = BattleTag.Late; return true;
+                    case "boss": diff = BattleTag.Boss; return true;
+                }
+                return false;
+            }
+
+            bool IsFaction(string p, string factionLower)
+            {
+                return string.Equals(p?.Trim(), factionLower, StringComparison.OrdinalIgnoreCase);
+            }
+
+            string faction = null;
+            BattleTag difficultyTag = BattleTag.Default;
+            bool hasDifficulty = false;
+
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i] == null) continue;
+
+                if (TryParseDifficulty(parts[i], out var diff))
+                {
+                    hasDifficulty = true;
+                    difficultyTag = diff;
+                    continue;
+                }
+
+                if (IsFaction(parts[i], "merchant")) faction = "merchant";
+                if (IsFaction(parts[i], "pirate")) faction = "pirate";
+                if (IsFaction(parts[i], "caravelle")) faction = "caravelle";
+            }
+
+            // If faction wasn't provided, keep merchant (original difficulty tags).
+            if (string.IsNullOrWhiteSpace(faction) || faction == "merchant")
+            {
+                return hasDifficulty ? difficultyTag : BattleTag.Default;
+            }
+
+            // Map faction+diff to the extra enum values.
+            if (faction == "pirate")
+            {
+                return difficultyTag switch
+                {
+                    BattleTag.Default => BattleTag.PirateDefault,
+                    BattleTag.Early => BattleTag.PirateEarly,
+                    BattleTag.Mid => BattleTag.PirateMid,
+                    BattleTag.Late => BattleTag.PirateLate,
+                    BattleTag.Boss => BattleTag.PirateBoss,
+                    _ => BattleTag.PirateDefault
+                };
+            }
+
+            if (faction == "caravelle")
+            {
+                return difficultyTag switch
+                {
+                    BattleTag.Default => BattleTag.CaravelleDefault,
+                    BattleTag.Early => BattleTag.CaravelleEarly,
+                    BattleTag.Mid => BattleTag.CaravelleMid,
+                    BattleTag.Late => BattleTag.CaravelleLate,
+                    BattleTag.Boss => BattleTag.CaravelleBoss,
+                    _ => BattleTag.CaravelleDefault
+                };
+            }
+
+            return BattleTag.Default;
+        }
     }
 }

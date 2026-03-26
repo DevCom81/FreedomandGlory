@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
 
 namespace Fight
 {
@@ -26,8 +27,12 @@ namespace Fight
         [Header("Crew XP Settings")]
         [SerializeField] private Transform[] crewXPContent;
         [SerializeField] private GameObject crewXPItemPrefab;
-        [SerializeField] private int minXP = 10;
-        [SerializeField] private int maxXP = 35;
+
+        [Header("Stat Points From Battle Performance")]
+        [Tooltip("XP gained per completed repair action (per tier repaired).")]
+        [SerializeField] private int xpPerRepair = 12;
+        [Tooltip("XP gained per completed extinguish action (per tier extinguished).")]
+        [SerializeField] private int xpPerExtinguish = 12;
 
         [Header("Morale Settings")]
         [SerializeField] private int moraleGainOnVictory = 5;
@@ -43,6 +48,9 @@ namespace Fight
 
         private void Start()
         {
+            // New battle => reset per-battle performance counters
+            BattleTaskPerformanceTracker.Reset();
+
             // S'abonner aux événements de BoatStateManager
             if (BoatStateManager.Instance != null)
             {
@@ -329,18 +337,35 @@ namespace Fight
 
         private void GrantCrewExperience()
         {
-            foreach (var crewStats in CrewManagerSelection.Instance.selectedCrew)
+            // Progression is based on actions performed during the battle (not automatic point distribution).
+            foreach (var kvp in BattleTaskPerformanceTracker.Repairs)
             {
-                if (crewStats == null) continue;
+                var crew = kvp.Key;
+                if (crew == null) continue;
+                if (crew.TeamAffiliation != BoatSide.Player) continue;
+                if (crew.StatsCharacter == Character.None) continue;
 
-                Levels levels = StatsManager.GetLevels(crewStats.character);
+                int count = Mathf.Max(0, kvp.Value);
+                if (count == 0) continue;
 
-                foreach (var entry in crewStats.statEntries)
-                {
-                    int xp = Random.Range(minXP, maxXP + 1);
-                    xp = Mathf.FloorToInt(xp * _rewardMultiplier);
-                    levels.AddExperience(entry.type, xp);
-                }
+                Levels levels = StatsManager.GetLevels(crew.StatsCharacter);
+                int xp = Mathf.FloorToInt(count * xpPerRepair * _rewardMultiplier);
+                if (xp > 0) levels.AddExperience(Stats.Carpenter, xp, raw: true);
+            }
+
+            foreach (var kvp in BattleTaskPerformanceTracker.Extinguishes)
+            {
+                var crew = kvp.Key;
+                if (crew == null) continue;
+                if (crew.TeamAffiliation != BoatSide.Player) continue;
+                if (crew.StatsCharacter == Character.None) continue;
+
+                int count = Mathf.Max(0, kvp.Value);
+                if (count == 0) continue;
+
+                Levels levels = StatsManager.GetLevels(crew.StatsCharacter);
+                int xp = Mathf.FloorToInt(count * xpPerExtinguish * _rewardMultiplier);
+                if (xp > 0) levels.AddExperience(Stats.Firefighter, xp, raw: true);
             }
         }
 
@@ -364,14 +389,24 @@ namespace Fight
                 if (crewStats == null) continue;
                 if (crewStats.statEntries == null || crewStats.statEntries.Count == 0) continue;
 
-                var statEntry = crewStats.statEntries[0];
+                // Display performance-based XP for the stat that was most used (repair vs extinguish).
+                int repairs = 0;
+                int extinguishes = 0;
 
-                int xpGained = Random.Range(minXP, maxXP + 1);
-                xpGained = Mathf.FloorToInt(xpGained * _rewardMultiplier);
+                foreach (var kvp in BattleTaskPerformanceTracker.Repairs)
+                    if (kvp.Key != null && kvp.Key.StatsCharacter == crewStats.character) repairs += Mathf.Max(0, kvp.Value);
+
+                foreach (var kvp in BattleTaskPerformanceTracker.Extinguishes)
+                    if (kvp.Key != null && kvp.Key.StatsCharacter == crewStats.character) extinguishes += Mathf.Max(0, kvp.Value);
+
+                Stats stat = repairs >= extinguishes ? Stats.Carpenter : Stats.Firefighter;
+                int xpGained = repairs >= extinguishes
+                    ? Mathf.FloorToInt(repairs * xpPerRepair * _rewardMultiplier)
+                    : Mathf.FloorToInt(extinguishes * xpPerExtinguish * _rewardMultiplier);
 
                 GameObject go = Instantiate(crewXPItemPrefab, targetContainer);
                 CrewXPItemUI ui = go.GetComponent<CrewXPItemUI>();
-                ui.Init(crewStats, statEntry.type, xpGained);
+                ui.Init(crewStats, stat, xpGained);
             }
         }
 

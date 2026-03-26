@@ -44,6 +44,12 @@ public static class SceneLoader
         SceneManager.LoadScene(Scene.Loading.ToString());
     }
 
+    public static void Load(Scene scene, BattleTag battleTag)
+    {
+        BattleRuntimeContext.SetPendingBattleTag(battleTag);
+        Load(scene);
+    }
+
     public static void LoaderCallback()
     {
         if (onLoaderCallback != null)
