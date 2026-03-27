@@ -92,6 +92,9 @@ MonoBehaviour:
   trajectoryTimeStep: 0.05
   impactRadius: 0.6
   projectileLifetime: 10
+  floatingTextPrefab: {fileID: 854062386133605259, guid: 25729af3c8b73564daec215f49b488fc,
+    type: 3}
+  missTextSpawnPoint: {fileID: 2860770248383804560}
   muzzleVfxPrefab: {fileID: 8747188149133738945, guid: 0145b0a5a9cb6ad4cacb35b00a424753,
     type: 3}
   vfxAutoDestroy: 3
@@ -102,6 +105,8 @@ MonoBehaviour:
   woodSmashSFX: {fileID: 8300000, guid: d26e1f0e3c1764d77b7ab9ace6a81134, type: 3}
   woodSmashSFXVolume: 0.27
   explosionSFXDelay: 1
+  missSplashSfx: {fileID: 8300000, guid: 4e7966bbe694df64cb1ac53f40adab36, type: 3}
+  missSplashSFXVolume: 0.9
   damage: 1
   isPlayerCannon: 1
   incidentChance: 0.3
@@ -119,13 +124,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <targetPosition>k__BackingField: {fileID: 1543077325055745970}
   <action>k__BackingField: 2
-  <relevantStats>k__BackingField: 00000000
-  <forceRotate>k__BackingField: 1
   <resourceNeeded>k__BackingField: 1
-  teamAffiliation: 0
+  <forceRotate>k__BackingField: 1
+  <relevantStats>k__BackingField: 00000000
+  <continuousTask>k__BackingField: 0
+  <teamAffiliation>k__BackingField: 0
   hoverSphere: {fileID: 9205247244971337446}
-  hoverSphereScale: 1.2
-  hoverSphereOffset: {x: 0, y: 0.5, z: 0}
   taskTime: 11
   freeRadius: 0.5
   moveDistance: 3

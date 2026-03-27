@@ -9,7 +9,10 @@ public enum Character
     Matelot2,
     Matelot3,
     Florian,
-    Twin
+    Twin,
+    Alejandro,
+    AroldSmith,
+    AshenWolf
 }
 
 public static class StatsManager
