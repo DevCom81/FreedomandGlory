@@ -134,7 +134,7 @@ Ce guide te dit EXACTEMENT:
    - Couleur rouge
    - Objet actif: ON (le script le cache au demarrage)
 
-### 2.5 Menu principal a droite (Acheter / Vendre / Retour)
+### 2.5 Menu principal a droite (4 boutons)
 1. Dans `ShopPanel`: `UI > Panel`
 2. Renomme: `MainMenuBar`
 3. RectTransform:
@@ -142,15 +142,86 @@ Ce guide te dit EXACTEMENT:
 4. Image: couleur noire alpha ~140
 5. Ajoute composant `Canvas Group`
 
-6. Dans `MainMenuBar`: cree 3 boutons TMP:
-   - `BuyButton` (texte: `Acheter`)
+6. Dans `MainMenuBar`, cree **4** boutons TMP (dans cet ordre pour coller au script) :
+   - `BuyButton` (texte conseille: `Ameliorations` ou `Competences` — ouvre les stats bateau)
+   - `SuppliesButton` (texte: `Fournitures` — ouvre le panneau boulets / planches / eau)
    - `SellButton` (texte: `Vendre`)
    - `BackButton` (texte: `Fermer`)
 
-7. Place les boutons:
-   - `BuyButton`: Anchor `Top Stretch`, Left `30`, Right `-30`, Top `-35`, Height `85`
-   - `SellButton`: Anchor `Top Stretch`, Left `30`, Right `-30`, Top `-145`, Height `85`
-   - `BackButton`: Anchor `Top Stretch`, Left `30`, Right `-30`, Top `-255`, Height `85`
+7. **Option A — placement manuel (Top Stretch)** — decale chaque bouton vers le bas :
+   - `BuyButton`: Left `30`, Right `-30`, **Pos Y** `-30`, Height `75`
+   - `SuppliesButton`: Left `30`, Right `-30`, **Pos Y** `-120`, Height `75`
+   - `SellButton`: Left `30`, Right `-30`, **Pos Y** `-210`, Height `75`
+   - `BackButton`: Left `30`, Right `-30`, **Pos Y** `-300`, Height `75`
+
+8. **Option B — Vertical Layout Group (recommande)**  
+   - Cree un enfant `ButtonsContainer` sous `MainMenuBar`, RectTransform plein parent (anchors 0-1, offsets 0).  
+   - Sur `ButtonsContainer`: `Vertical Layout Group` (Spacing `12`, Padding `24`, Child Force Expand Width ON, Height OFF).  
+   - Mets les 4 boutons **dans** `ButtonsContainer`. Sur chaque bouton: `Layout Element` → `Preferred Height` `72`.
+
+### 2.5bis Panneau fournitures `SuppliesScreen` (NOUVEAU)
+Meme zone que `UpgradeScreen` / `SellScreen` (un seul visible a la fois).
+
+1. Dans `ShopPanel`: `UI > Panel`
+2. Renomme: `SuppliesScreen`
+3. `RectTransform`:
+   - Anchors min `(0.58, 0.20)` max `(0.97, 0.90)` (identique a `UpgradeScreen`)
+4. Image: fond sombre (alpha ~140)
+5. Ajoute `Canvas Group` (obligatoire pour `ShopSuppliesUI`)
+
+6. **Titre (optionnel)**  
+   - Sous `SuppliesScreen`: `UI > Text - TextMeshPro`, nom `SuppliesTitle`  
+   - Anchors top stretch, Top `-15`, Height `40`, texte: `Fournitures`
+
+7. **Conteneur boutons** — cree un Empty UI ou Panel enfant :
+   - Nom: `SuppliesButtonsContainer`
+   - RectTransform:
+     - Anchors min `(0.05, 0.18)` max `(0.95, 0.88)`
+     - Left `0`, Right `0`, Top `0`, Bottom `0`
+   - Ajoute `Vertical Layout Group`:
+     - Child Alignment: `Upper Center`
+     - Spacing: `14`
+     - Padding: Left `20`, Right `20`, Top `20`, Bottom `20`
+     - **Control Child Size: Width ON, Height ON** (les deux — sinon les lignes peuvent se superposer)
+     - **Child Force Expand: Width ON, Height OFF** (important : ne pas étirer en hauteur)
+
+8. Dans `SuppliesButtonsContainer`, cree **3 lignes** (une par ressource). Chaque ligne = un **Panel** ou **Horizontal Layout** :
+
+   **Ligne Boulets** — `CannonballRow` (Panel)
+   - Sur le **Panel ligne** : `Layout Element` → `Min Height` `72`, `Preferred Height` `80`, `Flexible Height` `0`
+   - `RectTransform` de la ligne : si tout se superpose, **Reset** puis laisse le parent layout gérer, ou ancres **Top Stretch** (largeur seule), **pas** « stretch » sur toute la hauteur du parent
+   - `Horizontal Layout Group` sur la ligne: Spacing `12`, Child Alignment Middle Center ; **Control Child Size** Width/Height selon tes enfants (souvent Width ON pour les labels/boutons)
+   - Enfants de `CannonballRow`:
+     - `CannonballLabel` (`TMP`) — le script remplit le texte (ex: `Boulets +10 — 150 or`)
+     - `CannonballButton` (`Button - TextMeshPro`) — texte bouton: `Acheter` (ou laisse vide si tout est dans le label)
+
+   **Ligne Planches** — `PlankRow` (meme structure)
+   - `PlankLabel` (TMP)
+   - `PlankButton` (Button TMP)
+
+   **Ligne Eau** — `WaterRow` (meme structure)
+   - `WaterLabel` (TMP)
+   - `WaterButton` (Button TMP)
+
+   Variante simple (moins de TMP separes): un seul TMP par ligne **dans** le bouton (enfant du Button), et laisse `CannonballLabel` etc. vides dans l’Inspector — dans ce cas assigne seulement les **3 boutons** dans `ShopSuppliesUI` et laisse les labels vides (le joueur voit le texte du bouton; pour mettre a jour prix/quantite il faut les labels assignes **ou** modifier le texte du bouton par un petit script — le script actuel met a jour **uniquement** les champs `cannonballLabel` / `plankLabel` / `waterLabel` s’ils sont assignes).
+
+   **Recommandation:** assigne bien les **3 TMP** `CannonballLabel`, `PlankLabel`, `WaterLabel` pour que `RefreshFromShop` affiche prix et quantites.
+
+9. **Bouton Retour**  
+   - Sous `SuppliesScreen` (pas dans le VerticalLayout des lignes si tu veux le fixer en bas) :  
+   - `SuppliesBackButton` (`Button - TextMeshPro`, texte `Retour`)  
+   - RectTransform: Anchor `Bottom Center`, Pos Y `40`, Width `200`, Height `50`
+
+10. **Etat initial**  
+   - Desactive `SuppliesScreen` visuellement au debut OU laisse `Shop` le masquer: dans l’Inspector du `Canvas Group` de `SuppliesScreen`, mets **Alpha = 0** et decoche `Interactable` / `Blocks Raycasts` **ou** laisse le script `Shop` appeler `Hide(true)` au `Start` (deja gere si `Shop` est present).
+
+11. Ajoute le script **`ShopSuppliesUI`** sur **`SuppliesScreen`** (racine du panneau, pas sur le container).
+
+#### Depannage : les 3 lignes se superposent
+1. Sur **`SuppliesButtonsContainer`** → `Vertical Layout Group` : **Control Child Size** = **Width + Height cochés** ; **Child Force Expand Height** = **décoché**.
+2. Sur **chaque** ligne (`CannonballRow`, `PlankRow`, `WaterRow`) : composant **`Layout Element`** avec **Preferred Height** (ex. `80`) et **Flexible Height** `0`.
+3. Ouvre le **RectTransform** de chaque ligne : si **Left/Right/Top/Bottom** sont à `0` avec ancres plein écran (**stretch** sur toute la hauteur du parent), **remplace** par le preset **Top** ou **Top Stretch** (une seule bande en haut), ou **Reset** le RectTransform puis refais glisser la ligne sous le container (Unity recalcule souvent mieux).
+4. Verifie que les **3 lignes sont bien des enfants directs** de `SuppliesButtonsContainer` (pas toutes au meme niveau que lui sous `SuppliesScreen` sans layout).
 
 ### 2.6 Ecran upgrades (droite)
 1. Dans `ShopPanel`: `UI > Panel`
@@ -287,6 +358,7 @@ Sur `MainMenuBar`:
 - `Canvas Group` -> CanvasGroup de `MainMenuBar`
 - `Buttons Transition` -> optionnel (souvent vide)
 - `Buy Button` -> `BuyButton`
+- `Supplies Button` -> `SuppliesButton` (obligatoire pour l’onglet fournitures)
 - `Sell Button` -> `SellButton`
 - `Back Button` -> `BackButton`
 
@@ -326,6 +398,23 @@ Sur `SellScreen`:
 - `Content Parent` -> `SellScrollView/Viewport/Content` (RectTransform)
 - `Treasure Database` -> ton asset `SO_TreasureDatabase`
 
+## 4.8 ShopSuppliesUI
+Sur le GameObject `SuppliesScreen` (racine du panneau fournitures) :
+
+| Champ Inspector | Quoi assigner |
+|-----------------|---------------|
+| **Canvas Group** | `Canvas Group` de `SuppliesScreen` |
+| **Supplies Transition** | Optionnel : `DirectionalTransition`. Sinon vide. |
+| **Back Button** | `SuppliesBackButton` |
+| **Cannonball Button** | Bouton d’achat boulets |
+| **Plank Button** | Bouton d’achat planches |
+| **Water Button** | Bouton d’achat eau |
+| **Cannonball Label** | TMP ligne boulets (texte mis a jour : `Boulets +10 — 150 or`) |
+| **Plank Label** | TMP ligne planches |
+| **Water Label** | TMP ligne eau |
+
+Sans les 3 labels assignes, les clics achètent encore, mais le libellé prix/quantite ne se met pas a jour.
+
 ---
 
 ## 5) Script principal Shop (LE PLUS IMPORTANT)
@@ -347,6 +436,7 @@ Sur `SellScreen`:
 - `Shop Main Buttons UI` -> composant `ShopMainButtonsUI` (sur `MainMenuBar`)
 - `Shop Upgrade Box UI` -> composant `ShopUpgradeBoxUI` (sur `UpgradeDetailPanel`)
 - `Shop Sell UI` -> composant `ShopSellUI` (sur `SellScreen`)
+- `Shop Supplies UI` -> composant `ShopSuppliesUI` (sur `SuppliesScreen`)
 
 ### Colours
 - `Default Upgrade Color` -> couleur de base (ex gris bleu)
@@ -395,6 +485,17 @@ Exemple de `Shop Items` minimum:
 - `FireControl` level 3
 - `Cargo` level 3
 
+### 7bis Fournitures (`Resource Offers`)
+Pour le panneau `ShopSuppliesUI` :
+
+- **`Buy Supplies Message`** (optionnel) : phrases quand on ouvre **Fournitures**. Si vide, le jeu utilise **`Buy Message`**.
+- **`Resource Offers`** : ajoute **3 lignes** (une par type) :
+  - `Resource Type` : `Cannonball`, `Plank`, ou `Water Bucket`
+  - `Amount Per Purchase` : quantite ajoutee au stock (ex. `10`)
+  - `Price Gold` : prix en or. Mets **`0`** pour **desactiver** ce produit (bouton grise).
+
+Si une ressource n’a pas de ligne dans la liste, le jeu utilise un **defaut** (voir `ShopSO.GetOfferOrDefault` dans le code : typiquement 10 unites pour 100 or).
+
 ---
 
 ## 8) Bouton d'ouverture de boutique (dans le monde)
@@ -419,6 +520,7 @@ Optionnel (si onglets perso):
 - `MoneyHUD`: top-right X=-190 Y=-70 W=320 H=100
 - `MainMenuBar`: anchors (0.68,0.35) -> (0.96,0.85)
 - `UpgradeScreen`: anchors (0.58,0.20) -> (0.97,0.90)
+- `SuppliesScreen`: anchors (0.58,0.20) -> (0.97,0.90) (meme zone que Upgrade / Sell)
 - `UpgradeDetailPanel`: anchors (0.03,0.03) -> (0.97,0.30)
 - `SellScreen`: anchors (0.58,0.20) -> (0.97,0.90)
 - `SellScrollView`: anchors (0.04,0.18) -> (0.96,0.96)
@@ -434,10 +536,12 @@ Optionnel (si onglets perso):
    - or en haut droite,
    - zone dialogue en bas,
    - boutons a droite.
-4. Clique `Acheter`:
+4. Clique **Ameliorations** (buy):
    - l'ecran upgrades doit apparaitre.
 5. Clique une stat puis `Acheter`:
    - argent baisse, message merci.
+5bis. Retour menu puis clique **Fournitures**:
+   - `SuppliesScreen` visible, 3 lignes avec prix; clic **Acheter** sur une ligne deduit l'or et augmente le stock (`ResourceManager`).
 6. Clique `Vendre`:
    - liste objets inventaire visible.
 7. Selectionne une ligne puis `Vendre`:
@@ -527,9 +631,10 @@ Canvas
     ├── GeneralVisuals              ← ShopGeneralUI (fond + marchand)
     ├── DialogueBar                 ← ShopTextUI (texte du marchand)
     ├── MoneyHUD                    ← ShopMoneyUI (or en haut à droite, etc.)
-    ├── MainMenuBar                 ← ShopMainButtonsUI (Acheter / Vendre / Retour)
+    ├── MainMenuBar                 ← ShopMainButtonsUI (Ameliorations / Fournitures / Vendre / Fermer)
     ├── UpgradeScreen               ← ShopUpgradeUI (6 boutons stats + Retour)
     │   └── UpgradeDetailPanel      ← ShopUpgradeBoxUI (nom, description, coût, Acheter)
+    ├── SuppliesScreen              ← ShopSuppliesUI (boulets / planches / eau + Retour)
     └── SellScreen                  ← ShopSellUI (liste + Retour + Vendre)
         └── Scroll View
             └── Viewport
@@ -586,15 +691,16 @@ Nécessite **DOTween** (déjà utilisé dans le projet).
 
 ### 5.4 `ShopMainButtonsUI`
 
-**GameObject** : barre avec **3 boutons** UI.
+**GameObject** : barre avec **4 boutons** UI.
 
 | Champ | Détail |
 |--------|--------|
 | **Canvas Group** | Sur ce panneau ou un parent direct : composant **Canvas Group** (obligatoire pour Show/Hide). |
 | **Buttons Transition** | Optionnel : **`DirectionalTransition`** (sur le même objet ou un enfant). Sinon laissez **vide**. |
-| **Buy Button** | **Button** : libellé du type « Améliorer » / « Acheter » (ouvre les stats). |
+| **Buy Button** | **Button** : « Améliorations » / « Compétences » (ouvre les stats bateau). |
+| **Supplies Button** | **Button** : « Fournitures » (ouvre `ShopSuppliesUI`). |
 | **Sell Button** | **Button** : « Vendre ». |
-| **Back Button** | **Button** : **attention** — déclenche **`Quit()`** dans `Shop` (quitter le jeu / arrêter Play). Vous pouvez renommer le texte en « Quitter » pour refléter le comportement. |
+| **Back Button** | **Button** : « Fermer » — ferme la boutique via `Shop` + `ShopUIManager.CloseShop()` (ne quitte plus le jeu par défaut). |
 
 ---
 
@@ -715,7 +821,7 @@ Cela **ne remplace pas** la logique interne de **`Shop`** : le panneau doit cont
 Script séparé : **montre / cache** trois pages (`buyPage`, `sellPage`, `skillsPage`).  
 **Il n’est pas branché automatiquement** à `Shop`. Deux approches :
 
-- **Simple** : n’utilisez **que** `ShopMainButtonsUI` pour Acheter / Vendre / Retour.
+- **Simple** : n’utilisez **que** `ShopMainButtonsUI` pour Améliorations / Fournitures / Vendre / Fermer.
 - **Avec onglets** : créez trois zones (GameObjects) et assignez-les à **Buy / Sell / Skills Page**. Utilisez les boutons d’onglets pour appeler **`ShowBuy`**, **`ShowSell`**, **`ShowSkills`**, **et** si vous voulez le même comportement que la boutique : sur le bouton onglet « achat stats », appelez aussi **`Shop.PublicOpenUpgrade()`** ; onglet vente → **`PublicOpenSell()`**. Adaptez la visibilité pour ne pas dupliquer des écrans contradictoires.
 
 ---
@@ -726,7 +832,7 @@ Script séparé : **montre / cache** trois pages (`buyPage`, `sellPage`, `skills
 2. **Acheter** : menu principal → **Acheter** → choisir une stat → **Acheter** dans l’encart → l’or baisse, la stat augmente (si assez d’or).
 3. **Pas d’argent** : message **No Money** + son optionnel.
 4. **Vendre** : avoir des trésors dans l’inventaire (ex. script **`____ShopTesting`** en scène de test uniquement) → **Vendre** → sélectionner une ligne → **Vendre** → or augmente, ligne disparaît ou quantité mise à jour.
-5. **Retour** (menu principal) : message de sortie puis **arrêt Play** (éditeur) ou **fermeture app** (build) après 2 s — **comportement voulu à clarifier** pour un vrai jeu (sinon modifier `Shop.Quit`).
+5. **Fermer** (menu principal) : message de sortie puis fermeture du panneau boutique (via `ShopUIManager`), sans quitter le jeu.
 
 ---
 

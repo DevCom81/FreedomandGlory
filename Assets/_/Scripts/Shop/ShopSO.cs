@@ -23,6 +23,8 @@ public class ShopSO : ScriptableObject
     [TextArea(3,10)]
     public List<string> buyMessage;
     [TextArea(3,10)]
+    public List<string> buySuppliesMessage;
+    [TextArea(3,10)]
     public List<string> sellMessage;
     [TextArea(3,10)]
     public List<string> thankYouMessage;
@@ -33,11 +35,40 @@ public class ShopSO : ScriptableObject
 
     public List<ShopStatLevel> shopItems;
 
+    [Header("Fournitures (boulets, planches, eau)")]
+    [Tooltip("Si vide pour un type, Shop utilise des valeurs par défaut (voir GetOfferOrDefault).")]
+    public List<ShopResourceOffer> resourceOffers;
+
     [System.Serializable]
     public class ShopStatLevel
     {
         public int level;
         public BoatStatType statType;
+    }
+
+    [System.Serializable]
+    public class ShopResourceOffer
+    {
+        public ResourceType resourceType;
+        [Min(1)] public int amountPerPurchase = 10;
+        [Min(0)] public int priceGold;
+    }
+
+    public ShopResourceOffer GetOfferOrDefault(ResourceType type)
+    {
+        if (type == ResourceType.None)
+            return new ShopResourceOffer { resourceType = type, amountPerPurchase = 0, priceGold = 0 };
+
+        if (resourceOffers != null)
+        {
+            foreach (var o in resourceOffers)
+            {
+                if (o != null && o.resourceType == type)
+                    return o;
+            }
+        }
+
+        return new ShopResourceOffer { resourceType = type, amountPerPurchase = 10, priceGold = 100 };
     }
 }
 

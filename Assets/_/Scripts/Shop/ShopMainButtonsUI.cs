@@ -12,16 +12,20 @@ public class ShopMainButtonsUI : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] private Button buyButton;
+    [SerializeField] private Button suppliesButton;
     [SerializeField] private Button sellButton;
     [SerializeField] private Button backButton;
 
     public event Action OnBuyButtonClicked;
+    public event Action OnSuppliesButtonClicked;
     public event Action OnSellButtonClicked;
     public event Action OnBackButtonClicked;
 
     private void Awake()
     {
         buyButton.onClick.AddListener(() => OnBuyButtonClicked?.Invoke());
+        if (suppliesButton != null)
+            suppliesButton.onClick.AddListener(() => OnSuppliesButtonClicked?.Invoke());
         sellButton.onClick.AddListener(() => OnSellButtonClicked?.Invoke());
         backButton.onClick.AddListener(() => OnBackButtonClicked?.Invoke());
 
