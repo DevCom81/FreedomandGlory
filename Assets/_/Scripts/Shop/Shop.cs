@@ -1,14 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 
 public class Shop : MonoBehaviour
 {
     [Header("Shop Data")]
     [SerializeField] private ShopSO shopData;
+    [Tooltip("Même base que sur Shop Sell UI — utilisée pour calculer l’or à la vente.")]
+    [SerializeField] private SO_TreasureDatabase treasureDatabase;
 
     [Header("UI References")]
+    [SerializeField] private ShopUIManager shopUIManager;
     [SerializeField] private ShopGeneralUI shopGeneralUI;
     [SerializeField] private ShopTextUI shopTextUI;
     [SerializeField] private ShopUpgradeUI shopUpgradeUI;
@@ -40,6 +42,12 @@ public class Shop : MonoBehaviour
 
     public bool IsOpen => open;
 
+    /// <summary>À brancher sur un bouton / onglet Unity (ex: ouvrir les améliorations bateau).</summary>
+    public void PublicOpenUpgrade() => OpenShop();
+
+    /// <summary>À brancher sur un bouton / onglet Unity (ex: ouvrir la vente).</summary>
+    public void PublicOpenSell() => OpenSell();
+
     private void OnEnable()
     {
         shopMainButtonsUI.OnBuyButtonClicked += OpenShop;
@@ -52,6 +60,7 @@ public class Shop : MonoBehaviour
         shopUpgradeBoxUI.OnBuyClicked += ConfirmPurchase;
 
         shopSellUI.OnBackButtonClicked += CloseSell;
+        shopSellUI.OnSellButtonClicked += HandleSell;
     }
 
     private void OnDisable()
@@ -66,6 +75,24 @@ public class Shop : MonoBehaviour
         shopUpgradeBoxUI.OnBuyClicked -= ConfirmPurchase;
 
         shopSellUI.OnBackButtonClicked -= CloseSell;
+        shopSellUI.OnSellButtonClicked -= HandleSell;
+    }
+
+    private void HandleSell(InventoryItem item)
+    {
+        if (item == null || treasureDatabase == null || shopData == null)
+            return;
+
+        SO_Treasure treasure = treasureDatabase.GetTreasure(item.id);
+        if (treasure == null)
+            return;
+
+        int qty = item.quantity;
+        int gold = treasure.sellValue * qty;
+        Money.AddMoney(gold);
+        InventoryManager.Instance.RemoveTreasure(item.id, qty);
+        shopSellUI.SetupInventory(InventoryManager.Instance.PlayerInventory);
+        shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
     }
 
     private void Awake()
@@ -205,15 +232,28 @@ public class Shop : MonoBehaviour
         shopTextUI.SetText(GetRandomMessage(shopData.exitMessage));
 
         shopMainButtonsUI.Hide();
+        shopSellUI.Hide(true);
         shopUpgradeBoxUI.Hide();
-        shopUpgradeUI.Hide();
+        shopUpgradeUI.Hide(true);
         open = false;
+        ClearSelection();
 
-#if UNITY_EDITOR
-        StartCoroutine(DelayedAction(2f, () => EditorApplication.ExitPlaymode()));
-#else
-        startCoroutine(DelayedAction(2f, ()=>Application.Quit()));
-#endif
+        StartCoroutine(DelayedAction(2f, ClosePanel));
+    }
+
+    private void ClosePanel()
+    {
+        if (shopUIManager != null)
+        {
+            shopUIManager.CloseShop();
+            return;
+        }
+
+        // Fallback: ferme simplement l'objet parent immédiat si aucun manager n'est fourni.
+        if (transform.parent != null)
+            transform.parent.gameObject.SetActive(false);
+        else
+            gameObject.SetActive(false);
     }
 
     private void InitializeDictionaries()

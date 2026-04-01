@@ -34,13 +34,15 @@ public class ShopSellUI : MonoBehaviour
         backButton.onClick.AddListener(() => OnBackButtonClicked?.Invoke());
         sellButton.onClick.AddListener(() =>
         {
-            sellButton.interactable = false;
+            if (selectedItemUI == null || !itemUIDictionary.TryGetValue(selectedItemUI, out InventoryItem item))
+            {
+                sellButton.interactable = false;
+                return;
+            }
 
-            if (selectedItemUI)
-                selectedItemUI.Unselect();
-
-            InventoryItem item = itemUIDictionary[selectedItemUI];
+            selectedItemUI.Unselect();
             selectedItemUI = null;
+            sellButton.interactable = false;
 
             OnSellButtonClicked?.Invoke(item);
         });
