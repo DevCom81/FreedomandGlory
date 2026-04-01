@@ -9,12 +9,18 @@ public class ShopUIManager : MonoBehaviour
     public DialogueUI dialogueUI;
 
     public void OpenShop()
-{
-    shopPanel.SetActive(true);
-    openShopButton.SetActive(false); // cache le bouton
+    {
+        shopPanel.SetActive(true);
+        openShopButton.SetActive(false); // cache le bouton
 
-    StartCoroutine(OpenSequence());
-}
+        StartCoroutine(OpenSequence());
+    }
+
+    public void CloseShop()
+    {
+        shopPanel.SetActive(false);
+        openShopButton.SetActive(true);
+    }
 
     IEnumerator OpenSequence()
     {

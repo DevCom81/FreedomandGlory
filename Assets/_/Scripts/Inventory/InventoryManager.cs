@@ -58,6 +58,15 @@ public class InventoryManager : MonoBehaviour
         return PlayerInventory;
     }
 
+    public void RemoveTreasure(string treasureId, int amount)
+    {
+        if (PlayerInventory.RemoveQuantity(treasureId, amount))
+        {
+            Save();
+            OnInventoryChanged?.Invoke();
+        }
+    }
+
     public void Save()
     {
         string json = JsonUtility.ToJson(PlayerInventory, true);
