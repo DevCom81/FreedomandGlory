@@ -68,9 +68,23 @@ public class ResourceManager : MonoBehaviour
     private static string LegacyPlayerResourcesPath =>
         Path.Combine(Application.persistentDataPath, "player_resources.json");
 
+    /// <summary>
+    /// Garantit une instance avant tout <see cref="MonoBehaviour.Start"/> (ex. chargement async où
+    /// l’ordre par rapport à <see cref="RuntimeInitializeLoadType.AfterSceneLoad"/> peut poser problème).
+    /// </summary>
+    public static void EnsureExists()
+    {
+        EnsureInstanceCreated();
+    }
+
     /// <summary>AfterSceneLoad : InventoryManager (BeforeSceneLoad) est déjà initialisé.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
+    {
+        EnsureInstanceCreated();
+    }
+
+    private static void EnsureInstanceCreated()
     {
         if (Instance != null)
             return;
