@@ -16,13 +16,17 @@ public class ShopMoneyUI : MonoBehaviour
 
     private void Awake()
     {
-        removeMoneyText.gameObject.SetActive(false);
+        if (removeMoneyText != null)
+            removeMoneyText.gameObject.SetActive(false);
     }
 
     void OnEnable()
     {
-        rect = removeMoneyText.rectTransform;
-        startPos = rect.anchoredPosition;
+        if (removeMoneyText != null)
+        {
+            rect = removeMoneyText.rectTransform;
+            startPos = rect.anchoredPosition;
+        }
 
         Money.OnMoneyChanged += UpdateText;
         Money.OnTransactionFailed += TransactionFailed;
@@ -37,14 +41,19 @@ public class ShopMoneyUI : MonoBehaviour
 
     private void UpdateText(int amount)
     {
-        moneyText.text = amount.ToString("N0");
+        if (moneyText != null)
+            moneyText.text = amount.ToString("N0");
     }
 
-    void UpdateText(int amount, int difference)
+    private void UpdateText(int amount, int difference)
     {
-        moneyText.text = amount.ToString("N0");
+        if (moneyText != null)
+            moneyText.text = amount.ToString("N0");
 
-        moneyBump.Play();
+        moneyBump?.Play();
+
+        if (removeMoneyText == null || rect == null)
+            return;
 
         if (activeTween != null && activeTween.IsActive())
             activeTween.Kill();
@@ -73,11 +82,18 @@ public class ShopMoneyUI : MonoBehaviour
                 new Color(baseColor.r, baseColor.g, baseColor.b, 0f),
                 duration))
             .SetEase(Ease.OutCubic)
-            .OnComplete(() => removeMoneyText.gameObject.SetActive(false));
+            .OnComplete(() =>
+            {
+                if (removeMoneyText != null)
+                    removeMoneyText.gameObject.SetActive(false);
+            });
     }
 
     void TransactionFailed()
     {
+        if (moneyText == null)
+            return;
+
         moneyText.color = Color.red;
         moneyText.rectTransform.localScale = Vector3.one;
 

@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
-
 [System.Serializable]
 public class Inventory
 {
@@ -31,5 +29,23 @@ public class Inventory
             items.Remove(item);
 
         return true;
+    }
+
+    public void SetQuantity(string id, int amount)
+    {
+        amount = Mathf.Max(0, amount);
+        InventoryItem item = items.Find(i => i.id == id);
+
+        if (amount == 0)
+        {
+            if (item != null)
+                items.Remove(item);
+            return;
+        }
+
+        if (item != null)
+            item.quantity = amount;
+        else
+            items.Add(new InventoryItem(id, amount));
     }
 }

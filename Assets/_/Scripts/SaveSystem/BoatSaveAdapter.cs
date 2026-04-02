@@ -70,9 +70,10 @@ namespace SaveSystem
             data.boat.battlesWon = battlesWon;
             data.boat.battlesLost = battlesLost;
 
-            // Ressources depuis ResourceManager
+            // Ressources bateau : aligner sur l'inventaire puis copier dans BoatSaveData (rétrocompatibilité)
             if (resourceManager != null)
             {
+                resourceManager.SyncPlayerTotalsFromInventory();
                 data.boat.planks = resourceManager.totalPlanks;
                 data.boat.waterBuckets = resourceManager.totalWaterBuckets;
                 data.boat.cannonballs = resourceManager.totalCannonballs;
@@ -134,13 +135,7 @@ namespace SaveSystem
             battlesWon = data.boat.battlesWon;
             battlesLost = data.boat.battlesLost;
 
-            // Ressources vers ResourceManager
-            if (resourceManager != null)
-            {
-                resourceManager.totalPlanks = data.boat.planks;
-                resourceManager.totalWaterBuckets = data.boat.waterBuckets;
-                resourceManager.totalCannonballs = data.boat.cannonballs;
-            }
+            // Ressources bateau : source de vérité = inventaire (ShipResourceIds). Les champs boat.planks / cannonballs / waterBuckets servent de repli pour anciennes sauvegardes (voir plus bas).
 
             // Or vers Money (on ne peut pas directement modifier Money, donc on utilise AddMoney)
             int currentGold = Money.GetMoney();
@@ -155,10 +150,8 @@ namespace SaveSystem
             // Inventaire vers InventoryManager
             if (InventoryManager.Instance != null && data.boat.inventoryItems != null)
             {
-                // Vider l'inventaire actuel
                 InventoryManager.Instance.ClearSave();
-                
-                // Ajouter tous les items sauvegardés
+
                 foreach (var kvp in data.boat.inventoryItems)
                 {
                     if (!string.IsNullOrEmpty(kvp.Key) && kvp.Value > 0)
@@ -167,6 +160,34 @@ namespace SaveSystem
                     }
                 }
             }
+
+            // Anciennes sauvegardes sans entrées ship_resource_* : appliquer les totaux boat.* dans l'inventaire
+            if (InventoryManager.Instance != null && data.boat != null)
+            {
+                bool hasShipResourceEntry = false;
+                foreach (var item in InventoryManager.Instance.PlayerInventory.items)
+                {
+                    if (item != null && ShipResourceIds.IsShipResourceId(item.id))
+                    {
+                        hasShipResourceEntry = true;
+                        break;
+                    }
+                }
+
+                if (!hasShipResourceEntry)
+                {
+                    int cap = ResourceManager.Instance != null
+                        ? ResourceManager.Instance.GetPlayerMaxCapacity()
+                        : 999;
+
+                    InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Cannonball, Mathf.Clamp(data.boat.cannonballs, 0, cap), save: false);
+                    InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Plank, Mathf.Clamp(data.boat.planks, 0, cap), save: false);
+                    InventoryManager.Instance.SetShipResourceQuantity(ResourceType.WaterBucket, Mathf.Clamp(data.boat.waterBuckets, 0, cap), save: true);
+                }
+            }
+
+            if (ResourceManager.Instance != null)
+                ResourceManager.Instance.SyncPlayerTotalsFromInventory();
 
             // Stats du bateau vers BoatStatsManager
             if (data.boat.boatStatLevels != null)
