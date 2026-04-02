@@ -102,7 +102,9 @@ public class ResourceManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            // Ne pas Destroy(gameObject) : ResourceManager est souvent sur le même objet que
+            // BarrelPlacementManager (PlaceObject) — sinon toute la logique de placement est détruite.
+            Destroy(this);
             return;
         }
 
