@@ -156,6 +156,10 @@ namespace Narration
                         SceneLoader.Load(TutorialScene, battleTag); // Open Battle scene with BattleTag    
                     }
                 }
+                else if (s.Contains("e:Palos"))
+                {
+                    SceneLoader.Load(SceneLoader.Scene.Palos);
+                }
                 else if (s.Contains("e:Tempest"))
                 {
                     NarrationManager.CurrentPassageIsChoice = true;
