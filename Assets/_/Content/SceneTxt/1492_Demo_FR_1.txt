@@ -1,4 +1,5 @@
 :: C1_S1_Start1 [l:atSea c:narrator c2:none] {"position":"875,200","size":"100,100"}
+[=>UnlockCharacter:Javier]
 Après quelques jours lucratifs en mer, au large de l'Espagne, vous avez pris la direction de la ville côtière de Palos. 
 À la barre, vous écoutez le bruit des vagues frappant la coque de votre navire lorsqu'un cri venant de la vigie attire votre attention.
 
@@ -91,7 +92,6 @@ Je serais bien plus utile sur un pont... Et sans ces liens.
 [[Je vois, détachez la|C1_S1_UntieValka_Untie]]
 
 :: C1_S1_Victory5_Untied [c:valka c2:javier s:l] {"position":"425,1375","size":"100,100"}
-[=>UnlockCharacter:Javier]
 Merci. Je m'appelle Valka, je viens du nord. J'avais prévu de voir un peu du pays mais ces imbéciles ont pris peur et m'ont ligotée ici.
 Je sais me rendre utile à bord si vous avez une place pour moi. Vous m'avez sorti de ce trou, je peux vous aider en retour.
 [[Je dois y réfléchir|C1_S1_Victory_Wait]]
@@ -308,6 +308,7 @@ Le mutin n'essaye même pas de se défendre et se laisse guider vers la cale. To
 [[Suite|C1_S1_Wait17]]
 
 :: C1_S1_Wait17 [s:l c:narrator c2:none] {"position":"825,3875","size":"100,100"}
+[=>UnlockCharacter:Valka]
 Après l'avoir vu sauver Javier et la moitié de votre rhum, vous rejoignez Valka pour lui proposer de rejoindre officiellement votre équipage. Elle accepte d'un signe de la tête et part aider les gabiers à tendre les voiles.
 [[Suite|C1_S1_Victory5]] 
 
