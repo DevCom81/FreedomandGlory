@@ -16,11 +16,13 @@ public class ShopSuppliesUI : MonoBehaviour
     [SerializeField] private Button cannonballButton;
     [SerializeField] private Button plankButton;
     [SerializeField] private Button waterButton;
+    [SerializeField] private Button TravelResourcesButton;
 
     [Header("Libellés (optionnel)")]
     [SerializeField] private TMP_Text cannonballLabel;
     [SerializeField] private TMP_Text plankLabel;
     [SerializeField] private TMP_Text waterLabel;
+    [SerializeField] private TMP_Text TravelResourcesLabel;
 
     public event Action OnBackButtonClicked;
     public event Action<ResourceType> OnResourcePurchaseClicked;
@@ -36,6 +38,8 @@ public class ShopSuppliesUI : MonoBehaviour
             plankButton.onClick.AddListener(() => OnResourcePurchaseClicked?.Invoke(ResourceType.Plank));
         if (waterButton != null)
             waterButton.onClick.AddListener(() => OnResourcePurchaseClicked?.Invoke(ResourceType.WaterBucket));
+        if (TravelResourcesButton != null)
+            TravelResourcesButton.onClick.AddListener(() => OnResourcePurchaseClicked?.Invoke(ResourceType.TravelResources));
 
         if (suppliesTransition != null)
             suppliesTransition.OnExitComplete += OnTransitionExitComplete;
@@ -75,6 +79,7 @@ public class ShopSuppliesUI : MonoBehaviour
         ApplyRow(shopData, ResourceType.Cannonball, cannonballButton, cannonballLabel);
         ApplyRow(shopData, ResourceType.Plank, plankButton, plankLabel);
         ApplyRow(shopData, ResourceType.WaterBucket, waterButton, waterLabel);
+        ApplyRow(shopData, ResourceType.TravelResources, TravelResourcesButton, TravelResourcesLabel);
     }
 
     private static void ApplyRow(ShopSO shopData, ResourceType type, Button button, TMP_Text label)
@@ -96,6 +101,7 @@ public class ShopSuppliesUI : MonoBehaviour
             case ResourceType.Cannonball: return "Boulets";
             case ResourceType.Plank: return "Planches";
             case ResourceType.WaterBucket: return "Seaux d'eau";
+            case ResourceType.TravelResources: return "Vivres";
             default: return type.ToString();
         }
     }
