@@ -42,6 +42,9 @@ public class PauseMenu : MonoBehaviour
 
         quitConfirmation.OnYesClicked += Quit;
         quitConfirmation.OnNoClicked += () => quitConfirmation.Hide();
+
+        pauseMenu.OnSaveClicked += Save;
+        pauseMenu.OnLoadClicked += Load;
     }
         
     private void Update()
@@ -102,5 +105,15 @@ public class PauseMenu : MonoBehaviour
         {
             unpaused.TransitionTo(.001f);
         }
+    }
+
+    private void Save()
+    {
+        Managers.SaveManager.Instance.SaveGame();
+    }
+
+    private void Load()
+    {
+        Managers.SaveManager.Instance.LoadGame();
     }
 }
