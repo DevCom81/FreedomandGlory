@@ -6,6 +6,7 @@ public class PortLocationClickable : MonoBehaviour
 {
     [Header("Location Data")]
     [SerializeField] private string locationId;
+    [SerializeField] private string passage;
     [SerializeField] private string displayName;
     [SerializeField] private bool isLocked = false;
 
@@ -13,6 +14,7 @@ public class PortLocationClickable : MonoBehaviour
     [SerializeField] private TMP_Text hoverLabel;
 
     public string LocationId => locationId;
+    public string Passage => passage;
     public string DisplayName => displayName;
     public bool IsLocked => isLocked;
 

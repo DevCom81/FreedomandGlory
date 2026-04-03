@@ -1,3 +1,4 @@
+using Narration;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -28,6 +29,9 @@ public class PortMapManager : MonoBehaviour
 
     [Header("Hotspots")]
     [SerializeField] private bool disableHotspotsWhenInsideLocation = true;
+
+    [Header("Link to Narration")]
+    [SerializeField] private SO_NarrationData sO_NarrationData;
 
     private PortLocationClickable[] allHotspots;
     private bool isHoverCursorActive = false;
@@ -205,6 +209,8 @@ public class PortMapManager : MonoBehaviour
                     SetHotspotsActive(false);
             }
         }
+        sO_NarrationData.CurrentPassageID = location.Passage;
+        SceneLoader.Load(SceneLoader.Scene.Narration);
     }
 
     /// <summary>
