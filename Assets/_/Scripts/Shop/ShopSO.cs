@@ -35,7 +35,7 @@ public class ShopSO : ScriptableObject
 
     public List<ShopStatLevel> shopItems;
 
-    [Header("Fournitures (boulets, planches, eau)")]
+    [Header("Fournitures (boulets, planches, eau, vivres)")]
     [Tooltip("Si vide pour un type, Shop utilise des valeurs par défaut (voir GetOfferOrDefault).")]
     public List<ShopResourceOffer> resourceOffers;
 

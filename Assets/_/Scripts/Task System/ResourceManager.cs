@@ -8,7 +8,8 @@ public enum ResourceType
     None,
     Cannonball,
     Plank,
-    WaterBucket
+    WaterBucket,
+    TravelResources
 }
 
 [DefaultExecutionOrder(-100)]
@@ -24,6 +25,7 @@ public class ResourceManager : MonoBehaviour
     public int totalCannonballs;
     public int totalPlanks;
     public int totalWaterBuckets;
+    public int totalTravelResources;
 
     [Header("Stock total bateau Enemy")]
     public int enemyTotalCannonballs = 999;
@@ -331,6 +333,20 @@ public class ResourceManager : MonoBehaviour
     public void ResetUsableResources()
     {
         ApplyBarrelBonuses();
+    }
+
+    public void AddTravelResource(int amount)
+    {
+        totalTravelResources = Mathf.Min(maxResourcePerType, totalTravelResources + amount);
+    }
+
+    public bool ConsumeTravelResource(int amount)
+    {
+        if (totalTravelResources < amount)
+            return false;
+
+        totalTravelResources -= amount;
+        return true;
     }
 
     public static void DeletePlayerSaveFile()
