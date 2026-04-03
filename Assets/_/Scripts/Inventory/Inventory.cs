@@ -5,6 +5,11 @@ public class Inventory
 {
     public List<InventoryItem> items = new List<InventoryItem>();
 
+    /// <summary>
+    /// Une fois true, un inventaire sans stocks bateau signifie que le joueur les a épuisés (pas une vieille save sans migration).
+    /// </summary>
+    public bool shipResourcesInitialized;
+
     public void Add(string id, int amount = 1)
     {
         InventoryItem item = items.Find(i => i.id == id);

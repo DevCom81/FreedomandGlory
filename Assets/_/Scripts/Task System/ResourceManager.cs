@@ -175,6 +175,10 @@ public class ResourceManager : MonoBehaviour
         if (HasAnyShipResourceInventoryEntry())
             return;
 
+        // Sauvegarde déjà présente mais stocks bateau vides = le joueur a tout utilisé, pas une nouvelle partie.
+        if (File.Exists(InventoryManager.InventorySavePath))
+            return;
+
         if (startingCannonballs <= 0 && startingPlanks <= 0 && startingWaterBuckets <= 0)
             return;
 
@@ -207,8 +211,17 @@ public class ResourceManager : MonoBehaviour
 
     public void ApplyBarrelBonuses()
     {
-        if (!BarrelPlacementData.saved || BarrelPlacementData.placedBarrels == null)
+        // Pas de placement enregistré (ex. BattleTest direct) : tout le stock inventaire est utilisable.
+        if (!BarrelPlacementData.saved)
+        {
+            usablePlanks = totalPlanks;
+            usableCannonballs = totalCannonballs;
+            usableWaterBuckets = totalWaterBuckets;
+            enemyUsablePlanks = enemyTotalPlanks;
+            enemyUsableCannonballs = enemyTotalCannonballs;
+            enemyUsableWaterBuckets = enemyTotalWaterBuckets;
             return;
+        }
 
         int woodBarrels = 0;
         int cannonballBarrels = 0;
@@ -312,6 +325,7 @@ public class ResourceManager : MonoBehaviour
 
             InventoryManager.Instance.SetShipResourceQuantity(type, newTotal, save: true);
             SyncPlayerTotalsFromInventory();
+            ApplyBarrelBonuses();
         }
         else if (team == BoatSide.Enemy)
         {

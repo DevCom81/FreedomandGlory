@@ -1,9 +1,12 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
-using System;
 
 public class InventoryManager : MonoBehaviour
 {
+    private const int DefaultStartingShipResource = 40;
+
     public static InventoryManager Instance { get; private set; }
 
     public static string InventorySavePath =>
@@ -48,6 +51,20 @@ public class InventoryManager : MonoBehaviour
         Load();
     }
 
+    private bool HasAnyShipResourceWithQuantity()
+    {
+        if (PlayerInventory?.items == null)
+            return false;
+
+        foreach (InventoryItem item in PlayerInventory.items)
+        {
+            if (item != null && ShipResourceIds.IsShipResourceId(item.id) && item.quantity > 0)
+                return true;
+        }
+
+        return false;
+    }
+
     public void AddItem(string treasureId, int amount = 1)
     {
         PlayerInventory.Add(treasureId, amount);
@@ -86,6 +103,9 @@ public class InventoryManager : MonoBehaviour
             return;
 
         PlayerInventory.SetQuantity(id, amount);
+        if (amount > 0)
+            PlayerInventory.shipResourcesInitialized = true;
+
         if (save)
         {
             Save();
@@ -95,6 +115,10 @@ public class InventoryManager : MonoBehaviour
 
     public void Save()
     {
+        string dir = Path.GetDirectoryName(SavePath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
         string json = JsonUtility.ToJson(PlayerInventory, true);
         File.WriteAllText(SavePath, json);
     }
@@ -103,11 +127,45 @@ public class InventoryManager : MonoBehaviour
     {
         if (!File.Exists(SavePath))
         {
+            PlayerInventory = new Inventory();
+            ApplyDefaultShipResourcesForNewSave();
+            PlayerInventory.shipResourcesInitialized = true;
+            Save();
+            OnInventoryChanged?.Invoke();
             return;
         }
 
         string json = File.ReadAllText(SavePath);
-        PlayerInventory = JsonUtility.FromJson<Inventory>(json);
+        PlayerInventory = JsonUtility.FromJson<Inventory>(json) ?? new Inventory();
+        if (PlayerInventory.items == null)
+            PlayerInventory.items = new List<InventoryItem>();
+
+        if (HasAnyShipResourceWithQuantity())
+        {
+            if (!PlayerInventory.shipResourcesInitialized)
+            {
+                PlayerInventory.shipResourcesInitialized = true;
+                Save();
+            }
+
+            return;
+        }
+
+        // Sauvegardes d'avant les stocks bateau, ou tests : pas encore initialisé → appliquer les défauts une fois.
+        if (!PlayerInventory.shipResourcesInitialized)
+        {
+            ApplyDefaultShipResourcesForNewSave();
+            PlayerInventory.shipResourcesInitialized = true;
+            Save();
+            OnInventoryChanged?.Invoke();
+        }
+    }
+
+    private void ApplyDefaultShipResourcesForNewSave()
+    {
+        SetShipResourceQuantity(ResourceType.Cannonball, DefaultStartingShipResource, save: false);
+        SetShipResourceQuantity(ResourceType.Plank, DefaultStartingShipResource, save: false);
+        SetShipResourceQuantity(ResourceType.WaterBucket, DefaultStartingShipResource, save: false);
     }
 
     public void ClearSave()
