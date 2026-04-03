@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Fight;
 using UnityEngine;
-using static Codice.CM.Common.CmCallContext;
 
 public class TaskClickableObject : MonoBehaviour
 {
