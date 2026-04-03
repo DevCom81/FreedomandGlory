@@ -7,7 +7,7 @@ public class InventoryManager : MonoBehaviour
     public static InventoryManager Instance { get; private set; }
 
     public static string InventorySavePath =>
-        Path.Combine(Application.persistentDataPath, "inventory.json");
+        Path.Combine(Application.persistentDataPath, "Save\\inventory.json");
 
     [Header("Data")]
     public Inventory PlayerInventory = new Inventory();

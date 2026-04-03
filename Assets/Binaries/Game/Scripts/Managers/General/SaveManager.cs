@@ -118,7 +118,7 @@ namespace Managers
             {
                 boatStatsData = shipStat.BoatStatsData,
                 crewData = crew.data,
-                questData = QuestManager.Instance.data,
+                //questData = QuestManager.Instance.data,
                 marketData = marketInventory.data,  
                 locationManagerData = LocationManager.Instance.data,
                 dialogueManagerData = dialogue.data,              
@@ -183,6 +183,9 @@ namespace Managers
         {
             string json = JsonUtility.ToJson(saveData);
             string encryptedjson = useEncrypting ? Encrypt(json) : json;
+
+            string directory = Path.GetDirectoryName(filePath);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
 
             File.WriteAllText(filePath, encryptedjson);
         }
@@ -265,8 +268,8 @@ namespace Managers
             shipStat.BoatStatsData = saveData.boatStatsData;
             crew.data = saveData.crewData;
             crew.OnLoad();
-            QuestManager.Instance.data = saveData.questData;
-            QuestManager.Instance.OnLoad();
+            //QuestManager.Instance.data = saveData.questData;
+            //QuestManager.Instance.OnLoad();
             marketInventory.data = saveData.marketData;
             marketInventory.OnLoad();
             LocationManager.Instance.data = saveData.locationManagerData;
@@ -341,7 +344,7 @@ namespace Managers
         public BoatStatsData boatStatsData;
         public CrewData crewData;
         public MarketInventoryData marketData;
-        public QuestManagerData questData;
+        //public QuestManagerData questData;
         public LocationManagerData locationManagerData;
         public DialogueManagerData dialogueManagerData;
     }
