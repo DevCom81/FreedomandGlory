@@ -109,6 +109,7 @@ public class PlayerShipStats : MonoBehaviour
         BoatStateManager.Instance.ConfigurePlayerBoatStats(maxHP, maxWater, dodgeBonus, refillToMaxOnApply);
         BoatStateManager.Instance.ConfigurePlayerCombatStats(artilleryDamageMultiplier, incidentRateMultiplier);
 
+        ResourceManager.EnsureExists();
         if (ResourceManager.Instance != null)
         {
             ResourceManager.Instance.ConfigurePlayerCargoStats(cargoCapacityBonus, cargoBarrelMultiplier, true);

@@ -18,6 +18,8 @@ namespace ResourcePlacement
     {
         public static BarrelPlacementManager Instance;
 
+        private const int DefaultResourcePerBarrel = 10;
+
         public bool inputEnabled { get; private set; } = true;
 
         public BarrelDraggable currentDrag;
@@ -52,6 +54,7 @@ namespace ResourcePlacement
 
         private void Start()
         {
+            ResourceManager.EnsureExists();
             placementUI.Show();
             confirmationUI.Hide();
             placementUI.OnSaveClicked += Save;
@@ -124,7 +127,7 @@ namespace ResourcePlacement
 
             int perBarrel = ResourceManager.Instance != null
                 ? ResourceManager.Instance.ResourcePerBarrel
-                : 10;
+                : DefaultResourcePerBarrel;
 
             int woodBarrels = barrelCheck.ContainsKey(BarrelType.Wood) ? barrelCheck[BarrelType.Wood] : 0;
             int cannonBarrels = barrelCheck.ContainsKey(BarrelType.Cannonball) ? barrelCheck[BarrelType.Cannonball] : 0;
@@ -181,7 +184,7 @@ namespace ResourcePlacement
 
             int valuePerBarrel = ResourceManager.Instance != null
                 ? ResourceManager.Instance.ResourcePerBarrel
-                : 0;
+                : DefaultResourcePerBarrel;
 
             foreach (var holder in allHolders)
             {

@@ -11,14 +11,16 @@ public enum ResourceType
     WaterBucket
 }
 
+[DefaultExecutionOrder(-100)]
 public class ResourceManager : MonoBehaviour
 {
     public static ResourceManager Instance;
-    
+
     [Header("Data")]
     public Resources PlayerResources = new Resources();
 
-    [Header("Stock total bateau Player")]
+    [Header("Stock total bateau Player (miroir inventaire)")]
+    [Tooltip("Synchronisés depuis InventoryManager (ShipResourceIds). Ne pas modifier à la main.")]
     public int totalCannonballs;
     public int totalPlanks;
     public int totalWaterBuckets;
@@ -41,6 +43,11 @@ public class ResourceManager : MonoBehaviour
     [Header("Limits")]
     public int maxResourcePerType = 999;
 
+    [Header("Démarrage (si inventaire sans entrées ressources bateau)")]
+    [SerializeField] private int startingCannonballs;
+    [SerializeField] private int startingPlanks;
+    [SerializeField] private int startingWaterBuckets;
+
     [Header("Barrel Settings")]
     [SerializeField] private int resourcePerBarrel = 10;
     public int ResourcePerBarrel => Mathf.RoundToInt(resourcePerBarrel * _playerBarrelMultiplier);
@@ -58,27 +65,142 @@ public class ResourceManager : MonoBehaviour
         public int totalWaterBuckets;
     }
 
-    // RENDU STATIQUE pour permettre la suppression du JSON sans instance
-    private static string SavePath => Path.Combine(Application.persistentDataPath, "player_resources.json");
+    private static string LegacyPlayerResourcesPath =>
+        Path.Combine(Application.persistentDataPath, "player_resources.json");
+
+    /// <summary>
+    /// Garantit une instance avant tout <see cref="MonoBehaviour.Start"/> (ex. chargement async où
+    /// l’ordre par rapport à <see cref="RuntimeInitializeLoadType.AfterSceneLoad"/> peut poser problème).
+    /// </summary>
+    public static void EnsureExists()
+    {
+        EnsureInstanceCreated();
+    }
+
+    /// <summary>AfterSceneLoad : InventoryManager (BeforeSceneLoad) est déjà initialisé.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        EnsureInstanceCreated();
+    }
+
+    private static void EnsureInstanceCreated()
+    {
+        if (Instance != null)
+            return;
+
+        ResourceManager existing = FindFirstObjectByType<ResourceManager>();
+        if (existing != null)
+            return;
+
+        GameObject go = new GameObject("ResourceManager");
+        go.AddComponent<ResourceManager>();
+        DontDestroyOnLoad(go);
+    }
 
     private void Awake()
     {
-        if (Instance == null)
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            LoadPlayerResources();
-            ApplyBarrelBonuses();
+            // Ne pas Destroy(gameObject) : ResourceManager est souvent sur le même objet que
+            // BarrelPlacementManager (PlaceObject) — sinon toute la logique de placement est détruite.
+            Destroy(this);
+            return;
         }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        if (InventoryManager.Instance != null)
+            InitializePlayerResourcesFromInventory();
         else
+            Debug.LogWarning("ResourceManager : InventoryManager absent — stocks bateau non initialisés.");
+    }
+
+    private void InitializePlayerResourcesFromInventory()
+    {
+        MigrateLegacyPlayerResourcesJson();
+        SeedShipResourcesIfNeeded();
+        SyncPlayerTotalsFromInventory();
+        ApplyBarrelBonuses();
+    }
+
+    private void MigrateLegacyPlayerResourcesJson()
+    {
+        if (!File.Exists(LegacyPlayerResourcesPath))
+            return;
+
+        if (InventoryManager.Instance == null)
+            return;
+
+        if (HasAnyShipResourceInventoryEntry())
         {
-            Destroy(gameObject);
+            try { File.Delete(LegacyPlayerResourcesPath); }
+            catch (IOException) { /* ignore */ }
+            return;
         }
+
+        try
+        {
+            string json = File.ReadAllText(LegacyPlayerResourcesPath);
+            PlayerResourceSaveData data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
+            int cap = GetPlayerMaxCapacity();
+
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Cannonball, Mathf.Clamp(data.totalCannonballs, 0, cap), save: false);
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Plank, Mathf.Clamp(data.totalPlanks, 0, cap), save: false);
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.WaterBucket, Mathf.Clamp(data.totalWaterBuckets, 0, cap), save: true);
+        }
+        finally
+        {
+            try { File.Delete(LegacyPlayerResourcesPath); }
+            catch (IOException) { /* ignore */ }
+        }
+    }
+
+    private bool HasAnyShipResourceInventoryEntry()
+    {
+        foreach (InventoryItem item in InventoryManager.Instance.PlayerInventory.items)
+        {
+            if (item != null && ShipResourceIds.IsShipResourceId(item.id) && item.quantity > 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void SeedShipResourcesIfNeeded()
+    {
+        if (HasAnyShipResourceInventoryEntry())
+            return;
+
+        if (startingCannonballs <= 0 && startingPlanks <= 0 && startingWaterBuckets <= 0)
+            return;
+
+        int cap = GetPlayerMaxCapacity();
+        InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Cannonball, Mathf.Clamp(startingCannonballs, 0, cap), save: false);
+        InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Plank, Mathf.Clamp(startingPlanks, 0, cap), save: false);
+        InventoryManager.Instance.SetShipResourceQuantity(ResourceType.WaterBucket, Mathf.Clamp(startingWaterBuckets, 0, cap), save: true);
+    }
+
+    public void SyncPlayerTotalsFromInventory()
+    {
+        if (InventoryManager.Instance == null)
+        {
+            totalCannonballs = 0;
+            totalPlanks = 0;
+            totalWaterBuckets = 0;
+            return;
+        }
+
+        totalCannonballs = InventoryManager.Instance.GetShipResourceQuantity(ResourceType.Cannonball);
+        totalPlanks = InventoryManager.Instance.GetShipResourceQuantity(ResourceType.Plank);
+        totalWaterBuckets = InventoryManager.Instance.GetShipResourceQuantity(ResourceType.WaterBucket);
     }
 
     private void OnApplicationQuit()
     {
         if (!_suppressSaveOnQuit)
-            SavePlayerResources();
+            InventoryManager.Instance?.Save();
     }
 
     public void ApplyBarrelBonuses()
@@ -116,25 +238,37 @@ public class ResourceManager : MonoBehaviour
     {
         if (team == BoatSide.Player)
         {
+            if (InventoryManager.Instance == null)
+                return false;
+
             switch (type)
             {
                 case ResourceType.Cannonball:
-                    if (usableCannonballs <= 0) return false;
-                    usableCannonballs--;
-                    totalCannonballs = Mathf.Max(0, totalCannonballs - 1);
-                    SavePlayerResources();
+                    if (usableCannonballs <= 0)
+                        return false;
+                    if (!InventoryManager.Instance.PlayerInventory.RemoveQuantity(ShipResourceIds.Cannonball, 1))
+                        return false;
+                    InventoryManager.Instance.Save();
+                    SyncPlayerTotalsFromInventory();
+                    ApplyBarrelBonuses();
                     return true;
                 case ResourceType.Plank:
-                    if (usablePlanks <= 0) return false;
-                    usablePlanks--;
-                    totalPlanks = Mathf.Max(0, totalPlanks - 1);
-                    SavePlayerResources();
+                    if (usablePlanks <= 0)
+                        return false;
+                    if (!InventoryManager.Instance.PlayerInventory.RemoveQuantity(ShipResourceIds.Plank, 1))
+                        return false;
+                    InventoryManager.Instance.Save();
+                    SyncPlayerTotalsFromInventory();
+                    ApplyBarrelBonuses();
                     return true;
                 case ResourceType.WaterBucket:
-                    if (usableWaterBuckets <= 0) return false;
-                    usableWaterBuckets--;
-                    totalWaterBuckets = Mathf.Max(0, totalWaterBuckets - 1);
-                    SavePlayerResources();
+                    if (usableWaterBuckets <= 0)
+                        return false;
+                    if (!InventoryManager.Instance.PlayerInventory.RemoveQuantity(ShipResourceIds.Water, 1))
+                        return false;
+                    InventoryManager.Instance.Save();
+                    SyncPlayerTotalsFromInventory();
+                    ApplyBarrelBonuses();
                     return true;
             }
         }
@@ -159,6 +293,7 @@ public class ResourceManager : MonoBehaviour
                     return true;
             }
         }
+
         return false;
     }
 
@@ -166,20 +301,15 @@ public class ResourceManager : MonoBehaviour
     {
         if (team == BoatSide.Player)
         {
-            int playerCap = GetPlayerMaxCapacity();
-            switch (type)
-            {
-                case ResourceType.Cannonball:
-                    totalCannonballs = Mathf.Min(playerCap, totalCannonballs + amount);
-                    break;
-                case ResourceType.Plank:
-                    totalPlanks = Mathf.Min(playerCap, totalPlanks + amount);
-                    break;
-                case ResourceType.WaterBucket:
-                    totalWaterBuckets = Mathf.Min(playerCap, totalWaterBuckets + amount);
-                    break;
-            }
-            SavePlayerResources();
+            if (InventoryManager.Instance == null || amount <= 0)
+                return;
+
+            int cap = GetPlayerMaxCapacity();
+            int current = InventoryManager.Instance.GetShipResourceQuantity(type);
+            int newTotal = Mathf.Min(cap, current + amount);
+
+            InventoryManager.Instance.SetShipResourceQuantity(type, newTotal, save: true);
+            SyncPlayerTotalsFromInventory();
         }
         else if (team == BoatSide.Enemy)
         {
@@ -203,39 +333,21 @@ public class ResourceManager : MonoBehaviour
         ApplyBarrelBonuses();
     }
 
-    private void SavePlayerResources()
-    {
-        var data = new PlayerResourceSaveData
-        {
-            totalCannonballs = totalCannonballs,
-            totalPlanks = totalPlanks,
-            totalWaterBuckets = totalWaterBuckets
-        };
-
-        string json = JsonUtility.ToJson(data, true);
-        File.WriteAllText(SavePath, json);
-    }
-
-    private void LoadPlayerResources()
-    {
-        if (!File.Exists(SavePath)) return;
-
-        string json = File.ReadAllText(SavePath);
-        var data = JsonUtility.FromJson<PlayerResourceSaveData>(json);
-
-        int playerCap = GetPlayerMaxCapacity();
-        totalCannonballs = Mathf.Clamp(data.totalCannonballs, 0, playerCap);
-        totalPlanks = Mathf.Clamp(data.totalPlanks, 0, playerCap);
-        totalWaterBuckets = Mathf.Clamp(data.totalWaterBuckets, 0, playerCap);
-    }
-
     public static void DeletePlayerSaveFile()
     {
-        if (File.Exists(SavePath)) File.Delete(SavePath);
+        if (File.Exists(LegacyPlayerResourcesPath))
+            File.Delete(LegacyPlayerResourcesPath);
     }
 
     public void ClearSave()
     {
+        if (InventoryManager.Instance != null)
+        {
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Cannonball, 0, save: false);
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.Plank, 0, save: false);
+            InventoryManager.Instance.SetShipResourceQuantity(ResourceType.WaterBucket, 0, save: true);
+        }
+
         totalCannonballs = 0;
         totalPlanks = 0;
         totalWaterBuckets = 0;
@@ -253,17 +365,27 @@ public class ResourceManager : MonoBehaviour
         _playerBarrelMultiplier = Mathf.Max(0.1f, barrelMultiplier);
 
         int playerCap = GetPlayerMaxCapacity();
-        totalCannonballs = Mathf.Clamp(totalCannonballs, 0, playerCap);
-        totalPlanks = Mathf.Clamp(totalPlanks, 0, playerCap);
-        totalWaterBuckets = Mathf.Clamp(totalWaterBuckets, 0, playerCap);
+
+        if (InventoryManager.Instance != null)
+        {
+            foreach (ResourceType t in new[] { ResourceType.Cannonball, ResourceType.Plank, ResourceType.WaterBucket })
+            {
+                int q = InventoryManager.Instance.GetShipResourceQuantity(t);
+                if (q > playerCap)
+                    InventoryManager.Instance.SetShipResourceQuantity(t, playerCap, save: false);
+            }
+
+            InventoryManager.Instance.Save();
+        }
+
+        SyncPlayerTotalsFromInventory();
 
         if (reapplyUsableResources)
             ApplyBarrelBonuses();
     }
 
-    private int GetPlayerMaxCapacity()
+    public int GetPlayerMaxCapacity()
     {
         return Mathf.Max(1, maxResourcePerType + _playerCargoCapacityBonus);
     }
-
 }

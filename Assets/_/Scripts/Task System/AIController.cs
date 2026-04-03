@@ -165,7 +165,11 @@ public class AIController : MonoBehaviour
         if (currentObject.continuousTask)
         {
             hasTaskTarget = false;
-            crewAnimation?.SwitchToIdle();
+            isOccupied = true;
+
+            crewAnimation?.PlayActionAnimation(currentObject.action);
+            characterSFX?.PlayActionSFX(currentObject.action);
+
             return;
         }
 

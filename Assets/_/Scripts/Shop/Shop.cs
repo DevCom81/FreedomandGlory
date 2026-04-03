@@ -1,20 +1,23 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 
 public class Shop : MonoBehaviour
 {
     [Header("Shop Data")]
     [SerializeField] private ShopSO shopData;
+    [Tooltip("Même base que sur Shop Sell UI — utilisée pour calculer l’or à la vente.")]
+    [SerializeField] private SO_TreasureDatabase treasureDatabase;
 
     [Header("UI References")]
+    [SerializeField] private ShopUIManager shopUIManager;
     [SerializeField] private ShopGeneralUI shopGeneralUI;
     [SerializeField] private ShopTextUI shopTextUI;
     [SerializeField] private ShopUpgradeUI shopUpgradeUI;
     [SerializeField] private ShopMainButtonsUI shopMainButtonsUI;
     [SerializeField] private ShopUpgradeBoxUI shopUpgradeBoxUI;
     [SerializeField] private ShopSellUI shopSellUI;
+    [SerializeField] private ShopSuppliesUI shopSuppliesUI;
 
     [Header("Colours")]
     [SerializeField] private Color defaultUpgradeColor;
@@ -40,9 +43,19 @@ public class Shop : MonoBehaviour
 
     public bool IsOpen => open;
 
+    /// <summary>À brancher sur un bouton / onglet Unity (ex: ouvrir les améliorations bateau).</summary>
+    public void PublicOpenUpgrade() => OpenShop();
+
+    /// <summary>À brancher sur un bouton / onglet Unity (ex: ouvrir la vente).</summary>
+    public void PublicOpenSell() => OpenSell();
+
+    /// <summary>À brancher sur un bouton / onglet Unity (ex: ouvrir l’achat de fournitures).</summary>
+    public void PublicOpenSupplies() => OpenSupplies();
+
     private void OnEnable()
     {
         shopMainButtonsUI.OnBuyButtonClicked += OpenShop;
+        shopMainButtonsUI.OnSuppliesButtonClicked += OpenSupplies;
         shopMainButtonsUI.OnSellButtonClicked += OpenSell;
         shopMainButtonsUI.OnBackButtonClicked += Quit;
 
@@ -52,11 +65,19 @@ public class Shop : MonoBehaviour
         shopUpgradeBoxUI.OnBuyClicked += ConfirmPurchase;
 
         shopSellUI.OnBackButtonClicked += CloseSell;
+        shopSellUI.OnSellButtonClicked += HandleSell;
+
+        if (shopSuppliesUI != null)
+        {
+            shopSuppliesUI.OnBackButtonClicked += CloseSupplies;
+            shopSuppliesUI.OnResourcePurchaseClicked += PurchaseResource;
+        }
     }
 
     private void OnDisable()
     {
         shopMainButtonsUI.OnBuyButtonClicked -= OpenShop;
+        shopMainButtonsUI.OnSuppliesButtonClicked -= OpenSupplies;
         shopMainButtonsUI.OnSellButtonClicked -= OpenSell;
         shopMainButtonsUI.OnBackButtonClicked -= Quit;
 
@@ -66,6 +87,30 @@ public class Shop : MonoBehaviour
         shopUpgradeBoxUI.OnBuyClicked -= ConfirmPurchase;
 
         shopSellUI.OnBackButtonClicked -= CloseSell;
+        shopSellUI.OnSellButtonClicked -= HandleSell;
+
+        if (shopSuppliesUI != null)
+        {
+            shopSuppliesUI.OnBackButtonClicked -= CloseSupplies;
+            shopSuppliesUI.OnResourcePurchaseClicked -= PurchaseResource;
+        }
+    }
+
+    private void HandleSell(InventoryItem item)
+    {
+        if (item == null || treasureDatabase == null || shopData == null)
+            return;
+
+        SO_Treasure treasure = treasureDatabase.GetTreasure(item.id);
+        if (treasure == null)
+            return;
+
+        int qty = item.quantity;
+        int gold = treasure.sellValue * qty;
+        Money.AddMoney(gold);
+        InventoryManager.Instance.RemoveTreasure(item.id, qty);
+        shopSellUI.SetupInventory(InventoryManager.Instance.PlayerInventory);
+        shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
     }
 
     private void Awake()
@@ -80,6 +125,8 @@ public class Shop : MonoBehaviour
         shopUpgradeUI.Hide(true);
         shopUpgradeBoxUI.Hide();
         shopSellUI.Hide(true);
+        if (shopSuppliesUI != null)
+            shopSuppliesUI.Hide(true);
         shopMainButtonsUI.Show(true);
         shopGeneralUI.SetShopData(shopData.background, shopData.salesman);
         shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
@@ -169,6 +216,8 @@ public class Shop : MonoBehaviour
 
     private void OpenShop()
     {
+        if (shopSuppliesUI != null)
+            shopSuppliesUI.Hide(true);
         shopMainButtonsUI.Hide();
         shopUpgradeUI.Show();
         open = true;
@@ -187,10 +236,79 @@ public class Shop : MonoBehaviour
 
     private void OpenSell()
     {
+        if (shopSuppliesUI != null)
+            shopSuppliesUI.Hide(true);
         shopSellUI.SetupInventory(InventoryManager.Instance.PlayerInventory);
         shopTextUI.SetText(GetRandomMessage(shopData.sellMessage));
         shopSellUI.Show();
         shopMainButtonsUI.Hide();
+    }
+
+    private void OpenSupplies()
+    {
+        if (shopSuppliesUI == null)
+        {
+            Debug.LogWarning("Shop : assignez Shop Supplies UI dans l’Inspecteur pour l’onglet fournitures.", this);
+            return;
+        }
+
+        shopUpgradeUI.Hide(true);
+        shopUpgradeBoxUI.Hide();
+        shopSellUI.Hide(true);
+        shopMainButtonsUI.Hide();
+        shopSuppliesUI.Show();
+        shopSuppliesUI.RefreshFromShop(shopData);
+        shopTextUI.SetText(GetBuySuppliesMessage());
+    }
+
+    private void CloseSupplies()
+    {
+        if (shopSuppliesUI == null)
+            return;
+
+        shopSuppliesUI.Hide();
+        shopMainButtonsUI.Show();
+        shopTextUI.SetText(GetRandomMessage(shopData.welcomeMessage));
+    }
+
+    private string GetBuySuppliesMessage()
+    {
+        if (shopData.buySuppliesMessage != null && shopData.buySuppliesMessage.Count > 0)
+            return GetRandomMessage(shopData.buySuppliesMessage);
+        return GetRandomMessage(shopData.buyMessage);
+    }
+
+    private void PurchaseResource(ResourceType type)
+    {
+        if (shopData == null || type == ResourceType.None || shopSuppliesUI == null)
+            return;
+
+        ShopSO.ShopResourceOffer offer = shopData.GetOfferOrDefault(type);
+        if (offer.priceGold <= 0 || offer.amountPerPurchase <= 0)
+            return;
+
+        if (ResourceManager.Instance == null)
+        {
+            Debug.LogError("ResourceManager introuvable — achat fournitures impossible.", this);
+            return;
+        }
+
+        if (!Money.TryRemoveMoney(offer.priceGold))
+        {
+            shopTextUI.SetText(GetRandomMessage(shopData.noMoneyMessage));
+            if (noMoneySFX)
+                SFXManager.Instance.PlaySFX(noMoneySFX);
+            return;
+        }
+
+        if (purchaseSFX)
+            SFXManager.Instance.PlaySFX(purchaseSFX);
+
+        ResourceManager.Instance.AddResource(type, offer.amountPerPurchase, BoatSide.Player);
+        ResourceManager.Instance.ApplyBarrelBonuses();
+
+        shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
+        shopSuppliesUI.RefreshFromShop(shopData);
     }
 
     private void CloseSell()
@@ -205,15 +323,30 @@ public class Shop : MonoBehaviour
         shopTextUI.SetText(GetRandomMessage(shopData.exitMessage));
 
         shopMainButtonsUI.Hide();
+        shopSellUI.Hide(true);
+        if (shopSuppliesUI != null)
+            shopSuppliesUI.Hide(true);
         shopUpgradeBoxUI.Hide();
-        shopUpgradeUI.Hide();
+        shopUpgradeUI.Hide(true);
         open = false;
+        ClearSelection();
 
-#if UNITY_EDITOR
-        StartCoroutine(DelayedAction(2f, () => EditorApplication.ExitPlaymode()));
-#else
-        startCoroutine(DelayedAction(2f, ()=>Application.Quit()));
-#endif
+        StartCoroutine(DelayedAction(2f, ClosePanel));
+    }
+
+    private void ClosePanel()
+    {
+        if (shopUIManager != null)
+        {
+            shopUIManager.CloseShop();
+            return;
+        }
+
+        // Fallback: ferme simplement l'objet parent immédiat si aucun manager n'est fourni.
+        if (transform.parent != null)
+            transform.parent.gameObject.SetActive(false);
+        else
+            gameObject.SetActive(false);
     }
 
     private void InitializeDictionaries()

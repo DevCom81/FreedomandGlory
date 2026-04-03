@@ -9,6 +9,8 @@ public class CharacterAnimation : MonoBehaviour
     private int _animationRepairHash = Animator.StringToHash("Repair");
     private int _animationWaterHash = Animator.StringToHash("Water");
     private int _animationCanonHash = Animator.StringToHash("ReloadingCanon");
+    private int _animationPumpHash = Animator.StringToHash("Pump");
+    private int _animationRudderHash = Animator.StringToHash("Rudder");
     private int _velocityHash = Animator.StringToHash("Velocity");
     public float Velocity = 0;
     public float Acceleration = 2;
@@ -76,6 +78,12 @@ public class CharacterAnimation : MonoBehaviour
             case ObjectAction.ExtinguishFire:
                 SwitchToTaskWater();
                 break;
+            case ObjectAction.PumpWater:
+                SwitchToTaskPump();
+                break;
+            case ObjectAction.UseRudder:
+                SwitchToTaskRudder();
+                break;
             default:
                 SwitchToIdle();
                 break;
@@ -126,6 +134,22 @@ public class CharacterAnimation : MonoBehaviour
         ToIdle = false;
 
         SwitchToAnimation(_animationWaterHash, speed);
+    }
+
+    public void SwitchToTaskPump(float speed = 1f)
+    {
+        ToWalk = false;
+        ToIdle = false;
+
+        SwitchToAnimation(_animationPumpHash, speed);
+    }
+
+    public void SwitchToTaskRudder(float speed = 1f)
+    {
+        ToWalk = false;
+        ToIdle = false;
+
+        SwitchToAnimation(_animationRudderHash, speed);
     }
 
     public void InstantiateWaterBucket()

@@ -6,13 +6,15 @@ public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance { get; private set; }
 
+    public static string InventorySavePath =>
+        Path.Combine(Application.persistentDataPath, "inventory.json");
+
     [Header("Data")]
     public Inventory PlayerInventory = new Inventory();
 
     public event Action OnInventoryChanged;
 
-    private string SavePath =>
-        Path.Combine(Application.persistentDataPath, "inventory.json");
+    private string SavePath => InventorySavePath;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -56,6 +58,39 @@ public class InventoryManager : MonoBehaviour
     public Inventory GetInventory()
     {
         return PlayerInventory;
+    }
+
+    public void RemoveTreasure(string treasureId, int amount)
+    {
+        if (PlayerInventory.RemoveQuantity(treasureId, amount))
+        {
+            Save();
+            OnInventoryChanged?.Invoke();
+        }
+    }
+
+    public int GetShipResourceQuantity(ResourceType type)
+    {
+        string id = ShipResourceIds.GetId(type);
+        if (string.IsNullOrEmpty(id))
+            return 0;
+
+        InventoryItem item = PlayerInventory.items.Find(i => i.id == id);
+        return item != null ? item.quantity : 0;
+    }
+
+    public void SetShipResourceQuantity(ResourceType type, int amount, bool save = true)
+    {
+        string id = ShipResourceIds.GetId(type);
+        if (string.IsNullOrEmpty(id))
+            return;
+
+        PlayerInventory.SetQuantity(id, amount);
+        if (save)
+        {
+            Save();
+            OnInventoryChanged?.Invoke();
+        }
     }
 
     public void Save()
