@@ -304,8 +304,15 @@ public class Shop : MonoBehaviour
         if (purchaseSFX)
             SFXManager.Instance.PlaySFX(purchaseSFX);
 
-        ResourceManager.Instance.AddResource(type, offer.amountPerPurchase, BoatSide.Player);
-        ResourceManager.Instance.ApplyBarrelBonuses();
+        if (type == ResourceType.TravelResources)
+        {
+            ResourceManager.Instance.AddTravelResource(offer.amountPerPurchase);
+        }
+        else
+        {
+            ResourceManager.Instance.AddResource(type, offer.amountPerPurchase, BoatSide.Player);
+            ResourceManager.Instance.ApplyBarrelBonuses();
+        }
 
         shopTextUI.SetText(GetRandomMessage(shopData.thankYouMessage));
         shopSuppliesUI.RefreshFromShop(shopData);
