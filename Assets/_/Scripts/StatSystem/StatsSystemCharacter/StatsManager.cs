@@ -8,7 +8,6 @@ public enum Character
     Matelot1,
     Matelot2,
     Matelot3,
-    Florian,
     Twin,
     Alejandro,
     AroldSmith,
