@@ -8,7 +8,14 @@ public static class UnlockedCharacters
 
     public static void UnlockCharacter(Character character)
     {
+        if (character == Character.None)
+            return;
+
+        if (unlockedCharacters.Contains(character))
+            return;
+
         unlockedCharacters.Add(character);
+        MoraleManager.EnsureCharacterInitialized(character);
     }
 
     public static bool IsCharacterUnlocked(Character character)
@@ -19,5 +26,6 @@ public static class UnlockedCharacters
     public static void Reset()
     {
         unlockedCharacters.Clear();
+        MoraleManager.Reset();
     }
 }
