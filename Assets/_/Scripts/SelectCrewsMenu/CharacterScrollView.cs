@@ -26,6 +26,9 @@ public class CharacterScrollView : MonoBehaviour
 
         foreach (var character in allCharacters)
         {
+            if (!CrewHelper.IsUnlocked(character.character))
+                continue;
+
             if (CrewManagerSelection.Instance.IsCharacterSelected(character))
                 continue;
 

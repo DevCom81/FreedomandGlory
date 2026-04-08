@@ -31,6 +31,12 @@ public class CrewSpawner : MonoBehaviour
             if (crew[i] == null || crew[i].prefab == null)
                 continue;
 
+            if (!CrewHelper.IsUnlocked(crew[i].character))
+            {
+                Debug.LogWarning($"Perso non debloque ignore: {crew[i].character}");
+                continue;
+            }
+
             GameObject instance = crewPositionSpawns[i].Spawn(crew[i].prefab);
             if (crew[i].characterID == "Twin") crewPositionSpawns[i].Spawn(crew[i].secondTwinPrefab, true);
 
