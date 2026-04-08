@@ -31,9 +31,11 @@ public class CrewSpawner : MonoBehaviour
             if (crew[i] == null || crew[i].prefab == null)
                 continue;
 
-            if (!CrewHelper.IsUnlocked(crew[i].character))
+            bool isDefaultCrew = crew[i].character == Character.Matelot1 || crew[i].character == Character.Matelot2 || crew[i].character == Character.Matelot3;
+
+            if (!CrewHelper.IsUnlocked(crew[i].character) && !isDefaultCrew)
             {
-                Debug.LogWarning($"Perso non debloque ignore: {crew[i].character}");
+                Debug.Log($"Perso non debloque ignore: {crew[i].character}");
                 continue;
             }
 
