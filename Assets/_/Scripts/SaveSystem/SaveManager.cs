@@ -135,6 +135,8 @@ namespace SaveSystem
                 catch (System.Exception e) { Debug.LogError($"[SaveManager] Erreur sauvegarde: {e.Message}"); }
             }
 
+            currentSaveData.CaptureNarrativeStateFromRuntime();
+
             // Sauvegarder dans le fichier
             bool success = SaveFileHandler.SaveToFile(currentSaveData, fileName);
             

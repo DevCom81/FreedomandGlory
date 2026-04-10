@@ -1,3 +1,4 @@
+using Narration;
 using System;
 using UnityEngine;
 
@@ -121,6 +122,27 @@ namespace SaveSystem
 
             Debug.Log($"[SAVE] Chapter={narrative.currentChapterID} Scene={narrative.currentSceneID} Passage={narrative.currentPassageID}");
         }
+
+        public void CaptureNarrativeStateFromRuntime()
+        {
+            var narrationManager = UnityEngine.Object.FindObjectOfType<NarrationManager>();
+
+            if (narrationManager == null)
+            {
+                Debug.LogWarning("[SAVE] No NarrationManager found");
+                return;
+            }
+
+            if (narrative == null)
+                narrative = new NarrativeSaveData();
+
+            narrative.currentSceneID = narrationManager.NarrationData.CurrentSceneID ?? "";
+            narrative.currentPassageID = narrationManager.NarrationData.CurrentPassageID ?? "";
+
+            Debug.Log($"[SAVE] Scene={narrative.currentSceneID} Passage={narrative.currentPassageID}");
+        }
+
+
 
         /// <summary>
         /// Extrait les infos de narration (IDs) depuis cette sauvegarde.
