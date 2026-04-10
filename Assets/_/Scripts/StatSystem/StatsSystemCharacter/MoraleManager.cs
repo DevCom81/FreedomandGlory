@@ -8,7 +8,8 @@ public enum MoralChangeReason
     FoodShortage = 1,
     FoodEnough = 2,
     BattleWon = 3,
-    BattleLost = 4
+    BattleLost = 4,
+    Narration = 5
 }
 
 public static class MoraleManager
@@ -102,6 +103,38 @@ public static class MoraleManager
     public static void AddCrewMoral(int delta, MoralChangeReason reason = MoralChangeReason.None)
     {
         SetCrewMoral(crewMoral + delta, reason);
+    }
+
+    public static int GetGlobalMoralSum()
+    {
+        InitializeIfNeeded();
+
+        int sum = GetCrewMoral();
+        for (int i = 0; i < UnlockedCharacters.unlockedCharacters.Count; i++)
+        {
+            Character character = UnlockedCharacters.unlockedCharacters[i];
+            if (character == Character.None)
+                continue;
+
+            sum += GetCharacterMoral(character);
+        }
+
+        return sum;
+    }
+
+    public static void AddMoralToCrewAndUnlockedOfficers(int delta, MoralChangeReason reason = MoralChangeReason.None)
+    {
+        InitializeIfNeeded();
+
+        AddCrewMoral(delta, reason);
+        for (int i = 0; i < UnlockedCharacters.unlockedCharacters.Count; i++)
+        {
+            Character character = UnlockedCharacters.unlockedCharacters[i];
+            if (character == Character.None)
+                continue;
+
+            AddCharacterMoral(character, delta, reason);
+        }
     }
 
     public static void Reset()

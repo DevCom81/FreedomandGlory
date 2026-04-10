@@ -417,18 +417,10 @@ namespace Narration
                 string[] effectParams = _effectArgs.Substring(pipeId+1).Trim().Split(',');
                 switch(effectName)
                 {
-                    case "AddMorale" :
-                        if (effectParams.Length > 1)
-                        {
-                            Debug.Log("AddMorale : "+effectParams[0]+" "+effectParams[1]);
-                            
-                            int value;
-                            if (int.TryParse(effectParams[1], out value))
-                            {
-                                
-                            }
-                        }
-                    break;
+                    case "AddMorale":
+                    case "AddMoral":
+                        ApplyMoraleEffect(effectParams);
+                        break;
                     case "UnlockCharacter" :
                         Character character = (Character)Enum.Parse(typeof(Character),effectParams[0]);
                         UnlockedCharacters.UnlockCharacter(character);
@@ -571,6 +563,66 @@ namespace Narration
             }
 
             return BattleTag.Default;
+        }
+
+        private void ApplyMoraleEffect(string[] effectParams)
+        {
+            if (effectParams == null || effectParams.Length == 0)
+            {
+                Debug.LogWarning("[PassageReader] AddMorale/AddMoral ignoré: paramètres manquants.");
+                return;
+            }
+
+            // Compat rétro: [=>AddMorale:-10] applique uniformément au bateau + officiers unlock.
+            if (effectParams.Length == 1)
+            {
+                if (!TryParseIntSafe(effectParams[0], out int uniformDelta))
+                {
+                    Debug.LogWarning($"[PassageReader] AddMorale invalide: '{effectParams[0]}' n'est pas un nombre.");
+                    return;
+                }
+
+                MoraleManager.AddMoralToCrewAndUnlockedOfficers(uniformDelta, MoralChangeReason.Narration);
+                return;
+            }
+
+            string target = effectParams[0]?.Trim();
+            if (!TryParseIntSafe(effectParams[1], out int delta))
+            {
+                Debug.LogWarning($"[PassageReader] AddMorale invalide: '{effectParams[1]}' n'est pas un nombre.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(target))
+            {
+                Debug.LogWarning("[PassageReader] AddMorale/AddMoral ignoré: cible vide.");
+                return;
+            }
+
+            if (target.Equals("crew", StringComparison.OrdinalIgnoreCase))
+            {
+                MoraleManager.AddCrewMoral(delta, MoralChangeReason.Narration);
+                return;
+            }
+
+            if (target.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                MoraleManager.AddMoralToCrewAndUnlockedOfficers(delta, MoralChangeReason.Narration);
+                return;
+            }
+
+            if (Enum.TryParse(target, true, out Character characterTarget))
+            {
+                MoraleManager.AddCharacterMoral(characterTarget, delta, MoralChangeReason.Narration);
+                return;
+            }
+
+            Debug.LogWarning($"[PassageReader] AddMorale/AddMoral ignoré: cible inconnue '{target}'.");
+        }
+
+        private static bool TryParseIntSafe(string value, out int parsed)
+        {
+            return int.TryParse(value?.Trim(), out parsed);
         }
     }
 }
