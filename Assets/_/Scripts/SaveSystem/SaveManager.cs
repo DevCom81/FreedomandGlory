@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SaveSystem
 {
@@ -33,6 +35,16 @@ namespace SaveSystem
         /// </summary>
         private List<ISaveable> saveableObjects = new List<ISaveable>();
 
+        /// <summary>
+        /// Buffer pour le chargement de scene a partir de la narration
+        /// </summary>
+        /// public string PendingChapterID;
+        [NonSerialized]public string PendingChapterID;
+        [NonSerialized] public string PendingSceneID;
+        [NonSerialized] public string PendingPassageID;
+
+        public bool HasLoadedGame { get; private set; }
+
         private void Awake()
         {
             // Singleton pattern
@@ -53,6 +65,15 @@ namespace SaveSystem
         {
             // Trouver tous les objets ISaveable dans la scène
             RefreshSaveableObjects();
+        }
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
         /// <summary>
@@ -96,7 +117,14 @@ namespace SaveSystem
             }
 
             // Créer une nouvelle structure de sauvegarde
-            currentSaveData = SaveData.CreateNew();
+            var newSave = SaveData.CreateNew();
+
+            foreach (var saveable in saveableObjects)
+            {
+                saveable.SaveData(newSave);
+            }
+
+            currentSaveData = newSave;
             currentSaveData.saveName = fileName;
 
             // Demander à tous les objets ISaveable de sauvegarder leurs données
@@ -154,6 +182,7 @@ namespace SaveSystem
             }
 
             Debug.Log($"[SaveManager] Chargement complet réussi: {fileName}");
+            HasLoadedGame = true;
             return true;
         }
 
@@ -196,6 +225,25 @@ namespace SaveSystem
         /// </summary>
         public bool DeleteSave(string fileName = null) => 
             SaveFileHandler.DeleteSaveFile(string.IsNullOrEmpty(fileName) ? defaultSaveFileName : fileName);
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!HasLoadedGame)
+                return;
+
+            RefreshSaveableObjects();
+
+            foreach (var saveable in saveableObjects)
+            {
+                if (saveable == null) continue;
+
+                try { saveable.LoadData(currentSaveData); }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"[SaveManager] Erreur re-load scene: {e.Message}");
+                }
+            }
+        }
     }
 }
 
