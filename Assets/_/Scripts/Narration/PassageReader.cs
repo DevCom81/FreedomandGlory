@@ -12,6 +12,7 @@ namespace Narration
     {
         [SerializeField] SceneLoader.Scene MainMenuScene = SceneLoader.Scene.MainMenu;
         [SerializeField] SceneLoader.Scene TutorialScene = SceneLoader.Scene.Tutorial;
+        [SerializeField] SceneLoader.Scene BattleScene = SceneLoader.Scene.BattleTest;
         [SerializeField] SceneLoader.Scene TempestScene = SceneLoader.Scene.BattleTest;
         private NarrationManager _NarrationManager = null;
         private PassageDisplayer _PassageDisplayer = null;
@@ -20,6 +21,8 @@ namespace Narration
         public PassageDisplayer PassageDisplayer { get => _PassageDisplayer; set => _PassageDisplayer = value; }
 
         private System.Random random = new System.Random();
+
+        private bool TutorialDone = false;
 
         public void Read(PassageRawData passage)
         {
@@ -153,7 +156,12 @@ namespace Narration
                     {
                         ReadLinks(NarrationManager.CurrentPassage.body);
                         BattleTag battleTag = ParseBattleTagFromToken(s);
-                        SceneLoader.Load(TutorialScene, battleTag); // Open Battle scene with BattleTag    
+
+                        if (!TutorialDone) 
+                        { TutorialDone = true; 
+                          SceneLoader.Load(TutorialScene, battleTag); 
+                        } // Open Battle scene with BattleTag
+                        else { SceneLoader.Load(BattleScene, battleTag); }
                     }
                 }
                 else if (s.Contains("e:Palos"))
