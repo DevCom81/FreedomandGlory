@@ -1,10 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using Dialogue;
 using Narration;
+using SaveSystem;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
@@ -57,6 +57,25 @@ namespace Narration
             else
             {
                 ReadPassage(GetStartPassage());
+            }
+        }
+
+        void Awake()
+        {
+            var saveManager = SaveManager.Instance;
+
+            if (saveManager != null && saveManager.HasLoadedGame)
+            {
+                if (!string.IsNullOrEmpty(saveManager.PendingSceneID))
+                {
+                    NarrationData.CurrentSceneID = saveManager.PendingSceneID;
+                    NarrationData.CurrentPassageID = saveManager.PendingPassageID;
+
+                    Debug.Log("[Narration] Data restored from save");
+
+                    saveManager.PendingSceneID = null;
+                    saveManager.PendingPassageID = null;
+                }
             }
         }
 

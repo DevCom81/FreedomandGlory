@@ -109,11 +109,11 @@ public class PauseMenu : MonoBehaviour
 
     private void Save()
     {
-        Managers.SaveManager.Instance.SaveGame();
+        SaveSystem.SaveManager.Instance.Save();
     }
 
     private void Load()
     {
-        Managers.SaveManager.Instance.LoadGame();
+        SaveSystem.SaveManager.Instance.Load();
     }
 }

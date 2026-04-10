@@ -4924,6 +4924,7 @@ GameObject:
   - component: {fileID: 574445490}
   - component: {fileID: 574445489}
   - component: {fileID: 574445492}
+  - component: {fileID: 574445493}
   m_Layer: 5
   m_Name: Load Game Button
   m_TagString: Untagged
@@ -4997,9 +4998,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1154901637}
-        m_TargetAssemblyTypeName: Managers.SaveManager, Binaries
-        m_MethodName: LoadGame
+      - m_Target: {fileID: 574445493}
+        m_TargetAssemblyTypeName: LoadGameButton, PI
+        m_MethodName: OnClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5065,6 +5066,18 @@ MonoBehaviour:
   clickClip: {fileID: 8300000, guid: 559b3072880c931469b5ba966535a5f1, type: 3}
   hoverVolume: 1
   clickVolume: 1
+--- !u!114 &574445493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 574445487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930ab51a78da03040b1c1669fb12d48b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &583676955
 GameObject:
   m_ObjectHideFlags: 0
@@ -10434,7 +10447,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1154901638}
-  - component: {fileID: 1154901637}
+  - component: {fileID: 1154901639}
   m_Layer: 0
   m_Name: SaveSystem
   m_TagString: Untagged
@@ -10442,33 +10455,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1154901637
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1154901636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fdb67bb6b8d3eb542807ab5a42371fde, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  needDontDestroyOnLoad: 1
-  shipStat: {fileID: 0}
-  crew: {fileID: 11400000, guid: 792096f87c39d0d408e82e379aa8871a, type: 2}
-  dialogue: {fileID: 11400000, guid: e4aae465842c3fd4a99e4f205f7b33db, type: 2}
-  marketInventory: {fileID: 11400000, guid: faf26ca334549d844ba05cfa015c2b39, type: 2}
-  useEncrypting: 1
-  startSave: {fileID: 4900000, guid: 136c870fadb82cc48a0fa486fa0ddfec, type: 3}
-  folderName: Save
-  gameFileName: GameSave
-  profilesFileName: Profiles
-  saveFormat: json
-  resourceSOPath: ScriptableObjects\
-  OnLoadToText:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!4 &1154901638
 Transform:
   m_ObjectHideFlags: 0
@@ -10484,6 +10470,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1154901639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154901636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d581d58eeaff464ab1265e6791afdb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  defaultSaveFileName: savegame.json
+  autoSave: 1
 --- !u!1 &1176202695
 GameObject:
   m_ObjectHideFlags: 0
