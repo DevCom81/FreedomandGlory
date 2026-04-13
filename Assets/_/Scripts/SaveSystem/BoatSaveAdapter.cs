@@ -17,16 +17,6 @@ namespace SaveSystem
         [Tooltip("ID du type de bateau actuel (nom du ScriptableObject)")]
         [SerializeField] private string currentBoatTypeID = "BasicBoat";
 
-        [Header("Boat State")]
-        [Tooltip("Points de vie actuels du bateau")]
-        [SerializeField] private int currentHealth = 100;
-        
-        [Tooltip("Points de vie maximum du bateau")]
-        [SerializeField] private int maxHealth = 100;
-        
-        [Tooltip("Niveau d'inondation (0-100)")]
-        [SerializeField] private int floodLevel = 0;
-
         [Header("Battle Stats")]
         [Tooltip("Nombre de batailles menées")]
         [SerializeField] private int battlesFought = 0;
@@ -59,11 +49,6 @@ namespace SaveSystem
 
             // Type de bateau
             data.boat.boatTypeID = currentBoatTypeID;
-
-            // Santé
-            data.boat.currentHealth = currentHealth;
-            data.boat.maxHealth = maxHealth;
-            data.boat.floodLevel = floodLevel;
 
             // Statistiques de batailles
             data.boat.battlesFought = battlesFought;
@@ -124,11 +109,6 @@ namespace SaveSystem
 
             // Type de bateau
             currentBoatTypeID = data.boat.boatTypeID;
-
-            // Santé
-            currentHealth = data.boat.currentHealth;
-            maxHealth = data.boat.maxHealth;
-            floodLevel = data.boat.floodLevel;
 
             // Statistiques de batailles
             battlesFought = data.boat.battlesFought;
@@ -202,8 +182,6 @@ namespace SaveSystem
         }
 
         // Méthodes publiques pour modifier les données depuis d'autres scripts
-        public void SetHealth(int current, int max) { currentHealth = current; maxHealth = max; }
-        public void SetFloodLevel(int level) { floodLevel = Mathf.Clamp(level, 0, 100); }
         public void RecordBattle(bool won) { battlesFought++; if (won) battlesWon++; else battlesLost++; }
         public void SetBoatType(string boatTypeID) { currentBoatTypeID = boatTypeID; }
     }

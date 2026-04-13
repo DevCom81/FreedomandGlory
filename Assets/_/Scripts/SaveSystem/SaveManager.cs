@@ -35,14 +35,6 @@ namespace SaveSystem
         /// </summary>
         private List<ISaveable> saveableObjects = new List<ISaveable>();
 
-        /// <summary>
-        /// Buffer pour le chargement de scene a partir de la narration
-        /// </summary>
-        /// public string PendingChapterID;
-        [NonSerialized]public string PendingChapterID;
-        [NonSerialized] public string PendingSceneID;
-        [NonSerialized] public string PendingPassageID;
-
         public bool HasLoadedGame { get; private set; }
 
         private void Awake()
