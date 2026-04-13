@@ -21,6 +21,11 @@ public class Cannon : MonoBehaviour
     [SerializeField] private FloatingCombatText floatingTextPrefab;
     [SerializeField] private Transform missTextSpawnPoint;
 
+    [Header("Animation")]
+    [SerializeField] private Animator cannonAnimator;
+    [SerializeField] private string fireTrigger = "Fire";
+    [SerializeField] private string reloadTrigger = "Reload";
+
     [Header("VFX")]
     [SerializeField] private GameObject muzzleVfxPrefab;
     [SerializeField] private float vfxAutoDestroy = 3f;
@@ -173,6 +178,7 @@ public class Cannon : MonoBehaviour
 
         PlayShotSFX();
         PlayMuzzleVFX();
+        PlayFireAnimation();
 
         ApplyDamage();
         cannonball.shotDodged = _lastShotDodged;
@@ -343,6 +349,18 @@ public class Cannon : MonoBehaviour
         Vector3 dirXZ = diffXZ.normalized;
         result = dirXZ * (speed * cos) + Vector3.up * (speed * sin);
         return true;
+    }
+
+    private void PlayFireAnimation()
+    {
+        if (cannonAnimator == null || string.IsNullOrEmpty(fireTrigger)) return;
+        cannonAnimator.SetTrigger(fireTrigger);
+    }
+
+    public void StartReload()
+    {
+        if (cannonAnimator == null || string.IsNullOrEmpty(reloadTrigger)) return;
+        cannonAnimator.SetTrigger(reloadTrigger);
     }
 
     // Plays the muzzle VFX at the fire point

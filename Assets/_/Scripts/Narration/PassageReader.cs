@@ -22,7 +22,7 @@ namespace Narration
 
         private System.Random random = new System.Random();
 
-        private bool TutorialDone = false;
+        public static bool TutorialDone = false;
 
         public void Read(PassageRawData passage)
         {

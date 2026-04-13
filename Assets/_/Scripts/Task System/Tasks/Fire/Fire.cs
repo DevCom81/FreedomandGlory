@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [RequireComponent(typeof(TaskClickableObject))]
 public class Fire : MonoBehaviour
 {
-    private const float INCIDENT_SPREAD_DELAY_SECONDS = 10f;
+    private const float INCIDENT_SPREAD_DELAY_SECONDS = 20f;
     [Header("Tiers")]
     [SerializeField] private int currentTier = 1;          // 1 � 5
     [SerializeField] private float upgradeDelayMin = 5f;
@@ -55,7 +55,12 @@ public class Fire : MonoBehaviour
     
     private BoatSide _side = BoatSide.Player;
     public BoatSide Side => _side;
-    
+
+    private FireSpawner _spawner;
+
+    // Accumulateur pour convertir les dégâts/s flottants en entiers transmis à BoatStateManager
+    private float _damageAccumulator = 0f;
+
     // Events for HUD notifications
     public static event System.Action<Fire> OnFireStarted;
     public static event System.Action<Fire> OnFireDestroyed;
@@ -63,13 +68,35 @@ public class Fire : MonoBehaviour
 
     private void Awake()
     {
-        // Setup ClickableObject
         _clickable = GetComponent<TaskClickableObject>();
 
         if (_root == null) _root = this;
 
-        // Initialisation visuelle
         UpdateVisualForTier();
+    }
+
+    private void Update()
+    {
+        // Seul le feu racine applique des dégâts (les enfants sont comptés via _children)
+        if (!IsRoot) return;
+        if (BoatStateManager.Instance == null) return;
+
+        float dps = baseDamagePerSecond + additionalDamagePerTier * (currentTier - 1);
+
+        foreach (var child in _children)
+        {
+            if (child != null && child.currentTier > 0)
+                dps += baseDamagePerSecond + additionalDamagePerTier * (child.currentTier - 1);
+        }
+
+        _damageAccumulator += dps * Time.deltaTime;
+
+        int damage = (int)_damageAccumulator;
+        if (damage > 0)
+        {
+            BoatStateManager.Instance.Damage(_side, damage);
+            _damageAccumulator -= damage;
+        }
     }
 
     private void OnEnable()
@@ -84,56 +111,11 @@ public class Fire : MonoBehaviour
         }
     }
     
-    private void Update()
-    {
-        if (BoatStateManager.Instance == null)
-        {
-            Debug.LogWarning($"[Fire] BoatStateManager.Instance est null ! Les dégâts ne peuvent pas être appliqués. (Fire: {gameObject.name}, Side: {_side})");
-            return;
-        }
-        
-        if (!IsRoot) return; // Seul le feu racine applique des dégâts pour éviter les doublons
-
-        // Calculer les dégâts par seconde en fonction du tier
-        float damagePerSecond = baseDamagePerSecond;
-        if (currentTier > 1)
-        {
-            damagePerSecond += additionalDamagePerTier * (currentTier - 1);
-        }
-        
-        // Ajouter les dégâts des enfants (chaque enfant ajoute aussi des dégâts)
-        foreach (var child in _children)
-        {
-            if (child != null && child.currentTier > 0)
-            {
-                float childDamage = baseDamagePerSecond;
-                if (child.currentTier > 1)
-                {
-                    childDamage += additionalDamagePerTier * (child.currentTier - 1);
-                }
-                damagePerSecond += childDamage;
-            }
-        }
-
-        // Appliquer les dégâts au bateau correspondant au côté
-        if (damagePerSecond > 0f)
-        {
-            float damageThisFrame = damagePerSecond * Time.deltaTime;
-            int damageAmount = Mathf.RoundToInt(damageThisFrame);
-            if (damageAmount > 0)
-            {
-                // Appliquer les dégâts au bateau du côté spécifié (_side)
-                // Si _side == BoatSide.Player, les dégâts sont appliqués au bateau du joueur
-                // Si _side == BoatSide.Enemy, les dégâts sont appliqués au bateau ennemi
-                BoatStateManager.Instance.Damage(_side, damageAmount);
-            }
-        }
-    }
-    
-    public void Initialize(BoatSide side)
+    public void Initialize(BoatSide side, FireSpawner spawner)
     {
         _side = side;
-        
+        _spawner = spawner;
+
         // Notify that a fire incident has started when initialized
         if (IsRoot && currentTier > 0 && gameObject.activeInHierarchy)
         {
@@ -155,9 +137,8 @@ public class Fire : MonoBehaviour
         {
             OnFireDestroyed?.Invoke(this);
         }
-        
-        if (FireSpawner.Instance != null)
-            FireSpawner.Instance.NotifyFireDestroyed(this);
+
+        _spawner?.NotifyFireDestroyed(this);
     }
 
     // Starts the tier upgrade cycle if this fire is the root fire
@@ -259,6 +240,7 @@ public class Fire : MonoBehaviour
         currentTier = 1;
 
         _root = root != null ? root : this;
+        _spawner = root?._spawner;
 
         UpdateVisualForTier();
     }
@@ -266,10 +248,10 @@ public class Fire : MonoBehaviour
     // Attempts to spread the fire if at tier 5
     private void TrySpread()
     {
-        if (FireSpawner.Instance == null) return;
+        if (_spawner == null) return;
         if (Random.value <= spreadChanceAtTier5)
         {
-            FireSpawner.Instance.TrySpreadFromFire(this);
+            _spawner.TrySpreadFromFire(this);
         }
     }
 
