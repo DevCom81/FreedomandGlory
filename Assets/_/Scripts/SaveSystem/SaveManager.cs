@@ -117,14 +117,7 @@ namespace SaveSystem
             }
 
             // Créer une nouvelle structure de sauvegarde
-            var newSave = SaveData.CreateNew();
-
-            foreach (var saveable in saveableObjects)
-            {
-                saveable.SaveData(newSave);
-            }
-
-            currentSaveData = newSave;
+            currentSaveData = SaveData.CreateNew();
             currentSaveData.saveName = fileName;
 
             // Demander à tous les objets ISaveable de sauvegarder leurs données
@@ -232,6 +225,10 @@ namespace SaveSystem
         {
             if (!HasLoadedGame)
                 return;
+
+            // Reset immédiatement pour éviter de re-appliquer les données sauvegardées
+            // sur les scènes suivantes (ex: aller en combat puis revenir en narration).
+            HasLoadedGame = false;
 
             RefreshSaveableObjects();
 

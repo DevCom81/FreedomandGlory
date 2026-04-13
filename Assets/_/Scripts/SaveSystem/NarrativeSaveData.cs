@@ -117,6 +117,11 @@ namespace SaveSystem
                 }
             }
 
+            if (this.unlockedChapterIDs != null)
+            {
+                clone.unlockedChapterIDs = new List<string>(this.unlockedChapterIDs);
+            }
+
             return clone;
         }
     }

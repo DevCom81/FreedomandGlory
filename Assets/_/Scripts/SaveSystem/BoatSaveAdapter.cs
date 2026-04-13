@@ -137,15 +137,14 @@ namespace SaveSystem
 
             // Ressources bateau : source de vérité = inventaire (ShipResourceIds). Les champs boat.planks / cannonballs / waterBuckets servent de repli pour anciennes sauvegardes (voir plus bas).
 
-            // Or vers Money (on ne peut pas directement modifier Money, donc on utilise AddMoney)
+            // Or vers Money
             int currentGold = Money.GetMoney();
             int targetGold = data.boat.gold;
             int difference = targetGold - currentGold;
             if (difference > 0)
-            {
                 Money.AddMoney(difference);
-            }
-            // Note: Money ne permet pas de retirer directement, donc on ne peut que ajouter
+            else if (difference < 0)
+                Money.TryRemoveMoney(-difference);
 
             // Inventaire vers InventoryManager
             if (InventoryManager.Instance != null && data.boat.inventoryItems != null)
