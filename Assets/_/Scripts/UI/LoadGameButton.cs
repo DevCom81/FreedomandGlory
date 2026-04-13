@@ -1,22 +1,18 @@
-using Narration;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using SaveSystem;
 
 public class LoadGameButton : MonoBehaviour
 {
+    private void Start()
+    {
+        if (TryGetComponent<Button>(out var btn))
+            btn.interactable = SaveManager.Instance.SaveExists();
+    }
+
     public void OnClicked()
     {
         SaveManager.Instance.Load();
-
-        var save = SaveManager.Instance.GetCurrentSaveData();
-
-        save.ExtractNarrativeState(out var chapterID, out var sceneID, out var passageID);
-
-        SaveManager.Instance.PendingSceneID = sceneID;
-        SaveManager.Instance.PendingPassageID = passageID;
-
         SceneLoader.Load(SceneLoader.Scene.Narration);
     }
 }

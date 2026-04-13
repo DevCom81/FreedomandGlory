@@ -19,6 +19,10 @@ namespace SaveSystem
         [Tooltip("Index de l'officier actuellement sélectionné (-1 si aucun)")]
         public int selectedOfficerIndex = -1;
 
+        [Header("Morale")]
+        [Tooltip("Moral global de l'équipage (0-100)")]
+        public int crewMoral = 100;
+
         /// <summary>
         /// Constructeur par défaut.
         /// </summary>
@@ -26,6 +30,7 @@ namespace SaveSystem
         {
             officers = new List<OfficerSaveData>();
             selectedOfficerIndex = -1;
+            crewMoral = 100;
         }
 
         /// <summary>
@@ -69,7 +74,8 @@ namespace SaveSystem
         {
             var clone = new CrewSaveData
             {
-                selectedOfficerIndex = this.selectedOfficerIndex
+                selectedOfficerIndex = this.selectedOfficerIndex,
+                crewMoral = this.crewMoral
             };
 
             // Copier tous les officiers

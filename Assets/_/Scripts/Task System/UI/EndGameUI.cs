@@ -141,6 +141,7 @@ namespace Fight
                 BattleResult.Result = EBattleResult.DEFEAT;
 
                 ApplyCrewMorale(false);
+                Object.FindObjectOfType<SaveSystem.BoatSaveAdapter>()?.RecordBattle(false);
             }
             else if (side == BoatSide.Enemy)
             {
@@ -151,6 +152,7 @@ namespace Fight
                 BattleResult.Result = EBattleResult.VICTORY;
 
                 ApplyCrewMorale(true);
+                Object.FindObjectOfType<SaveSystem.BoatSaveAdapter>()?.RecordBattle(true);
             }
 
             GenerateVictoryTreasures();
@@ -185,6 +187,8 @@ namespace Fight
                 BattleResult.Result = EBattleResult.VICTORY;
             }
 
+            Object.FindObjectOfType<SaveSystem.BoatSaveAdapter>()?.RecordBattle(true);
+
             GenerateVictoryTreasures();
             GenerateVictoryResource();
             GrantCrewExperience();
@@ -209,6 +213,8 @@ namespace Fight
             {
                 BattleResult.Result = EBattleResult.DEFEAT;
             }
+
+            Object.FindObjectOfType<SaveSystem.BoatSaveAdapter>()?.RecordBattle(false);
 
             GenerateVictoryTreasures();
             GenerateVictoryResource();

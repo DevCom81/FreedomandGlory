@@ -15,16 +15,6 @@ namespace SaveSystem
         [Tooltip("ID du type de bateau (correspond au nom du ScriptableObject)")]
         public string boatTypeID = "BasicBoat";
 
-        [Header("Health")]
-        [Tooltip("Points de vie actuels du bateau")]
-        public int currentHealth = 100;
-        
-        [Tooltip("Points de vie maximum du bateau")]
-        public int maxHealth = 100;
-        
-        [Tooltip("Niveau d'inondation actuel (0-100)")]
-        public int floodLevel = 0;
-
         [Header("Battles")]
         [Tooltip("Nombre total de batailles menées")]
         public int battlesFought = 0;
@@ -65,9 +55,6 @@ namespace SaveSystem
         public BoatSaveData()
         {
             boatTypeID = "BasicBoat";
-            currentHealth = 100;
-            maxHealth = 100;
-            floodLevel = 0;
             battlesFought = 0;
             battlesWon = 0;
             battlesLost = 0;
@@ -88,9 +75,6 @@ namespace SaveSystem
             var clone = new BoatSaveData
             {
                 boatTypeID = this.boatTypeID,
-                currentHealth = this.currentHealth,
-                maxHealth = this.maxHealth,
-                floodLevel = this.floodLevel,
                 battlesFought = this.battlesFought,
                 battlesWon = this.battlesWon,
                 battlesLost = this.battlesLost,

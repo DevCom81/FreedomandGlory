@@ -35,14 +35,6 @@ namespace SaveSystem
         /// </summary>
         private List<ISaveable> saveableObjects = new List<ISaveable>();
 
-        /// <summary>
-        /// Buffer pour le chargement de scene a partir de la narration
-        /// </summary>
-        /// public string PendingChapterID;
-        [NonSerialized]public string PendingChapterID;
-        [NonSerialized] public string PendingSceneID;
-        [NonSerialized] public string PendingPassageID;
-
         public bool HasLoadedGame { get; private set; }
 
         private void Awake()
@@ -117,14 +109,7 @@ namespace SaveSystem
             }
 
             // Créer une nouvelle structure de sauvegarde
-            var newSave = SaveData.CreateNew();
-
-            foreach (var saveable in saveableObjects)
-            {
-                saveable.SaveData(newSave);
-            }
-
-            currentSaveData = newSave;
+            currentSaveData = SaveData.CreateNew();
             currentSaveData.saveName = fileName;
 
             // Demander à tous les objets ISaveable de sauvegarder leurs données
@@ -134,8 +119,6 @@ namespace SaveSystem
                 try { saveable.SaveData(currentSaveData); }
                 catch (System.Exception e) { Debug.LogError($"[SaveManager] Erreur sauvegarde: {e.Message}"); }
             }
-
-            currentSaveData.CaptureNarrativeStateFromRuntime();
 
             // Sauvegarder dans le fichier
             bool success = SaveFileHandler.SaveToFile(currentSaveData, fileName);
@@ -232,6 +215,10 @@ namespace SaveSystem
         {
             if (!HasLoadedGame)
                 return;
+
+            // Reset immédiatement pour éviter de re-appliquer les données sauvegardées
+            // sur les scènes suivantes (ex: aller en combat puis revenir en narration).
+            HasLoadedGame = false;
 
             RefreshSaveableObjects();
 

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using Dialogue;
 using Narration;
-using SaveSystem;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
@@ -62,21 +61,8 @@ namespace Narration
 
         void Awake()
         {
-            var saveManager = SaveManager.Instance;
-
-            if (saveManager != null && saveManager.HasLoadedGame)
-            {
-                if (!string.IsNullOrEmpty(saveManager.PendingSceneID))
-                {
-                    NarrationData.CurrentSceneID = saveManager.PendingSceneID;
-                    NarrationData.CurrentPassageID = saveManager.PendingPassageID;
-
-                    Debug.Log("[Narration] Data restored from save");
-
-                    saveManager.PendingSceneID = null;
-                    saveManager.PendingPassageID = null;
-                }
-            }
+            // L'état narratif (scène, passage, choix, bataille) est restauré directement
+            // sur le SO par NarrationSaveAdapter.LoadData() avant le chargement de cette scène.
         }
 
         void Update()

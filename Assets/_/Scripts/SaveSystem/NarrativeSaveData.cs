@@ -36,13 +36,7 @@ namespace SaveSystem
         [Tooltip("ID du passage de défaite (si bataille perdue)")]
         public string defeatPassageID = "";
 
-        [Header("ScriptableObject References")]
-        [Tooltip("ID du SO_NarrationData utilisé (nom du fichier .asset)")]
-        public string narrationDataID = "";
-        
-        [Tooltip("ID du SO_BattleResult utilisé (nom du fichier .asset)")]
-        public string battleResultID = "";
-        
+        [Header("Unlocked Chapters")]
         [Tooltip("Liste des chapters débloqués (IDs)")]
         public List<string> unlockedChapterIDs = new List<string>();
 
@@ -59,8 +53,6 @@ namespace SaveSystem
             lastBattleResult = 0;
             victoryPassageID = "";
             defeatPassageID = "";
-            narrationDataID = "";
-            battleResultID = "";
             unlockedChapterIDs = new List<string>();
         }
 
@@ -102,9 +94,7 @@ namespace SaveSystem
                 currentPassageID = this.currentPassageID,
                 lastBattleResult = this.lastBattleResult,
                 victoryPassageID = this.victoryPassageID,
-                defeatPassageID = this.defeatPassageID,
-                narrationDataID = this.narrationDataID,
-                battleResultID = this.battleResultID
+                defeatPassageID = this.defeatPassageID
             };
 
             // Copier le dictionnaire des choix
@@ -115,6 +105,11 @@ namespace SaveSystem
                 {
                     clone.narrativeChoices[kvp.Key] = kvp.Value;
                 }
+            }
+
+            if (this.unlockedChapterIDs != null)
+            {
+                clone.unlockedChapterIDs = new List<string>(this.unlockedChapterIDs);
             }
 
             return clone;
