@@ -346,6 +346,7 @@ public class Shop : MonoBehaviour
         if (shopUIManager != null)
         {
             shopUIManager.CloseShop();
+            SceneLoader.Load(SceneLoader.Scene.Palos);
             return;
         }
 

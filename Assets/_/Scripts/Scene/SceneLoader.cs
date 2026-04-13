@@ -18,7 +18,8 @@ public static class SceneLoader
         BattleTest,
         Battlestorm,
         Loading,
-        Palos
+        Palos,
+        Shop
     }
 
     private static Action onLoaderCallback;

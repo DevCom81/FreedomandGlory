@@ -209,8 +209,17 @@ public class PortMapManager : MonoBehaviour
                     SetHotspotsActive(false);
             }
         }
-        sO_NarrationData.CurrentPassageID = location.Passage;
-        SceneLoader.Load(SceneLoader.Scene.Narration);
+        // In case location is shop, load the shop scene
+        if (location.LocationId.Equals("Shop01"))
+        {
+            SceneLoader.Load(SceneLoader.Scene.Shop);
+        }
+        else
+        {
+            // If location is linked to a passage, load narration scene on that passage
+            sO_NarrationData.CurrentPassageID = location.Passage;
+            SceneLoader.Load(SceneLoader.Scene.Narration);
+        }
     }
 
     /// <summary>
