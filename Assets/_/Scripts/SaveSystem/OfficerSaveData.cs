@@ -22,12 +22,18 @@ namespace SaveSystem
         [Tooltip("Niveaux des compétences (clé = nom de la stat, valeur = niveau)")]
         public SerializableDictionary<string, int> skillLevels = new SerializableDictionary<string, int>();
 
+        [Tooltip("XP par compétence (clé = nom de la stat, valeur = XP)")]
+        public SerializableDictionary<string, int> skillXP = new SerializableDictionary<string, int>();
+
         [Header("Progression")]
         [Tooltip("Compétence passive débloquée (true si débloquée)")]
         public bool passiveAbilityUnlocked = false;
-        
+
         [Tooltip("XP actuelle de l'officier")]
         public int currentXP = 0;
+
+        [Tooltip("Moral de l'officier (0-100)")]
+        public int morale = 100;
 
         /// <summary>
         /// Constructeur par défaut.
@@ -37,8 +43,10 @@ namespace SaveSystem
             officerID = "";
             officerName = "";
             skillLevels = new SerializableDictionary<string, int>();
+            skillXP = new SerializableDictionary<string, int>();
             passiveAbilityUnlocked = false;
             currentXP = 0;
+            morale = 100;
         }
 
         /// <summary>
@@ -49,8 +57,10 @@ namespace SaveSystem
             officerID = id;
             officerName = name;
             skillLevels = new SerializableDictionary<string, int>();
+            skillXP = new SerializableDictionary<string, int>();
             passiveAbilityUnlocked = false;
             currentXP = 0;
+            morale = 100;
         }
 
         /// <summary>
@@ -63,17 +73,22 @@ namespace SaveSystem
                 officerID = this.officerID,
                 officerName = this.officerName,
                 passiveAbilityUnlocked = this.passiveAbilityUnlocked,
-                currentXP = this.currentXP
+                currentXP = this.currentXP,
+                morale = this.morale
             };
 
-            // Copier le dictionnaire des niveaux
             if (this.skillLevels != null)
             {
                 clone.skillLevels = new SerializableDictionary<string, int>();
                 foreach (var kvp in this.skillLevels)
-                {
                     clone.skillLevels[kvp.Key] = kvp.Value;
-                }
+            }
+
+            if (this.skillXP != null)
+            {
+                clone.skillXP = new SerializableDictionary<string, int>();
+                foreach (var kvp in this.skillXP)
+                    clone.skillXP[kvp.Key] = kvp.Value;
             }
 
             return clone;

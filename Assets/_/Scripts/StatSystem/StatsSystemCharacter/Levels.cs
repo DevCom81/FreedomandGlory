@@ -75,6 +75,21 @@ public class Levels
         return BASE_XP_TO_LEVEL * currentLevel; // 50, 100, 150, 200...
     }
 
+    public IReadOnlyDictionary<Stats, int> GetAllLevels() => statsLevel;
+    public IReadOnlyDictionary<Stats, int> GetAllExperiences() => statsExperience;
+
+    public void SetStatLevel(Stats stat, int level)
+    {
+        if (!statsLevel.ContainsKey(stat)) return;
+        statsLevel[stat] = Mathf.Clamp(level, 1, MAX_LEVEL);
+    }
+
+    public void SetStatExperience(Stats stat, int xp)
+    {
+        if (!statsExperience.ContainsKey(stat)) return;
+        statsExperience[stat] = Mathf.Max(0, xp);
+    }
+
     /// <summary>
     /// Adds a "point" directly to the level of a stat (used for end-of-battle point distribution).
     /// Clamped to [1..MAX_LEVEL].

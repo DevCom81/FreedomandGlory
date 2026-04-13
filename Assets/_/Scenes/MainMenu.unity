@@ -10448,6 +10448,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1154901638}
   - component: {fileID: 1154901639}
+  - component: {fileID: 1154901641}
+  - component: {fileID: 1154901640}
+  - component: {fileID: 1154901642}
   m_Layer: 0
   m_Name: SaveSystem
   m_TagString: Untagged
@@ -10484,6 +10487,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   defaultSaveFileName: savegame.json
   autoSave: 1
+--- !u!114 &1154901640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154901636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 941ce34227763b14e88d705902666550, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1154901641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154901636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31893de29f9b4ae4a83cf6351105e0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  resourceManager: {fileID: 0}
+  currentBoatTypeID: BasicBoat
+  currentHealth: 100
+  maxHealth: 100
+  floodLevel: 0
+  battlesFought: 0
+  battlesWon: 0
+  battlesLost: 0
+--- !u!114 &1154901642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154901636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b97e302a2728434da40a6702f5e9e27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  narrationData: {fileID: 11400000, guid: e18e38951d9d0b74fb4a58d8ecfb3f1d, type: 2}
+  battleResult: {fileID: 11400000, guid: b17a8d49fdf42424193815dfe0f70705, type: 2}
 --- !u!1 &1176202695
 GameObject:
   m_ObjectHideFlags: 0

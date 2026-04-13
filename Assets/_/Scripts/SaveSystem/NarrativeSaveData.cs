@@ -102,9 +102,7 @@ namespace SaveSystem
                 currentPassageID = this.currentPassageID,
                 lastBattleResult = this.lastBattleResult,
                 victoryPassageID = this.victoryPassageID,
-                defeatPassageID = this.defeatPassageID,
-                narrationDataID = this.narrationDataID,
-                battleResultID = this.battleResultID
+                defeatPassageID = this.defeatPassageID
             };
 
             // Copier le dictionnaire des choix

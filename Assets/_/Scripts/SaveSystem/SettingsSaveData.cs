@@ -11,9 +11,12 @@ namespace SaveSystem
     public class SettingsSaveData
     {
         [Header("Audio")]
+        [Tooltip("Volume master (0.0 à 1.0)")]
+        public float masterVolume = 1.0f;
+
         [Tooltip("Volume de la musique (0.0 à 1.0)")]
         public float musicVolume = 1.0f;
-        
+
         [Tooltip("Volume des effets sonores (0.0 à 1.0)")]
         public float sfxVolume = 1.0f;
 
@@ -40,6 +43,7 @@ namespace SaveSystem
         public SettingsSaveData()
         {
             // Valeurs par défaut si aucune sauvegarde n'existe
+            masterVolume = 1.0f;
             musicVolume = 1.0f;
             sfxVolume = 1.0f;
             graphicsQuality = 2;
@@ -56,6 +60,7 @@ namespace SaveSystem
         {
             return new SettingsSaveData
             {
+                masterVolume = this.masterVolume,
                 musicVolume = this.musicVolume,
                 sfxVolume = this.sfxVolume,
                 graphicsQuality = this.graphicsQuality,
