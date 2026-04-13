@@ -99,6 +99,9 @@ public class TaskClickableObject : MonoBehaviour
         isOccupied = true;
         currentAI = ai;
         currentAI.OnMoveToPosition += OnAIMoved;
+
+        if (action == ObjectAction.LoadCannon)
+            GetComponent<Cannon>()?.StartReload();
     }
 
     public void EndTask()
