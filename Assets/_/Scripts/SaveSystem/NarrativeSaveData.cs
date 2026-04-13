@@ -40,6 +40,10 @@ namespace SaveSystem
         [Tooltip("Liste des chapters débloqués (IDs)")]
         public List<string> unlockedChapterIDs = new List<string>();
 
+        [Header("Tutorial")]
+        [Tooltip("Vrai si le tutoriel de combat a déjà été joué")]
+        public bool tutorialDone = false;
+
 
         /// <summary>
         /// Constructeur par défaut.
@@ -54,6 +58,7 @@ namespace SaveSystem
             victoryPassageID = "";
             defeatPassageID = "";
             unlockedChapterIDs = new List<string>();
+            tutorialDone = false;
         }
 
         /// <summary>
@@ -111,6 +116,8 @@ namespace SaveSystem
             {
                 clone.unlockedChapterIDs = new List<string>(this.unlockedChapterIDs);
             }
+
+            clone.tutorialDone = this.tutorialDone;
 
             return clone;
         }

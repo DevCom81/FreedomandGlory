@@ -54,6 +54,9 @@ namespace SaveSystem
                 data.narrative.defeatPassageID = battleResult.DefeatPassageID ?? "";
             }
 
+            // Tutoriel
+            data.narrative.tutorialDone = Narration.PassageReader.TutorialDone;
+
             Debug.Log($"[NarrationSaveAdapter] Sauvegarde : Chapitre={data.narrative.currentChapterID} Scène={data.narrative.currentSceneID} Passage={data.narrative.currentPassageID} Choix={data.narrative.narrativeChoices?.Count ?? 0} Bataille={(EBattleResult)data.narrative.lastBattleResult}");
         }
 
@@ -85,6 +88,9 @@ namespace SaveSystem
             }
 
             _lastKnownChapterID = data.narrative.currentChapterID;
+
+            // Tutoriel
+            Narration.PassageReader.TutorialDone = data.narrative.tutorialDone;
 
             Debug.Log($"[NarrationSaveAdapter] Chargement : Scène={data.narrative.currentSceneID} Passage={data.narrative.currentPassageID} Choix={data.narrative.narrativeChoices?.Count ?? 0} Bataille={(EBattleResult)data.narrative.lastBattleResult}");
         }
