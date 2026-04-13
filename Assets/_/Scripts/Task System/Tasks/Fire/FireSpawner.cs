@@ -50,11 +50,6 @@ public class FireSpawner : MonoBehaviour
 
     public IReadOnlyList<Fire> ActiveFires => _activeFires;
 
-    // --- Dégâts cumulés ---
-    // Accumulateurs pour convertir les dégâts/s flottants en entiers transmis à BoatStateManager
-    private float _playerDamageAccumulator = 0f;
-    private float _enemyDamageAccumulator = 0f;
-
     private void Awake()
     {
         // Ne détruit plus les duplicatas; conserve la première instance pour compatibilité éventuelle
@@ -63,47 +58,7 @@ public class FireSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (_activeFires.Count == 0) return;
-
-        float playerDps = 0f;
-        float enemyDps = 0f;
-
         CleanNullFires();
-
-        for (int i = 0; i < _activeFires.Count; i++)
-        {
-            var fire = _activeFires[i];
-            if (fire == null) continue;
-
-            int tier = Mathf.Max(1, fire.CurrentTier);
-            float dpsForFire = 0.5f * tier; // number of damage per second per tier
-
-            if (fire.Side == BoatSide.Player)
-                playerDps += dpsForFire;
-            else if (fire.Side == BoatSide.Enemy)
-                enemyDps += dpsForFire;
-        }
-
-        float delta = Time.deltaTime;
-        _playerDamageAccumulator += playerDps * delta;
-        _enemyDamageAccumulator += enemyDps * delta;
-
-        if (BoatStateManager.Instance != null)
-        {
-            int playerWhole = (int)_playerDamageAccumulator;
-            if (playerWhole > 0)
-            {
-                BoatStateManager.Instance.Damage(BoatSide.Player, playerWhole);
-                _playerDamageAccumulator -= playerWhole;
-            }
-
-            int enemyWhole = (int)_enemyDamageAccumulator;
-            if (enemyWhole > 0)
-            {
-                BoatStateManager.Instance.Damage(BoatSide.Enemy, enemyWhole);
-                _enemyDamageAccumulator -= enemyWhole;
-            }
-        }
     }
 
     // Clean up null references from active fires and mapping
@@ -255,8 +210,8 @@ public class FireSpawner : MonoBehaviour
         Fire fire = go.GetComponent<Fire>();
         if (fire != null)
         {
-            // Initialiser le feu avec le côté du spawner
-            fire.Initialize(side);
+            // Initialiser le feu avec le côté du spawner et une référence directe à ce spawner
+            fire.Initialize(side, this);
             
             _activeFires.Add(fire);
             _fireToGroup[fire] = group;

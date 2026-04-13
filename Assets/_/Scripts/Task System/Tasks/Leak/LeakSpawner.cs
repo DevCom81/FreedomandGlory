@@ -26,6 +26,29 @@ public class LeakSpawner : MonoBehaviour
     private readonly Dictionary<BoxCollider, Leak> _zoneToLeak = new Dictionary<BoxCollider, Leak>();
     private readonly Collider[] _overlapBuffer = new Collider[8];
 
+    private void Update()
+    {
+        CleanNullLeaks();
+    }
+
+    public void NotifyLeakDestroyed(Leak leak)
+    {
+        if (leak == null) return;
+        _activeLeaks.Remove(leak);
+
+        BoxCollider zoneToFree = null;
+        foreach (var kvp in _zoneToLeak)
+        {
+            if (kvp.Value == leak)
+            {
+                zoneToFree = kvp.Key;
+                break;
+            }
+        }
+        if (zoneToFree != null)
+            _zoneToLeak.Remove(zoneToFree);
+    }
+
     // Clean up null references from active leaks and zone mappings
     private void CleanNullLeaks()
     {
@@ -102,7 +125,7 @@ public class LeakSpawner : MonoBehaviour
         Leak leak = go.GetComponent<Leak>();
         if (leak != null)
         {
-            leak.Initialize(side);
+            leak.Initialize(side, this);
             _activeLeaks.Add(leak);
             _zoneToLeak[closestZone] = leak;
         }
@@ -121,6 +144,7 @@ public class LeakSpawner : MonoBehaviour
     // Spawn a leak in a random free zone
     private void SpawnLeak()
     {
+        CleanNullLeaks();
         if (leakPrefab == null || zones.Count == 0) return;
 
         List<BoxCollider> freeZones = new List<BoxCollider>();
@@ -165,7 +189,7 @@ public class LeakSpawner : MonoBehaviour
         if (leak != null)
         {
             // Initialise la fuite avec le camp du spawner
-            leak.Initialize(side);
+            leak.Initialize(side, this);
 
             _activeLeaks.Add(leak);
             _zoneToLeak[chosenZone] = leak;

@@ -64,7 +64,8 @@ public class TutorialIncidentHelper : MonoBehaviour
         Leak leak = currentLeak.GetComponent<Leak>();
         if (leak != null)
         {
-            leak.Initialize(BoatSide.Player);
+            // Pas de LeakSpawner disponible dans ce chemin de fallback
+            leak.Initialize(BoatSide.Player, null);
         }
 
         Debug.Log($"[TutorialIncidentHelper] Leak spawned at {spawnPos}");
@@ -152,7 +153,8 @@ public class TutorialIncidentHelper : MonoBehaviour
         Fire fire = currentFire.GetComponent<Fire>();
         if (fire != null)
         {
-            fire.Initialize(BoatSide.Player);
+            // Pas de FireSpawner disponible dans ce chemin de fallback
+            fire.Initialize(BoatSide.Player, null);
         }
 
         Debug.Log($"[TutorialIncidentHelper] Fire spawned at {spawnPos}");

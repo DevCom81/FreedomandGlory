@@ -5,7 +5,7 @@ using UnityEngine.VFX;
 [RequireComponent(typeof(TaskClickableObject))]
 public class Leak : MonoBehaviour
 {
-    private const float INCIDENT_SPREAD_DELAY_SECONDS = 10f;
+    private const float INCIDENT_SPREAD_DELAY_SECONDS = 20f;
     [Header("Tiers")]
     [Tooltip("Tier actuel (1 � 3).")]
     [SerializeField] private int currentTier = 1;
@@ -29,6 +29,7 @@ public class Leak : MonoBehaviour
 
     private Coroutine _upgradeRoutine;
     private BoatSide _side = BoatSide.Player;
+    private LeakSpawner _spawner;
 
     public int CurrentTier => currentTier;
     public BoatSide Side => _side;
@@ -75,15 +76,21 @@ public class Leak : MonoBehaviour
         }
     }
 
-    public void Initialize(BoatSide side)
+    public void Initialize(BoatSide side, LeakSpawner spawner)
     {
         _side = side;
-        
-        // Notify that a leak incident has started when initialized
+        _spawner = spawner;
+
         if (currentTier > 0 && gameObject.activeInHierarchy)
         {
             OnLeakStarted?.Invoke(this);
         }
+    }
+
+    private void OnDestroy()
+    {
+        OnLeakDestroyed?.Invoke(this);
+        _spawner?.NotifyLeakDestroyed(this);
     }
 
     private void StartUpgradeCycle()
@@ -135,16 +142,11 @@ public class Leak : MonoBehaviour
 
         if (currentTier <= 0)
         {
-            // Notify that leak is destroyed before destroying
-            OnLeakDestroyed?.Invoke(this);
-            
             // Tutorial trigger
             if (StepTriggers.Instance != null)
-            {
                 StepTriggers.Instance.OnLeakRepaired();
-            }
-            
-            Destroy(gameObject);
+
+            Destroy(gameObject); // OnLeakDestroyed + NotifyLeakDestroyed appelés dans OnDestroy()
             return;
         }
 
